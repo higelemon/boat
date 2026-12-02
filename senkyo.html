@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>戸田クリーン選挙</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', 'M PLUS Rounded 1c', sans-serif;
+      background-color: #f0f7ff;
+      background-image:
+        radial-gradient(#bae6fd 1.5px, transparent 1.5px),
+        radial-gradient(#dbeafe 1.5px, #f8fafc 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .election-card {
+      border: 3px solid #1d4ed8;
+      box-shadow: 0 6px 0 #1e3a8a, 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .public-badge {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #1d4ed8;
+      color: #1e3a8a;
+      box-shadow: 0 2px 0 #1e40af;
+    }
+
+    /* ボートレース6艇カラー（立候補者番号バッジ） */
+    .boat-1 { background-color: #ffffff; color: #0f172a; border-color: #94a3b8; }
+    .boat-2 { background-color: #1e293b; color: #ffffff; border-color: #0f172a; }
+    .boat-3 { background-color: #dc2626; color: #ffffff; border-color: #991b1b; }
+    .boat-4 { background-color: #2563eb; color: #ffffff; border-color: #1e40af; }
+    .boat-5 { background-color: #facc15; color: #0f172a; border-color: #ca8a04; }
+    .boat-6 { background-color: #16a34a; color: #ffffff; border-color: #15803d; }
+
+    .boat-top-1 { border-top: 7px solid #cbd5e1; }
+    .boat-top-2 { border-top: 7px solid #1e293b; }
+    .boat-top-3 { border-top: 7px solid #dc2626; }
+    .boat-top-4 { border-top: 7px solid #2563eb; }
+    .boat-top-5 { border-top: 7px solid #facc15; }
+    .boat-top-6 { border-top: 7px solid #16a34a; }
+
+    /* 公営選挙ポスター掲示板背景 */
+    .poster-board-bg {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      border: 4px solid #475569;
+      box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    /* 投票所フロア＆投票箱 */
+    .polling-station-floor {
+      background-color: #f1f5f9;
+      background-image:
+        linear-gradient(90deg, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+      background-size: 32px 24px;
+      border-top: 3px solid #3b82f6;
+      box-shadow: inset 0 6px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .ballot-box-metallic {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 48%, #94a3b8 100%);
+      border: 2px solid #334155;
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.22);
+    }
+
+    /* アニメーション */
+    @keyframes votePop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    .animate-vote-pop {
+      animation: votePop 0.3s ease-in-out;
+    }
+
+    @keyframes boxBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-4px) scale(1.06); }
+      75% { transform: translateY(1px) scale(0.98); }
+    }
+    .animate-box-bounce {
+      animation: boxBounce 0.35s ease-out;
+    }
+
+    @keyframes dropBallot {
+      0% { opacity: 1; transform: translateY(-24px) scale(0.95) rotate(-6deg); }
+      65% { opacity: 1; transform: translateY(2px) scale(0.85) rotate(4deg); }
+      100% { opacity: 0; transform: translateY(16px) scale(0.5) rotate(0deg); }
+    }
+    .ballot-drop-anim {
+      animation: dropBallot 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes floatVoteBadge {
+      0% { opacity: 0; transform: translateY(4px) scale(0.85); }
+      20% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+      80% { opacity: 1; transform: translateY(-10px) scale(1); }
+      100% { opacity: 0; transform: translateY(-18px) scale(0.95); }
+    }
+    .vote-bubble {
+      animation: floatVoteBadge 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes walkVoter {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .voter-walking {
+      animation: walkVoter 0.28s infinite ease-in-out;
+    }
+
+    @keyframes writeBallot {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.08) translateY(-2px); }
+    }
+    .voter-writing {
+      animation: writeBallot 0.3s infinite ease-in-out;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-blue-800 via-blue-700 to-sky-600 text-white shadow-md border-b-4 border-emerald-400 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="bg-white text-blue-800 font-black px-2 py-0.5 rounded-lg text-[11px] border border-blue-900 shrink-0">
+          戸田02
+        </span>
+        <h1 class="text-base sm:text-xl font-black tracking-tight truncate">
+          🗳️ 戸田クリーン選挙
+        </h1>
+      </div>
+
+      <!-- ステップ表示 & サウンドボタン -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-1 bg-blue-950/60 px-2.5 py-1 rounded-full text-[11px] font-extrabold">
+          <span id="nav-step-1" class="px-2 py-0.5 rounded-full bg-emerald-400 text-blue-950">①公示</span>
+          <span>▶</span>
+          <span id="nav-step-2" class="px-2 py-0.5 rounded-full text-blue-100">②掲示板</span>
+          <span>▶</span>
+          <span id="nav-step-3" class="px-2 py-0.5 rounded-full text-blue-100">③投票・開票</span>
+          <span>▶</span>
+          <span id="nav-step-4" class="px-2 py-0.5 rounded-full text-blue-100">④当選確定</span>
+        </div>
+
+        <button id="btn-sound-toggle" type="button"
+          class="bg-white hover:bg-blue-50 active:scale-95 text-blue-900 font-black px-2.5 py-1 rounded-xl text-xs border-2 border-blue-900 shadow transition flex items-center gap-1">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- モバイル用コンパクトステップバー -->
+    <div class="sm:hidden bg-blue-950 text-white text-[11px] font-extrabold py-1 px-3 flex justify-between">
+      <span id="m-step-1" class="text-emerald-300">①公示</span>
+      <span>›</span>
+      <span id="m-step-2" class="opacity-60">②掲示板</span>
+      <span>›</span>
+      <span id="m-step-3" class="opacity-60">③投票・開票</span>
+      <span>›</span>
+      <span id="m-step-4" class="opacity-60">④当選確定</span>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toast-box" class="fixed bottom-3 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-5 py-3 sm:py-5">
+
+    <!-- =========================================================
+         STEP 1：【選挙公示】開催日・レース番号選択＆公式データ取得
+    ========================================================== -->
+    <section id="phase-loading" class="space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-7 election-card max-w-md mx-auto">
+        <div class="text-center border-b-2 border-dashed border-blue-200 pb-3 mb-4">
+          <span class="public-badge text-[11px] font-black px-3 py-0.5 rounded-full inline-block mb-1">
+            戸田競艇選挙管理員会 告示
+          </span>
+          <h2 class="text-lg sm:text-xl font-black text-blue-800">戸田競艇 選挙区・レース選択</h2>
+        </div>
+
+        <div class="bg-sky-50 p-4 rounded-2xl border-2 border-blue-300 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="select-date" class="text-xs font-black text-blue-950">📅 投票日（開催日）</label>
+              <div class="flex gap-1.5">
+                <button type="button" id="btn-date-today"
+                  class="text-xs bg-white hover:bg-blue-100 active:scale-95 text-blue-900 font-black px-2.5 py-1 rounded-lg border border-blue-400 transition">
+                  今日
+                </button>
+                <button type="button" id="btn-date-yesterday"
+                  class="text-xs bg-white hover:bg-blue-100 active:scale-95 text-blue-900 font-black px-2.5 py-1 rounded-lg border border-blue-400 transition">
+                  昨日
+                </button>
+              </div>
+            </div>
+            <input id="select-date" type="date"
+              class="w-full bg-white border-2 border-blue-300 rounded-xl px-3 py-2.5 font-black text-slate-800 text-base focus:outline-none focus:border-blue-600" />
+          </div>
+
+          <div>
+            <label for="select-race" class="block text-xs font-black text-blue-950 mb-1">🏛️ 選挙区（レース番号）</label>
+            <select id="select-race"
+              class="w-full bg-white border-2 border-blue-300 rounded-xl px-3 py-2.5 font-black text-slate-800 text-base focus:outline-none focus:border-blue-600">
+              <option value="1">第1選挙区（1R）</option>
+              <option value="2">第2選挙区（2R）</option>
+              <option value="3">第3選挙区（3R）</option>
+              <option value="4">第4選挙区（4R）</option>
+              <option value="5">第5選挙区（5R）</option>
+              <option value="6">第6選挙区（6R）</option>
+              <option value="7">第7選挙区（7R）</option>
+              <option value="8">第8選挙区（8R）</option>
+              <option value="9">第9選挙区（9R）</option>
+              <option value="10">第10選挙区（10R）</option>
+              <option value="11" selected>第11選挙区（11R）</option>
+              <option value="12">第12選挙区（12R）</option>
+            </select>
+          </div>
+
+          <button id="btn-fetch-remote" type="button"
+            class="w-full bg-gradient-to-b from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 active:scale-[0.99] text-white font-black text-base py-3.5 px-4 rounded-2xl shadow-lg border-b-4 border-blue-950 transition flex items-center justify-center gap-2">
+            <span>📜 公式データ取得＆立候補公示</span>
+          </button>
+
+          <!-- 取得ステータス表示 -->
+          <div id="loading-status-box" class="hidden rounded-xl p-3 border-2 text-center transition-all">
+            <div id="loading-status-text" class="text-xs font-black"></div>
+            <div id="loading-progress-wrap" class="w-full bg-blue-200 rounded-full h-2 mt-2 overflow-hidden">
+              <div id="loading-progress-bar" class="bg-blue-600 h-full w-0 transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 2：【公営選挙ポスター掲示板】立候補者6名のステータス確認
+    ========================================================== -->
+    <section id="phase-showcase" class="hidden space-y-3">
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 election-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-blue-200 pb-2.5 mb-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="public-badge text-[10px] font-black px-2 py-0.5 rounded-full">公営ポスター掲示板</span>
+              <span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">定数 3 名</span>
+            </div>
+            <h2 id="showcase-race-title" class="text-base sm:text-xl font-black text-blue-900 mt-1">
+              戸田第11選挙区 立候補者一覧
+            </h2>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold text-slate-500">有権者総数</div>
+            <div id="showcase-voters-total" class="text-xs sm:text-sm font-black text-blue-800">100,000人</div>
+          </div>
+        </div>
+
+        <!-- 公営掲示板グリッド（スマホ2列×3段） -->
+        <div class="poster-board-bg rounded-2xl p-2 sm:p-3">
+          <div id="showcase-cards-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
+            <!-- JSで6名の選挙ポスターを生成 -->
+          </div>
+        </div>
+
+        <!-- 下部アクションバー -->
+        <div class="mt-4 pt-3 border-t-2 border-blue-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5">
+          <button id="btn-back-to-load" type="button"
+            class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">
+            ◀ 選挙区選択へ戻る
+          </button>
+
+          <button id="btn-start-election" type="button"
+            class="w-full sm:w-auto bg-gradient-to-b from-blue-600 via-blue-700 to-indigo-800 active:scale-95 text-white font-black text-base sm:text-lg px-7 py-3.5 rounded-2xl border-4 border-emerald-400 shadow-lg transition flex items-center justify-center gap-1.5">
+            <span>🗳️ 投票開始＆即日開票！</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 3：【投票所＆開票速報】約10万人の投票箱投函＆開票進行
+    ========================================================== -->
+    <section id="phase-voting" class="hidden space-y-2.5">
+      <!-- 開票速報ヘッダー -->
+      <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-sky-700 text-white rounded-2xl p-3 shadow border-2 border-emerald-400">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="bg-emerald-400 text-blue-950 font-black px-2 py-0.5 rounded-full text-[10px] animate-pulse shrink-0">
+                投票・開票中
+              </span>
+              <h2 id="voting-header-title" class="font-black text-xs sm:text-base truncate">戸田第11選挙区 投票所・開票速報</h2>
+            </div>
+            <div id="final-push-banner" class="hidden text-amber-300 font-black text-[11px] mt-0.5 animate-bounce">
+              📢 投票箱閉鎖まであとわずか！無党派層・浮動票が一斉に投票所へ！
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="bg-blue-950/70 px-2.5 py-1 rounded-xl text-right border border-blue-400/30">
+              <div class="text-[9px] text-sky-200 font-bold leading-none">開票率</div>
+              <div id="counting-rate-text" class="text-base sm:text-xl font-black font-mono text-emerald-300 leading-tight">0%</div>
+            </div>
+
+            <button id="btn-speed-toggle" type="button"
+              class="bg-white/20 active:bg-white/35 text-white font-black text-xs px-2.5 py-2 rounded-xl border border-white/40">
+              ⏩ 2倍速
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full bg-blue-950/80 h-2 rounded-full mt-2 overflow-hidden">
+          <div id="voting-progress-bar" class="bg-emerald-400 h-full w-0 transition-all duration-100"></div>
+        </div>
+      </div>
+
+      <!-- 開票速報ボード（全6候補・6投票箱横一列）＋ 投票所フロア -->
+      <div class="bg-white rounded-2xl p-1.5 sm:p-3 election-card">
+        <div class="w-full rounded-xl overflow-hidden border-2 sm:border-4 border-slate-700 bg-slate-50">
+          <div class="bg-blue-900 text-white px-2 py-1 flex items-center justify-between text-[10px] sm:text-xs font-black border-b-2 border-emerald-400">
+            <span>🏛️ 開票速報ボード（定数3・上位3名が当選）</span>
+            <span id="voting-total-cast" class="text-emerald-300 font-mono">開票済: 0票</span>
+          </div>
+
+          <!-- 横一列6候補の開票・投票箱スロット（1番〜6番投票箱の6箱すべて表示） -->
+          <div id="ballot-board-row" class="grid grid-cols-6 divide-x divide-slate-300 bg-gradient-to-b from-white to-slate-100">
+            <!-- JSで6候補の開票レーンと投票箱6箱を描画 -->
+          </div>
+
+          <!-- 投票所フロア -->
+          <div class="relative">
+            <div id="polling-walkway" class="relative h-28 sm:h-32 polling-station-floor overflow-hidden select-none">
+              <!-- JSで有権者が歩いて全6箱の投票箱へ投票用紙を投函するアニメーション -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 開票速報アナウンス -->
+      <div class="bg-white rounded-xl px-3 py-2 border-2 border-blue-300 shadow-sm flex items-center gap-2">
+        <span class="bg-blue-700 text-white text-[10px] font-black px-2 py-0.5 rounded shrink-0">開票速報</span>
+        <div id="voting-live-ticker" class="text-xs font-bold text-slate-800 truncate">
+          有権者約10万人の一票が全6候補の投票箱へ次々と投じられています！
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 4：【開票確定・当選発表】定数3当選＆3連単フォーメーション・オッズ
+    ========================================================== -->
+    <section id="phase-results" class="hidden space-y-4">
+      <!-- 確定開票結果リスト -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 election-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-blue-200 pb-3 mb-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="public-badge text-[10px] font-black px-2.5 py-0.5 rounded-full">開票確定・定数3</span>
+              <span id="results-turnout-badge" class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                投票率 68.4%
+              </span>
+            </div>
+            <h2 id="results-race-title" class="text-base sm:text-xl font-black text-blue-900 mt-1">
+              戸田第11選挙区 開票確定結果
+            </h2>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="btn-replay-same" type="button"
+              class="bg-emerald-600 active:bg-emerald-700 text-white font-black text-xs px-3 py-2 rounded-xl border border-emerald-800">
+              🔄 もう一度投票を見る
+            </button>
+            <button id="btn-new-race" type="button"
+              class="bg-blue-700 active:bg-blue-800 text-white font-black text-xs px-3 py-2 rounded-xl">
+              🏛️ 別選挙区
+            </button>
+          </div>
+        </div>
+
+        <!-- 6候補の最終得票ランキング -->
+        <div id="results-ranking-list" class="space-y-2">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+
+      <!-- 3連単フォーメーション＆買い目・想定オッズ -->
+      <div class="bg-gradient-to-br from-sky-50 to-blue-100 rounded-3xl p-3.5 sm:p-5 border-4 border-blue-700 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-blue-800 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">
+              <span>🎯 当選3議席 3連単予想</span>
+              <span id="bet-count-pill" class="bg-emerald-400 text-blue-950 px-1.5 rounded-full">12点</span>
+              <span id="odds-source-pill" class="bg-white text-blue-900 px-1.5 rounded-full">想定オッズ</span>
+            </div>
+            <h3 id="bet-section-heading" class="text-base sm:text-xl font-black text-slate-900 mt-1">
+              推奨3連単フォーメーション＆想定オッズ
+            </h3>
+          </div>
+
+          <button id="btn-copy-bets" type="button"
+            class="bg-slate-900 active:scale-95 text-emerald-300 font-black text-xs px-3 py-2.5 rounded-xl shadow flex items-center gap-1 shrink-0">
+            <span>📋 買い目コピー</span>
+          </button>
+        </div>
+
+        <!-- 確定レース結果・的中バナー（終わったレースで公式結果取得時に表示） -->
+        <div id="official-result-banner" class="hidden bg-gradient-to-r from-amber-50 to-yellow-100 border-2 border-amber-500 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">公式確定結果</span>
+            <span id="official-result-text" class="font-mono font-black text-sm sm:text-base text-slate-900">1-2-3（14.5倍 / 1,450円）</span>
+          </div>
+          <span id="official-hit-badge" class="text-xs font-black px-2.5 py-0.5 rounded-full"></span>
+        </div>
+
+        <!-- フォーメーション表記バッジ・合成オッズ・分析コメント -->
+        <div class="bg-white p-3 rounded-2xl border-2 border-blue-300 mb-3 space-y-2">
+          <div class="bg-blue-950 text-white rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-black text-sky-200">📐 3連単フォーメーション</span>
+            <span id="formation-notation-badge" class="font-mono font-black text-base sm:text-lg tracking-wider text-emerald-300">
+              123-123-1245
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-black">
+            <span class="text-blue-800">
+              合成オッズ：<span id="summary-composite-odds" class="text-base">4.8</span>倍（<span id="summary-bet-points">12</span>点）
+            </span>
+            <span id="bet-tier-badge" class="text-[11px] bg-sky-100 text-blue-900 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p id="bet-strategy-comment" class="text-xs font-bold text-slate-700 leading-snug"></p>
+        </div>
+
+        <!-- 買い目一覧グリッド（スマホ2列・PC4列） -->
+        <div id="trifecta-bets-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          <!-- JSで買い目カードを生成 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-blue-950 text-blue-200 text-center text-[11px] py-3 px-3 mt-6 border-t-4 border-emerald-400">
+    <p class="font-bold">🗳️ 戸田クリーン選挙</p>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 戸田クリーン選挙 - 完全決定論的（再現性100%）シミュレーションエンジン
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. 決定論的シード付き疑似乱数生成器（何度やり直しても100%同一結果を保証）
+    // -------------------------------------------------------------------------
+    function hashStringToSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createDeterministicRng(seedInput) {
+      let state = typeof seedInput === 'number' ? (seedInput >>> 0) : hashStringToSeed(String(seedInput));
+      return function next() {
+        state = (state + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(state ^ (state >>> 15), 1 | state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. クリーン選挙サウンドエフェクト（Web Audio API）
+    // -------------------------------------------------------------------------
+    class ElectionSoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) this.init();
+        return this.enabled;
+      }
+
+      playTone(freq, duration = 0.12, type = 'sine', volume = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      playStamp() {
+        this.playTone(880, 0.07, 'sine', 0.11);
+      }
+
+      playBallotDrop() {
+        this.playTone(659.25, 0.08, 'triangle', 0.12, 0);
+        this.playTone(987.77, 0.16, 'triangle', 0.13, 0.06);
+      }
+
+      playElectionChime() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.playTone(f, 0.2, 'sine', 0.13, idx * 0.09);
+        });
+      }
+
+      playNewsFlash() {
+        [1046.5, 1318.51, 1046.5, 1567.98].forEach((f, idx) => {
+          this.playTone(f, 0.1, 'triangle', 0.11, idx * 0.08);
+        });
+      }
+
+      playElectedFanfare() {
+        const notes = [
+          { f: 523.25, d: 0.12, t: 0 },
+          { f: 659.25, d: 0.12, t: 0.12 },
+          { f: 783.99, d: 0.12, t: 0.24 },
+          { f: 1046.5, d: 0.45, t: 0.36 }
+        ];
+        notes.forEach(n => this.playTone(n.f, n.d, 'triangle', 0.16, n.t));
+      }
+    }
+
+    const sfx = new ElectionSoundEffects();
+
+    // -------------------------------------------------------------------------
+    // 3. 候補者オリジナルSVGキャライメージ生成（決定論的・タスキ＆白手袋＆祝バラ）
+    // -------------------------------------------------------------------------
+    function buildCandidateAvatarSvg(candidate, options = {}) {
+      const { size = 'md', showRose = false } = options;
+      const boat = candidate.boat;
+      const regNum = parseInt(candidate.regNo, 10) || (4000 + boat * 137);
+      const rng = createDeterministicRng(`avatar-svg-${regNum}-${boat}-${candidate.name}`);
+
+      const hairStyles = ['short', 'parted', 'spiky', 'wavy', 'bob'];
+      const hairColors = ['#1e293b', '#0f172a', '#334155', '#27272a', '#1c1917'];
+      const skinTones = ['#fde6d2', '#fcd9bd', '#f8cfa9', '#fce3cd'];
+      const mouthTypes = ['smile', 'grin', 'confident'];
+
+      const hairStyle = hairStyles[Math.floor(rng() * hairStyles.length)];
+      const hairColor = hairColors[Math.floor(rng() * hairColors.length)];
+      const skinTone = skinTones[Math.floor(rng() * skinTones.length)];
+      const mouthType = mouthTypes[Math.floor(rng() * mouthTypes.length)];
+      const hasGlasses = rng() < 0.32;
+
+      const tieColors = {
+        1: '#64748b',
+        2: '#0f172a',
+        3: '#dc2626',
+        4: '#2563eb',
+        5: '#eab308',
+        6: '#16a34a'
+      };
+      const sashColors = {
+        1: { bg: '#ffffff', border: '#2563eb', text: '#1e3a8a' },
+        2: { bg: '#1e293b', border: '#60a5fa', text: '#ffffff' },
+        3: { bg: '#dc2626', border: '#fef08a', text: '#ffffff' },
+        4: { bg: '#2563eb', border: '#ffffff', text: '#ffffff' },
+        5: { bg: '#facc15', border: '#1e3a8a', text: '#0f172a' },
+        6: { bg: '#16a34a', border: '#ffffff', text: '#ffffff' }
+      };
+
+      const tieColor = tieColors[boat] || '#2563eb';
+      const sash = sashColors[boat] || sashColors[4];
+      const familyName = (candidate.name || '候補').split(/\s+/)[0].slice(0, 3);
+
+      let hairBackSvg = '';
+      let hairFrontSvg = '';
+      if (hairStyle === 'short') {
+        hairFrontSvg = `<path d="M28 40 Q30 18 50 18 Q70 18 72 40 Q68 28 58 29 Q50 24 42 29 Q32 28 28 40 Z" fill="${hairColor}"/>`;
+      } else if (hairStyle === 'parted') {
+        hairFrontSvg = `<path d="M27 42 Q26 17 51 17 Q73 17 73 41 Q63 26 46 27 Q35 28 27 42 Z" fill="${hairColor}"/>`;
+      } else if (hairStyle === 'spiky') {
+        hairFrontSvg = `<path d="M27 40 L31 21 L40 26 L50 15 L60 26 L69 21 L73 40 Q63 28 50 28 Q37 28 27 40 Z" fill="${hairColor}"/>`;
+      } else if (hairStyle === 'wavy') {
+        hairBackSvg = `<path d="M24 38 Q22 58 30 62 L70 62 Q78 58 76 38 Z" fill="${hairColor}"/>`;
+        hairFrontSvg = `<path d="M26 42 Q28 17 50 17 Q72 17 74 42 Q64 28 50 29 Q36 28 26 42 Z" fill="${hairColor}"/>`;
+      } else {
+        hairBackSvg = `<path d="M25 36 L24 58 L76 58 L75 36 Z" fill="${hairColor}"/>`;
+        hairFrontSvg = `<path d="M26 41 Q29 18 50 18 Q71 18 74 41 Q62 31 50 31 Q38 31 26 41 Z" fill="${hairColor}"/>`;
+      }
+
+      const glassesSvg = hasGlasses
+        ? `<g stroke="#1e293b" stroke-width="1.8" fill="rgba(255,255,255,0.25)">
+             <rect x="34" y="38" width="12" height="8" rx="2"/>
+             <rect x="54" y="38" width="12" height="8" rx="2"/>
+             <line x1="46" y1="42" x2="54" y2="42"/>
+           </g>`
+        : '';
+
+      let mouthSvg = `<path d="M44 54 Q50 59 56 54" stroke="#b91c1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+      if (mouthType === 'grin') {
+        mouthSvg = `<path d="M43 53 Q50 61 57 53 Z" fill="#ffffff" stroke="#b91c1c" stroke-width="1.6"/>`;
+      } else if (mouthType === 'confident') {
+        mouthSvg = `<path d="M44 55 Q50 58 57 53" stroke="#991b1b" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+      }
+
+      const roseSvg = showRose
+        ? `<g transform="translate(65, 66)">
+             <path d="M4 16 L0 26 L5 23 L8 27 L9 16 Z" fill="#dc2626"/>
+             <path d="M12 16 L16 26 L11 23 L8 27 L7 16 Z" fill="#b91c1c"/>
+             <circle cx="8" cy="10" r="9.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+             <path d="M4 10 Q8 5 12 10 Q8 14 4 10" fill="none" stroke="#fecaca" stroke-width="1.4"/>
+             <circle cx="8" cy="10" r="2.5" fill="#fef08a"/>
+           </g>`
+        : '';
+
+      const sizeClass = size === 'sm' ? 'w-10 h-10 sm:w-12 sm:h-12' : 'w-14 h-14 sm:w-16 sm:h-16';
+
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} rounded-2xl bg-gradient-to-b from-sky-100 via-blue-50 to-white border-2 border-blue-200 shadow-inner shrink-0 overflow-hidden" aria-label="${candidate.name}">
+          <circle cx="50" cy="42" r="36" fill="#ffffff" opacity="0.75"/>
+          ${hairBackSvg}
+          <path d="M16 98 Q18 68 38 65 L62 65 Q82 68 84 98 Z" fill="#1e293b"/>
+          <polygon points="41,65 50,82 59,65" fill="#ffffff"/>
+          <polygon points="48,68 52,68 54,88 50,94 46,88" fill="${tieColor}"/>
+          <g>
+            <polygon points="27,67 39,65 73,98 59,98" fill="${sash.bg}" stroke="${sash.border}" stroke-width="1.5"/>
+            <text x="50" y="85" font-size="8.5" font-weight="900" fill="${sash.text}" text-anchor="middle" transform="rotate(39 50 85)">${familyName}</text>
+          </g>
+          <rect x="44" y="57" width="12" height="11" rx="4" fill="${skinTone}"/>
+          <path d="M30 37 Q30 61 50 62 Q70 61 70 37 Q70 22 50 22 Q30 22 30 37 Z" fill="${skinTone}"/>
+          <ellipse cx="36" cy="48" rx="3.5" ry="2" fill="#fca5a5" opacity="0.55"/>
+          <ellipse cx="64" cy="48" rx="3.5" ry="2" fill="#fca5a5" opacity="0.55"/>
+          <path d="M35 36 Q40 34 45 36" stroke="${hairColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M55 36 Q60 34 65 36" stroke="${hairColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="40" cy="42" r="2.7" fill="#0f172a"/>
+          <circle cx="60" cy="42" r="2.7" fill="#0f172a"/>
+          <circle cx="40.9" cy="41.1" r="0.9" fill="#ffffff"/>
+          <circle cx="60.9" cy="41.1" r="0.9" fill="#ffffff"/>
+          ${glassesSvg}
+          ${mouthSvg}
+          ${hairFrontSvg}
+          <g transform="translate(15, 64)">
+            <rect x="4" y="13" width="11" height="18" rx="4" fill="#1e293b"/>
+            <path d="M3 14 Q2 4 6 4 Q8 4 8 9 L8 3 Q10 2 11 4 L11 9 L12 4 Q14 4 14 10 L15 6 Q17 6 16 14 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+          </g>
+          ${roseSvg}
+        </svg>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. クリーン選挙公約キャッチコピー＆党派マスタ
+    // -------------------------------------------------------------------------
+    const PLEDGE_TEMPLATES = [
+      { slogan: 'クリーン政治と透明な戸田水面改革！', tag: '改革刷新' },
+      { slogan: 'イン逃げ盤石！暮らしと地元を守る政策', tag: '地域密着' },
+      { slogan: 'スピード決断！まくり一撃の未来投資', tag: '迅速行動' },
+      { slogan: '堅実な差し足で家計と福祉を徹底支援', tag: '堅実路線' },
+      { slogan: '若い力と突破力で新時代の扉を開く！', tag: '次世代推進' },
+      { slogan: '全コース全力投球！信頼と実績の第一人者', tag: '実績重視' },
+      { slogan: '公正・公平な一票で戸田から日本を元気に', tag: 'クリーン宣言' },
+      { slogan: '現場主義！モーター整備から生活インフラまで', tag: '現場第一' },
+      { slogan: '子育て・教育・スポーツ振興に全力コミット', tag: '未来育成' },
+      { slogan: '無駄を削り、確かな実力で結果を出す！', tag: '行財政改革' },
+      { slogan: '水上の格闘技から学ぶ正々堂々のクリーン選挙', tag: '正々堂々' },
+      { slogan: '大外からでも諦めない！声なき声を議会へ', tag: '逆転の希望' }
+    ];
+
+    const FACTION_LABELS = [
+      '戸田クリーン刷新の会',
+      '埼玉みらい市民連合',
+      '公正・透明政治の党',
+      '無所属・市民派ネットワーク',
+      '次世代ウォーターフロント党',
+      '暮らし第一・堅実実行の会'
+    ];
+
+    // -------------------------------------------------------------------------
+    // 5. 戸田実在級フォールバック選手データ（非開催日・オフラインでも即座に動作）
+    // -------------------------------------------------------------------------
+    function getTodaFallbackRacers(rno = 11, hd = '20261114') {
+      const pools = [
+        [
+          { boat: 1, regNo: '4444', name: '桐生 順平', rank: 'A1', winRate: 7.85, twoRate: 58.4, motorRate: 41.2, boatRate: 38.5 },
+          { boat: 2, regNo: '4573', name: '佐藤 翼', rank: 'A1', winRate: 7.12, twoRate: 51.0, motorRate: 36.8, boatRate: 34.2 },
+          { boat: 3, regNo: '4831', name: '羽野 直也', rank: 'A1', winRate: 7.34, twoRate: 53.2, motorRate: 44.5, boatRate: 39.1 },
+          { boat: 4, regNo: '4704', name: '河野 大', rank: 'A2', winRate: 6.08, twoRate: 42.1, motorRate: 38.9, boatRate: 35.0 },
+          { boat: 5, regNo: '4980', name: '佐々木 完太', rank: 'A2', winRate: 5.89, twoRate: 39.5, motorRate: 33.4, boatRate: 32.8 },
+          { boat: 6, regNo: '5121', name: '定松 勇樹', rank: 'A1', winRate: 7.21, twoRate: 52.6, motorRate: 37.5, boatRate: 36.0 }
+        ],
+        [
+          { boat: 1, regNo: '4238', name: '毒島 誠', rank: 'A1', winRate: 8.12, twoRate: 61.5, motorRate: 43.0, boatRate: 37.2 },
+          { boat: 2, regNo: '3959', name: '坪井 康晴', rank: 'A1', winRate: 6.95, twoRate: 48.2, motorRate: 35.1, boatRate: 33.9 },
+          { boat: 3, regNo: '4350', name: '篠崎 元志', rank: 'A1', winRate: 7.41, twoRate: 54.0, motorRate: 40.8, boatRate: 38.4 },
+          { boat: 4, regNo: '4586', name: '磯部 誠', rank: 'A1', winRate: 7.28, twoRate: 51.9, motorRate: 46.2, boatRate: 41.0 },
+          { boat: 5, regNo: '4659', name: '木下 翔太', rank: 'A1', winRate: 6.84, twoRate: 49.0, motorRate: 31.8, boatRate: 34.5 },
+          { boat: 6, regNo: '4851', name: '関 浩哉', rank: 'A1', winRate: 7.39, twoRate: 55.1, motorRate: 39.4, boatRate: 36.7 }
+        ]
+      ];
+      const base = pools[rno % pools.length];
+      const seed = (Number(hd.slice(-2)) + rno) % 6;
+      return base.map((r, i) => {
+        const boat = i + 1;
+        const rng = createDeterministicRng(`fallback-metrics-${hd}-${rno}-${r.regNo}-${boat}`);
+        const winRate = Number((r.winRate + ((seed + i) % 3 - 1) * 0.12).toFixed(2));
+        const motorRate = Number((r.motorRate + ((seed * i) % 5 - 2) * 0.8).toFixed(1));
+
+        const exhibitSt = Number((0.11 + rng() * 0.10 - (winRate - 6.5) * 0.008).toFixed(2));
+        const mawariTime = Number((5.60 + rng() * 0.22 - (motorRate - 38) * 0.004).toFixed(2));
+        const chokusenTime = Number((6.70 + rng() * 0.22 - (motorRate - 38) * 0.004).toFixed(2));
+
+        return {
+          ...r,
+          boat,
+          winRate,
+          motorRate,
+          exhibitSt: Math.min(0.25, Math.max(0.08, exhibitSt)),
+          mawariTime: Math.min(5.95, Math.max(5.45, mawariTime)),
+          chokusenTime: Math.min(7.05, Math.max(6.55, chokusenTime))
+        };
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. アプリケーション状態管理
+    // -------------------------------------------------------------------------
+    const state = {
+      phase: 'loading',
+      raceInfo: {
+        jcd: '02',
+        venueName: 'ボートレース戸田',
+        date: '',
+        rno: 11
+      },
+      electorate: {
+        eligibleVoters: 100000,
+        totalCastVotes: 68500,
+        turnoutRate: 68.5
+      },
+      candidates: [],
+      voteTimeline: [],
+      currentStepIndex: 0,
+      totalSteps: 48,
+      votingSpeed: 1,
+      votingIntervalId: null,
+      realOddsMap: {},
+      officialResult: null,
+      latestBetResults: null,
+      latestFormationText: ''
+    };
+
+    // -------------------------------------------------------------------------
+    // 7. UI・通信ヘルパー関数
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-blue-900 text-white border-blue-400',
+        success: 'bg-emerald-700 text-white border-emerald-300',
+        warn: 'bg-rose-700 text-white border-rose-300'
+      };
+      toast.className = `${colors[type] || colors.info} border-2 px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-black transition-all duration-300`;
+      toast.textContent = message;
+      box.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function switchPhase(nextPhase) {
+      state.phase = nextPhase;
+      const map = {
+        loading: 'phase-loading',
+        showcase: 'phase-showcase',
+        voting: 'phase-voting',
+        results: 'phase-results'
+      };
+
+      Object.entries(map).forEach(([key, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.toggle('hidden', key !== nextPhase);
+      });
+
+      const order = ['loading', 'showcase', 'voting', 'results'];
+      const activeIdx = order.indexOf(nextPhase);
+
+      order.forEach((_, idx) => {
+        const nStep = document.getElementById(`nav-step-${idx + 1}`);
+        const mStep = document.getElementById(`m-step-${idx + 1}`);
+        if (nStep) {
+          nStep.className = idx === activeIdx
+            ? 'px-2 py-0.5 rounded-full bg-emerald-400 text-blue-950'
+            : 'px-2 py-0.5 rounded-full text-blue-100 opacity-75';
+        }
+        if (mStep) {
+          mStep.className = idx === activeIdx ? 'text-emerald-300' : 'opacity-60';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setLoadingStatus(text, progressPct, isError = false) {
+      const box = document.getElementById('loading-status-box');
+      const txtEl = document.getElementById('loading-status-text');
+      const barEl = document.getElementById('loading-progress-bar');
+      const wrapEl = document.getElementById('loading-progress-wrap');
+      if (!box || !txtEl || !barEl || !wrapEl) return;
+
+      box.classList.remove(
+        'hidden',
+        'bg-rose-50', 'border-rose-400', 'text-rose-800',
+        'bg-blue-50', 'border-blue-400', 'text-blue-950'
+      );
+      if (isError) {
+        box.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-800');
+        wrapEl.classList.add('hidden');
+      } else {
+        box.classList.add('bg-blue-50', 'border-blue-400', 'text-blue-950');
+        wrapEl.classList.remove('hidden');
+        barEl.style.width = `${progressPct}%`;
+      }
+      txtEl.textContent = text;
+    }
+
+    async function fetchWithTimeout(url, ms = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function parseBeforeInfoMetrics(rawHtml) {
+      if (!rawHtml || rawHtml.length < 300) return null;
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml, 'text/html');
+        const metricsMap = {};
+
+        const tbodies = Array.from(doc.querySelectorAll('div.table1 tbody.is-fs12'));
+        tbodies.forEach((tb, idx) => {
+          const boat = idx + 1;
+          if (boat > 6) return;
+          const text = tb.textContent.replace(/\s+/g, ' ').trim();
+          const floats = (text.match(/\d+\.\d{2}/g) || []).map(Number);
+          const exhibit = floats.find(v => v >= 6.40 && v <= 7.30);
+          if (exhibit) {
+            metricsMap[boat] = {
+              chokusenTime: exhibit,
+              mawariTime: Number((exhibit - 1.10).toFixed(2))
+            };
+          }
+        });
+
+        const stRows = Array.from(doc.querySelectorAll('table.is-w495 tbody tr, div.table1 table tbody tr'));
+        stRows.forEach(tr => {
+          const boatSpan = tr.querySelector('span[class*="is-boatColor"]');
+          const stSpan = tr.querySelector('span.table1_boatImage1Time');
+          if (boatSpan && stSpan) {
+            const boat = Number(boatSpan.textContent.trim());
+            const stText = stSpan.textContent.trim().replace(/^F/, '');
+            const stVal = parseFloat(stText.startsWith('.') ? `0${stText}` : stText);
+            if (boat >= 1 && boat <= 6 && !isNaN(stVal) && stVal > 0 && stVal < 1.0) {
+              metricsMap[boat] = { ...(metricsMap[boat] || {}), exhibitSt: stVal };
+            }
+          }
+        });
+
+        return Object.keys(metricsMap).length > 0 ? metricsMap : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. 戸田競艇（場コード02）公式レースデータ＆実オッズ自動取得
+    // -------------------------------------------------------------------------
+    function openElectionWithRacers(racers, dateStr, rno, isFallback = false, oddsBundle = null) {
+      const hd = dateStr.replace(/-/g, '');
+      state.raceInfo = {
+        jcd: '02',
+        venueName: 'ボートレース戸田',
+        date: dateStr,
+        rno
+      };
+      state.realOddsMap = (oddsBundle && oddsBundle.realOddsMap) ? oddsBundle.realOddsMap : {};
+      state.officialResult = (oddsBundle && oddsBundle.officialResult) ? oddsBundle.officialResult : null;
+
+      buildDeterministicElectionModel(racers, hd, rno);
+
+      const hasRealOdds = Object.keys(state.realOddsMap).length > 0 || Boolean(state.officialResult);
+      setLoadingStatus(
+        isFallback
+          ? '⚡ 戸田番組データで立候補者を公示しました！掲示板へ移動します...'
+          : hasRealOdds
+            ? '✅ 公式出走表＆確定オッズ取得完了！公営掲示板を作成しています...'
+            : '✅ 戸田競艇公式データ取得完了！公営掲示板を作成しています...',
+        100
+      );
+      sfx.playBallotDrop();
+
+      setTimeout(() => {
+        renderShowcasePhase();
+        switchPhase('showcase');
+      }, 360);
+    }
+
+    async function handleFetchRemoteData() {
+      const dateStr = document.getElementById('select-date').value;
+      const rno = Number(document.getElementById('select-race').value);
+
+      if (!dateStr) {
+        showToast('投票日（開催日）を選択してください', 'warn');
+        return;
+      }
+
+      const hd = dateStr.replace(/-/g, '');
+      const yyyy = hd.slice(0, 4);
+      const btn = document.getElementById('btn-fetch-remote');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      setLoadingStatus(`戸田 ${rno}R（${dateStr}）の公式出走表を取得中...`, 15);
+      sfx.playStamp();
+
+      const officialRacelistUrl = `https://www.boatrace.jp/owpc/pc/race/racelist?rno=${rno}&jcd=02&hd=${hd}`;
+      const officialBeforeInfoUrl = `https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=${rno}&jcd=02&hd=${hd}`;
+      const officialResultUrl = `https://www.boatrace.jp/owpc/pc/race/raceresult?rno=${rno}&jcd=02&hd=${hd}`;
+      const officialOdds3tUrl = `https://www.boatrace.jp/owpc/pc/race/odds3t?rno=${rno}&jcd=02&hd=${hd}`;
+      const mirrorProgramJsonUrl = `https://boatraceopenapi.github.io/programs/v2/${yyyy}/${hd}.json`;
+      const mirrorResultJsonUrl = `https://boatraceopenapi.github.io/results/v2/${yyyy}/${hd}.json`;
+
+      const candidateUrls = [
+        mirrorProgramJsonUrl,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(officialRacelistUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(officialRacelistUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(officialBeforeInfoUrl)}`
+      ];
+
+      let parsedRacers = null;
+
+      for (let i = 0; i < candidateUrls.length; i++) {
+        setLoadingStatus(`出走表データ照会中 (${i + 1}/${candidateUrls.length})...`, 18 + i * 12);
+        try {
+          const rawText = await fetchWithTimeout(candidateUrls[i], 4200);
+          const racers = parseRealRaceDocument(rawText, hd, rno);
+          if (racers && racers.length === 6) {
+            parsedRacers = racers;
+            break;
+          }
+        } catch (e) {}
+      }
+
+      // 直前情報＆レース結果・実オッズ（終わったレース用）を並列照会
+      const oddsBundle = { realOddsMap: {}, officialResult: null };
+
+      if (parsedRacers && parsedRacers.length === 6) {
+        setLoadingStatus('直前情報・レース結果＆確定オッズを照会中...', 72);
+
+        const beforeTask = (async () => {
+          const beforeUrls = [
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(officialBeforeInfoUrl)}`,
+            `https://corsproxy.io/?${encodeURIComponent(officialBeforeInfoUrl)}`
+          ];
+          for (const bUrl of beforeUrls) {
+            try {
+              const bHtml = await fetchWithTimeout(bUrl, 3600);
+              const metricsMap = parseBeforeInfoMetrics(bHtml);
+              if (metricsMap) {
+                parsedRacers = parsedRacers.map(r => ({
+                  ...r,
+                  ...(metricsMap[r.boat] || {})
+                }));
+                break;
+              }
+            } catch (e) {}
+          }
+        })();
+
+        const resultAndOddsTask = (async () => {
+          // 1) オープン結果JSON（確定3連単組番・払戻金）
+          try {
+            const resJsonText = await fetchWithTimeout(mirrorResultJsonUrl, 3800);
+            const parsedJsonRes = parseOfficialResultJson(resJsonText, rno);
+            if (parsedJsonRes) {
+              oddsBundle.officialResult = parsedJsonRes;
+              oddsBundle.realOddsMap[parsedJsonRes.combo] = parsedJsonRes.odds;
+            }
+          } catch (e) {}
+
+          // 2) ボートレースオフィシャルサイト レース結果ページ（raceresult）
+          const resultUrls = [
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(officialResultUrl)}`,
+            `https://corsproxy.io/?${encodeURIComponent(officialResultUrl)}`
+          ];
+          for (const rUrl of resultUrls) {
+            try {
+              const rHtml = await fetchWithTimeout(rUrl, 4200);
+              const parsedHtmlRes = parseOfficialResultHtml(rHtml);
+              if (parsedHtmlRes) {
+                if (parsedHtmlRes.officialResult) {
+                  oddsBundle.officialResult = parsedHtmlRes.officialResult;
+                  oddsBundle.realOddsMap[parsedHtmlRes.officialResult.combo] = parsedHtmlRes.officialResult.odds;
+                }
+                Object.assign(oddsBundle.realOddsMap, parsedHtmlRes.partialOddsMap);
+                break;
+              }
+            } catch (e) {}
+          }
+
+          // 3) ボートレースオフィシャルサイト 3連単オッズ表（odds3t：全120通り実オッズ）
+          const oddsUrls = [
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(officialOdds3tUrl)}`,
+            `https://corsproxy.io/?${encodeURIComponent(officialOdds3tUrl)}`
+          ];
+          for (const oUrl of oddsUrls) {
+            try {
+              const oHtml = await fetchWithTimeout(oUrl, 4500);
+              const fullMap = parseOfficialOdds3tHtml(oHtml);
+              if (fullMap && Object.keys(fullMap).length >= 20) {
+                Object.assign(oddsBundle.realOddsMap, fullMap);
+                break;
+              }
+            } catch (e) {}
+          }
+        })();
+
+        await Promise.all([beforeTask, resultAndOddsTask]);
+        parsedRacers = enrichRacersWithDeterministicMetrics(parsedRacers, hd, rno);
+      }
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      if (!parsedRacers || parsedRacers.length < 6) {
+        const fallbackRacers = getTodaFallbackRacers(rno, hd);
+        showToast('指定日の公開データが見つからないため、戸田番組データで公示します！', 'info');
+        openElectionWithRacers(fallbackRacers, dateStr, rno, true, null);
+        return;
+      }
+
+      openElectionWithRacers(parsedRacers, dateStr, rno, false, oddsBundle);
+    }
+
+    /**
+     * オープン結果JSON（results/v2）から戸田（場コード02）指定Rの確定3連単・実オッズを抽出
+     */
+    function parseOfficialResultJson(rawText, rno) {
+      if (!rawText || !rawText.trim().startsWith('{')) return null;
+      try {
+        const data = JSON.parse(rawText);
+        const results = data.results || [];
+        const target = results.find(r =>
+          Number(r.race_stadium_number) === 2 && Number(r.race_number) === Number(rno)
+        );
+        if (!target || !target.payouts || !Array.isArray(target.payouts.trifecta)) return null;
+
+        const tri = target.payouts.trifecta[0];
+        if (!tri || !tri.combination || !tri.payout) return null;
+
+        const combo = String(tri.combination).trim();
+        const payout = Number(tri.payout);
+        if (!/^[1-6]-[1-6]-[1-6]$/.test(combo) || !payout) return null;
+
+        return {
+          combo,
+          payout,
+          odds: Math.round((payout / 100) * 10) / 10
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /**
+     * ボートレースオフィシャルサイト レース結果ページ（raceresult）HTMLから
+     * 確定3連単組番・払戻金（実オッズ）およびページ内の3連単オッズ情報を抽出
+     */
+    function parseOfficialResultHtml(rawHtml) {
+      if (!rawHtml || rawHtml.length < 300) return null;
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml, 'text/html');
+        let officialResult = null;
+        const partialOddsMap = {};
+
+        // 勝式テーブルから「3連単」行を探索
+        const tbodies = Array.from(doc.querySelectorAll('table tbody'));
+        for (const tb of tbodies) {
+          const rowText = tb.textContent.replace(/\s+/g, ' ').trim();
+          if (!rowText.includes('3連単')) continue;
+
+          // 組番（1-2-3形式 または 3つの枠番span）を抽出
+          let combo = '';
+          const numberSpans = Array.from(tb.querySelectorAll('.numberSet1_number, span[class*="is-boatColor"]'))
+            .map(el => el.textContent.trim())
+            .filter(t => /^[1-6]$/.test(t));
+
+          if (numberSpans.length >= 3) {
+            combo = `${numberSpans[0]}-${numberSpans[1]}-${numberSpans[2]}`;
+          } else {
+            const comboMatch = rowText.match(/([1-6])\s*[-－]\s*([1-6])\s*[-－]\s*([1-6])/);
+            if (comboMatch) {
+              combo = `${comboMatch[1]}-${comboMatch[2]}-${comboMatch[3]}`;
+            }
+          }
+
+          // 払戻金額（¥1,450 または 1,450円）を抽出
+          const payoutMatch = rowText.match(/[¥￥]?\s*([1-9][0-9,]{2,})\s*円?/);
+          if (combo && payoutMatch) {
+            const payout = Number(payoutMatch[1].replace(/,/g, ''));
+            if (payout >= 100) {
+              const odds = Math.round((payout / 100) * 10) / 10;
+              officialResult = { combo, payout, odds };
+              partialOddsMap[combo] = odds;
+              break;
+            }
+          }
+        }
+
+        // 結果ページ内に併記された組番・オッズペアも念のため収集
+        const allRows = Array.from(doc.querySelectorAll('tr'));
+        allRows.forEach(tr => {
+          const txt = tr.textContent.replace(/\s+/g, ' ').trim();
+          const m = txt.match(/([1-6]-[1-6]-[1-6])\s+([0-9]+\.[0-9])/);
+          if (m) {
+            const val = parseFloat(m[2]);
+            if (val >= 1.0 && val <= 9999.9) {
+              partialOddsMap[m[1]] = val;
+            }
+          }
+        });
+
+        if (!officialResult && Object.keys(partialOddsMap).length === 0) return null;
+        return { officialResult, partialOddsMap };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /**
+     * ボートレースオフィシャルサイト 3連単オッズ表（odds3t）HTMLから全120通りの実オッズを抽出
+     */
+    function parseOfficialOdds3tHtml(rawHtml) {
+      if (!rawHtml || rawHtml.length < 500) return null;
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml, 'text/html');
+        const oddsMap = {};
+
+        // 標準構造: 6列（1着1〜6号艇）×20行（2着・3着順列）の td.oddsPoint テーブル
+        const tables = Array.from(doc.querySelectorAll('table'));
+        for (const table of tables) {
+          const oddsCells = Array.from(table.querySelectorAll('td.oddsPoint'));
+          if (oddsCells.length === 120) {
+            const rows = Array.from(table.querySelectorAll('tbody tr')).filter(
+              tr => tr.querySelectorAll('td.oddsPoint').length === 6
+            );
+            if (rows.length === 20) {
+              let currentSecondByFirst = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+              rows.forEach(tr => {
+                const tds = Array.from(tr.children);
+                let firstBoat = 1;
+                let idx = 0;
+                while (idx < tds.length && firstBoat <= 6) {
+                  const td = tds[idx];
+                  if (td.classList.contains('oddsPoint')) {
+                    // rowspan省略時は直前の2着艇を維持
+                    const sec = currentSecondByFirst[firstBoat];
+                    const thdTd = tds[idx - 1];
+                    const thd = thdTd ? Number(thdTd.textContent.trim()) : 0;
+                    const val = parseFloat(td.textContent.trim());
+                    if (sec >= 1 && sec <= 6 && thd >= 1 && thd <= 6 && !isNaN(val) && val > 0) {
+                      oddsMap[`${firstBoat}-${sec}-${thd}`] = val;
+                    }
+                    firstBoat++;
+                    idx++;
+                  } else if (td.hasAttribute('rowspan')) {
+                    const sec = Number(td.textContent.trim());
+                    const thdTd = tds[idx + 1];
+                    const oddsTd = tds[idx + 2];
+                    if (sec >= 1 && sec <= 6) currentSecondByFirst[firstBoat] = sec;
+                    const thd = thdTd ? Number(thdTd.textContent.trim()) : 0;
+                    const val = oddsTd ? parseFloat(oddsTd.textContent.trim()) : NaN;
+                    if (sec >= 1 && sec <= 6 && thd >= 1 && thd <= 6 && !isNaN(val) && val > 0) {
+                      oddsMap[`${firstBoat}-${sec}-${thd}`] = val;
+                    }
+                    firstBoat++;
+                    idx += 3;
+                  } else {
+                    const thd = Number(td.textContent.trim());
+                    const oddsTd = tds[idx + 1];
+                    const sec = currentSecondByFirst[firstBoat];
+                    const val = oddsTd ? parseFloat(oddsTd.textContent.trim()) : NaN;
+                    if (sec >= 1 && sec <= 6 && thd >= 1 && thd <= 6 && !isNaN(val) && val > 0) {
+                      oddsMap[`${firstBoat}-${sec}-${thd}`] = val;
+                    }
+                    firstBoat++;
+                    idx += 2;
+                  }
+                }
+              });
+            }
+          }
+          if (Object.keys(oddsMap).length >= 100) break;
+        }
+
+        return Object.keys(oddsMap).length > 0 ? oddsMap : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function enrichRacersWithDeterministicMetrics(racers, hd, rno) {
+      return racers.map((r, idx) => {
+        const boat = r.boat || idx + 1;
+        const rng = createDeterministicRng(`metrics-${hd}-${rno}-${r.regNo || boat}-${boat}`);
+        const defaultSt = Number(Math.min(0.25, Math.max(0.08, 0.11 + rng() * 0.10 - (r.winRate - 6.5) * 0.008)).toFixed(2));
+        const defaultMawari = Number(Math.min(5.95, Math.max(5.45, 5.60 + rng() * 0.22 - (r.motorRate - 38) * 0.004)).toFixed(2));
+        const defaultChokusen = Number(Math.min(7.05, Math.max(6.55, 6.70 + rng() * 0.22 - (r.motorRate - 38) * 0.004)).toFixed(2));
+
+        return {
+          ...r,
+          exhibitSt: typeof r.exhibitSt === 'number' ? r.exhibitSt : defaultSt,
+          mawariTime: typeof r.mawariTime === 'number' ? r.mawariTime : defaultMawari,
+          chokusenTime: typeof r.chokusenTime === 'number' ? r.chokusenTime : defaultChokusen
+        };
+      });
+    }
+
+    function parseRealRaceDocument(rawText, hd, rno) {
+      if (!rawText || rawText.length < 200) return null;
+
+      if (rawText.trim().startsWith('{')) {
+        try {
+          const data = JSON.parse(rawText);
+          const programs = data.programs || [];
+          const target = programs.find(p =>
+            Number(p.race_stadium_number) === 2 && Number(p.race_number) === Number(rno)
+          );
+          if (target && Array.isArray(target.boats) && target.boats.length === 6) {
+            return target.boats.map((b, idx) => ({
+              boat: Number(b.racer_boat_number || idx + 1),
+              regNo: String(b.racer_number || ''),
+              name: (b.racer_name || '').replace(/\s+/g, ' ').trim(),
+              rank: b.racer_class_number === 1 ? 'A1' : b.racer_class_number === 2 ? 'A2' : b.racer_class_number === 3 ? 'B1' : 'B2',
+              winRate: Number(b.racer_national_top_1_percent || 5.2),
+              twoRate: Number(b.racer_national_top_2_percent || 32.0),
+              motorRate: Number(b.racer_assigned_motor_top_2_percent || 33.0),
+              boatRate: Number(b.racer_assigned_boat_top_2_percent || 33.0)
+            }));
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawText, 'text/html');
+
+        const xmlBoats = doc.querySelectorAll('boat, entry, racer');
+        if (xmlBoats.length >= 6) {
+          const list = [];
+          xmlBoats.forEach((node, idx) => {
+            if (list.length >= 6) return;
+            const name = (node.querySelector('name, racer_name')?.textContent || '').trim();
+            if (!name) return;
+            list.push({
+              boat: Number(node.getAttribute('no') || node.querySelector('boat_no')?.textContent || idx + 1),
+              regNo: (node.querySelector('reg_no, toban')?.textContent || '').trim(),
+              name,
+              rank: (node.querySelector('rank, class')?.textContent || 'B1').trim(),
+              winRate: parseFloat(node.querySelector('win_rate, shoritsu')?.textContent || '5.20') || 5.20,
+              twoRate: parseFloat(node.querySelector('two_rate')?.textContent || '33.0') || 33.0,
+              motorRate: parseFloat(node.querySelector('motor_rate')?.textContent || '34.0') || 34.0,
+              boatRate: parseFloat(node.querySelector('boat_rate')?.textContent || '33.0') || 33.0
+            });
+          });
+          if (list.length === 6) return list;
+        }
+
+        const tbodies = Array.from(doc.querySelectorAll('div.table1 tbody.is-fs12'));
+        if (tbodies.length >= 6) {
+          const racers = [];
+          for (let i = 0; i < 6; i++) {
+            const tb = tbodies[i];
+            const text = tb.textContent.replace(/\s+/g, ' ').trim();
+            const nameAnchor = tb.querySelector('div.is-fs18 a, a[href*="profile"]');
+            const rawName = nameAnchor ? nameAnchor.textContent.replace(/\s+/g, ' ').trim() : '';
+
+            const regRankMatch = text.match(/(\d{4})\s*\/\s*(A1|A2|B1|B2)/);
+            const floats = (text.match(/\d+\.\d{2}/g) || []).map(Number);
+
+            if (!rawName && !regRankMatch) continue;
+
+            racers.push({
+              boat: i + 1,
+              regNo: regRankMatch ? regRankMatch[1] : '',
+              name: rawName || `候補者${i + 1}`,
+              rank: regRankMatch ? regRankMatch[2] : 'B1',
+              winRate: floats[0] && floats[0] < 10 ? floats[0] : 5.30,
+              twoRate: floats[1] || 34.0,
+              motorRate: floats[4] || floats[2] || 33.5,
+              boatRate: floats[6] || floats[3] || 33.0
+            });
+          }
+          if (racers.length === 6) return racers;
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. 公式データ → 選挙ステータス（政策・資金・支援者・気運）＆約10万人の決定論的票配分
+    // -------------------------------------------------------------------------
+    function buildDeterministicElectionModel(racers, hd, rno) {
+      const signature = `${hd}-R${rno}-` + racers.map(r => `${r.boat}:${r.regNo}:${r.name}:${r.winRate}:${r.motorRate}`).join('|');
+      const rng = createDeterministicRng(signature);
+
+      // ① 有権者数（約10万人）と投票率を決定論的に算出
+      const eligibleVoters = 98500 + Math.floor(rng() * 3200);
+      const turnoutRate = Number((63.5 + rng() * 9.5).toFixed(1));
+      const totalCastVotes = Math.round(eligibleVoters * (turnoutRate / 100));
+
+      state.electorate = {
+        eligibleVoters,
+        totalCastVotes,
+        turnoutRate
+      };
+
+      const validStList = racers.map(r => r.exhibitSt).filter(v => typeof v === 'number');
+      const validMawariList = racers.map(r => r.mawariTime).filter(v => typeof v === 'number');
+      const validChokusenList = racers.map(r => r.chokusenTime).filter(v => typeof v === 'number');
+
+      const avgSt = validStList.length ? validStList.reduce((a, b) => a + b, 0) / validStList.length : 0.16;
+      const avgMawari = validMawariList.length ? validMawariList.reduce((a, b) => a + b, 0) / validMawariList.length : 5.70;
+      const avgChokusen = validChokusenList.length ? validChokusenList.reduce((a, b) => a + b, 0) / validChokusenList.length : 6.80;
+
+      // ② 各選手の公式データから「政策・資金・支援者・気運」を算出
+      const usedPledgeIndices = new Set();
+      const rawCandidates = racers.map((racer, idx) => {
+        const boat = racer.boat || idx + 1;
+        const regNum = parseInt(racer.regNo, 10) || (4000 + boat * 123);
+
+        let pIdx = Math.floor(rng() * PLEDGE_TEMPLATES.length);
+        while (usedPledgeIndices.has(pIdx)) {
+          pIdx = (pIdx + 1) % PLEDGE_TEMPLATES.length;
+        }
+        usedPledgeIndices.add(pIdx);
+        const pledge = PLEDGE_TEMPLATES[pIdx];
+        const faction = FACTION_LABELS[(regNum + boat + rno) % FACTION_LABELS.length];
+
+        const rankBase = racer.rank === 'A1' ? 18 : racer.rank === 'A2' ? 10 : racer.rank === 'B1' ? 2 : -5;
+        const courseOrgBonus = boat === 1 ? 16 : boat === 2 ? 7 : boat === 3 ? 5 : boat === 4 ? 4 : -2;
+
+        const policy = Math.min(99, Math.max(38, Math.round(racer.winRate * 8.8 + rankBase + (rng() * 6 - 3))));
+        const fund = Math.min(99, Math.max(36, Math.round(racer.twoRate * 0.95 + rankBase + (rng() * 6 - 3))));
+        const supporters = Math.min(99, Math.max(35, Math.round(42 + courseOrgBonus + (racer.boatRate - 30) * 0.85 + rankBase * 0.6)));
+        const momentum = Math.min(99, Math.max(35, Math.round(36 + (racer.motorRate - 25) * 1.45 + (rng() * 10 - 3))));
+
+        // 内部専用・非表示加点ロジック（UIには一切表示しない）
+        let internalAdjustment = 0;
+        const stDiff = avgSt - (typeof racer.exhibitSt === 'number' ? racer.exhibitSt : avgSt);
+        const mawariDiff = avgMawari - (typeof racer.mawariTime === 'number' ? racer.mawariTime : avgMawari);
+        const chokusenDiff = avgChokusen - (typeof racer.chokusenTime === 'number' ? racer.chokusenTime : avgChokusen);
+
+        const isSuperiorSt = stDiff > 0.004;
+        const isSuperiorMawari = mawariDiff > 0.008;
+        const isSuperiorChokusen = chokusenDiff > 0.008;
+
+        if (boat === 1 && isSuperiorSt) {
+          internalAdjustment += 6.5 + Math.min(6.0, stDiff * 140);
+        } else if ((boat === 2 || boat === 4) && isSuperiorMawari) {
+          internalAdjustment += 6.5 + Math.min(6.0, mawariDiff * 95);
+        } else if ((boat === 3 || boat === 5 || boat === 6) && isSuperiorSt && isSuperiorChokusen) {
+          internalAdjustment += 7.5 + Math.min(7.0, stDiff * 110 + chokusenDiff * 85);
+        }
+
+        const compositeScore =
+          policy * 0.30 +
+          fund * 0.22 +
+          supporters * 0.28 +
+          momentum * 0.20 +
+          (boat === 1 ? 8.5 : boat === 2 ? 2.5 : boat === 3 ? 2.0 : 0) +
+          internalAdjustment +
+          (rng() * 7.5);
+
+        return {
+          boat,
+          racer,
+          faction,
+          pledge,
+          stats: {
+            policy,
+            fund,
+            supporters,
+            momentum
+          },
+          finalVotes: 0,
+          displayedVotes: 0,
+          _weight: Math.pow(Math.max(10, compositeScore), 2.15)
+        };
+      });
+
+      // ③ 有権者総投票数を6候補へ決定論的に厳密配分
+      const weightSum = rawCandidates.reduce((acc, c) => acc + c._weight, 0);
+      let allocatedSum = 0;
+
+      rawCandidates.forEach((c, idx) => {
+        if (idx === rawCandidates.length - 1) {
+          c.finalVotes = Math.max(1200, totalCastVotes - allocatedSum);
+        } else {
+          const share = Math.round((c._weight / weightSum) * totalCastVotes);
+          c.finalVotes = Math.max(1200, share);
+          allocatedSum += c.finalVotes;
+        }
+      });
+
+      state.candidates = rawCandidates;
+
+      // ④ 48ステップの開票推移タイムラインを事前生成
+      const steps = 48;
+      state.totalSteps = steps;
+      const timeline = [];
+
+      const curves = rawCandidates.map(c => {
+        const earlyBias = (c.stats.supporters - 60) / 140;
+        const lateSurge = (c.stats.momentum - 60) / 130;
+        return { boat: c.boat, earlyBias, lateSurge };
+      });
+
+      for (let s = 1; s <= steps; s++) {
+        const progress = s / steps;
+        const stepSnapshot = {};
+
+        rawCandidates.forEach((c, idx) => {
+          if (s === steps) {
+            stepSnapshot[c.boat] = c.finalVotes;
+          } else {
+            const curve = curves[idx];
+            const shaped = Math.pow(progress, 1.0 - curve.earlyBias * 0.25 + curve.lateSurge * 0.25);
+            const wave = Math.sin(progress * Math.PI * 3 + c.boat) * 0.012 * (1 - progress);
+            const ratio = Math.min(0.992, Math.max(0.01, shaped + wave));
+            stepSnapshot[c.boat] = Math.round(c.finalVotes * ratio);
+          }
+        });
+
+        timeline.push(stepSnapshot);
+      }
+
+      state.voteTimeline = timeline;
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. STEP 2：公営選挙ポスター掲示板レンダリング
+    // -------------------------------------------------------------------------
+    function renderShowcasePhase() {
+      const { raceInfo, candidates, electorate } = state;
+      document.getElementById('showcase-race-title').textContent =
+        `戸田第${raceInfo.rno}選挙区（${raceInfo.date}）立候補者`;
+      document.getElementById('showcase-voters-total').textContent =
+        `有権者 ${electorate.eligibleVoters.toLocaleString()}人`;
+
+      const grid = document.getElementById('showcase-cards-grid');
+      grid.innerHTML = '';
+
+      candidates.forEach(cand => {
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-2.5 sm:p-3.5 shadow-md border-2 border-slate-300 boat-top-${cand.boat} flex flex-col justify-between`;
+
+        const renderStatBar = (label, icon, val, barColor) => `
+          <div>
+            <div class="flex justify-between text-[10px] sm:text-[11px] font-black text-slate-700 mb-0.5">
+              <span>${icon} ${label}</span>
+              <span class="font-mono text-blue-900">${val}</span>
+            </div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+              <div class="${barColor} h-full rounded-full" style="width: ${val}%"></div>
+            </div>
+          </div>
+        `;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <div class="relative shrink-0">
+                ${buildCandidateAvatarSvg(cand, { size: 'md' })}
+                <span class="boat-${cand.boat} absolute -top-1.5 -left-1.5 w-6 h-6 rounded-lg border-2 font-black text-xs flex items-center justify-center shadow">
+                  ${cand.boat}
+                </span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[9px] font-black text-blue-700 truncate">${cand.faction}</div>
+                <div class="text-xs sm:text-sm font-black text-slate-900 truncate leading-tight">
+                  ${cand.racer.name}
+                </div>
+                <div class="text-[10px] text-slate-500 font-bold truncate">
+                  ${cand.racer.rank}級・登番${cand.racer.regNo || '----'}
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-sky-50 border border-blue-200 rounded-xl p-2 mb-2">
+              <span class="inline-block bg-blue-700 text-white text-[9px] font-black px-1.5 py-0.2 rounded mb-0.5">
+                公約｜${cand.pledge.tag}
+              </span>
+              <p class="text-[11px] sm:text-xs font-black text-blue-950 leading-snug line-clamp-2 min-h-[2.4em]">
+                「${cand.pledge.slogan}」
+              </p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 space-y-1.5">
+              ${renderStatBar('政策', '📜', cand.stats.policy, 'bg-blue-600')}
+              ${renderStatBar('資金', '💴', cand.stats.fund, 'bg-amber-500')}
+              ${renderStatBar('支援者', '🤝', cand.stats.supporters, 'bg-emerald-600')}
+              ${renderStatBar('気運', '🌬️', cand.stats.momentum, 'bg-sky-500')}
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. STEP 3：投票所アニメーション＆即日開票シミュレーション
+    // -------------------------------------------------------------------------
+    const VOTER_AVATARS = [
+      { person: '🧑', ballot: '📄' },
+      { person: '👩', ballot: '📄' },
+      { person: '👴', ballot: '📄' },
+      { person: '👵', ballot: '📄' },
+      { person: '👨', ballot: '📄' }
+    ];
+
+    function stopVotingTimers() {
+      if (state.votingIntervalId) {
+        clearInterval(state.votingIntervalId);
+        state.votingIntervalId = null;
+      }
+    }
+
+    function startVotingPhase() {
+      stopVotingTimers();
+
+      state.candidates.forEach(c => {
+        c.displayedVotes = 0;
+      });
+      state.currentStepIndex = 0;
+      state.votingSpeed = 1;
+
+      document.getElementById('btn-speed-toggle').textContent = '⏩ 2倍速';
+      document.getElementById('final-push-banner').classList.add('hidden');
+      document.getElementById('voting-header-title').textContent =
+        `戸田第${state.raceInfo.rno}選挙区 投票所・開票速報`;
+      document.getElementById('counting-rate-text').textContent = '0%';
+      document.getElementById('voting-progress-bar').style.width = '0%';
+      document.getElementById('voting-total-cast').textContent = '開票済: 0票';
+
+      renderBallotBoard();
+      switchPhase('voting');
+      sfx.playElectionChime();
+
+      state.candidates.forEach((cand, idx) => {
+        spawnDeterministicVoter(cand, Math.max(120, Math.round(cand.finalVotes / 48)), idx + 1);
+      });
+
+      state.votingIntervalId = setInterval(tickElectionCounting, 320);
+    }
+
+    function renderBallotBoard() {
+      const boardRow = document.getElementById('ballot-board-row');
+      boardRow.innerHTML = '';
+
+      const walkway = document.getElementById('polling-walkway');
+      walkway.innerHTML = '';
+
+      state.candidates.forEach(cand => {
+        const slot = document.createElement('div');
+        slot.id = `ballot-slot-${cand.boat}`;
+        slot.className = 'relative flex flex-col justify-between p-1 sm:p-2 h-48 sm:h-56 select-none min-w-0';
+
+        slot.innerHTML = `
+          <div>
+            <div class="flex items-center justify-center sm:justify-between gap-0.5 mb-1">
+              <span class="boat-${cand.boat} w-5 h-5 sm:w-6 sm:h-6 rounded border font-black text-[11px] sm:text-xs flex items-center justify-center shrink-0">
+                ${cand.boat}
+              </span>
+              <span class="hidden sm:inline text-[11px] font-black text-slate-800 truncate">${cand.racer.name}</span>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 py-1 px-0.5 flex flex-col items-center shadow-inner">
+              ${buildCandidateAvatarSvg(cand, { size: 'sm' })}
+              <div class="text-[9px] sm:text-[11px] font-black text-slate-900 truncate w-full text-center mt-0.5 px-0.5">
+                ${cand.racer.name.split(/\s+/)[0]}
+              </div>
+            </div>
+          </div>
+
+          <div id="ballot-box-${cand.boat}" class="ballot-box-metallic rounded-lg py-1 px-0.5 text-center relative my-1">
+            <div class="w-3/4 h-1 bg-slate-800 mx-auto rounded-full mb-0.5"></div>
+            <div class="text-[8px] sm:text-[9px] font-black text-slate-800 tracking-tighter">${cand.boat}番投票箱</div>
+          </div>
+
+          <div class="bg-blue-950 text-white rounded-lg px-1 sm:px-2 py-1 text-center">
+            <div class="text-[8px] sm:text-[9px] text-sky-300 font-bold leading-none">得票数</div>
+            <div class="leading-tight mt-0.5">
+              <span id="vote-count-${cand.boat}" class="text-xs sm:text-base font-black font-mono text-emerald-300">0</span>
+              <span class="text-[8px] sm:text-[9px] font-bold text-sky-100">票</span>
+            </div>
+          </div>
+        `;
+
+        boardRow.appendChild(slot);
+      });
+    }
+
+    function tickElectionCounting() {
+      const stepIncrement = state.votingSpeed === 2 ? 2 : 1;
+      state.currentStepIndex = Math.min(state.totalSteps, state.currentStepIndex + stepIncrement);
+
+      const snapshot = state.voteTimeline[state.currentStepIndex - 1];
+      if (!snapshot) return;
+
+      const countingPct = Math.round((state.currentStepIndex / state.totalSteps) * 100);
+      document.getElementById('counting-rate-text').textContent = `${countingPct}%`;
+      document.getElementById('voting-progress-bar').style.width = `${countingPct}%`;
+
+      if (countingPct >= 65 && countingPct < 100) {
+        document.getElementById('final-push-banner').classList.remove('hidden');
+      }
+
+      let currentTotalVotes = 0;
+
+      state.candidates.forEach((cand, idx) => {
+        const nextVotes = snapshot[cand.boat];
+        const diff = Math.max(0, nextVotes - cand.displayedVotes);
+        cand.displayedVotes = nextVotes;
+        currentTotalVotes += nextVotes;
+
+        const countEl = document.getElementById(`vote-count-${cand.boat}`);
+        if (countEl) {
+          countEl.textContent = nextVotes.toLocaleString();
+          if (diff > 0) {
+            countEl.classList.remove('animate-vote-pop');
+            void countEl.offsetWidth;
+            countEl.classList.add('animate-vote-pop');
+          }
+        }
+
+        if (diff > 0) {
+          spawnDeterministicVoter(cand, diff, state.currentStepIndex * 10 + idx);
+        }
+      });
+
+      document.getElementById('voting-total-cast').textContent = `開票済: ${currentTotalVotes.toLocaleString()}票`;
+
+      const sortedNow = [...state.candidates].sort((a, b) => b.displayedVotes - a.displayedVotes);
+      if (state.currentStepIndex % 6 === 0 && sortedNow[0]) {
+        const leader = sortedNow[0];
+        document.getElementById('voting-live-ticker').textContent =
+          `🗳️ 開票率${countingPct}%現在：${leader.boat}番【${leader.racer.name}】候補が${leader.displayedVotes.toLocaleString()}票でトップ快走！`;
+      }
+
+      if (state.currentStepIndex >= state.totalSteps) {
+        stopVotingTimers();
+        document.getElementById('voting-live-ticker').textContent =
+          `🔔 開票率100%！戸田第${state.raceInfo.rno}選挙区の当選者3名が確定しました！`;
+        sfx.playNewsFlash();
+
+        setTimeout(() => {
+          renderResultsPhase();
+          switchPhase('results');
+          sfx.playElectedFanfare();
+        }, 750);
+      }
+    }
+
+    function spawnDeterministicVoter(cand, voteDelta, stepSeed) {
+      const walkway = document.getElementById('polling-walkway');
+      if (!walkway) return;
+
+      while (walkway.children.length >= 24) {
+        walkway.removeChild(walkway.children[0]);
+      }
+
+      const rng = createDeterministicRng(`voter-anim-${state.raceInfo.date}-${state.raceInfo.rno}-${cand.boat}-${stepSeed}`);
+      const profile = VOTER_AVATARS[Math.floor(rng() * VOTER_AVATARS.length)];
+
+      const slotCenterPct = ((cand.boat - 0.5) / 6) * 100;
+      const targetPct = Math.min(94, Math.max(6, slotCenterPct + (rng() * 3 - 1.5)));
+      const fromLeft = cand.boat <= 3 ? (rng() < 0.72) : (rng() < 0.28);
+      const startPct = fromLeft ? -5 : 105;
+      const exitPct = fromLeft ? 105 : -5;
+
+      const walkInMs = Math.round(300 / state.votingSpeed);
+      const castPauseMs = Math.round(280 / state.votingSpeed);
+      const walkOutMs = Math.round(320 / state.votingSpeed);
+      const laneBottom = 8 + ((cand.boat * 5 + Math.floor(rng() * 14)) % 26);
+
+      const actor = document.createElement('div');
+      actor.className = 'absolute -translate-x-1/2 flex flex-col items-center pointer-events-none';
+      actor.style.bottom = `${laneBottom}px`;
+      actor.style.left = `${startPct}%`;
+      actor.style.zIndex = String(45 - laneBottom);
+      actor.style.transition = `left ${walkInMs}ms linear`;
+
+      const flip = fromLeft ? '' : '-scale-x-100';
+      actor.innerHTML = `
+        <div class="vote-bubble-slot h-5 flex items-center justify-center"></div>
+        <div class="voter-sprite voter-walking flex items-center text-base sm:text-xl drop-shadow ${flip}">
+          <span>${profile.person}</span>
+          <span class="text-xs -ml-0.5">${profile.ballot}</span>
+        </div>
+      `;
+
+      walkway.appendChild(actor);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          actor.style.left = `${targetPct}%`;
+        });
+      });
+
+      setTimeout(() => {
+        if (!actor.isConnected || state.phase !== 'voting') return;
+
+        const sprite = actor.querySelector('.voter-sprite');
+        const bubbleSlot = actor.querySelector('.vote-bubble-slot');
+        if (sprite) {
+          sprite.classList.remove('voter-walking');
+          sprite.classList.add('voter-writing');
+        }
+        if (bubbleSlot) {
+          bubbleSlot.innerHTML = `
+            <div class="vote-bubble bg-blue-700 text-white border border-emerald-300 px-1.5 py-0.2 rounded-full text-[9px] font-black shadow whitespace-nowrap">
+              +${voteDelta.toLocaleString()}票
+            </div>
+          `;
+        }
+
+        const boxEl = document.getElementById(`ballot-box-${cand.boat}`);
+        if (boxEl) {
+          boxEl.classList.remove('animate-box-bounce');
+          void boxEl.offsetWidth;
+          boxEl.classList.add('animate-box-bounce');
+        }
+
+        const slotEl = document.getElementById(`ballot-slot-${cand.boat}`);
+        if (slotEl) {
+          const paper = document.createElement('div');
+          paper.className = 'ballot-drop-anim absolute left-1/2 top-24 -translate-x-1/2 text-base sm:text-lg z-30';
+          paper.textContent = '✉️';
+          slotEl.appendChild(paper);
+          setTimeout(() => paper.remove(), 560);
+        }
+
+        if (stepSeed % 6 === 0) {
+          sfx.playBallotDrop();
+        }
+      }, walkInMs);
+
+      setTimeout(() => {
+        if (!actor.isConnected) return;
+        const sprite = actor.querySelector('.voter-sprite');
+        if (sprite) {
+          sprite.classList.remove('voter-writing');
+          sprite.classList.add('voter-walking');
+        }
+        actor.style.transition = `left ${walkOutMs}ms linear`;
+        actor.style.left = `${exitPct}%`;
+      }, walkInMs + castPauseMs);
+
+      setTimeout(() => actor.remove(), walkInMs + castPauseMs + walkOutMs + 60);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. STEP 4：開票確定・定数3当選＆オッズ・合成2.0倍以上連動3連単フォーメーション生成
+    // -------------------------------------------------------------------------
+    function renderResultsPhase() {
+      const { raceInfo, candidates, electorate } = state;
+
+      const ranked = [...candidates].sort((a, b) => {
+        if (b.finalVotes !== a.finalVotes) return b.finalVotes - a.finalVotes;
+        return b.racer.winRate - a.racer.winRate;
+      });
+
+      document.getElementById('results-race-title').textContent =
+        `戸田第${raceInfo.rno}選挙区 開票確定結果（有権者 ${electorate.eligibleVoters.toLocaleString()}人）`;
+      document.getElementById('results-turnout-badge').textContent =
+        `投票総数 ${electorate.totalCastVotes.toLocaleString()}票（投票率 ${electorate.turnoutRate}%）`;
+
+      const listEl = document.getElementById('results-ranking-list');
+      listEl.innerHTML = '';
+
+      ranked.forEach((cand, idx) => {
+        const rank = idx + 1;
+        const isElected = rank <= 3;
+        const voteShare = ((cand.finalVotes / electorate.totalCastVotes) * 100).toFixed(1);
+
+        const rowBg = rank === 1
+          ? 'bg-gradient-to-r from-sky-50 to-emerald-50 border-blue-600 shadow-sm'
+          : isElected
+            ? 'bg-blue-50/60 border-blue-300'
+            : 'bg-white border-slate-200 opacity-90';
+
+        const statusBadge = isElected
+          ? `<span class="inline-flex items-center gap-0.5 bg-rose-600 text-white text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow-sm">
+               ㊗ 当選（${rank}位）
+             </span>`
+          : `<span class="inline-flex items-center bg-slate-200 text-slate-600 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full">
+               次点・${rank}位
+             </span>`;
+
+        const row = document.createElement('div');
+        row.className = `${rowBg} border-2 rounded-2xl p-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div class="relative shrink-0">
+              ${buildCandidateAvatarSvg(cand, { size: 'sm', showRose: isElected })}
+              <span class="boat-${cand.boat} absolute -top-1 -left-1 w-5 h-5 rounded-md border font-black text-[10px] flex items-center justify-center shadow">
+                ${cand.boat}
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${statusBadge}
+                <span class="font-black text-xs sm:text-sm text-slate-900 truncate">
+                  ${cand.racer.name}
+                </span>
+              </div>
+              <div class="text-[10px] sm:text-xs text-slate-500 font-bold truncate mt-0.5">
+                ${cand.faction}｜政策${cand.stats.policy}・資金${cand.stats.fund}・支援${cand.stats.supporters}・気運${cand.stats.momentum}
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="font-mono font-black text-sm sm:text-lg ${isElected ? 'text-blue-800' : 'text-slate-600'} leading-tight">
+              ${cand.finalVotes.toLocaleString()}<span class="text-xs ml-0.5">票</span>
+            </div>
+            <div class="text-[10px] sm:text-xs font-bold text-slate-500">
+              得票率 ${voteShare}%
+            </div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      generateAndRenderTrifectaBets(ranked);
+    }
+
+    function calculateTrifectaOdds(f, s, t, candByBoat) {
+      const code = `${f}-${s}-${t}`;
+      // ★終わったレース等でオフィシャルサイトの実オッズが取得できている場合は実オッズを最優先で返す
+      if (state.realOddsMap && typeof state.realOddsMap[code] === 'number' && state.realOddsMap[code] > 0) {
+        return state.realOddsMap[code];
+      }
+
+      const i1 = candByBoat[f];
+      const i2 = candByBoat[s];
+      const i3 = candByBoat[t];
+
+      const boatFactor = f === 1 ? 0.68 : f === 2 ? 0.94 : f === 3 ? 1.06 : f === 4 ? 1.18 : 1.48;
+      const rankFactor = i1.finalRank * 1.12 + i2.finalRank * 0.72 + i3.finalRank * 0.46;
+      const rateDiscount = Math.max(0.52, 1.65 - i1.racer.winRate / 8.5);
+
+      const rawOdds = 4.6 * boatFactor * rankFactor * rateDiscount;
+      return Math.min(280.0, Math.max(4.8, Math.round(rawOdds * 10) / 10));
+    }
+
+    function computeCompositeOdds(bets) {
+      if (!bets || bets.length === 0) return 0;
+      const invSum = bets.reduce((acc, b) => acc + 1 / b.odds, 0);
+      return invSum > 0 ? 1 / invSum : 0;
+    }
+
+    function formatFormationNotation(combos) {
+      const firstSet = new Set();
+      const secondSet = new Set();
+      const thirdSet = new Set();
+
+      combos.forEach(([f, s, t]) => {
+        firstSet.add(f);
+        secondSet.add(s);
+        thirdSet.add(t);
+      });
+
+      const fStr = Array.from(firstSet).sort((a, b) => a - b).join('');
+      const sStr = Array.from(secondSet).sort((a, b) => a - b).join('');
+      const tStr = Array.from(thirdSet).sort((a, b) => a - b).join('');
+      return `${fStr}-${sStr}-${tStr}`;
+    }
+
+    function generateAndRenderTrifectaBets(ranked) {
+      const [b1, b2, b3, b4, b5, b6] = ranked.map(r => r.boat);
+      const candByBoat = {};
+      ranked.forEach((it, idx) => {
+        candByBoat[it.boat] = { ...it, finalRank: idx + 1 };
+      });
+
+      // 本命オッズ（1位-2位-3位）
+      const honmeiOdds = calculateTrifectaOdds(b1, b2, b3, candByBoat);
+
+      let rawCombos = [];
+      let strategyComment = '';
+      let tierLabel = '';
+
+      // 1) 本命オッズが低い場合（12倍未満・堅め決着傾向）→ 6〜8点に厳選
+      if (honmeiOdds < 12.0) {
+        tierLabel = '🔒 本命オッズ低め・厳選絞り';
+        strategyComment = `本命【${b1}-${b2}-${b3}】が${honmeiOdds.toFixed(1)}倍と堅め決着が濃厚なため、1着をトップ当選【${b1}号艇】に固定し、合成オッズ2.0倍以上を確保できるよう点数を厳選しました。`;
+
+        [b2, b3].forEach(s => {
+          [b2, b3, b4, b5].forEach(t => {
+            if (s !== t) rawCombos.push([b1, s, t]);
+          });
+        });
+        rawCombos.push([b2, b1, b3]);
+      }
+      // 2) 本命オッズが30倍超えの高配当・波乱レース → 上限24点まで広くカバー
+      else if (honmeiOdds > 30.0) {
+        tierLabel = '🌊 高配当波乱・最大24点広域カバー';
+        strategyComment = `本命【${b1}-${b2}-${b3}】が${honmeiOdds.toFixed(1)}倍と高配当が見込める大激戦！当選3名【${b1}・${b2}・${b3}号艇】のボックス軸に次点勢まで広く網羅し、高配当を逃さず狙います。`;
+
+        [b1, b2, b3].forEach(f => {
+          [b1, b2, b3].forEach(s => {
+            if (f === s) return;
+            [b1, b2, b3, b4, b5].forEach(t => {
+              if (t !== f && t !== s) rawCombos.push([f, s, t]);
+            });
+          });
+        });
+        [b1, b2, b3].forEach(s => {
+          [b1, b2, b3, b6].forEach(t => {
+            if (s !== t && b4 !== s && b4 !== t) rawCombos.push([b4, s, t]);
+          });
+        });
+      }
+      // 3) 中穴レンジ（12倍〜30倍）→ 10〜14点に抑えてうま味を確保
+      else {
+        tierLabel = '⚖️ 中穴レンジ・妙味重視10〜14点';
+        strategyComment = `本命【${b1}-${b2}-${b3}】が${honmeiOdds.toFixed(1)}倍の好配当レンジ！24点まで広げず10〜14点に抑えることで回収のうま味と合成オッズ2.0倍以上を両立させています。`;
+
+        [b1, b2].forEach(f => {
+          [b1, b2, b3].forEach(s => {
+            if (f === s) return;
+            [b1, b2, b3, b4].forEach(t => {
+              if (t !== f && t !== s) rawCombos.push([f, s, t]);
+            });
+          });
+        });
+        rawCombos.push([b3, b1, b2], [b3, b2, b1]);
+      }
+
+      // 重複除去
+      const uniqueMap = new Map();
+      rawCombos.forEach(c => {
+        const key = c.join('-');
+        if (!uniqueMap.has(key)) uniqueMap.set(key, c);
+      });
+
+      let finalCombos = Array.from(uniqueMap.values());
+
+      // レンジごとの初期点数上限適用
+      if (honmeiOdds < 12.0) {
+        finalCombos = finalCombos.slice(0, 8);
+      } else if (honmeiOdds > 30.0) {
+        finalCombos = finalCombos.slice(0, 24);
+      } else {
+        finalCombos = finalCombos.slice(0, 14);
+      }
+
+      // 買い目オブジェクト化＆オッズ昇順ソート
+      let betResults = finalCombos.map(c => {
+        const [f, s, t] = c;
+        const code = `${f}-${s}-${t}`;
+        const odds = calculateTrifectaOdds(f, s, t, candByBoat);
+        const isReal = Boolean(state.realOddsMap && typeof state.realOddsMap[code] === 'number' && state.realOddsMap[code] > 0);
+        const isOfficialHit = Boolean(state.officialResult && state.officialResult.combo === code);
+        return {
+          code,
+          boats: c,
+          odds,
+          isReal,
+          isOfficialHit,
+          isMain: f === b1 && (s === b2 || s === b3)
+        };
+      });
+
+      betResults.sort((a, b) => a.odds - b.odds);
+
+      // ★目安として合成オッズ2.0倍以上を目指す自動トリミング調整（期待値の薄い押さえ目から間引き）
+      let compositeVal = computeCompositeOdds(betResults);
+      while (compositeVal < 2.0 && betResults.length > 4) {
+        let removeIdx = -1;
+        for (let i = 0; i < betResults.length; i++) {
+          if (!betResults[i].isMain) {
+            removeIdx = i;
+            break;
+          }
+        }
+        if (removeIdx === -1) {
+          removeIdx = betResults.length - 1;
+        }
+        betResults.splice(removeIdx, 1);
+        compositeVal = computeCompositeOdds(betResults);
+      }
+
+      const trimmedCombos = betResults.map(b => b.boats);
+      const formationText = formatFormationNotation(trimmedCombos);
+      state.latestFormationText = formationText;
+
+      const compositeOddsText = compositeVal.toFixed(2);
+      const hasAnyRealOdds = betResults.some(b => b.isReal) || Boolean(state.officialResult);
+
+      const oddsSourcePill = document.getElementById('odds-source-pill');
+      const betHeadingEl = document.getElementById('bet-section-heading');
+      if (hasAnyRealOdds) {
+        oddsSourcePill.textContent = '公式実オッズ反映';
+        oddsSourcePill.className = 'bg-emerald-300 text-blue-950 px-1.5 rounded-full';
+        betHeadingEl.textContent = '推奨3連単フォーメーション＆確定オッズ';
+      } else {
+        oddsSourcePill.textContent = '想定オッズ';
+        oddsSourcePill.className = 'bg-white text-blue-900 px-1.5 rounded-full';
+        betHeadingEl.textContent = '推奨3連単フォーメーション＆想定オッズ';
+      }
+
+      // 終わったレースの公式確定結果＆的中判定バナー
+      const resultBanner = document.getElementById('official-result-banner');
+      if (state.officialResult) {
+        const hitBet = betResults.find(b => b.code === state.officialResult.combo);
+        resultBanner.classList.remove('hidden');
+        document.getElementById('official-result-text').textContent =
+          `3連単 ${state.officialResult.combo}（${state.officialResult.odds.toFixed(1)}倍 / ${state.officialResult.payout.toLocaleString()}円）`;
+        const hitBadge = document.getElementById('official-hit-badge');
+        if (hitBet) {
+          hitBadge.textContent = '㊗ 推奨買い目的中！';
+          hitBadge.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow';
+        } else {
+          hitBadge.textContent = '確定済レース';
+          hitBadge.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-700 text-white';
+        }
+      } else {
+        resultBanner.classList.add('hidden');
+      }
+
+      document.getElementById('formation-notation-badge').textContent = formationText;
+      document.getElementById('bet-count-pill').textContent = `${betResults.length}点`;
+      document.getElementById('summary-bet-points').textContent = betResults.length;
+      document.getElementById('summary-composite-odds').textContent = compositeOddsText;
+      document.getElementById('bet-tier-badge').textContent = tierLabel;
+      document.getElementById('bet-strategy-comment').textContent = strategyComment;
+
+      const betsGrid = document.getElementById('trifecta-bets-grid');
+      betsGrid.innerHTML = '';
+
+      betResults.forEach(bet => {
+        const [f, s, t] = bet.boats;
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-3 border-2 ${
+          bet.isOfficialHit
+            ? 'border-rose-600 bg-rose-50/70 shadow-md'
+            : bet.isMain
+              ? 'border-blue-600 shadow-md'
+              : 'border-slate-300'
+        } flex items-center justify-between`;
+
+        const tagHtml = bet.isOfficialHit
+          ? '<span class="text-[10px] font-black bg-rose-600 text-white px-1.5 py-0.5 rounded">㊗ 的中</span>'
+          : bet.isMain
+            ? '<span class="text-[10px] font-black bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded">当選本線</span>'
+            : bet.odds >= 40
+              ? '<span class="text-[10px] font-black bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">波乱穴目</span>'
+              : '<span class="text-[10px] font-black bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">押さえ</span>';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1">
+              <span class="boat-${f} w-6 h-6 rounded text-xs font-black border flex items-center justify-center">${f}</span>
+              <span class="text-slate-400 font-black text-xs">-</span>
+              <span class="boat-${s} w-6 h-6 rounded text-xs font-black border flex items-center justify-center">${s}</span>
+              <span class="text-slate-400 font-black text-xs">-</span>
+              <span class="boat-${t} w-6 h-6 rounded text-xs font-black border flex items-center justify-center">${t}</span>
+            </div>
+            <div class="mt-1">${tagHtml}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] ${bet.isReal ? 'text-emerald-700' : 'text-slate-400'} font-bold">
+              ${bet.isReal ? '確定オッズ' : '想定オッズ'}
+            </div>
+            <div class="font-mono font-black text-base sm:text-lg ${bet.isOfficialHit ? 'text-rose-600' : bet.odds >= 40 ? 'text-amber-700' : 'text-blue-800'}">
+              ${bet.odds.toFixed(1)}<span class="text-xs ml-0.5">倍</span>
+            </div>
+          </div>
+        `;
+        betsGrid.appendChild(card);
+      });
+
+      state.latestBetResults = betResults;
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. 初期イベントバインド
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('select-date');
+      const formatLocalDate = (d) => {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      };
+
+      dateInput.value = formatLocalDate(new Date());
+
+      document.getElementById('btn-date-today').addEventListener('click', () => {
+        dateInput.value = formatLocalDate(new Date());
+        sfx.playStamp();
+      });
+
+      document.getElementById('btn-date-yesterday').addEventListener('click', () => {
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        dateInput.value = formatLocalDate(y);
+        sfx.playStamp();
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        const isOn = sfx.toggle();
+        document.getElementById('sound-icon').textContent = isOn ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = isOn ? 'ON' : 'OFF';
+        if (isOn) sfx.playStamp();
+      });
+
+      document.getElementById('btn-fetch-remote').addEventListener('click', handleFetchRemoteData);
+
+      document.getElementById('btn-back-to-load').addEventListener('click', () => {
+        switchPhase('loading');
+      });
+
+      document.getElementById('btn-start-election').addEventListener('click', startVotingPhase);
+
+      document.getElementById('btn-speed-toggle').addEventListener('click', (e) => {
+        state.votingSpeed = state.votingSpeed === 1 ? 2 : 1;
+        e.target.textContent = state.votingSpeed === 2 ? '▶ 1倍速' : '⏩ 2倍速';
+        sfx.playStamp();
+      });
+
+      document.getElementById('btn-replay-same').addEventListener('click', startVotingPhase);
+
+      document.getElementById('btn-new-race').addEventListener('click', () => {
+        switchPhase('loading');
+      });
+
+      document.getElementById('btn-copy-bets').addEventListener('click', () => {
+        if (!state.latestBetResults) return;
+        const header = `【戸田クリーン選挙】ボートレース戸田 ${state.raceInfo.rno}R 3連単フォーメーション: ${state.latestFormationText}（${state.latestBetResults.length}点）\n`;
+        const lines = state.latestBetResults.map(b => `${b.code} (${b.odds.toFixed(1)}倍)`).join('\n');
+        const fullText = header + lines;
+
+        const ta = document.createElement('textarea');
+        ta.value = fullText;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          sfx.playBallotDrop();
+          showToast('フォーメーション＆買い目をコピーしました！', 'success');
+        } catch (err) {
+          showToast('コピーに失敗しました', 'warn');
+        }
+        document.body.removeChild(ta);
+      });
+    });
+  </script>
+    <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>
