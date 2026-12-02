@@ -2916,5 +2916,15 @@ window.addEventListener('DOMContentLoaded', init);
     <!-- admax -->
 <script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
 <!-- admax --><br><br>
+  <script>
+  function sendHeight() {
+    const height = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: 'resize-iframe', height: height }, '*');
+  }
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+  // 画面内の操作で高さが変わる場合にも対応
+  new ResizeObserver(sendHeight).observe(document.body);
+</script>
 </body>
 </html>
