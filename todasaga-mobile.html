@@ -1,0 +1,3665 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e6d6b8">
+<title>TODA SAGA - Romancing Boatrace -</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,800;1,900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rs-parchment-light: #f7efdc;
+    --rs-parchment-mid: #eadbc0;
+    --rs-parchment-dark: #d6c19a;
+    --rs-parchment-deep: #c4ab7e;
+    --rs-ink-dark: #26170a;
+    --rs-ink-mid: #4a3319;
+    --rs-ink-muted: #6e5233;
+    --rs-border-outer: #5c3a18;
+    --rs-border-gold: #b8860b;
+    --rs-crimson: #8b1e1e;
+    --rs-green: #166534;
+    --rs-navy: #1e3a5f;
+  }
+
+  * {
+    box-sizing: border-box;
+    image-rendering: pixelated;
+  }
+
+  /* ④ 古い紙・羊皮紙（パーチメント）風の背景と全体のカラー調整 */
+  body {
+    margin: 0;
+    background-color: #dfd0b2;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(255, 250, 235, 0.7) 0%, transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(168, 128, 76, 0.25) 0%, transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(139, 90, 43, 0.22) 0%, transparent 55%),
+      repeating-linear-gradient(0deg, rgba(92, 58, 24, 0.03) 0px, rgba(92, 58, 24, 0.03) 1px, transparent 1px, transparent 4px),
+      repeating-linear-gradient(90deg, rgba(92, 58, 24, 0.025) 0px, rgba(92, 58, 24, 0.025) 1px, transparent 1px, transparent 5px),
+      linear-gradient(135deg, #efe4cc 0%, #e2cfb0 48%, #d2ba92 100%);
+    color: var(--rs-ink-dark);
+    font-family: 'DotGothic16', monospace;
+    letter-spacing: 0.03em;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ロマサガ古文書・羊皮紙ウィンドウ */
+  .dq-window {
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255, 252, 242, 0.85) 0%, rgba(238, 224, 194, 0.92) 70%, rgba(218, 198, 160, 0.96) 100%);
+    border: 3px solid var(--rs-border-outer);
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 2px #d4af37,
+      inset 0 0 0 2px rgba(184, 134, 11, 0.35),
+      inset 0 0 24px rgba(139, 90, 43, 0.18),
+      0 10px 24px rgba(45, 26, 8, 0.32);
+    position: relative;
+    color: var(--rs-ink-dark);
+  }
+
+  .dq-window-title {
+    position: absolute;
+    top: -14px;
+    left: 16px;
+    background: linear-gradient(180deg, #5c2818 0%, #381409 100%);
+    border: 2px solid #d4af37;
+    border-radius: 6px;
+    padding: 1px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fef08a;
+    letter-spacing: 0.08em;
+    box-shadow: 0 2px 4px rgba(38, 23, 10, 0.5);
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  .dq-btn {
+    background: linear-gradient(180deg, #f9f2e2 0%, #dfc9a3 100%);
+    border: 2px solid #6b4423;
+    border-radius: 8px;
+    color: var(--rs-ink-dark);
+    padding: 9px 15px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 3px 0 #4a2e14, inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .dq-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fffbeb 0%, #eed7a1 100%);
+    border-color: var(--rs-crimson);
+    color: var(--rs-crimson);
+  }
+
+  .dq-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #4a2e14;
+  }
+
+  .dq-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .dq-btn-primary {
+    background: linear-gradient(180deg, #8b1e1e 0%, #520f0f 100%);
+    border-color: #d4af37;
+    color: #fef08a !important;
+    font-weight: bold;
+    box-shadow: 0 3px 0 #2b0909, inset 0 0 8px rgba(250, 204, 21, 0.3);
+  }
+
+  .dq-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #a62626 0%, #6b1414 100%);
+    border-color: #fde047;
+    color: #ffffff !important;
+  }
+
+  /* 羊皮紙テーマに合わせた既存ダーク系ユーティリティの調和オーバーライド */
+  .dq-window .bg-slate-950\/95,
+  .dq-window .bg-slate-950\/90,
+  .dq-window .bg-slate-950\/70,
+  .dq-window .bg-slate-950,
+  .dq-window .bg-black\/95 {
+    background: linear-gradient(180deg, rgba(246, 236, 214, 0.96) 0%, rgba(232, 214, 180, 0.96) 100%) !important;
+    color: var(--rs-ink-dark) !important;
+  }
+
+  .dq-window .bg-slate-900\/95,
+  .dq-window .bg-slate-900\/90,
+  .dq-window .bg-slate-900\/80,
+  .dq-window .bg-slate-900 {
+    background-color: rgba(219, 198, 160, 0.72) !important;
+    color: var(--rs-ink-dark) !important;
+  }
+
+  .dq-window .bg-cyan-950\/75,
+  .dq-window .bg-cyan-950\/25 {
+    background-color: rgba(196, 173, 132, 0.45) !important;
+    color: var(--rs-ink-dark) !important;
+  }
+
+  .dq-window .text-white,
+  .dq-window .text-slate-100,
+  .dq-window .text-slate-200 {
+    color: #26170a !important;
+  }
+
+  .dq-window .text-slate-300,
+  .dq-window .text-slate-400,
+  .dq-window .text-slate-500 {
+    color: #5c4022 !important;
+  }
+
+  .dq-window .text-yellow-300,
+  .dq-window .text-amber-300,
+  .dq-window .text-amber-200,
+  .dq-window .text-orange-300 {
+    color: #8b2609 !important;
+  }
+
+  .dq-window .text-cyan-300,
+  .dq-window .text-cyan-200,
+  .dq-window .text-sky-300,
+  .dq-window .text-indigo-300 {
+    color: #17426b !important;
+  }
+
+  .dq-window .text-emerald-400,
+  .dq-window .text-emerald-300,
+  .dq-window .text-teal-300 {
+    color: #14532d !important;
+  }
+
+  .dq-window .text-rose-400,
+  .dq-window .text-rose-300,
+  .dq-window .text-red-400,
+  .dq-window .text-red-300 {
+    color: #991b1b !important;
+  }
+
+  .dq-window .text-purple-300,
+  .dq-window .text-pink-300 {
+    color: #701a5c !important;
+  }
+
+  .dq-window .border-slate-800,
+  .dq-window .border-slate-700,
+  .dq-window .border-slate-600,
+  .dq-window .border-slate-500 {
+    border-color: #b59668 !important;
+  }
+
+  /* 天界バトルアリーナ内は神聖な天界の輝きを保つ */
+  #celestialArena .bg-slate-950\/90 {
+    background: rgba(250, 242, 224, 0.94) !important;
+    border-color: #8b5a2b !important;
+  }
+
+  @keyframes blinkCursor {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .cursor-blink {
+    display: inline-block;
+    animation: blinkCursor 0.85s infinite;
+  }
+
+  /* 邪神ウインビー浮遊・覚醒アニメーション */
+  @keyframes bossFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-6px) scale(1.02); }
+  }
+  .boss-float {
+    animation: bossFloat 2.9s ease-in-out infinite;
+  }
+
+  .boss-awakened {
+    animation: bossFloat 2.1s ease-in-out infinite, awakenPulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes awakenPulse {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.8)) hue-rotate(0deg); }
+    50% { filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.95)) hue-rotate(-18deg); }
+  }
+
+  .boss-final-form {
+    animation: bossFloat 1.5s ease-in-out infinite, finalFormPulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes finalFormPulse {
+    0%, 100% { filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.95)) drop-shadow(0 0 36px rgba(56, 189, 248, 0.9)); }
+    50% { filter: drop-shadow(0 0 32px rgba(239, 68, 68, 1)) drop-shadow(0 0 48px rgba(168, 85, 247, 1)); }
+  }
+
+  /* 2コマ待機アニメーション */
+  @keyframes dqWalkFrame1 {
+    0%, 49.9% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  @keyframes dqWalkFrame2 {
+    0%, 49.9% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+  }
+  @keyframes dqSpriteBob {
+    0%, 49.9% { transform: translateY(0px); }
+    50%, 100% { transform: translateY(-1.5px); }
+  }
+  .dq-sprite-anim {
+    animation: dqSpriteBob 0.65s steps(1, end) infinite;
+  }
+  .dq-sprite-anim .dq-frame-1 {
+    animation: dqWalkFrame1 0.65s steps(1, end) infinite;
+  }
+  .dq-sprite-anim .dq-frame-2 {
+    animation: dqWalkFrame2 0.65s steps(1, end) infinite;
+  }
+  .dq-sprite-dead {
+    animation: none !important;
+    filter: grayscale(100%) brightness(0.55);
+    transform: rotate(75deg) translateY(4px);
+  }
+  .dq-sprite-dead .dq-frame-1 {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .dq-sprite-dead .dq-frame-2 {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  /* ロマサガ風：右側の選手が左（邪神側）へ飛び出して攻撃するアニメーション */
+  @keyframes sagaAttackLunge {
+    0% { transform: translateX(0) scale(1); }
+    30% { transform: translateX(-28px) translateY(-4px) scale(1.16); }
+    65% { transform: translateX(-12px) scale(1.06); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  .saga-lunge-left {
+    animation: sagaAttackLunge 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 30;
+  }
+
+  .dq-acting-card {
+    border-color: #ffd447 !important;
+    box-shadow: 0 0 14px rgba(255, 212, 71, 0.7);
+  }
+
+  @keyframes dqBossHitShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-7px, 2px); filter: brightness(2.3); }
+    40% { transform: translate(7px, -2px); filter: brightness(1.9); }
+    60% { transform: translate(-5px, -2px); }
+    80% { transform: translate(5px, 2px); }
+  }
+  .dq-hit-shake {
+    animation: dqBossHitShake 0.35s ease-in-out;
+  }
+
+  /* ② ロマサガ風：邪神討伐時に上から順番に崩れ落ちて消えていくアニメーション */
+  @keyframes bossSliceCrumble {
+    0% {
+      transform: translate(0, 0) scaleX(1);
+      opacity: 1;
+      filter: brightness(2.8) sepia(0.8) hue-rotate(-30deg);
+    }
+    25% {
+      transform: translate(-4px, 3px) scaleX(1.06);
+      opacity: 0.95;
+      filter: brightness(2.2) contrast(1.5);
+    }
+    55% {
+      transform: translate(5px, 14px) scaleX(0.92);
+      opacity: 0.65;
+    }
+    100% {
+      transform: translate(0px, 42px) scaleY(0.15) scaleX(1.18);
+      opacity: 0;
+      filter: brightness(0.3) grayscale(1);
+    }
+  }
+  .boss-crumble-slice {
+    transform-box: fill-box;
+    transform-origin: center top;
+  }
+  .boss-crumbling .boss-crumble-slice {
+    animation: bossSliceCrumble 1.15s cubic-bezier(0.35, 0, 0.65, 1) forwards;
+    animation-delay: var(--slice-delay, 0s);
+  }
+  @keyframes bossDeathShake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-5px); }
+    30% { transform: translateX(5px); }
+    45% { transform: translateX(-4px); }
+    60% { transform: translateX(4px); }
+    75% { transform: translateX(-2px); }
+    90% { transform: translateX(2px); }
+  }
+  .boss-crumbling-wrap {
+    animation: bossDeathShake 0.45s linear 4 !important;
+  }
+
+  /* ロマサガ名物「ひらめき電球（ピコーン！）」アニメーション */
+  @keyframes sparkBulbPop {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 8px) scale(0.2);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(-50%, -18px) scale(1.45);
+      filter: drop-shadow(0 0 14px #fef08a) drop-shadow(0 0 24px #facc15);
+    }
+    45% {
+      transform: translate(-50%, -14px) scale(1.15);
+      filter: drop-shadow(0 0 18px #fef08a);
+    }
+    80% {
+      opacity: 1;
+      transform: translate(-50%, -16px) scale(1.2);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -26px) scale(0.8);
+    }
+  }
+  .saga-spark-bulb {
+    position: absolute;
+    left: 50%;
+    top: -12px;
+    transform: translate(-50%, 0);
+    pointer-events: none;
+    z-index: 60;
+    animation: sparkBulbPop 1.05s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  }
+
+  /* 技名バナー演出 */
+  @keyframes techBannerAnim {
+    0% { opacity: 0; transform: translate(-50%, -6px) scaleX(0.6); }
+    15% { opacity: 1; transform: translate(-50%, 0) scaleX(1.03); }
+    85% { opacity: 1; transform: translate(-50%, 0) scaleX(1); }
+    100% { opacity: 0; transform: translate(-50%, -4px) scaleX(0.95); }
+  }
+  .saga-tech-banner {
+    animation: techBannerAnim 0.95s ease-out forwards;
+  }
+
+  /* ダメージ＆回復数値ポップアップ演出 */
+  @keyframes ffDamageBounce {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.45);
+    }
+    22% {
+      opacity: 1;
+      transform: translate(-50%, -16px) scale(1.24);
+    }
+    42% {
+      transform: translate(-50%, -6px) scale(0.96);
+    }
+    62% {
+      opacity: 1;
+      transform: translate(-50%, -11px) scale(1.04);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -22px) scale(0.9);
+    }
+  }
+  .ff-dmg-popup {
+    position: absolute;
+    left: 50%;
+    top: 12%;
+    transform: translate(-50%, 0);
+    font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 55;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+    animation: ffDamageBounce 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    text-shadow:
+      2px 0 0 #000,
+      -2px 0 0 #000,
+      0 2px 0 #000,
+      0 -2px 0 #000,
+      2px 2px 0 #000,
+      -2px -2px 0 #000,
+      0 4px 8px rgba(0, 0, 0, 0.95);
+  }
+  .ff-dmg-damage {
+    color: #ff5c5c;
+    font-size: 14px;
+  }
+  .ff-dmg-crit {
+    color: #fde047;
+    font-size: 17px;
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.95));
+  }
+  .ff-dmg-heal {
+    color: #4ade80;
+    font-size: 14px;
+  }
+  @media (min-width: 640px) {
+    .ff-dmg-damage { font-size: 18px; }
+    .ff-dmg-crit { font-size: 23px; }
+    .ff-dmg-heal { font-size: 17px; }
+  }
+
+  /* ③ ロマサガ風：キャラクターの前面（左側）で武器を振る・突き出すエフェクトアニメーション */
+  @keyframes sagaCharSwordSwing {
+    0% {
+      opacity: 0;
+      transform: translate(-15%, -58%) rotate(65deg) scale(0.75);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(-38%, -52%) rotate(25deg) scale(1.1);
+      filter: drop-shadow(0 0 10px #fef08a);
+    }
+    65% {
+      opacity: 1;
+      transform: translate(-52%, -44%) rotate(-50deg) scale(1.05);
+      filter: drop-shadow(0 0 12px #ffffff);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-58%, -38%) rotate(-72deg) scale(0.9);
+    }
+  }
+  @keyframes sagaCharThrust {
+    0% {
+      opacity: 0;
+      transform: translate(5%, -50%) scale(0.8);
+    }
+    25% {
+      opacity: 1;
+      transform: translate(-62%, -50%) scale(1.15);
+      filter: drop-shadow(0 0 10px #38bdf8);
+    }
+    60% {
+      opacity: 1;
+      transform: translate(-45%, -50%) scale(1.02);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-72%, -50%) scale(0.95);
+    }
+  }
+  @keyframes sagaCharBowShot {
+    0% {
+      opacity: 0;
+      transform: translate(-25%, -50%) scale(0.75);
+    }
+    25% {
+      opacity: 1;
+      transform: translate(-45%, -50%) scale(1.1);
+      filter: drop-shadow(0 0 10px #fde047);
+    }
+    75% {
+      opacity: 1;
+      transform: translate(-52%, -50%) scale(1.05);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-65%, -50%) scale(0.95);
+    }
+  }
+  .saga-weapon-fx {
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    width: 66px;
+    height: 66px;
+    pointer-events: none;
+    z-index: 54;
+    transform-origin: 78% 55%;
+  }
+  .saga-wep-swing {
+    animation: sagaCharSwordSwing 0.52s cubic-bezier(0.18, 0.89, 0.32, 1.2) forwards;
+  }
+  .saga-wep-thrust {
+    animation: sagaCharThrust 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .saga-wep-shot {
+    animation: sagaCharBowShot 0.52s ease-out forwards;
+  }
+  @media (min-width: 640px) {
+    .saga-weapon-fx {
+      width: 82px;
+      height: 82px;
+    }
+  }
+
+  /* 天界背景アニメーション */
+  @keyframes celestialRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .celestial-halo-spin {
+    transform-origin: center;
+    animation: celestialRotate 48s linear infinite;
+  }
+
+  .boat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid #3d2510;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+  .boat-1 { background: #f8fafc !important; color: #0f172a !important; }
+  .boat-2 { background: #1e293b !important; color: #ffffff !important; }
+  .boat-3 { background: #dc2626 !important; color: #ffffff !important; }
+  .boat-4 { background: #2563eb !important; color: #ffffff !important; }
+  .boat-5 { background: #facc15 !important; color: #0f172a !important; }
+  .boat-6 { background: #16a34a !important; color: #ffffff !important; }
+
+  .dq-input {
+    background: #fcf6e8;
+    border: 2px solid #8b6539;
+    border-radius: 6px;
+    color: #26170a;
+    padding: 8px 12px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .dq-input:focus {
+    outline: none;
+    border-color: var(--rs-crimson);
+    background: #ffffff;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #dfd0b2; }
+  ::-webkit-scrollbar-thumb { background: #9c7a4c; border-radius: 4px; border: 1px solid #5c3a18; }
+</style>
+</head>
+<body class="p-2 sm:p-4 md:p-6">
+
+  <div id="appShell" class="max-w-6xl mx-auto space-y-3 sm:space-y-5">
+
+    <!-- HEADER: ② SFC『Romancing Sa・Ga』本家ロゴ再現（白銀セリフ体のTODA ＋ 真紅イタリックのSa・Ga） -->
+    <header class="dq-window p-2.5 sm:p-4 flex flex-row items-center justify-between gap-2 sm:gap-4">
+      <div class="w-auto flex items-center justify-start min-w-0 flex-1">
+        <svg viewBox="0 0 640 132" class="w-full max-w-[275px] sm:max-w-[510px] h-auto select-none overflow-visible drop-shadow-[0_4px_7px_rgba(30,15,5,0.45)]" role="img" aria-label="TODA Sa・Ga - Romancing Boatrace -">
+          <defs>
+            <!-- 「TODA」用：SFCロマサガ1の "Romancing" を再現した白〜銀パールグラデーション -->
+            <linearGradient id="rs1WhiteSilver" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="48%" stop-color="#f8fafc"/>
+              <stop offset="78%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <!-- 「Sa・Ga」用：SFCロマサガ1の "Sa・Ga" を再現した鮮烈なクリムゾンレッドグラデーション -->
+            <linearGradient id="rs1CrimsonRed" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff5a5a"/>
+              <stop offset="28%" stop-color="#ef2323"/>
+              <stop offset="68%" stop-color="#b91c1c"/>
+              <stop offset="100%" stop-color="#580808"/>
+            </linearGradient>
+            <!-- 装飾ゴールドグラデーション -->
+            <linearGradient id="sagaGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="50%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 背後の小林智美氏イラスト風・繊細なシルエット＆ホisontalライン -->
+          <path d="M 30,72 Q 160,40 320,66 Q 480,92 610,56" fill="none" stroke="url(#sagaGoldGrad)" stroke-width="2" opacity="0.75"/>
+          <line x1="20" y1="98" x2="620" y2="98" stroke="#78350f" stroke-width="2.5" opacity="0.65"/>
+          <line x1="55" y1="102" x2="585" y2="102" stroke="url(#sagaGoldGrad)" stroke-width="1.5" opacity="0.9"/>
+
+          <!-- 左上部のカタカナ表記（本家「ロマンシング サ・ガ」風） -->
+          <text x="48" y="25" font-family="'DotGothic16', monospace" font-weight="bold" font-size="14" fill="#7f1d1d" letter-spacing="5">
+            ロマンシング ボートレース 戸田
+          </text>
+
+          <!-- 左側：「TODA」（白銀・縦長クラシカルセリフ体・黒縁＆立体ドロップシャドウ） -->
+          <g transform="translate(44, 90) scale(0.92, 1.15)">
+            <text x="3" y="4" font-family="'Cinzel', 'Playfair Display', Georgia, serif" font-weight="900" font-size="60" fill="#1a0b05" letter-spacing="4">
+              TODA
+            </text>
+            <text x="0" y="0" font-family="'Cinzel', 'Playfair Display', Georgia, serif" font-weight="900" font-size="60" fill="url(#rs1WhiteSilver)" stroke="#1a0b05" stroke-width="7" paint-order="stroke" letter-spacing="4">
+              TODA
+            </text>
+            <text x="0" y="0" font-family="'Cinzel', 'Playfair Display', Georgia, serif" font-weight="900" font-size="60" fill="url(#rs1WhiteSilver)" stroke="#ffffff" stroke-width="0.8" letter-spacing="4">
+              TODA
+            </text>
+          </g>
+
+          <!-- 右側：「Sa・Ga」（真紅・ダイナミックなイタリックセリフ体・白銀インナーハイライト＆黒縁） -->
+          <g transform="translate(278, 92) skewX(-10) scale(1.02, 1.12)">
+            <!-- 立体黒影 -->
+            <text x="4" y="5" font-family="'Playfair Display', 'Cinzel', Georgia, serif" font-style="italic" font-weight="900" font-size="68" fill="#1a0505" letter-spacing="2">
+              Sa
+            </text>
+            <text x="150" y="5" font-family="'Playfair Display', 'Cinzel', Georgia, serif" font-style="italic" font-weight="900" font-size="68" fill="#1a0505" letter-spacing="2">
+              Ga
+            </text>
+
+            <!-- 外側黒フチ＋外側白フチ -->
+            <text x="0" y="0" font-family="'Playfair Display', 'Cinzel', Georgia, serif" font-style="italic" font-weight="900" font-size="68" fill="url(#rs1CrimsonRed)" stroke="#1a0505" stroke-width="9" paint-order="stroke" letter-spacing="2">
+              Sa
+            </text>
+            <text x="0" y="0" font-family="'Playfair Display', 'Cinzel', Georgia, serif" font-style="italic" font-weight="900" font-size="68" fill="url(#rs1CrimsonRed)" stroke="#fef2f2" stroke-width="2.2" paint-order="stroke" letter-spacing="2">
+              Sa
+            </text>
+
+            <!-- 中黒（・）ダイヤモンド装飾 -->
+            <polygon points="122,-28 131,-37 140,-28 131,-19" fill="#1a0505" transform="translate(3,3)"/>
+            <polygon points="122,-28 131,-37 140,-28 131,-19" fill="url(#rs1CrimsonRed)" stroke="#fef2f2" stroke-width="2"/>
+
+            <text x="146" y="0" font-family="'Playfair Display', 'Cinzel', Georgia, serif" font-style="italic" font-weight="900" font-size="68" fill="url(#rs1CrimsonRed)" stroke="#1a0505" stroke-width="9" paint-order="stroke" letter-spacing="2">
+              Ga
+            </text>
+            <text x="146" y="0" font-family="'Playfair Display', 'Cinzel', Georgia, serif" font-style="italic" font-weight="900" font-size="68" fill="url(#rs1CrimsonRed)" stroke="#fef2f2" stroke-width="2.2" paint-order="stroke" letter-spacing="2">
+              Ga
+            </text>
+          </g>
+
+          <!-- 下部サブタイトル -->
+          <text x="320" y="122" text-anchor="middle" font-family="'Cinzel', 'DotGothic16', serif" font-weight="bold" font-size="12" fill="#451a03" letter-spacing="5">
+            — TALES OF CELESTIAL BOATRACE TODA —
+          </text>
+        </svg>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+        <button id="soundToggleBtn" class="dq-btn text-[11px] sm:text-sm py-1.5 px-2.5 sm:py-2 sm:px-3" title="8bitサウンド切替">
+          🔊 BGM/SE: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 1: 出走データ取得・確認                                    -->
+    <!-- ================================================================ -->
+    <section id="phase1" class="phase-panel space-y-5">
+      <div class="dq-window p-4 sm:p-6 pt-7">
+        <div class="dq-window-title">運命の章（データ取得）</div>
+
+        <div class="space-y-4">
+          <p class="text-xs sm:text-base text-slate-200 leading-relaxed">
+            開催日とレース番号を選択し、「公式データ取得」ボタンを押すとボートレース戸田の公式XMLおよび直前情報・オリジナル展示タイム（一周・まわり足・直線）を読み込みます。
+          </p>
+
+          <div class="p-3.5 sm:p-4 rounded-lg border-2 border-amber-500/50 bg-slate-950/90 space-y-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input type="date" id="dateInput" class="dq-input">
+              <select id="raceSelect" class="dq-input" aria-label="レース番号"></select>
+              <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary">
+                <span class="cursor-blink">▶</span> 公式データ取得
+              </button>
+              <button id="loadDemoBtn" type="button" class="dq-btn text-xs sm:text-sm border-cyan-400 text-cyan-300">
+                ⚡ デモ出走データ読込
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-2 border-t border-slate-800">
+              <span id="weatherBadge" class="px-2.5 py-1 rounded border border-slate-600 bg-slate-900 text-cyan-300">
+                気象: 北 · 向かい風 (3m/s)
+              </span>
+              <span id="fetchStatusMsg" class="text-amber-300 font-bold"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="rosterPreviewSection" class="mt-6 space-y-4 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-yellow-300">▼ 出走メンバー</h3>
+            </div>
+            <span id="raceTitleDisplay" class="text-xs sm:text-sm text-cyan-300 font-bold"></span>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border-2 border-amber-500/60 shadow-lg">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-yellow-300 border-b border-slate-700 text-[11px] sm:text-xs">
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-11">枠</th>
+                  <th rowspan="2" class="p-2.5 border-r border-slate-700 min-w-[175px]">選手名 / クラス（職業）</th>
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-12">性別</th>
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-12">級別</th>
+                  <th class="p-2 text-right bg-slate-900/95">全国勝率</th>
+                  <th class="p-2 text-right bg-slate-900/95">当地勝率</th>
+                  <th class="p-2 text-right bg-slate-900/95">モーター2連</th>
+                  <th class="p-2 text-right bg-slate-900/95">平均ST</th>
+                  <th class="p-2 text-right bg-slate-900/95">チルト</th>
+                </tr>
+                <tr class="bg-cyan-950/75 text-cyan-200 border-b-2 border-slate-500 text-[11px] sm:text-xs">
+                  <th class="p-2 text-right border-t border-slate-700">展示T / ST</th>
+                  <th class="p-2 text-right border-t border-slate-700">一周T</th>
+                  <th class="p-2 text-right border-t border-slate-700">まわり足T</th>
+                  <th colspan="2" class="p-2 text-right border-t border-slate-700">直線T</th>
+                </tr>
+              </thead>
+              <tbody id="phase1TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="noDataNotice" class="mt-6 p-6 rounded-lg border-2 border-dashed border-slate-600 bg-slate-950/70 text-center space-y-1.5">
+          <div class="text-yellow-300 font-bold text-sm sm:text-base">＊ 出走データがまだ読み込まれていません ＊</div>
+          <div class="text-xs sm:text-sm text-slate-400">上の「▶ 公式データ取得」または「⚡ デモ出走データ読込」ボタンを押すと出走メンバーが表示されます。</div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button id="toPhase2Btn" type="button" disabled class="dq-btn dq-btn-primary text-base sm:text-lg px-6 py-3">
+            <span class="cursor-blink">▶</span> ステータスへ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 2: ロマサガ1準拠 9ステータス＆21クラス確認                 -->
+    <!-- ================================================================ -->
+    <section id="phase2" class="phase-panel hidden space-y-5">
+      <div class="dq-window p-4 sm:p-6 pt-7">
+        <div class="dq-window-title">ステータス</div>
+
+        <div id="partySetupGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button id="backToPhase1Btn" type="button" class="dq-btn">
+            ◀ 最初に戻る
+          </button>
+          <button id="toPhase3Btn" type="button" class="dq-btn dq-btn-primary text-base sm:text-lg px-6 py-3">
+            <span class="cursor-blink">▶</span> 邪神ウインビーに挑む！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 3: 天界バトルフィールド（左：邪神1体、右：2列6段陣形）     -->
+    <!-- ================================================================ -->
+    <section id="phase3" class="phase-panel hidden space-y-3">
+      <div class="dq-window p-2.5 sm:p-5 pt-6">
+        <div class="dq-window-title" id="battleTurnTitle">第1ターン（ピット離れ・待機行動）</div>
+
+        <!-- 進行ステージインジケーター -->
+        <div id="raceStageIndicator" class="w-full grid grid-cols-5 gap-1 mb-2.5 text-[9px] sm:text-xs text-center">
+          <div data-stage="1" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold truncate">T1-2 ピット</div>
+          <div data-stage="2" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T3-4 スリット</div>
+          <div data-stage="3" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T5-7 1M攻防</div>
+          <div data-stage="4" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T8-10 2M死闘</div>
+          <div data-stage="5" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T11-12 直線</div>
+        </div>
+
+        <!-- バトル欄 ＋ 右側コマンド配置 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 items-stretch mb-3">
+          <!-- ============================================================ -->
+          <!-- 神の住む天界（Celestial Sanctuary）バトルステージ           -->
+          <!-- 左側：邪神ウインビー1体 / 右側：前列1〜3号艇・後列4〜6号艇  -->
+          <!-- ============================================================ -->
+          <div id="celestialArena" class="lg:col-span-9 relative w-full rounded-xl border-2 border-amber-300/80 overflow-hidden shadow-[0_0_30px_rgba(56,189,248,0.25)] min-h-[280px] sm:min-h-[340px] flex flex-col justify-between">
+
+            <!-- 天界ピクセル＆ベクター背景SVG -->
+            <svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none select-none">
+              <defs>
+                <linearGradient id="celestialSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#090d26"/>
+                  <stop offset="32%" stop-color="#1e1b4b"/>
+                  <stop offset="68%" stop-color="#1d4ed8"/>
+                  <stop offset="92%" stop-color="#7dd3fc"/>
+                  <stop offset="100%" stop-color="#fef08a"/>
+                </linearGradient>
+                <radialGradient id="divineSun" cx="24%" cy="46%" r="48%">
+                  <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.85"/>
+                  <stop offset="35%" stop-color="#facc15" stop-opacity="0.4"/>
+                  <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#090d26" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="pillarMarble" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#e2e8f0"/>
+                  <stop offset="45%" stop-color="#ffffff"/>
+                  <stop offset="80%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#94a3b8"/>
+                </linearGradient>
+                <linearGradient id="sanctuaryFloor" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                  <stop offset="50%" stop-color="#1e3a8a" stop-opacity="0.75"/>
+                  <stop offset="100%" stop-color="#090d26" stop-opacity="0.95"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 天空グラデーション -->
+              <rect x="0" y="0" width="800" height="380" fill="url(#celestialSky)"/>
+              <rect x="0" y="0" width="800" height="380" fill="url(#divineSun)"/>
+
+              <!-- 星座＆星々 -->
+              <g fill="#ffffff" opacity="0.85">
+                <circle cx="70" cy="40" r="1.5"/><circle cx="140" cy="25" r="2"/><circle cx="220" cy="55" r="1.5"/>
+                <circle cx="330" cy="30" r="2"/><circle cx="450" cy="42" r="1.5"/><circle cx="580" cy="28" r="2"/>
+                <circle cx="690" cy="48" r="1.5"/><circle cx="740" cy="22" r="2"/>
+                <polyline points="70,40 140,25 220,55 330,30" fill="none" stroke="#bae6fd" stroke-width="0.6" stroke-dasharray="3,3" opacity="0.6"/>
+                <polyline points="450,42 580,28 690,48 740,22" fill="none" stroke="#bae6fd" stroke-width="0.6" stroke-dasharray="3,3" opacity="0.6"/>
+              </g>
+
+              <!-- 邪神の背後に輝く天界の巨大魔法陣・後光 -->
+              <g transform="translate(195, 170)">
+                <g class="celestial-halo-spin">
+                  <circle cx="0" cy="0" r="125" fill="none" stroke="#fde047" stroke-width="1.5" stroke-dasharray="6,6" opacity="0.65"/>
+                  <circle cx="0" cy="0" r="98" fill="none" stroke="#bae6fd" stroke-width="1.2" opacity="0.5"/>
+                  <polygon points="0,-115 99,57 -99,57" fill="none" stroke="#fef08a" stroke-width="1" opacity="0.38"/>
+                  <polygon points="0,115 99,-57 -99,-57" fill="none" stroke="#fef08a" stroke-width="1" opacity="0.38"/>
+                </g>
+              </g>
+
+              <!-- 天界の神殿回廊（古代ギリシャ・ロマサガ神殿風の白亜の柱） -->
+              <g opacity="0.45">
+                <rect x="45" y="55" width="22" height="215" fill="url(#pillarMarble)"/>
+                <rect x="39" y="48" width="34" height="9" fill="#fef08a"/>
+                <rect x="135" y="70" width="18" height="200" fill="url(#pillarMarble)"/>
+                <rect x="130" y="64" width="28" height="7" fill="#fef08a"/>
+                <rect x="645" y="70" width="18" height="200" fill="url(#pillarMarble)"/>
+                <rect x="640" y="64" width="28" height="7" fill="#fef08a"/>
+                <rect x="725" y="55" width="22" height="215" fill="url(#pillarMarble)"/>
+                <rect x="719" y="48" width="34" height="9" fill="#fef08a"/>
+              </g>
+
+              <!-- 神聖なる天界の水面・クリスタルフロア（戸田水面の天界化） -->
+              <rect x="0" y="255" width="800" height="125" fill="url(#sanctuaryFloor)"/>
+              <g stroke="#bae6fd" stroke-width="1" opacity="0.35">
+                <line x1="0" y1="270" x2="800" y2="270"/>
+                <line x1="0" y1="292" x2="800" y2="292"/>
+                <line x1="0" y1="320" x2="800" y2="320"/>
+                <line x1="0" y1="352" x2="800" y2="352"/>
+                <line x1="400" y1="255" x2="100" y2="380"/>
+                <line x1="400" y1="255" x2="260" y2="380"/>
+                <line x1="400" y1="255" x2="400" y2="380"/>
+                <line x1="400" y1="255" x2="540" y2="380"/>
+                <line x1="400" y1="255" x2="700" y2="380"/>
+              </g>
+            </svg>
+
+            <!-- 技名・ひらめきバナー表示エリア -->
+            <div id="techBannerHost" class="relative z-30 h-9 w-full pointer-events-none"></div>
+
+            <!-- バトルメイン配置エリア（左：邪神ウインビー、右：選手2列陣形） -->
+            <div class="relative z-10 w-full flex-1 grid grid-cols-12 items-center px-2 sm:px-6 pb-3">
+              <!-- 【左側】① 邪神ウインビー（SFCサルーイン完全準拠：両手で巨大な大剣を正面にずっしり構える姿＆8スライス崩壊構造） -->
+              <div class="col-span-6 sm:col-span-6 flex flex-col items-center justify-center relative">
+                <div id="bossSpriteWrap" class="relative w-36 h-36 sm:w-56 sm:h-56 flex flex-col items-center justify-center boss-float shrink-0">
+                <svg id="jashinWinbySvg" viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_0_20px_rgba(239,68,68,0.65)]" shape-rendering="crispEdges">
+                  <defs>
+                    <!-- 8段水平スライスクリップパス（討伐時に上から順番に崩れ落ちる演出用） -->
+                    <clipPath id="bossClip0"><rect x="0" y="0" width="64" height="8"/></clipPath>
+                    <clipPath id="bossClip1"><rect x="0" y="8" width="64" height="8"/></clipPath>
+                    <clipPath id="bossClip2"><rect x="0" y="16" width="64" height="8"/></clipPath>
+                    <clipPath id="bossClip3"><rect x="0" y="24" width="64" height="8"/></clipPath>
+                    <clipPath id="bossClip4"><rect x="0" y="32" width="64" height="8"/></clipPath>
+                    <clipPath id="bossClip5"><rect x="0" y="40" width="64" height="8"/></clipPath>
+                    <clipPath id="bossClip6"><rect x="0" y="48" width="64" height="8"/></clipPath>
+                    <clipPath id="bossClip7"><rect x="0" y="56" width="64" height="8"/></clipPath>
+
+                    <!-- ① SFC版サルーイン完全準拠：両手で巨剣を正面にずっしり構える邪神ウインビー -->
+                    <g id="jashinMasterArt">
+                      <!-- 最終形態の黄金・蒼穹オーラ -->
+                      <g id="bossFinalHalo" class="hidden">
+                        <rect x="8" y="0" width="48" height="2" fill="#fef08a"/>
+                        <rect x="4" y="2" width="56" height="2" fill="#38bdf8" opacity="0.85"/>
+                        <rect x="1" y="6" width="3" height="46" fill="#facc15" opacity="0.8"/>
+                        <rect x="60" y="6" width="3" height="46" fill="#facc15" opacity="0.8"/>
+                      </g>
+
+                      <!-- 覚醒形態の巨大6枚堕天翼 -->
+                      <g id="bossAwakenedWings" class="hidden">
+                        <rect x="0" y="6" width="12" height="16" fill="#581c87"/>
+                        <rect x="0" y="14" width="10" height="20" fill="#7e22ce"/>
+                        <rect x="2" y="22" width="12" height="18" fill="#dc2626"/>
+                        <rect x="52" y="6" width="12" height="16" fill="#581c87"/>
+                        <rect x="54" y="14" width="10" height="20" fill="#7e22ce"/>
+                        <rect x="50" y="22" width="12" height="18" fill="#dc2626"/>
+                      </g>
+
+                      <!-- 背後のサルーイン特有の黄金マンドルラ（後光・背負い装飾） -->
+                      <rect x="14" y="3" width="36" height="2" fill="#eab308"/>
+                      <rect x="10" y="5" width="4" height="32" fill="#ca8a04"/>
+                      <rect x="50" y="5" width="4" height="32" fill="#ca8a04"/>
+                      <rect x="8" y="10" width="2" height="22" fill="#fef08a"/>
+                      <rect x="54" y="10" width="2" height="22" fill="#fef08a"/>
+
+                      <!-- 左右に広がる悪魔翼と深紅の裏地マント -->
+                      <rect x="3" y="12" width="11" height="18" fill="#3b0764"/>
+                      <rect x="5" y="15" width="9" height="20" fill="#6b21a8"/>
+                      <rect x="50" y="12" width="11" height="18" fill="#3b0764"/>
+                      <rect x="50" y="15" width="9" height="20" fill="#6b21a8"/>
+                      <rect id="bossCloakOuter" x="11" y="24" width="42" height="28" fill="#4c1d95"/>
+                      <rect id="bossCloakInner" x="14" y="26" width="36" height="25" fill="#7f1d1d"/>
+
+                      <!-- サルーイン風の逆立つ白銀の炎髪 -->
+                      <rect x="24" y="0" width="16" height="3" fill="#ffffff"/>
+                      <rect x="20" y="2" width="24" height="4" fill="#e2e8f0"/>
+                      <rect x="17" y="5" width="30" height="5" fill="#cbd5e1"/>
+                      <rect x="15" y="8" width="6" height="10" fill="#94a3b8"/>
+                      <rect x="43" y="8" width="6" height="10" fill="#94a3b8"/>
+
+                      <!-- 黄金の双角と額のクリムゾン宝玉 -->
+                      <rect x="15" y="2" width="3" height="6" fill="#facc15"/>
+                      <rect x="13" y="0" width="3" height="4" fill="#fef08a"/>
+                      <rect x="46" y="2" width="3" height="6" fill="#facc15"/>
+                      <rect x="48" y="0" width="3" height="4" fill="#fef08a"/>
+                      <rect x="22" y="8" width="20" height="3" fill="#eab308"/>
+                      <rect x="30" y="7" width="4" height="4" fill="#dc2626"/>
+                      <rect x="31" y="8" width="2" height="2" fill="#fef08a"/>
+
+                      <!-- 邪神ウインビーの頭部（青白い神の肌＋威厳ある眼光＋黄金の嘴マスク） -->
+                      <rect id="bossFaceBase" x="21" y="11" width="22" height="13" fill="#94a3b8"/>
+                      <rect id="bossFaceSide" x="19" y="13" width="26" height="10" fill="#64748b"/>
+                      <rect id="bossFaceInner" x="22" y="12" width="20" height="11" fill="#cbd5e1"/>
+                      <!-- 真紅の邪眼 -->
+                      <rect x="23" y="14" width="6" height="3" fill="#0f172a"/>
+                      <rect x="25" y="14" width="4" height="3" fill="#ef4444"/>
+                      <rect x="27" y="15" width="2" height="1" fill="#fef08a"/>
+                      <rect x="35" y="14" width="6" height="3" fill="#0f172a"/>
+                      <rect x="37" y="14" width="4" height="3" fill="#ef4444"/>
+                      <rect x="39" y="15" width="2" height="1" fill="#fef08a"/>
+                      <!-- ウインビーの象徴である黄金の精悍なくちばし＆牙 -->
+                      <rect x="27" y="18" width="10" height="3" fill="#facc15"/>
+                      <rect x="28" y="20" width="8" height="2" fill="#ca8a04"/>
+                      <rect x="27" y="22" width="10" height="2" fill="#450a0a"/>
+                      <rect x="28" y="22" width="2" height="2" fill="#ffffff"/>
+                      <rect x="34" y="22" width="2" height="2" fill="#ffffff"/>
+
+                      <!-- 左右に大きく張り出したサルーインのトゲ付き黄金肩甲 -->
+                      <rect x="8" y="19" width="13" height="8" fill="#eab308"/>
+                      <rect x="5" y="17" width="5" height="4" fill="#fef08a"/>
+                      <rect x="10" y="21" width="9" height="5" fill="#a16207"/>
+                      <rect x="43" y="19" width="13" height="8" fill="#eab308"/>
+                      <rect x="54" y="17" width="5" height="4" fill="#fef08a"/>
+                      <rect x="45" y="21" width="9" height="5" fill="#a16207"/>
+
+                      <!-- 筋骨隆々の胸甲と腹筋（大剣の背後に見える強靭なトルソー） -->
+                      <rect x="20" y="24" width="24" height="16" fill="#334155"/>
+                      <rect x="22" y="25" width="8" height="6" fill="#94a3b8"/>
+                      <rect x="34" y="25" width="8" height="6" fill="#94a3b8"/>
+                      <rect x="23" y="33" width="6" height="5" fill="#64748b"/>
+                      <rect x="35" y="33" width="6" height="5" fill="#64748b"/>
+
+                      <!-- 腰アーマー＆左右に踏ん張った強靭な両脚 -->
+                      <rect x="19" y="40" width="26" height="4" fill="#eab308"/>
+                      <rect x="17" y="44" width="9" height="10" fill="#334155"/>
+                      <rect x="38" y="44" width="9" height="10" fill="#334155"/>
+                      <rect x="16" y="48" width="9" height="4" fill="#64748b"/>
+                      <rect x="39" y="48" width="9" height="4" fill="#64748b"/>
+                      <!-- 黄金のグリーヴ（脛当て・具足） -->
+                      <rect x="15" y="52" width="10" height="5" fill="#eab308"/>
+                      <rect x="39" y="52" width="10" height="5" fill="#eab308"/>
+                      <rect x="14" y="55" width="8" height="3" fill="#a16207"/>
+                      <rect x="42" y="55" width="8" height="3" fill="#a16207"/>
+
+                      <!-- ★ 両腕を胸の前へ回し、両手で大剣の柄（グリップ）をずっしりと握りしめる構え ★ -->
+                      <!-- 左上腕〜左前腕 -->
+                      <rect x="13" y="25" width="7" height="6" fill="#94a3b8"/>
+                      <rect x="17" y="27" width="9" height="5" fill="#cbd5e1"/>
+                      <!-- 右上腕〜右前腕 -->
+                      <rect x="44" y="25" width="7" height="6" fill="#94a3b8"/>
+                      <rect x="38" y="27" width="9" height="5" fill="#cbd5e1"/>
+
+                      <!-- ★ 正面中央にずっしり構えた巨大魔剣「ウインビー・オブシダンソード」 ★ -->
+                      <!-- 柄頭（ポメル） -->
+                      <rect x="29" y="19" width="6" height="3" fill="#fef08a"/>
+                      <rect x="30" y="18" width="4" height="2" fill="#ef4444"/>
+                      <!-- 両手のガントレット（籠手）が柄を上下にしっかり握る -->
+                      <rect x="26" y="22" width="12" height="4" fill="#eab308"/>
+                      <rect x="27" y="23" width="10" height="2" fill="#a16207"/>
+                      <rect x="26" y="26" width="12" height="5" fill="#d97706"/>
+                      <rect x="28" y="27" width="8" height="3" fill="#fef08a"/>
+                      <!-- 巨大な黄金の鍔（クロスガード・翼状の装飾） -->
+                      <rect x="16" y="31" width="32" height="3" fill="#facc15"/>
+                      <rect x="14" y="30" width="4" height="3" fill="#fef08a"/>
+                      <rect x="46" y="30" width="4" height="3" fill="#fef08a"/>
+                      <rect x="20" y="33" width="24" height="2" fill="#b45309"/>
+                      <!-- 鍔中央の魔眼コア -->
+                      <rect x="29" y="30" width="6" height="5" fill="#ef4444"/>
+                      <rect x="31" y="31" width="2" height="3" fill="#fef08a"/>
+
+                      <!-- 極太の重厚な刀身（地面まで突き立つ巨剣ブレード） -->
+                      <rect x="26" y="35" width="12" height="22" fill="#0f172a"/>
+                      <rect x="27" y="35" width="10" height="21" fill="#334155"/>
+                      <rect x="28" y="35" width="8" height="20" fill="#94a3b8"/>
+                      <rect x="29" y="35" width="6" height="19" fill="#e2e8f0"/>
+                      <!-- 刀身中央を走る深紅＆黄金のブラッドグルーヴ（樋） -->
+                      <rect x="31" y="35" width="2" height="21" fill="#ef4444"/>
+                      <rect x="31" y="37" width="1" height="16" fill="#fef08a"/>
+                      <!-- 切っ先（剣先）と地面の衝撃波 -->
+                      <rect x="28" y="57" width="8" height="2" fill="#cbd5e1"/>
+                      <rect x="30" y="59" width="4" height="2" fill="#ffffff"/>
+
+                      <!-- 足元の天界ペデスタル（台座） -->
+                      <rect x="6" y="58" width="52" height="5" fill="#312e81"/>
+                      <rect x="10" y="57" width="16" height="2" fill="#fef08a"/>
+                      <rect x="38" y="57" width="16" height="2" fill="#fef08a"/>
+                      <rect x="26" y="58" width="12" height="3" fill="#38bdf8"/>
+                    </g>
+                  </defs>
+
+                  <!-- ② 8段スライス描画：通常時は1枚の絵に見え、撃破時に上のスライス(0)から下のスライス(7)へ順番に崩れ落ちる -->
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip0)" style="--slice-delay: 0.00s;"><use href="#jashinMasterArt"/></g>
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip1)" style="--slice-delay: 0.14s;"><use href="#jashinMasterArt"/></g>
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip2)" style="--slice-delay: 0.28s;"><use href="#jashinMasterArt"/></g>
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip3)" style="--slice-delay: 0.42s;"><use href="#jashinMasterArt"/></g>
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip4)" style="--slice-delay: 0.56s;"><use href="#jashinMasterArt"/></g>
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip5)" style="--slice-delay: 0.70s;"><use href="#jashinMasterArt"/></g>
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip6)" style="--slice-delay: 0.84s;"><use href="#jashinMasterArt"/></g>
+                  <g class="boss-crumble-slice" clip-path="url(#bossClip7)" style="--slice-delay: 0.98s;"><use href="#jashinMasterArt"/></g>
+                </svg>
+                </div>
+              </div>
+
+              <!-- ②【右側】選手パーティ（前列1〜3号艇と後列4〜6号艇を近くに密集配置） -->
+              <div class="col-span-6 sm:col-span-6 flex items-center justify-center">
+                <!-- 前列と後列の間隔を詰め、ロマサガ本家のように前衛・後衛が近く並ぶ陣形 -->
+                <div id="battleFormationGrid" class="grid grid-cols-2 grid-rows-6 gap-x-0.5 sm:gap-x-1.5 gap-y-0.5 w-fit mx-auto"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ③ コマンド（バトル欄の右に移動） -->
+          <div class="lg:col-span-3 flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border-2 border-amber-400/80 bg-black/95 space-y-2">
+            <div class="text-xs text-yellow-300 font-bold border-b border-slate-700 pb-1.5 text-center lg:text-left">▼ コマンド</div>
+            <div class="grid grid-cols-4 lg:flex lg:flex-col gap-2 flex-1 justify-center">
+              <button id="autoBattleBtn" type="button" class="dq-btn dq-btn-primary w-full justify-center lg:justify-start text-[11px] sm:text-sm py-2.5 px-2 sm:px-3">
+                <span class="cursor-blink">▶</span> オート
+              </button>
+              <button id="stepBattleBtn" type="button" class="dq-btn w-full justify-center lg:justify-start text-[11px] sm:text-sm py-2.5 px-2 sm:px-3">
+                <span>▶</span> 1行動
+              </button>
+              <button id="turnStepBtn" type="button" class="dq-btn w-full justify-center lg:justify-start text-[11px] sm:text-sm py-2.5 px-2 sm:px-3">
+                <span>⏩</span> 1ターン
+              </button>
+              <button id="toPhase4Btn" type="button" disabled class="dq-btn dq-btn-primary w-full justify-center lg:justify-start text-[11px] sm:text-sm py-2.5 px-2 sm:px-3">
+                <span>★</span> けっか
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下部：パーティ状態一覧 -->
+        <div class="flex flex-col">
+          <div class="text-[11px] text-yellow-300 font-bold mb-1">▼ パーティ状態</div>
+          <div id="battlePartyBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 4: 結果＆3連単フォーメーション推奨買い目                   -->
+    <!-- ================================================================ -->
+    <section id="phase4" class="phase-panel hidden space-y-5">
+      <div class="dq-window p-4 sm:p-6 pt-7">
+        <div class="dq-window-title">戦果と最終予言（けっか）</div>
+
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-yellow-300">
+              ▼ 獲得ゴールド（ジュエル）比較ランキング（戦闘貢献度）
+            </h3>
+            <span id="battleOutcomeBadge" class="px-3 py-1 rounded border border-yellow-400 bg-yellow-950/60 text-xs sm:text-sm text-yellow-300">
+              邪神ウインビー討伐完了！
+            </span>
+          </div>
+          <div id="goldRankingList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border-2 border-yellow-400 bg-slate-950/95 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-700">
+            <div>
+              <span class="text-xs text-cyan-300 font-bold">FINAL PREDICTION / 推奨買い目</span>
+              <h3 class="text-lg sm:text-xl font-bold text-white">
+                3連単フォーメーション：<span id="formationNotation" class="text-yellow-300 font-mono">1 - 23 - 23456</span>
+              </h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="formationStrategyTag" class="px-2.5 py-1 rounded bg-emerald-100 border border-emerald-700 text-emerald-950 font-bold text-xs">
+                本線重視型
+              </span>
+              <span id="ticketCountBadge" class="px-3 py-1.5 rounded-lg bg-amber-300 border border-amber-800 text-amber-950 font-bold text-sm sm:text-base">
+                計 8点
+              </span>
+            </div>
+          </div>
+
+          <div id="formationMatrix" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+
+          <div class="text-xs text-slate-300 mb-2">▼ 買い目リスト（公式オッズ連携）</div>
+          <div id="ticketsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <button id="backToStartBtn" type="button" class="dq-btn">
+            ◀ 最初に戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+// ============================================================================
+// 1. 8bit Sound Engine (Web Audio API) + ロマサガ風「ピコーン！」ひらめき音
+// ============================================================================
+var SoundFX = (function() {
+  var ctx = null;
+  var enabled = true;
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    if (!ctx) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, duration, type, delay, vol) {
+    duration = duration || 0.08;
+    type = type || 'square';
+    delay = delay || 0;
+    vol = vol || 0.06;
+    try {
+      var ac = ensureCtx();
+      if (!ac) return;
+      var now = ac.currentTime + delay;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  return {
+    toggle: function() {
+      enabled = !enabled;
+      return enabled;
+    },
+    isEnabled: function() { return enabled; },
+    cursor: function() { playTone(880, 0.05, 'square', 0, 0.04); },
+    confirm: function() { playTone(587.33, 0.06, 'square', 0, 0.05); playTone(880, 0.12, 'square', 0.06, 0.05); },
+    attack: function() { playTone(220, 0.06, 'sawtooth', 0, 0.06); playTone(130, 0.11, 'square', 0.05, 0.06); },
+    // ロマサガ風「ピコーン！」ひらめき効果音
+    spark: function() {
+      playTone(1046.50, 0.05, 'square', 0.00, 0.08); // C6
+      playTone(1318.51, 0.05, 'square', 0.04, 0.08); // E6
+      playTone(1567.98, 0.06, 'square', 0.08, 0.08); // G6
+      playTone(2093.00, 0.24, 'triangle', 0.13, 0.10); // C7 ピコーン！
+      playTone(2637.02, 0.28, 'sine', 0.16, 0.07);     // E7 倍音キラキラ
+    },
+    spell: function() {
+      var notes = [523, 659, 784, 1046, 1318];
+      for (var i = 0; i < notes.length; i++) {
+        playTone(notes[i], 0.06, 'triangle', i * 0.035, 0.05);
+      }
+    },
+    crit: function() { playTone(987.77, 0.07, 'square', 0, 0.07); playTone(1318.51, 0.07, 'square', 0.06, 0.07); playTone(1567.98, 0.18, 'square', 0.12, 0.07); },
+    damageTaken: function() { playTone(150, 0.09, 'sawtooth', 0, 0.07); playTone(95, 0.16, 'sawtooth', 0.08, 0.07); },
+    // ロマサガ風：ボス崩壊時の重低音ノイズバースト効果音
+    bossCollapse: function() {
+      for (var i = 0; i < 10; i++) {
+        playTone(190 - i * 14, 0.14, 'sawtooth', i * 0.11, 0.08);
+        playTone(95 - i * 5, 0.14, 'square', i * 0.11 + 0.04, 0.07);
+      }
+    },
+    // ② ロマサガ風 勝利ファンファーレ（イトケン節の3連符トランペット＆ブラスハーモニー）
+    victory: function() {
+      // イントロの勇ましい3連符ファンファーレ → 華やかな跳躍メロディ
+      var brassLead = [
+        [587.33, 0.08, 0.00], // D5
+        [587.33, 0.08, 0.09], // D5
+        [587.33, 0.08, 0.18], // D5
+        [880.00, 0.30, 0.27], // A5 (パーン！)
+        [783.99, 0.12, 0.60], // G5
+        [880.00, 0.12, 0.74], // A5
+        [987.77, 0.26, 0.88], // B5
+        [880.00, 0.10, 1.16], // A5
+        [987.77, 0.12, 1.28], // B5
+        [1174.66, 0.62, 1.42] // D6 (高らかなロングトーン)
+      ];
+      var brassHarmony = [
+        [293.66, 0.08, 0.00], // D4
+        [293.66, 0.08, 0.09], // D4
+        [293.66, 0.08, 0.18], // D4
+        [440.00, 0.30, 0.27], // A4
+        [392.00, 0.24, 0.60], // G4
+        [493.88, 0.26, 0.88], // B4
+        [587.33, 0.22, 1.16], // D5
+        [739.99, 0.62, 1.42]  // F#5
+      ];
+      var bassLine = [
+        [146.83, 0.25, 0.27], // D3
+        [196.00, 0.25, 0.60], // G3
+        [220.00, 0.25, 0.88], // A3
+        [146.83, 0.60, 1.42]  // D3
+      ];
+      for (var i = 0; i < brassLead.length; i++) {
+        playTone(brassLead[i][0], brassLead[i][1], 'sawtooth', brassLead[i][2], 0.065);
+      }
+      for (var j = 0; j < brassHarmony.length; j++) {
+        playTone(brassHarmony[j][0], brassHarmony[j][1], 'square', brassHarmony[j][2], 0.05);
+      }
+      for (var k = 0; k < bassLine.length; k++) {
+        playTone(bassLine[k][0], bassLine[k][1], 'triangle', bassLine[k][2], 0.06);
+      }
+    }
+  };
+})();
+
+// ============================================================================
+// 2. Gender Detection & 21 Romancing SaGa Classes + Left-Facing Sprites
+// ============================================================================
+function detectRacerGender(name, rawSex) {
+  rawSex = String(rawSex || '').trim();
+  if (rawSex === '2' || rawSex === '女' || rawSex === '女性' || /^F/i.test(rawSex)) return 'F';
+  if (rawSex === '1' || rawSex === '男' || rawSex === '男性' || /^M/i.test(rawSex)) return 'M';
+  var clean = String(name || '').replace(/[\s　]+/g, '');
+  var parts = String(name || '').trim().split(/[\s　]+/);
+  var given = parts[1] || clean.slice(-2);
+  var femaleExact = ['守屋美穂', '遠藤エミ', '平高奈菜', '大山千広', '浜田亜理沙', '田口節子', '長嶋万記', '細川裕子', '寺田千恵', '日高逸子', '三浦永理', '渡邉優美', '高田ひかる', '西橋奈未', '清埜翔子', '中田夕貴', '平山智加', '香川素子', '鎌倉涼', '宇野弥生', '落合直子', '實森美祐', '川井萌', '土屋南', '大瀧明日香'];
+  if (femaleExact.indexOf(clean) !== -1) return 'F';
+  if (/子$|美$|香$|奈$|菜$|花$|華$|恵$|絵$|江$|枝$|乃$|音$|愛$|舞$|衣$|里$|梨$|理$|彩$|沙$|紗$|織$|希$|姫$|凛$|桜$|楓$|葵$|茜$|杏$|実$|帆$|穂$|ミホ|リカ|ユカ|マキ|サヤ|カナ|ナナ|モモ|アイ|レイ|メイ/.test(given)) {
+    if (!/(樹|輔|介|太|郎|男|夫|雄|彦|宏|広|博|勝|正|光|幸|明|司|史|志|士|人|斗|翔|大|貴|也|浩|竜|翼|哲|之)/.test(given)) {
+      return 'F';
+    }
+  }
+  return 'M';
+}
+
+var PIXEL_PALETTE = {
+  '.': null,
+  'K': '#18100c', // 輪郭ダークブラウンブラック
+  'S': '#fbd3a4', // 肌色ハイライト
+  's': '#e2a36e', // 肌色シャドウ
+  'W': '#f8fafc', // ホワイト
+  'G': '#facc15', // ゴールドハイライト
+  'g': '#b45309', // ゴールドシャドウ・ブロンズ
+  'R': '#dc2626', // クリムゾンレッド
+  'r': '#7f1d1d', // ダークレッド
+  'B': '#2563eb', // ロイヤルブルー
+  'b': '#1e3a8a', // ディープネイビー
+  'C': '#38bdf8', // スカイブルー
+  'E': '#16a34a', // エメラルドグリーン
+  'e': '#14532d', // フォレストグリーン
+  'P': '#9333ea', // パープル
+  'p': '#4c1d95', // ダークバイオレット
+  'Y': '#fde047', // ブライトイエロー
+  'H': '#854d0e', // チェストナットブラウン
+  'h': '#451a03', // ダークレザーブラウン
+  'A': '#cbd5e1', // シルバーアーマー
+  'a': '#64748b', // スチールグレー
+  'M': '#ec4899', // マゼンタピンク
+  'm': '#9d174d'  // ディープローズ
+};
+
+// ① SFC『ロマンシング サ・ガ』本家風の左向き・16×24ドット・2頭身ちびキャラ（両手を腰に構え、前後に足を開いたバトル待機ポーズ）
+// 上部(y=0..11)が豊かな髪型・兜・バンダナと左向きの目鼻立ち、
+// 中部(y=12..19)がマントや肩当てと「両肘を外に張って腰に手を当てる」ポーズ、
+// 下部(y=20..23)が前足(左)と後ろ足(右)を斜めに構えたSFC版特有の2頭身シルエット
+var JOB_SPRITE_BASES = {
+  // 戦士・帝国海兵・鍛冶屋系（男性）：アルベルト／ハリード風の羽根飾り兜・金髪＆マント・腰手ポーズ
+  'atk_M': [
+    '......KKKK......',
+    '....KKWWWWKK....',
+    '...KWWYYYYWWK...',
+    '..KKGGGGGGGGKK..',
+    '.KGGYYYYYYYYGGK.',
+    '.KGYSSKSSKYYYYK.',
+    '.KGYSKSSSSYYYYK.',
+    '..KSSSSSSSSYYKK.',
+    '..KssSSSSSSsKK..',
+    '...KKKKKKKKKK...',
+    '..KKRRRRRRRRKK..',
+    '.KGGKAAAAAARKGGK',
+    'KAAKAAAGGGAAKAAK',
+    'KSSKAAAAAAAARKSS',
+    '.KKKggggggggKKKK',
+    '...KRRRRRRRRK...',
+    '...KAAKKKKAAK...',
+    '..KAAK....KAAK..',
+    '..KggK....KggK..',
+    '..KKKK....KKKK..'
+  ],
+  // 戦士・聖戦士・剣士系（女性）：シフ／モニカ風のサークレット＆ロングヘア・軽鎧・腰手ポーズ
+  'atk_F': [
+    '....KKKKKKKK....',
+    '..KKYYYYYYYYKK..',
+    '.KYYGGGGGGGGYYK.',
+    '.KYGYYYYYYYYYYK.',
+    '.KYYSSKSSKYYYYYK',
+    '.KYYSKSSSSYYYYYK',
+    '..KSSSSSSSSYYYYK',
+    '..KssSSSSSSYYKK.',
+    '...KKKKKKKKYYYK.',
+    '..KKWWWWWWWWYYK.',
+    '.KGGKRRRRRRKGGK.',
+    'KSSKRGGGGGRKSSK.',
+    'KSSKWWWWWWWWKSSK',
+    '.KKKGGGGGGGGKKK.',
+    '...KRRRRRRRRK...',
+    '...KWWKKKKWWK...',
+    '..KSSK....KSSK..',
+    '..KRRK....KRRK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 武闘家・アサシン・シティシーフ系（男性）：ホーク／ジャミル風のバンダナ・鉢巻＆道着・腰手構え
+  'spd_M': [
+    '....KKKKKKKK....',
+    '..KKHHHHHHHHKK..',
+    '.KHHKKKKKKKKHHK.',
+    '.KRRRRRRRRRRRRKR',
+    '.KHHSSKSSKHHHHKR',
+    '.KHHSKSSSSHHHHK.',
+    '..KSSSSSSSSHHKK.',
+    '..KssSSSSSSsKK..',
+    '...KKKKKKKKKK...',
+    '..KKBBBBBBBBKK..',
+    '.KSSKBBBBBBKSSK.',
+    'KSSKBBWWWWBBKSSK',
+    'KssKBBBBBBBBKssK',
+    '.KKKRRRRRRRRKKK.',
+    '...KBBBBBBBBK...',
+    '...KBBKKKKBBK...',
+    '..KWWK....KWWK..',
+    '..KhhK....KhhK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 武闘家・シーフ系（女性）：ファラ／バーバラ風のポニーテール・ツインシニヨン＆軽装・腰手構え
+  'spd_F': [
+    '..KKK.KKKK.KKK..',
+    '.KRRRKHHHHKRRRK.',
+    '.KHHGGGGGGGGHHK.',
+    '.KHHHHHHHHHHHHK.',
+    '.KHHSSKSSKHHHHK.',
+    '.KHHSKSSSSHHHHK.',
+    '..KSSSSSSSSHHKK.',
+    '..KssSSSSSSsKK..',
+    '...KKKKKKKKKK...',
+    '..KKRRRRRRRRKK..',
+    '.KSSKRGGGGGRKSSK',
+    'KSSKRRRRRRRRKSSK',
+    'KssKGGGGGGGGKssK',
+    '.KKKWWWWWWWWKKK.',
+    '...KRRRRRRRRK...',
+    '...KSSKKKKSSK...',
+    '..KSSK....KSSK..',
+    '..KRRK....KRRK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 狩人・開拓者・ハンター系（男性）：グレイ／クローディア護衛風の羽根帽子・緑マント・腰手構え
+  'dex_M': [
+    '....KKKKKKKK....',
+    '...KEEEEEEEEK...',
+    '..KEEEEEEEEEEE..',
+    '.KGGGGGGGGGGGGK.',
+    '.KHHSSKSSKHHHHK.',
+    '.KHHSKSSSSHHHHK.',
+    '..KSSSSSSSSHHKK.',
+    '..KssSSSSSSsKK..',
+    '...KKKKKKKKKK...',
+    '..KKEEEEEEEEKK..',
+    '.KggKeGGGGGeKggK',
+    'KSSKeeeeeeeeKSSK',
+    'KssKhhhhhhhhKssK',
+    '.KKKggggggggKKK.',
+    '...KeeeeeeeeK...',
+    '...KhhKKKKhhK...',
+    '..KhhK....KhhK..',
+    '..KggK....KggK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 狩人・ハンター系（女性）：クローディア／アイシャ風の headbands＆森のチュニック・腰手構え
+  'dex_F': [
+    '....KKKKKKKK....',
+    '..KKHHHHHHHHKK..',
+    '.KHHGGGGGGGGHHK.',
+    '.KHHHHHHHHHHHHHK',
+    '.KHHSSKSSKHHHHHK',
+    '.KHHSKSSSSHHHHHK',
+    '..KSSSSSSSSHHHHK',
+    '..KssSSSSSSHHKK.',
+    '...KKKKKKKKHHHK.',
+    '..KKEEEEEEEEHHK.',
+    '.KSSKEGWWGEKSSK.',
+    'KSSKEEEEEEEEKSSK',
+    'KssKGGGGGGGGKssK',
+    '.KKKWWWWWWWWKKK.',
+    '...KEEEEEEEEK...',
+    '...KSSKKKKSSK...',
+    '..KSSK....KSSK..',
+    '..KhhK....KhhK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 魔術士・魔戦士・ウィザード・赤魔道士系（男性）：ミリアム／魔道士風の三角帽子・ローブ・腰手構え
+  'int_M': [
+    '......KKKK......',
+    '....KKPPPPKK....',
+    '..KKPPPPPPPPKK..',
+    '.KGGGGGGGGGGGGK.',
+    '.KYYSSKSSKYYYYK.',
+    '.KYYSKSSSSYYYYK.',
+    '..KSSSSSSSSYYKK.',
+    '..KssSSSSSSsKK..',
+    '...KKKKKKKKKK...',
+    '..KKBBBBBBBBKK..',
+    '.KPPKBGGGGGBKPPK',
+    'KSSKBBBBBBBBKSSK',
+    'KssKPPPPPPPPKssK',
+    '.KKKGGGGGGGGKKK.',
+    '...KBBBBBBBBK...',
+    '...KbbKKKKbbK...',
+    '..KbbK....KbbK..',
+    '..KhhK....KhhK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 魔術士・僧侶・ウィザード系（女性）：聖職者ヴェール・ティアラ＆魔道ローブ・腰手構え
+  'int_F': [
+    '....KKKKKKKK....',
+    '..KKPPPPPPPPKK..',
+    '.KPPGGGGGGGGPPK.',
+    '.KPPYYYYYYYYPPK.',
+    '.KYYSSKSSKYYYYYK',
+    '.KYYSKSSSSYYYYYK',
+    '..KSSSSSSSSYYYYK',
+    '..KssSSSSSSYYKK.',
+    '...KKKKKKKKYYYK.',
+    '..KKPPPPPPPPYYK.',
+    '.KWWKPGGGGPKWWK.',
+    'KSSKPPPPPPPPKSSK',
+    'KssKWWWWWWWWKssK',
+    '.KKKGGGGGGGGKKK.',
+    '...KPPPPPPPPK...',
+    '...KWWKKKKWWK...',
+    '..KWWK....KWWK..',
+    '..KbbK....KbbK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 占い師・細工師・海賊系（男性）：吟遊詩人・トリックスター風のベレー＆華麗な装束・腰手構え
+  'luk_M': [
+    '....KKKKKKKK....',
+    '..KKMMMMMMMMKK..',
+    '.KMMMMMMMMMMMMK.',
+    '.KGGGGGGGGGGGGK.',
+    '.KYYSSKSSKYYYYK.',
+    '.KYYSKSSSSYYYYK.',
+    '..KSSSSSSSSYYKK.',
+    '..KssSSSSSSsKK..',
+    '...KKKKKKKKKK...',
+    '..KKMMMMMMMMKK..',
+    '.KWWKMGGGGGMKWWK',
+    'KSSKMMMMMMMMKSSK',
+    'KssKWWWWWWWWKssK',
+    '.KKKGGGGGGGGKKK.',
+    '...KMMMMMMMMK...',
+    '...KWWKKKKWWK...',
+    '..KWWK....KWWK..',
+    '..KhhK....KhhK..',
+    '..KKKK....KKKK..',
+    '................'
+  ],
+  // 占い師・細工師系（女性）：バーバラ／踊り子風の華やかな髪飾り＆ドレス・腰手構え
+  'luk_F': [
+    '..KKK.KKKK.KKK..',
+    '.KMMMKGGGGKMMMK.',
+    '.KMMGGGGGGGGMMK.',
+    '.KMMMMMMMMMMMMK.',
+    '.KMMSSKSSKMMMMMK',
+    '.KMMSKSSSSMMMMMK',
+    '..KSSSSSSSSMMMMK',
+    '..KssSSSSSSMMKK.',
+    '...KKKKKKKKMMMK.',
+    '..KKmmmmmmmmMMK.',
+    '.KSSKmGGGGmKSSK.',
+    'KSSKmmmmmmmmKSSK',
+    'KssKGGGGGGGGKssK',
+    '.KKKWWWWWWWWKKK.',
+    '...KmmmmmmmmK...',
+    '...KSSKKKKSSK...',
+    '..KSSK....KSSK..',
+    '..KmmK....KmmK..',
+    '..KKKK....KKKK..',
+    '................'
+  ]
+};
+
+// ============================================================================
+// ③ 職業（クラス）の全面刷新（計21職種：基本職9・上級職6・伝説職6）
+// ============================================================================
+var SAGA_CLASSES = {
+  // 基本職（B1、B2選手用・9職）
+  B: [
+    { id: 'b_warrior',     name: '戦士',     statKey: 'str', spriteType: 'atk', role: 'phys_heavy',  normal: '強撃',         tech1: 'なぎ払い・全速',     tech2: 'スマッシュ・まくり',   ult: 'かめごうら割り・改' },
+    { id: 'b_paladin',     name: '聖戦士',   statKey: 'vit', spriteType: 'atk', role: 'magic_heal',  normal: '聖なる一閃',   tech1: '二段斬り・イン死守', tech2: '聖光十字斬り',         ult: 'グランドクロス・逃走' },
+    { id: 'b_monk',        name: '武闘家',   statKey: 'agi', spriteType: 'spd', role: 'speed_crit',  normal: 'スリット正拳', tech1: '気弾・スタート',     tech2: '稲妻キック・旋回',     ult: '羅刹掌・超抜まくり' },
+    { id: 'b_spellblade',  name: '魔戦士',   statKey: 'mag', spriteType: 'int', role: 'phys_heavy',  normal: '炎の剣閃',     tech1: 'ファイアブレード',   tech2: 'サンダーブレード旋回', ult: 'フレイムタイラント斬' },
+    { id: 'b_cleric',      name: '僧侶',     statKey: 'lov', spriteType: 'int', role: 'magic_heal',  normal: 'メイス強打',   tech1: '脳天割り・差し',     tech2: 'ホーリーライト旋回',   ult: 'スターライト・大逆転' },
+    { id: 'b_thief',       name: 'シーフ',   statKey: 'agi', spriteType: 'dex', role: 'speed_crit',  normal: 'フェイント突き',tech1: '小転・最内差し',     tech2: '電光石火・スリット',   ult: 'サザンクロス・まくり差し' },
+    { id: 'b_mage',        name: '魔術士',   statKey: 'int', spriteType: 'int', role: 'magic_heal',  normal: 'エナジーボルト',tech1: 'ヘルファイア・噴射', tech2: 'ダイヤモンドダスト',   ult: 'ギャラクシィ・大波乱' },
+    { id: 'b_Jager',      name: '狩人',     statKey: 'dex', spriteType: 'dex', role: 'tech_combo',  normal: '精密射撃',     tech1: 'でたらめ矢・引き波', tech2: 'イド・ブレイク差し',   ult: '連射・スリット一閃' },
+    { id: 'b_diviner',     name: '占い師',   statKey: 'cha', spriteType: 'luk', role: 'gamble_wild', normal: 'タロット投げ', tech1: '幻惑のカード・かく乱',tech2: '星読みの風・全速',     ult: '運命の車輪・万舟撃' }
+  ],
+  // 上級職（A2選手用・6職）
+  A2: [
+    { id: 'a2_pirate',     name: '海賊',         statKey: 'str', spriteType: 'atk', role: 'phys_heavy',  normal: 'ボーディング斧', tech1: 'トマホーク・全速',     tech2: '大木断・豪快まくり',   ult: 'ヨーヨー・荒川激流斬' },
+    { id: 'a2_citythief',  name: 'シティシーフ', statKey: 'agi', spriteType: 'spd', role: 'speed_crit',  normal: 'かすめ取る刃',   tech1: 'しびれ突き・スリット', tech2: '切り返し・高速旋回',   ult: 'ファイナルレター・差し' },
+    { id: 'a2_smith',      name: '鍛冶屋',       statKey: 'vit', spriteType: 'atk', role: 'phys_heavy',  normal: '鍛鉄ハンマー',   tech1: '大震撃・引き波潰し',   tech2: '地裂撃・超抜機力',     ult: 'かめごうら割り・極' },
+    { id: 'a2_pioneer',    name: '開拓者',       statKey: 'wil', spriteType: 'dex', role: 'tech_combo',  normal: '開拓の槍閃',     tech1: '二段突き・航路開拓',   tech2: '風車・全速ターン',     ult: '無双三段・全速まくり' },
+    { id: 'a2_swordsman',  name: '剣士',         statKey: 'dex', spriteType: 'atk', role: 'tech_combo',  normal: '燕返し・旋回',   tech1: 'なぎ払い・イン強襲',   tech2: '線斬り・まくり差し',   ult: '乱れ雪月花・まくり差し' },
+    { id: 'a2_artisan',    name: '細工師',       statKey: 'int', spriteType: 'luk', role: 'gamble_wild', normal: 'からくり射撃',   tech1: '精密ペラ調整・閃光',   tech2: '仕掛け爆裂・ターン',   ult: 'ミリオンダラー・スリット' }
+  ],
+  // 伝説職（A1選手用・6職）
+  A1: [
+    { id: 'a1_marine',     name: '帝国海兵',   statKey: 'str', spriteType: 'atk', role: 'phys_heavy',  normal: '海兵の剛槍',     tech1: 'スパイラルチャージ',   tech2: '双龍破・イン逃走',     ult: '無双三段・覇王ターン' },
+    { id: 'a1_hunter',     name: 'ハンター',   statKey: 'dex', spriteType: 'dex', role: 'tech_combo',  normal: '必中の剛弓',     tech1: '影ぬい・スリット制圧', tech2: 'アローレイン・全速',   ult: 'ミリオンダラー・極み差し' },
+    { id: 'a1_wizard',     name: 'ウィザード', statKey: 'mag', spriteType: 'int', role: 'magic_heal',  normal: '魔導の波動',     tech1: 'クリムゾンフレア',     tech2: '吹雪・水面凍結',       ult: 'オーヴァドライヴ・神旋回' },
+    { id: 'a1_redmage',    name: '赤魔道士',   statKey: 'int', spriteType: 'int', role: 'magic_heal',  normal: 'レイピア連閃',   tech1: 'サザンクロス・改',     tech2: '連続魔・全速まくり差し',ult: 'ファイナルストライク' },
+    { id: 'a1_assassin',   name: 'アサシン',   statKey: 'agi', spriteType: 'spd', role: 'speed_crit',  normal: '音速の暗器',     tech1: 'アクセルスナイパー',   tech2: '喪神無想・零秒ST',     ult: '乱れ雪月花・神速まくり' },
+    { id: 'a1_dragoon',    name: '竜人',       statKey: 'vit', spriteType: 'atk', role: 'phys_heavy',  normal: '竜牙の咆哮',     tech1: 'ドラゴンダイヴ・旋回', tech2: '不動剣・王道押し切り', ult: '高速ナブラ・超抜覚醒' }
+  ]
+};
+
+function determineSagaClass(stats, kyu, teiban) {
+  var tier = kyu === 'A1' ? 'A1' : (kyu === 'A2' ? 'A2' : 'B');
+  var pool = SAGA_CLASSES[tier];
+
+  var bestClass = pool[0];
+  var bestScore = -9999;
+
+  for (var i = 0; i < pool.length; i++) {
+    var c = pool[i];
+    var mainVal = stats[c.statKey] || 50;
+    // 艇番や複合ステータスで個性が分かれるように微調整
+    var subBonus = ((teiban + i) % 3) * 1.5;
+    if (c.id === 'b_thief' && stats.agi >= stats.str) subBonus += 4;
+    if (c.id === 'b_warrior' && stats.str >= stats.agi) subBonus += 4;
+    var score = mainVal + subBonus;
+    if (score > bestScore) {
+      bestScore = score;
+      bestClass = c;
+    }
+  }
+
+  var tierLabel = tier === 'A1' ? '伝説職' : (tier === 'A2' ? '上級職' : '基本職');
+  return {
+    jobId: bestClass.id,
+    jobName: bestClass.name,
+    jobTier: tier,
+    tierLabel: tierLabel,
+    jobType: bestClass.spriteType,
+    role: bestClass.role,
+    normalAttack: bestClass.normal,
+    tech1: bestClass.tech1,
+    tech2: bestClass.tech2,
+    ultName: bestClass.ult
+  };
+}
+
+// ① 選手ドット絵スプライト描画（SFCロマサガ風 16×20 左向き・2頭身・両手腰構え）
+function renderRacerSpriteSvg(teibanOrRacer, genderArg, sizeClass, faceLeftOpt) {
+  sizeClass = sizeClass || 'w-12 h-14';
+  var faceLeft = faceLeftOpt !== false; // デフォルトで左向き（邪神の方向）
+  var gender = genderArg === 'F' ? 'F' : 'M';
+  var jobType = 'atk';
+  var jobTier = 'B';
+  var teiban = typeof teibanOrRacer === 'number' ? teibanOrRacer : 1;
+  var isDead = false;
+
+  if (typeof teibanOrRacer === 'object' && teibanOrRacer !== null) {
+    var obj = teibanOrRacer;
+    gender = obj.gender === 'F' ? 'F' : 'M';
+    jobType = obj.jobType || 'atk';
+    jobTier = obj.jobTier || (obj.kyu === 'A1' ? 'A1' : (obj.kyu === 'A2' ? 'A2' : 'B'));
+    teiban = obj.teiban || 1;
+    isDead = obj.hp != null && obj.hp <= 0;
+  }
+
+  var baseKey = jobType + '_' + gender;
+  var rows = JOB_SPRITE_BASES[baseKey] || JOB_SPRITE_BASES['atk_M'];
+  var bgRects = '';
+  var frame1Rects = '';
+  var frame2Rects = '';
+  var crownRects = '';
+
+  if (jobTier === 'A1') {
+    bgRects += '<rect x="1" y="2" width="14" height="16" fill="#ffd447" opacity="0.22"/>';
+    bgRects += '<rect x="0" y="6" width="2" height="8" fill="#fef08a" opacity="0.6"/>';
+    bgRects += '<rect x="14" y="6" width="2" height="8" fill="#fef08a" opacity="0.6"/>';
+  } else if (jobTier === 'A2') {
+    bgRects += '<rect x="2" y="3" width="12" height="14" fill="#38bdf8" opacity="0.16"/>';
+  }
+
+  var totalRows = rows.length;
+  for (var y = 0; y < totalRows; y++) {
+    var row = rows[y] || '';
+    for (var x = 0; x < 16; x++) {
+      var ch = row[x];
+      var color = PIXEL_PALETTE[ch];
+      if (color && jobTier === 'B') {
+        if (ch === 'G') color = '#cbd5e1';
+      } else if (color && jobTier === 'A1') {
+        if (ch === 'A') color = '#ffd447';
+      }
+      if (!color) continue;
+
+      var drawX = faceLeft ? x : (15 - x);
+
+      // コマ1（SFCロマサガ特有の腰に手を当てた立ちポーズ）
+      var y1 = y;
+      frame1Rects += '<rect x="' + drawX + '" y="' + y1 + '" width="1" height="1" fill="' + color + '"/>';
+
+      // コマ2（呼吸に合わせて肩・肘と前足がリズムよく動く2コマ待機アニメ）
+      var y2 = y;
+      if (y >= 16) {
+        if (x < 8) y2 = y - 1;
+      } else if (y >= 10 && y <= 14 && (x <= 3 || x >= 12)) {
+        y2 = y - 1;
+      }
+      frame2Rects += '<rect x="' + drawX + '" y="' + y2 + '" width="1" height="1" fill="' + color + '"/>';
+    }
+  }
+
+  // 足元の接地シャドウ
+  var shadowSvg = '<ellipse cx="8" cy="19.3" rx="5.5" ry="1.1" fill="rgba(0,0,0,0.35)"/>';
+
+  var delaySec = ((teiban % 6) * -0.11).toFixed(2);
+  var animCls = isDead ? 'dq-sprite-dead' : 'dq-sprite-anim';
+
+  return '<svg viewBox="0 0 16 20" class="' + sizeClass + ' ' + animCls + ' shrink-0" style="animation-delay:' + delaySec + 's" shape-rendering="crispEdges">' +
+    shadowSvg +
+    bgRects +
+    '<g class="dq-frame-1" style="animation-delay:' + delaySec + 's">' + frame1Rects + crownRects + '</g>' +
+    '<g class="dq-frame-2" style="animation-delay:' + delaySec + 's">' + frame2Rects + crownRects + '</g>' +
+  '</svg>';
+}
+
+// ============================================================================
+// 3. Equipment Resolution (ロマサガ1の9ステータス補正・MP廃止)
+// ============================================================================
+function resolveRacerEquipment(r, exStats) {
+  exStats = exStats || {};
+  var tilt = Number(r.tiltc);
+  if (isNaN(tilt)) tilt = -0.5;
+  var parts = String(r.parts || '').trim();
+  var ctaiju = Number(r.ctaiju) || 0;
+  var m2ren = Number(r.m2ren) || 30;
+
+  var isBestIsshu = exStats.minIsshu != null && r.isshu != null && r.isshu <= exStats.minIsshu + 0.01;
+  var isBestMawari = exStats.minMawari != null && r.mawari != null && r.mawari <= exStats.minMawari + 0.01;
+  var isBestChokusen = exStats.minChokusen != null && r.chokusen != null && r.chokusen <= exStats.minChokusen + 0.01;
+  var isBestTtime = exStats.avgTtime != null && r.ttime != null && r.ttime <= exStats.avgTtime - 0.04;
+
+  var item = null;
+
+  if (isBestIsshu && isBestMawari && isBestChokusen) {
+    item = {
+      name: 'オリ展三冠・レフトハンドソード',
+      fxType: 'legend_sword',
+      reason: 'オリジナル展示 一周・まわり足・直線すべて1番時計',
+      mod: { str: 16, dex: 16, agi: 14, wil: 10 }
+    };
+  } else if (isBestIsshu && isBestMawari) {
+    item = {
+      name: 'オリ展二冠・アイスソード',
+      fxType: 'ice_sword',
+      reason: 'オリジナル展示 一周（' + Number(r.isshu).toFixed(2) + 's）＆まわり足（' + Number(r.mawari).toFixed(2) + 's）トップ時計',
+      mod: { str: 14, dex: 14, agi: 8, int: 8 }
+    };
+  } else if (isBestIsshu && isBestChokusen) {
+    item = {
+      name: 'オリ展二冠・ウコムの鉾',
+      fxType: 'spear',
+      reason: 'オリジナル展示 一周＆直線トップ時計',
+      mod: { str: 14, agi: 14, mag: 8 }
+    };
+  } else if (isBestMawari && isBestChokusen) {
+    item = {
+      name: 'オリ展二冠・エリスの弓',
+      fxType: 'bow',
+      reason: 'オリジナル展示 まわり足＆直線トップ時計',
+      mod: { dex: 14, agi: 14, wil: 8 }
+    };
+  } else if (tilt >= 0.5) {
+    item = {
+      name: '戸田限界チルト+0.5・青竜の斧',
+      fxType: 'axe',
+      reason: 'チルト+0.5°（戸田最大角度・まくり一撃仕様）',
+      mod: { str: 14, agi: 10, cha: 14, mag: 8 }
+    };
+  } else if (/リング|ピストン|シリンダ|クランク/.test(parts)) {
+    item = {
+      name: '機力覚醒・ガーラルアーマー',
+      fxType: 'axe',
+      reason: '部品交換（' + parts + '）でパワー底上げ',
+      mod: { str: 14, vit: 12, hp: 25, cha: 8 }
+    };
+  } else if (/ギヤ|キャリア|シャフト|電気|キャブ/.test(parts)) {
+    item = {
+      name: '整備巧者・ヴェルニーの鎧',
+      fxType: 'rapier',
+      reason: '部品交換（' + parts + '）で回転・回り足調整',
+      mod: { dex: 12, int: 10, lov: 10 }
+    };
+  } else if (parts && parts !== '-' && parts !== 'なし') {
+    item = {
+      name: '直前整備・フィールドアーマー',
+      fxType: 'sword',
+      reason: '部品交換（' + parts + '）',
+      mod: { str: 10, dex: 10, vit: 8, hp: 15 }
+    };
+  } else if (isBestIsshu) {
+    item = {
+      name: '一周一番時計・グレートソード',
+      fxType: 'sword',
+      reason: 'オリジナル展示 一周タイム1位（' + Number(r.isshu).toFixed(2) + '秒）',
+      mod: { str: 12, dex: 8, int: 8 }
+    };
+  } else if (isBestMawari) {
+    item = {
+      name: '超抜まわり足・ハルベルト',
+      fxType: 'spear',
+      reason: 'オリジナル展示 まわり足タイム1位（' + Number(r.mawari).toFixed(2) + '秒）',
+      mod: { dex: 15, str: 6, wil: 6 }
+    };
+  } else if (isBestChokusen) {
+    item = {
+      name: '直線一番時計・疾風の靴',
+      fxType: 'martial',
+      reason: 'オリジナル展示 直線タイム1位（' + Number(r.chokusen).toFixed(2) + '秒）',
+      mod: { agi: 15, str: 8 }
+    };
+  } else if (m2ren >= 42) {
+    item = {
+      name: '超抜モーター・竜鱗の鎧',
+      fxType: 'legend_sword',
+      reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '% の超抜機',
+      mod: { hp: 25, vit: 12, mag: 12, str: 10 }
+    };
+  } else if (isBestTtime) {
+    item = {
+      name: '一番時計・はやぶさの羽飾り',
+      fxType: 'rapier',
+      reason: '展示好時計（' + Number(r.ttime).toFixed(2) + '秒）',
+      mod: { agi: 14, int: 6 }
+    };
+  } else if (ctaiju > 0) {
+    item = {
+      name: '重量調整・ガーラルヘルム',
+      fxType: 'axe',
+      reason: '調整重量 +' + ctaiju.toFixed(1) + 'kg',
+      mod: { hp: 20, vit: 10, str: 6 }
+    };
+  }
+
+  var totalMod = { hp: 0, str: 0, vit: 0, dex: 0, agi: 0, int: 0, mag: 0, wil: 0, lov: 0, cha: 0 };
+  if (item && item.mod) {
+    for (var k in item.mod) {
+      if (Object.prototype.hasOwnProperty.call(item.mod, k)) {
+        totalMod[k] = item.mod[k];
+      }
+    }
+  }
+
+  return {
+    hasItem: !!item,
+    name: item ? item.name : '標準プロペラ装備',
+    fxType: item ? item.fxType : null,
+    reason: item ? item.reason : '標準セッティング（部品交換なし）',
+    mod: totalMod
+  };
+}
+
+// 装備およびクラス（職業）に対応した武器エフェクト種別の決定
+function resolveWeaponEffectType(p) {
+  if (p.gear && p.gear.fxType) return p.gear.fxType;
+  var j = String(p.job || '');
+  if (/狩人|ハンター|細工師/.test(j)) return 'bow';
+  if (/武闘家|アサシン/.test(j)) return 'martial';
+  if (/海賊|鍛冶屋/.test(j)) return 'axe';
+  if (/開拓者|帝国海兵|竜人/.test(j)) return 'spear';
+  if (/魔術士|ウィザード|僧侶|占い師/.test(j)) return 'magic';
+  if (/シーフ|シティシーフ|赤魔道士/.test(j)) return 'rapier';
+  if (/魔戦士|聖戦士/.test(j)) return 'legend_sword';
+  return 'sword';
+}
+
+// ============================================================================
+// 4. Global State & Utility Helpers
+// ============================================================================
+var state = {
+  phase: 1,
+  dataLoaded: false,
+  raceTitle: 'データ未取得',
+  wind: { label: '北 · 向かい風', speed: 3 },
+  oddsMap: {},
+  racers: [],
+  party: [],
+  battle: {
+    turn: 1,
+    maxTurns: 12,
+    bossMaxHp: 3800,
+    bossHp: 3800,
+    bossForm: 1,
+    bossAwakened: false,
+    bossFinalForm: false,
+    lastActorTeiban: null,
+    lastSparkTeiban: null,
+    lastTechBanner: null,
+    lastHitEnemy: null,
+    popups: [],
+    queue: [],
+    finished: false,
+    autoTimer: null,
+    speedMode: 2
+  }
+};
+
+function $(s) { return document.querySelector(s); }
+function $$(s) { return document.querySelectorAll(s); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function parseCleanFloat(raw) {
+  if (raw == null) return NaN;
+  var str = String(raw)
+    .replace(/[０-９．－]/g, function(ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    })
+    .replace(/[^0-9.-]+/g, '');
+  if (!str || str === '-' || str === '.') return NaN;
+  return parseFloat(str);
+}
+
+// 決定論的（シード固定）擬似乱数ジェネレータ：同じ出走データなら何度戦っても100%同じ戦闘経過・予想結果になる
+function computeBattleSeed() {
+  var str = String(state.raceTitle || '');
+  for (var i = 0; i < state.party.length; i++) {
+    var p = state.party[i];
+    str += '|' + p.teiban + ':' + p.name + ':' + p.maxHp + ':' + p.str + ':' + p.vit + ':' + p.dex + ':' + p.agi + ':' + p.int + ':' + p.mag + ':' + p.wil + ':' + p.lov + ':' + p.cha;
+  }
+  var h = 2166136261 >>> 0;
+  for (var j = 0; j < str.length; j++) {
+    h ^= str.charCodeAt(j);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h || 123456789;
+}
+
+function nextBattleRng() {
+  var t = (state.battle.rngState += 0x6D2B79F5) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function fetchWithTimeout(url, timeoutMs) {
+  timeoutMs = timeoutMs || 2500;
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var timer = setTimeout(function() {
+      if (!done) {
+        done = true;
+        reject(new Error('Timeout'));
+      }
+    }, timeoutMs);
+
+    fetch(url, { cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(text) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(text);
+        }
+      })
+      .catch(function(err) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+  });
+}
+
+function fetchXmlWithFallback(url) {
+  return fetchWithTimeout(url, 2400).catch(function() {
+    var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    return fetchWithTimeout(proxyUrl, 2800);
+  });
+}
+
+// ============================================================================
+// 5. Initialization & Event Listeners
+// ============================================================================
+function init() {
+  var now = new Date();
+  var dateEl = $('#dateInput');
+  if (dateEl) {
+    dateEl.value = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  }
+
+  var raceSelectEl = $('#raceSelect');
+  if (raceSelectEl) {
+    var raceOpts = '';
+    for (var i = 1; i <= 12; i++) {
+      raceOpts += '<option value="' + i + '">' + i + 'R</option>';
+    }
+    raceSelectEl.innerHTML = raceOpts;
+  }
+
+  $('#soundToggleBtn').addEventListener('click', function() {
+    var on = SoundFX.toggle();
+    $('#soundToggleBtn').textContent = on ? '🔊 BGM/SE: ON' : '🔇 BGM/SE: OFF';
+    if (on) SoundFX.cursor();
+  });
+
+  $('#fetchOfficialBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    loadOfficialData();
+  });
+
+  $('#loadDemoBtn').addEventListener('click', function() {
+    SoundFX.spark();
+    loadDemoSampleData();
+  });
+
+  $('#toPhase2Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    buildPartyStats();
+    goToPhase(2);
+  });
+
+  $('#backToPhase1Btn').addEventListener('click', function() {
+    SoundFX.cursor();
+    goToPhase(1);
+  });
+
+  $('#toPhase3Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    initBattle();
+    goToPhase(3);
+  });
+
+  $('#autoBattleBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    toggleAutoBattle();
+  });
+
+  $('#stepBattleBtn').addEventListener('click', function() {
+    SoundFX.cursor();
+    stopAutoBattle();
+    executeNextBattleAction();
+  });
+
+  $('#turnStepBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    stopAutoBattle();
+    executeOneFullTurn();
+  });
+
+  $('#toPhase4Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    renderPhase4();
+    goToPhase(4);
+  });
+
+  $('#backToStartBtn').addEventListener('click', function() {
+    SoundFX.cursor();
+    goToPhase(1);
+  });
+
+  state.dataLoaded = false;
+  state.racers = [];
+  renderPhase1Table();
+  goToPhase(1);
+}
+
+function goToPhase(p) {
+  state.phase = p;
+  for (var n = 1; n <= 4; n++) {
+    var el = $('#phase' + n);
+    if (el) el.classList.toggle('hidden', n !== p);
+  }
+
+  if (p === 2) renderPhase2();
+  if (p === 3 && state.party.length === 0) {
+    buildPartyStats();
+    initBattle();
+  }
+}
+
+// ============================================================================
+// 6. Phase 1: Official XML Parsing & Demo Data Fallback
+// ============================================================================
+function extractOritenFromXmlNode(bn) {
+  var out = { isshu: null, mawari: null, chokusen: null };
+  if (!bn) return out;
+
+  var pickTagVal = function(tags, minV, maxV) {
+    for (var i = 0; i < tags.length; i++) {
+      var nd = bn.querySelector(tags[i]);
+      if (nd && nd.textContent) {
+        var v = parseCleanFloat(nd.textContent);
+        if (!isNaN(v) && v >= minV && v <= maxV) return v;
+      }
+      if (bn.hasAttribute && bn.hasAttribute(tags[i])) {
+        var av = parseCleanFloat(bn.getAttribute(tags[i]));
+        if (!isNaN(av) && av >= minV && av <= maxV) return av;
+      }
+    }
+    return null;
+  };
+
+  out.isshu = pickTagVal(['rnd', 'isshu', 'isshutime', 'isshu_time', 'issyu', 'issyutime', 'issyu_time', 'laptime', 'around_time', 't_isshu', 'otime1'], 30.0, 45.0);
+  out.mawari = pickTagVal(['cnr', 'mawari', 'mawaritime', 'mawari_time', 'mawariashi', 'turn', 'turntime', 'turn_time', 't_mawari', 'otime2'], 4.0, 7.5);
+  out.chokusen = pickTagVal(['str', 'chokusen', 'chokusentime', 'chokusen_time', 'cyokusen', 'tyokusen', 'straight', 'straight_time', 't_chokusen', 'otime3'], 5.8, 8.8);
+
+  return out;
+}
+
+function applyOriginalXmlString(oRaw) {
+  if (!oRaw || !state.racers || state.racers.length === 0) return false;
+  var oXml = new DOMParser().parseFromString(oRaw, 'application/xml');
+  if (oXml.querySelector('parsererror')) return false;
+
+  var oRecords = oXml.querySelectorAll('record');
+  var foundCount = 0;
+
+  for (var j = 0; j < oRecords.length; j++) {
+    var on = oRecords[j];
+    var tbNode = on.querySelector('teiban, waku');
+    var tbAttr = on.getAttribute('teiban') || on.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && oRecords.length === 6) tb = j + 1;
+
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+
+    var ttNode = on.querySelector('ttime');
+    var tlNode = on.querySelector('tiltc');
+    var ctNode = on.querySelector('ctaiju');
+
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    var ct = parseCleanFloat(ctNode ? ctNode.textContent : '');
+
+    if (!isNaN(tt) && tt > 0 && t.ttime == null) t.ttime = tt;
+    if (!isNaN(tl)) t.tiltc = tl;
+    if (!isNaN(ct)) t.ctaiju = ct;
+
+    var ori = extractOritenFromXmlNode(on);
+    var hasAny = false;
+    if (ori.isshu != null) { t.isshu = ori.isshu; hasAny = true; }
+    if (ori.mawari != null) { t.mawari = ori.mawari; hasAny = true; }
+    if (ori.chokusen != null) { t.chokusen = ori.chokusen; hasAny = true; }
+    if (hasAny) foundCount++;
+  }
+  return foundCount > 0;
+}
+
+function applyBeforeXmlString(bRaw) {
+  if (!bRaw || !state.racers || state.racers.length === 0) return false;
+  var bXml = new DOMParser().parseFromString(bRaw, 'application/xml');
+  if (bXml.querySelector('parsererror')) return false;
+
+  var bRecords = bXml.querySelectorAll('record');
+  var foundBefore = false;
+
+  for (var j = 0; j < bRecords.length; j++) {
+    var bn = bRecords[j];
+    var tbNode = bn.querySelector('teiban, waku');
+    var tbAttr = bn.getAttribute('teiban') || bn.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && bRecords.length === 6) tb = j + 1;
+
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+
+    var ttNode = bn.querySelector('ttime');
+    var stNode = bn.querySelector('sst');
+    var tlNode = bn.querySelector('tiltc');
+    var ctNode = bn.querySelector('ctaiju');
+
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var st = parseCleanFloat(stNode ? stNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    var ct = parseCleanFloat(ctNode ? ctNode.textContent : '');
+
+    if (!isNaN(tt) && tt > 0) { t.ttime = tt; foundBefore = true; }
+    if (!isNaN(st)) { t.sst = st; foundBefore = true; }
+    if (!isNaN(tl)) t.tiltc = tl;
+    if (!isNaN(ct)) t.ctaiju = ct;
+
+    var ori = extractOritenFromXmlNode(bn);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+
+    var partsNodes = bn.querySelectorAll('parts, buhin, koukan, parts_name');
+    var partsArr = [];
+    for (var pIdx = 0; pIdx < partsNodes.length; pIdx++) {
+      var pTxt = partsNodes[pIdx].textContent.trim();
+      if (pTxt && pTxt !== '-') partsArr.push(pTxt);
+    }
+    if (partsArr.length > 0) t.parts = partsArr.join('・');
+  }
+  return foundBefore;
+}
+
+function loadOfficialData() {
+  var date = $('#dateInput').value.replace(/-/g, '');
+  var race = pad2($('#raceSelect').value);
+  var fetchBtn = $('#fetchOfficialBtn');
+  var statusMsg = $('#fetchStatusMsg');
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (statusMsg) statusMsg.textContent = '公式XMLデータを取得中...';
+
+  var baseUrl = 'https://www.boatrace-toda.jp/xml/kaisai/' + date + '/';
+
+  fetchXmlWithFallback(baseUrl + 'race_table_' + race + '.xml')
+    .then(function(raw) {
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('XMLパースエラー');
+
+      var recNodes = xml.querySelectorAll('record');
+      var records = [];
+      for (var i = 0; i < recNodes.length; i++) {
+        var n = recNodes[i];
+        var nameNode = n.querySelector('name');
+        var name = nameNode ? nameNode.textContent.trim() : '選手未定';
+        var sexNode = n.querySelector('seibetu');
+        var rawSex = sexNode ? sexNode.textContent.trim() : '';
+        var tbNode = n.querySelector('teiban');
+        var kyuNode = n.querySelector('kyu');
+        var zsyoNode = n.querySelector('zsyo');
+        var jsyoNode = n.querySelector('jsyo');
+        var m2renNode = n.querySelector('m2ren');
+        var pstNode = n.querySelector('p_st');
+
+        var tb = parseInt(tbNode ? tbNode.textContent.trim() : '', 10);
+        if (isNaN(tb) && recNodes.length === 6) tb = i + 1;
+
+        records.push({
+          teiban: tb || 0,
+          name: name,
+          gender: detectRacerGender(name, rawSex),
+          kyu: kyuNode ? kyuNode.textContent.trim() : 'B1',
+          zsyo: parseCleanFloat(zsyoNode ? zsyoNode.textContent : 4.5) || 4.5,
+          jsyo: parseCleanFloat(jsyoNode ? jsyoNode.textContent : 4.5) || 4.5,
+          m2ren: parseCleanFloat(m2renNode ? m2renNode.textContent : 30) || 30.0,
+          p_st: parseCleanFloat(pstNode ? pstNode.textContent : 0.17) || 0.17,
+          ttime: null,
+          sst: null,
+          isshu: null,
+          mawari: null,
+          chokusen: null,
+          tiltc: -0.5,
+          parts: '',
+          ctaiju: 0,
+          courseStats: null
+        });
+      }
+
+      records = records.filter(function(x) { return x.teiban >= 1 && x.teiban <= 6; });
+      records.sort(function(a, b) { return a.teiban - b.teiban; });
+
+      if (records.length !== 6) throw new Error('6艇分の出走表が未公開です');
+
+      state.dataLoaded = true;
+      state.racers = records;
+      state.raceTitle = '戸田 公式 ' + Number(race) + 'R';
+
+      var beforePromise = fetchXmlWithFallback(baseUrl + 'race_table_before_' + race + '.xml').catch(function() { return null; });
+      var originalPromise = fetchXmlWithFallback(baseUrl + 'race_table_original_' + race + '.xml').catch(function() { return null; });
+      var coursePromise = fetchXmlWithFallback(baseUrl + 'racer_course_in_result_' + race + '.xml').catch(function() { return null; });
+      loadOfficialOdds(date, race);
+
+      return Promise.all([beforePromise, originalPromise, coursePromise]).then(function(results) {
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (statusMsg) statusMsg.textContent = '★ 公式データ取得完了！';
+        if (results[0]) applyBeforeXmlString(results[0]);
+        if (results[1]) applyOriginalXmlString(results[1]);
+        if (results[2]) applyCourseStatsXml(results[2]);
+
+        if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+
+        buildPartyStats();
+        renderPhase1Table();
+        if (state.phase === 2) renderPhase2();
+      });
+    })
+    .catch(function() {
+      if (fetchBtn) fetchBtn.disabled = false;
+      if (statusMsg) statusMsg.textContent = '※選択日の公式XMLが未公開のため、右の「⚡デモ出走データ読込」もお試しいただけます。';
+    });
+}
+
+// テスト＆体験用デモ出走データ（A1伝説職・A2上級職・B1/B2基本職がバランス良く揃う戸田特選データ）
+function loadDemoSampleData() {
+  var race = Number($('#raceSelect').value || 12);
+  state.dataLoaded = true;
+  state.raceTitle = '戸田 特別選抜戦 ' + race + 'R（デモ）';
+  state.racers = [
+    { teiban: 1, name: '桐生 順平', gender: 'M', kyu: 'A1', zsyo: 7.82, jsyo: 8.15, m2ren: 44.5, p_st: 0.13, ttime: 6.71, sst: 0.11, isshu: 36.25, mawari: 5.28, chokusen: 6.62, tiltc: -0.5, parts: '', ctaiju: 0, courseStats: { avgST: 0.13, first: 68, second: 18, third: 6 } },
+    { teiban: 2, name: '浜田 亜理沙', gender: 'F', kyu: 'A1', zsyo: 7.24, jsyo: 7.45, m2ren: 39.2, p_st: 0.14, ttime: 6.73, sst: 0.13, isshu: 36.38, mawari: 5.21, chokusen: 6.68, tiltc: -0.5, parts: 'リング1', ctaiju: 0, courseStats: { avgST: 0.14, first: 26, second: 38, third: 16 } },
+    { teiban: 3, name: '中田 竜太', gender: 'M', kyu: 'A2', zsyo: 6.38, jsyo: 6.82, m2ren: 46.8, p_st: 0.15, ttime: 6.69, sst: 0.12, isshu: 36.18, mawari: 5.24, chokusen: 6.58, tiltc: 0.0, parts: '', ctaiju: 0, courseStats: { avgST: 0.15, first: 24, second: 28, third: 22 } },
+    { teiban: 4, name: '清埜 翔子', gender: 'F', kyu: 'A2', zsyo: 6.12, jsyo: 6.45, m2ren: 36.4, p_st: 0.15, ttime: 6.74, sst: 0.14, isshu: 36.52, mawari: 5.32, chokusen: 6.65, tiltc: -0.5, parts: 'ギヤ', ctaiju: 0, courseStats: { avgST: 0.15, first: 21, second: 25, third: 24 } },
+    { teiban: 5, name: '佐藤 航', gender: 'M', kyu: 'B1', zsyo: 5.35, jsyo: 5.68, m2ren: 41.0, p_st: 0.16, ttime: 6.72, sst: 0.12, isshu: 36.45, mawari: 5.30, chokusen: 6.61, tiltc: 0.5, parts: '', ctaiju: 0, courseStats: { avgST: 0.16, first: 12, second: 22, third: 28 } },
+    { teiban: 6, name: '中田 夕貴', gender: 'F', kyu: 'B1', zsyo: 5.18, jsyo: 5.42, m2ren: 33.5, p_st: 0.17, ttime: 6.77, sst: 0.15, isshu: 36.70, mawari: 5.39, chokusen: 6.72, tiltc: -0.5, parts: '', ctaiju: 0.5, courseStats: { avgST: 0.17, first: 8, second: 16, third: 26 } }
+  ];
+  if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+  if ($('#fetchStatusMsg')) $('#fetchStatusMsg').textContent = '★ デモ出走データを読み込みました！';
+
+  buildPartyStats();
+  renderPhase1Table();
+  if (state.phase === 2) renderPhase2();
+}
+
+function applyCourseStatsXml(raw) {
+  var xml = new DOMParser().parseFromString(raw, 'application/xml');
+  if (xml.querySelector('parsererror')) return;
+  var byFrame = {};
+  var recs = xml.querySelectorAll('record');
+  for (var i = 0; i < recs.length; i++) {
+    var n = recs[i];
+    var frame = Number(n.getAttribute('waku') || (n.querySelector('waku') ? n.querySelector('waku').textContent : 0));
+    var course = Number(n.getAttribute('cose'));
+    if (!frame || !course) continue;
+    byFrame[frame] = byFrame[frame] || {};
+    byFrame[frame][course] = {
+      avgST: parseCleanFloat(n.querySelector('p_sttiming') ? n.querySelector('p_sttiming').textContent : 0) || 0,
+      first: parseCleanFloat(n.querySelector('chaku1') ? n.querySelector('chaku1').textContent : 0) || 0,
+      second: parseCleanFloat(n.querySelector('chaku2') ? n.querySelector('chaku2').textContent : 0) || 0,
+      third: parseCleanFloat(n.querySelector('chaku3') ? n.querySelector('chaku3').textContent : 0) || 0
+    };
+  }
+  for (var k = 0; k < state.racers.length; k++) {
+    var r = state.racers[k];
+    if (byFrame[r.teiban] && byFrame[r.teiban][r.teiban]) {
+      r.courseStats = byFrame[r.teiban][r.teiban];
+    }
+  }
+}
+
+function loadOfficialOdds(date, race) {
+  state.oddsMap = {};
+  fetchXmlWithFallback('https://www.boatrace-toda.jp/xml/kaisai/' + date + '/odds_' + race + '.xml')
+    .then(function(raw) {
+      if (!raw) return;
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      var table = xml.querySelector('odds_rt3');
+      if (!table) return;
+      var children = table.children;
+      for (var i = 0; i < children.length; i++) {
+        var node = children[i];
+        var m = node.tagName.match(/^rt3_(\d)(\d)(\d)$/);
+        var val = parseCleanFloat(node.textContent);
+        if (m && !isNaN(val) && val > 0) {
+          state.oddsMap[m[1] + m[2] + m[3]] = val.toFixed(1) + '倍';
+        }
+      }
+    }).catch(function() {});
+}
+
+function computeRankMap(list, key) {
+  var valid = [];
+  for (var i = 0; i < list.length; i++) {
+    var v = list[i][key];
+    if (v != null && !isNaN(v) && v > 0) valid.push(Number(v));
+  }
+  valid.sort(function(a, b) { return a - b; });
+  var map = {};
+  for (var j = 0; j < list.length; j++) {
+    var r = list[j];
+    var val = r[key];
+    if (val != null && !isNaN(val) && val > 0) {
+      var rank = 1;
+      for (var k = 0; k < valid.length; k++) {
+        if (valid[k] < val - 0.0001) rank++;
+      }
+      map[r.teiban] = rank;
+    } else {
+      map[r.teiban] = null;
+    }
+  }
+  return map;
+}
+
+function formatOritenBadge(val, rank) {
+  if (val == null || isNaN(val) || Number(val) <= 0) return '<span class="text-slate-500">-</span>';
+  var s = Number(val).toFixed(2);
+  if (rank === 1) {
+    return '<span class="text-red-800 font-bold">★' + s + '</span> <span class="px-1.5 py-0.5 rounded bg-amber-300 border border-amber-700 text-amber-950 text-[10px] font-bold">1位</span>';
+  }
+  if (rank === 2) {
+    return '<span class="text-sky-900 font-bold">' + s + '</span> <span class="px-1.5 py-0.5 rounded bg-sky-200 border border-sky-700 text-sky-950 text-[10px] font-bold">2位</span>';
+  }
+  return '<span class="text-slate-200">' + s + '</span>' + (rank ? ' <span class="text-[10px] text-slate-500">' + rank + '位</span>' : '');
+}
+
+function renderPhase1Table() {
+  var hasData = state.dataLoaded && state.racers && state.racers.length === 6;
+  var rosterSection = $('#rosterPreviewSection');
+  var noDataNotice = $('#noDataNotice');
+  var nextBtn = $('#toPhase2Btn');
+
+  if (rosterSection) rosterSection.classList.toggle('hidden', !hasData);
+  if (noDataNotice) noDataNotice.classList.toggle('hidden', hasData);
+  if (nextBtn) nextBtn.disabled = !hasData;
+
+  var tbody = $('#phase1TableBody');
+  if (!tbody) return;
+  if (!hasData) {
+    tbody.innerHTML = '';
+    return;
+  }
+
+  buildPartyStats();
+
+  var isshuRank = computeRankMap(state.party, 'isshu');
+  var mawariRank = computeRankMap(state.party, 'mawari');
+  var chokusenRank = computeRankMap(state.party, 'chokusen');
+
+  tbody.innerHTML = state.party.map(function(r) {
+    var g = r.gender || detectRacerGender(r.name);
+    var st = (r.courseStats && r.courseStats.avgST) || r.p_st;
+    var exTime = (r.ttime != null && !isNaN(r.ttime) && Number(r.ttime) > 0) ? Number(r.ttime).toFixed(2) : '-';
+    var exSt = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst).toFixed(2) : '-';
+    var genderBadge = g === 'F'
+      ? '<span class="px-1.5 py-0.5 rounded bg-rose-200 border border-rose-700 text-rose-950 font-bold text-xs">♀</span>'
+      : '<span class="px-1.5 py-0.5 rounded bg-sky-200 border border-sky-700 text-sky-950 font-bold text-xs">♂</span>';
+
+    return '<tr class="bg-slate-950/90 hover:bg-slate-900/90 border-t-2 border-slate-700">' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800"><span class="boat-badge boat-' + r.teiban + '">' + r.teiban + '</span></td>' +
+      '<td rowspan="2" class="p-2.5 align-middle border-r border-slate-800 font-bold text-white whitespace-nowrap">' +
+        '<div class="flex items-center gap-2">' +
+          renderRacerSpriteSvg(r, g, 'w-9 h-9', true) +
+          '<div><div>' + esc(r.name) + '</div><div class="text-[11px] text-amber-300 font-bold">' + esc(r.job) + '</div></div>' +
+        '</div>' +
+      '</td>' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800 whitespace-nowrap">' + genderBadge + '</td>' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800 text-yellow-300 font-bold">' + esc(r.kyu) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + Number(r.zsyo).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + Number(r.jsyo).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono ' + (Number(r.m2ren) >= 40 ? 'text-yellow-300 font-bold' : '') + '">' + Number(r.m2ren).toFixed(1) + '%</td>' +
+      '<td class="p-2 text-right font-mono">' + Number(st).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + (r.tiltc != null ? Number(r.tiltc).toFixed(1) + '°' : '-0.5°') + '</td>' +
+    '</tr>' +
+    '<tr class="bg-cyan-950/25 hover:bg-cyan-950/40 border-b border-slate-800 text-xs">' +
+      '<td class="p-2 text-right font-mono text-slate-200 whitespace-nowrap border-t border-slate-800/80">' + exTime + ' / ' + exSt + '</td>' +
+      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.isshu, isshuRank[r.teiban]) + '</td>' +
+      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.mawari, mawariRank[r.teiban]) + '</td>' +
+      '<td colspan="2" class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.chokusen, chokusenRank[r.teiban]) + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+// ============================================================================
+// 7. Phase 2: Romancing SaGa 1 (9 Stats + HP, No MP) Calculation
+// ============================================================================
+function buildPartyStats() {
+  var calcMetricStats = function(key) {
+    var vals = [];
+    for (var idx = 0; idx < state.racers.length; idx++) {
+      var v = state.racers[idx][key];
+      if (v != null && !isNaN(v) && v > 0) vals.push(Number(v));
+    }
+    if (vals.length === 0) return { avg: null, min: null };
+    var sum = 0;
+    var minVal = vals[0];
+    for (var m = 0; m < vals.length; m++) {
+      sum += vals[m];
+      if (vals[m] < minVal) minVal = vals[m];
+    }
+    return { avg: sum / vals.length, min: minVal };
+  };
+
+  var ttimeStat = calcMetricStats('ttime');
+  var isshuStat = calcMetricStats('isshu');
+  var mawariStat = calcMetricStats('mawari');
+  var chokusenStat = calcMetricStats('chokusen');
+
+  var exStats = {
+    avgTtime: ttimeStat.avg, minTtime: ttimeStat.min,
+    avgIsshu: isshuStat.avg, minIsshu: isshuStat.min,
+    avgMawari: mawariStat.avg, minMawari: mawariStat.min,
+    avgChokusen: chokusenStat.avg, minChokusen: chokusenStat.min
+  };
+
+  var courseStr = [0, 12, 6, 9, 10, 5, 4];
+  var courseDex = [0, 6, 12, 8, 10, 11, 7];
+  var courseCha = [0, 2, 3, 5, 7, 9, 11];
+
+  state.party = state.racers.map(function(r) {
+    var gender = r.gender || detectRacerGender(r.name);
+    r.gender = gender;
+
+    var kyuBonus = r.kyu === 'A1' ? 9 : (r.kyu === 'A2' ? 5 : (r.kyu === 'B1' ? 2 : 0));
+    var zsyo = clamp(Number(r.zsyo) || 4.8, 3.2, 8.2);
+    var jsyo = clamp(Number(r.jsyo) || zsyo, 3.2, 8.2);
+    var m2ren = clamp(Number(r.m2ren) || 30, 15, 65);
+    var histST = Number(r.courseStats && r.courseStats.avgST) || Number(r.p_st) || 0.17;
+    var sst = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst) : histST;
+    var effST = histST * 0.6 + sst * 0.4;
+
+    var ttimeEdge = (exStats.avgTtime != null && r.ttime != null) ? clamp((exStats.avgTtime - r.ttime) * 190, -14, 18) : 0;
+    var isshuEdge = (exStats.avgIsshu != null && r.isshu != null) ? clamp((exStats.avgIsshu - r.isshu) * 48, -16, 22) : 0;
+    var mawariEdge = (exStats.avgMawari != null && r.mawari != null) ? clamp((exStats.avgMawari - r.mawari) * 155, -16, 24) : 0;
+    var chokusenEdge = (exStats.avgChokusen != null && r.chokusen != null) ? clamp((exStats.avgChokusen - r.chokusen) * 185, -16, 24) : 0;
+
+    // オリジナル展示タイム補正（ロマサガ9ステータスへ反映）
+    var oriMod = {
+      hp: Math.round(isshuEdge * 0.9),
+      str: Math.round(isshuEdge * 0.7 + chokusenEdge * 0.5),
+      vit: Math.round(isshuEdge * 0.5 + mawariEdge * 0.4),
+      dex: Math.round(mawariEdge * 1.0 + isshuEdge * 0.5),
+      agi: Math.round(chokusenEdge * 0.9 + isshuEdge * 0.4),
+      int: Math.round((isshuEdge + mawariEdge) * 0.48),
+      mag: Math.round((isshuEdge + chokusenEdge) * 0.45),
+      wil: Math.round(mawariEdge * 0.5 + ttimeEdge * 0.3),
+      lov: Math.round(mawariEdge * 0.45 + isshuEdge * 0.35),
+      cha: Math.round(Math.max(0, chokusenEdge) * 0.35)
+    };
+
+    var tilt = Number(r.tiltc) || 0;
+    var c1 = (r.courseStats && r.courseStats.first != null) ? r.courseStats.first : (r.teiban === 1 ? 42 : 15);
+    var c23 = ((r.courseStats && r.courseStats.second != null) ? r.courseStats.second : 18) + ((r.courseStats && r.courseStats.third != null) ? r.courseStats.third : 18);
+
+    // HP（そのまま維持）
+    var maxHp = Math.round(310 + kyuBonus * 2.5 + zsyo * 14 + jsyo * 14 + oriMod.hp + (r.teiban <= 2 ? 18 : 0));
+
+    // ① ロマンシングサガ1準拠の9ステータス
+    // 腕力（旧ちから）
+    var str = Math.round(48 + courseStr[r.teiban] + jsyo * 3.8 + c1 * 0.35 + (m2ren - 30) * 0.55 + oriMod.str + kyuBonus * 0.4);
+    // 体力（新規）
+    var vit = Math.round(46 + jsyo * 3.9 + (m2ren - 28) * 0.65 + (r.teiban <= 3 ? 6 : 2) + (Number(r.ctaiju) || 0) * 6 + oriMod.vit + kyuBonus * 0.5);
+    // 器用さ（旧きようさ）
+    var dex = Math.round(48 + courseDex[r.teiban] + c23 * 0.58 + Math.max(0, jsyo - zsyo) * 8 + (m2ren - 28) * 0.45 + oriMod.dex + kyuBonus * 0.4);
+    // 素早さ（旧すばやさ）
+    var agi = Math.round(52 + clamp((0.20 - effST) * 480, -12, 48) + ttimeEdge * 0.75 + oriMod.agi + kyuBonus * 0.3);
+    // 知力（旧かしこさ）
+    var intStat = Math.round(48 + zsyo * 4.5 + (m2ren - 25) * 0.52 + Math.abs(tilt) * 10 + ttimeEdge * 0.4 + oriMod.int + kyuBonus * 0.45);
+    // 魔力（新規）
+    var mag = Math.round(44 + m2ren * 0.85 + Math.max(0, tilt + 0.5) * 12 + ttimeEdge * 0.6 + oriMod.mag + kyuBonus * 0.45);
+    // 精神（新規）
+    var wil = Math.round(47 + clamp((0.19 - histST) * 320, -8, 30) + jsyo * 3.5 + oriMod.wil + kyuBonus * 0.5);
+    // 愛（新規）
+    var lov = Math.round(45 + c23 * 0.48 + zsyo * 3.2 + (r.parts ? 8 : 2) + oriMod.lov + (gender === 'F' ? 4 : 1));
+    // 魅力（旧うんのよさ）
+    var underdogBonus = (r.kyu === 'B1' || r.kyu === 'B2') ? 6 : (r.kyu === 'A2' ? 3 : 0);
+    var cha = Math.round(40 + courseCha[r.teiban] + underdogBonus + (state.wind.speed >= 3 ? 6 : 2) + Math.max(0, tilt) * 10 + oriMod.cha + (40 - Math.min(40, c1)) * 0.22);
+
+    var gear = resolveRacerEquipment(r, exStats);
+    maxHp += gear.mod.hp || 0;
+    str += gear.mod.str || 0;
+    vit += gear.mod.vit || 0;
+    dex += gear.mod.dex || 0;
+    agi += gear.mod.agi || 0;
+    intStat += gear.mod.int || 0;
+    mag += gear.mod.mag || 0;
+    wil += gear.mod.wil || 0;
+    lov += gear.mod.lov || 0;
+    cha += gear.mod.cha || 0;
+
+    var statsObj = { str: str, vit: vit, dex: dex, agi: agi, int: intStat, mag: mag, wil: wil, lov: lov, cha: cha };
+    var sagaJob = determineSagaClass(statsObj, r.kyu, r.teiban);
+
+    var baseObj = {};
+    for (var key in r) {
+      if (Object.prototype.hasOwnProperty.call(r, key)) {
+        baseObj[key] = r[key];
+      }
+    }
+
+    baseObj.gender = gender;
+    baseObj.gear = gear;
+    baseObj.oriMod = oriMod;
+    baseObj.jobType = sagaJob.jobType;
+    baseObj.jobTier = sagaJob.jobTier;
+    baseObj.tierLabel = sagaJob.tierLabel;
+    baseObj.job = sagaJob.jobName;
+    baseObj.jobShort = sagaJob.jobName;
+    baseObj.role = sagaJob.role;
+    baseObj.normalAttack = sagaJob.normalAttack;
+    baseObj.tech1 = sagaJob.tech1;
+    baseObj.tech2 = sagaJob.tech2;
+    baseObj.ultName = sagaJob.ultName;
+
+    baseObj.maxHp = maxHp;
+    baseObj.hp = maxHp;
+
+    // 9ステータス格納（旧変数名との互換エイリアスも保持）
+    baseObj.str = str; baseObj.atk = str;
+    baseObj.vit = vit;
+    baseObj.dex = dex;
+    baseObj.agi = agi; baseObj.spd = agi;
+    baseObj.int = intStat;
+    baseObj.mag = mag;
+    baseObj.wil = wil;
+    baseObj.lov = lov;
+    baseObj.cha = cha; baseObj.luk = cha;
+
+    baseObj.totalPower = Math.round(maxHp * 0.22 + str + vit * 0.8 + dex + agi + intStat + mag * 0.7 + wil * 0.7 + lov * 0.6 + cha);
+    baseObj.sparkedTechs = [];
+    baseObj.sparkCount = 0;
+    baseObj.damageDealt = 0;
+    baseObj.goldEarned = 0;
+    baseObj.critCount = 0;
+    baseObj.koPenaltyApplied = false;
+
+    return baseObj;
+  });
+}
+
+function renderPhase2() {
+  var grid = $('#partySetupGrid');
+  if (!grid) return;
+
+  grid.innerHTML = state.party.map(function(p) {
+    var isF = p.gender === 'F';
+    var g = p.gear;
+
+    return '<div class="p-4 rounded-xl border-2 border-amber-500/60 bg-slate-950/95 flex flex-col justify-between space-y-3">' +
+      '<div>' +
+        '<div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<div class="relative p-1 rounded-lg border border-amber-400/60 bg-slate-900 shrink-0">' +
+              renderRacerSpriteSvg(p, p.gender, 'w-12 h-12', true) +
+              '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<div class="font-bold text-base text-white truncate">' + esc(p.name) + ' <span class="text-xs text-yellow-300">[' + esc(p.kyu) + ']</span></div>' +
+              '<div class="flex flex-wrap items-center gap-1.5 mt-0.5">' +
+                '<span class="text-xs text-cyan-300 font-bold truncate">' + esc(p.job) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" data-teiban="' + p.teiban + '" class="gender-toggle-btn dq-btn text-xs py-1 px-2.5 shrink-0 ' + (isF ? '!bg-rose-200 !border-rose-700 !text-rose-950' : '!bg-sky-200 !border-sky-700 !text-sky-950') + '">' +
+            (isF ? '♀' : '♂') +
+          '</button>' +
+        '</div>' +
+
+        '<!-- HPバー（MPは完全廃止） -->' +
+        '<div class="mt-2.5 px-3 py-1.5 rounded bg-emerald-100/80 border border-emerald-700/70 flex justify-between items-center font-bold text-emerald-950 text-xs">' +
+          '<span>HP（ヒットポイント）</span>' +
+          '<span class="font-mono text-base text-emerald-900">' + p.maxHp + '</span>' +
+        '</div>' +
+
+        '<!-- ロマサガ1準拠 9ステータス（3×3グリッド・ひらめき技は内部マスクデータ化） -->' +
+        '<div class="grid grid-cols-3 gap-1.5 mt-2.5 text-xs">' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">腕力</span><span class="font-mono text-rose-300 font-bold">' + p.str + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">体力</span><span class="font-mono text-amber-300 font-bold">' + p.vit + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">器用さ</span><span class="font-mono text-orange-300 font-bold">' + p.dex + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">素早さ</span><span class="font-mono text-yellow-300 font-bold">' + p.agi + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">知力</span><span class="font-mono text-purple-300 font-bold">' + p.int + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">魔力</span><span class="font-mono text-indigo-300 font-bold">' + p.mag + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">精神</span><span class="font-mono text-cyan-300 font-bold">' + p.wil + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">愛</span><span class="font-mono text-teal-300 font-bold">' + p.lov + '</span></div>' +
+          '<div class="px-2 py-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between items-center"><span class="text-slate-300">魅力</span><span class="font-mono text-pink-300 font-bold">' + p.cha + '</span></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="pt-2 border-t border-slate-800 text-xs">' +
+        '<div class="px-2.5 py-1.5 rounded bg-slate-900/90 border ' + (g.hasItem ? 'border-yellow-500/80' : 'border-slate-800') + ' flex items-center justify-between gap-2" title="' + esc(g.reason) + '">' +
+          '<span class="' + (g.hasItem ? 'text-yellow-300' : 'text-slate-500') + ' font-bold shrink-0">E</span>' +
+          '<span class="' + (g.hasItem ? 'text-white font-bold' : 'text-slate-500') + ' truncate">' + esc(g.name) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var genderBtns = $$('.gender-toggle-btn');
+  for (var i = 0; i < genderBtns.length; i++) {
+    genderBtns[i].addEventListener('click', function(e) {
+      SoundFX.cursor();
+      var tb = Number(e.currentTarget.getAttribute('data-teiban'));
+      var r = state.racers.find(function(x) { return x.teiban === tb; });
+      if (r) r.gender = r.gender === 'F' ? 'M' : 'F';
+      buildPartyStats();
+      renderPhase2();
+      renderPhase1Table();
+    });
+  }
+}
+
+// ============================================================================
+// 8. Phase 3: Battle Simulation (Glimmer/Spark System, 2-Column Formation, Single Boss)
+// ============================================================================
+function initBattle() {
+  stopAutoBattle();
+  buildPartyStats();
+
+  var sumPower = 0;
+  for (var i = 0; i < state.party.length; i++) sumPower += state.party[i].totalPower;
+  // 邪神ウインビー1体に全耐久力を集約
+  var bossMaxHp = Math.round(sumPower * 1.95);
+
+  state.battle = {
+    turn: 1,
+    maxTurns: 12,
+    bossMaxHp: bossMaxHp,
+    bossHp: bossMaxHp,
+    bossForm: 1,
+    bossAwakened: false,
+    bossFinalForm: false,
+    lastActorTeiban: null,
+    lastSparkTeiban: null,
+    lastSparkTechName: null,
+    lastTechBanner: null,
+    lastHitEnemy: null,
+    lastWeaponFx: null,
+    popups: [],
+    queue: [],
+    finished: false,
+    autoTimer: null,
+    speedMode: state.battle.speedMode || 2,
+    rngState: computeBattleSeed()
+  };
+
+  resetBossVisualForm();
+  $('#toPhase4Btn').disabled = true;
+  $('#toPhase4Btn').classList.remove('animate-pulse');
+  $('#autoBattleBtn').disabled = false;
+  $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">▶</span> オート';
+  $('#stepBattleBtn').disabled = false;
+  $('#turnStepBtn').disabled = false;
+
+  if ($('#battleLog')) $('#battleLog').innerHTML = '';
+  addBattleLog('＊ 神の住む天界に「邪神ウインビー」が 降臨した！', 'text-red-400 font-bold');
+
+  var bestIsshuRacer = state.party.slice().filter(function(p) { return p.isshu != null; }).sort(function(a, b) { return a.isshu - b.isshu; })[0];
+  if (bestIsshuRacer) {
+    addBattleLog('＊ オリ展一番時計：' + bestIsshuRacer.name + '（' + bestIsshuRacer.job + '）が天界の追い風を受ける！', 'text-cyan-300');
+  }
+
+  prepareTurnQueue();
+  renderBattleUI();
+}
+
+function resetBossVisualForm() {
+  var bWrap = $('#bossSpriteWrap');
+  if (bWrap) {
+    bWrap.classList.remove('boss-awakened', 'boss-final-form', 'boss-crumbling-wrap', 'opacity-25', 'grayscale');
+    bWrap.classList.add('boss-float');
+  }
+  var svgEl = $('#jashinWinbySvg');
+  if (svgEl) {
+    svgEl.classList.remove('boss-crumbling');
+  }
+  if ($('#bossNameLabel')) {
+    $('#bossNameLabel').textContent = '邪神ウインビー';
+    $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-yellow-300 truncate';
+  }
+  var wings = $('#bossAwakenedWings');
+  if (wings) wings.classList.add('hidden');
+  var halo = $('#bossFinalHalo');
+  if (halo) halo.classList.add('hidden');
+  var cloakOuter = $('#bossCloakOuter');
+  var cloakInner = $('#bossCloakInner');
+  if (cloakOuter) cloakOuter.setAttribute('fill', '#4c1d95');
+  if (cloakInner) cloakInner.setAttribute('fill', '#991b1b');
+  var faceBase = $('#bossFaceBase');
+  var faceSide = $('#bossFaceSide');
+  var faceInner = $('#bossFaceInner');
+  if (faceBase) faceBase.setAttribute('fill', '#94a3b8');
+  if (faceSide) faceSide.setAttribute('fill', '#64748b');
+  if (faceInner) faceInner.setAttribute('fill', '#cbd5e1');
+}
+
+function awakenBossForm() {
+  if (state.battle.bossAwakened || state.battle.bossHp <= 0) return;
+  state.battle.bossAwakened = true;
+  state.battle.bossForm = 2;
+  if ($('#bossSpriteWrap')) $('#bossSpriteWrap').classList.add('boss-awakened');
+  if ($('#bossNameLabel')) {
+    $('#bossNameLabel').textContent = '覚醒・邪神ウインビー';
+    $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-orange-400 truncate';
+  }
+  var wings = $('#bossAwakenedWings');
+  if (wings) wings.classList.remove('hidden');
+  var cloakOuter = $('#bossCloakOuter');
+  var cloakInner = $('#bossCloakInner');
+  if (cloakOuter) cloakOuter.setAttribute('fill', '#991b1b');
+  if (cloakInner) cloakInner.setAttribute('fill', '#1e1b4b');
+
+  addBattleLog('━━ 邪神ウインビーが神威を解放し「覚醒・邪神ウインビー」へ変貌！ ━━', 'text-yellow-300 font-bold');
+}
+
+function awakenBossFinalForm() {
+  if (state.battle.bossFinalForm || state.battle.bossHp <= 0) return;
+  if (!state.battle.bossAwakened) {
+    state.battle.bossAwakened = true;
+    var wings = $('#bossAwakenedWings');
+    if (wings) wings.classList.remove('hidden');
+  }
+  state.battle.bossFinalForm = true;
+  state.battle.bossForm = 3;
+
+  var bWrap = $('#bossSpriteWrap');
+  if (bWrap) {
+    bWrap.classList.remove('boss-awakened');
+    bWrap.classList.add('boss-final-form');
+  }
+  if ($('#bossNameLabel')) {
+    $('#bossNameLabel').textContent = '最終形態・破壊神ウインビー';
+    $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-cyan-300 truncate';
+  }
+  var halo = $('#bossFinalHalo');
+  if (halo) halo.classList.remove('hidden');
+  var cloakOuter = $('#bossCloakOuter');
+  var cloakInner = $('#bossCloakInner');
+  if (cloakOuter) cloakOuter.setAttribute('fill', '#eab308');
+  if (cloakInner) cloakInner.setAttribute('fill', '#0284c7');
+  var faceBase = $('#bossFaceBase');
+  var faceSide = $('#bossFaceSide');
+  var faceInner = $('#bossFaceInner');
+  if (faceBase) faceBase.setAttribute('fill', '#1e3a8a');
+  if (faceSide) faceSide.setAttribute('fill', '#1e3a8a');
+  if (faceInner) faceInner.setAttribute('fill', '#0284c7');
+
+  SoundFX.crit();
+  addBattleLog('━━ 邪神ウインビーが最終形態「破壊神ウインビー」へ超覚醒！！ ━━', 'text-cyan-300 font-bold');
+}
+
+// ② 邪神討伐時に上から順番にスライス状に崩れ落ちて消えていく演出
+function markEnemyDefeated() {
+  var bWrap = $('#bossSpriteWrap');
+  if (bWrap) {
+    bWrap.classList.remove('boss-float', 'boss-awakened', 'boss-final-form');
+    bWrap.classList.add('boss-crumbling-wrap');
+  }
+  var svgEl = $('#jashinWinbySvg');
+  if (svgEl) {
+    svgEl.classList.remove('boss-crumbling');
+    void svgEl.offsetWidth;
+    svgEl.classList.add('boss-crumbling');
+  }
+  SoundFX.bossCollapse();
+  if ($('#bossNameLabel')) {
+    $('#bossNameLabel').textContent = '邪神ウインビー [討伐]';
+    $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-slate-500 line-through';
+  }
+  addBattleLog('★ 邪神ウインビーを 打ち破った！！', 'text-yellow-300 font-bold');
+}
+
+function getRaceStageInfo(t) {
+  if (t <= 2) return { stage: 1, title: 'ピット離れ・コース取り' };
+  if (t <= 4) return { stage: 2, title: 'スリット全速スタート攻防' };
+  if (t <= 7) return { stage: 3, title: '第1ターンマーク旋回攻防' };
+  if (t <= 10) return { stage: 4, title: 'バックストレッチ〜2M死闘' };
+  return { stage: 5, title: '最終周回・ゴール前直線' };
+}
+
+function prepareTurnQueue() {
+  var t = state.battle.turn;
+  var stageInfo = getRaceStageInfo(t);
+  var turnTitleEl = $('#battleTurnTitle');
+  if (turnTitleEl) {
+    turnTitleEl.textContent = '第' + t + 'ターン（' + stageInfo.title + '）';
+  }
+
+  var pills = $$('.stage-pill');
+  for (var i = 0; i < pills.length; i++) {
+    var s = Number(pills[i].getAttribute('data-stage'));
+    if (s === stageInfo.stage) {
+      pills[i].className = 'stage-pill px-1.5 py-1 rounded border-2 border-amber-700 bg-amber-200 text-amber-950 font-bold';
+    } else {
+      pills[i].className = 'stage-pill px-1.5 py-1 rounded border border-slate-700 bg-slate-950 text-slate-400';
+    }
+  }
+
+  var aliveRacers = state.party.filter(function(p) { return p.hp > 0; });
+  aliveRacers.sort(function(a, b) {
+    var scoreA = a.agi + nextBattleRng() * 14;
+    var scoreB = b.agi + nextBattleRng() * 14;
+    return scoreB - scoreA;
+  });
+
+  var q = [];
+  for (var j = 0; j < aliveRacers.length; j++) {
+    q.push({ type: 'racer', teiban: aliveRacers[j].teiban });
+  }
+  q.push({ type: 'boss' });
+  state.battle.queue = q;
+}
+
+function toggleAutoBattle() {
+  if (state.battle.finished) return;
+  if (state.battle.autoTimer) {
+    stopAutoBattle();
+  } else {
+    $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">■</span> ていし';
+    state.battle.autoTimer = setInterval(function() {
+      executeNextBattleAction();
+    }, 560);
+  }
+}
+
+function stopAutoBattle() {
+  if (state.battle.autoTimer) {
+    clearInterval(state.battle.autoTimer);
+    state.battle.autoTimer = null;
+  }
+  var btn = $('#autoBattleBtn');
+  if (btn && !state.battle.finished) {
+    btn.innerHTML = '<span class="cursor-blink">▶</span> オート';
+  }
+}
+
+function executeOneFullTurn() {
+  if (state.battle.finished) return;
+  var currentTurn = state.battle.turn;
+  var guard = 0;
+  while (!state.battle.finished && state.battle.turn === currentTurn && guard < 20) {
+    executeNextBattleAction();
+    guard++;
+  }
+}
+
+function executeNextBattleAction() {
+  if (state.battle.finished) return;
+
+  if (!state.battle.queue || state.battle.queue.length === 0) {
+    if (state.battle.turn >= state.battle.maxTurns) {
+      finishBattle();
+      return;
+    }
+    state.battle.turn++;
+    prepareTurnQueue();
+  }
+
+  var act = state.battle.queue.shift();
+  if (!act) return;
+
+  state.battle.lastActorTeiban = null;
+  state.battle.lastSparkTeiban = null;
+  state.battle.lastSparkTechName = null;
+  state.battle.lastTechBanner = null;
+  state.battle.lastHitEnemy = null;
+  state.battle.lastWeaponFx = null;
+  state.battle.popups = [];
+
+  if (act.type === 'racer') {
+    var p = state.party.find(function(x) { return x.teiban === act.teiban; });
+    if (p && p.hp > 0) {
+      state.battle.lastActorTeiban = p.teiban;
+      performRacerAction(p);
+    }
+  } else if (act.type === 'boss') {
+    performBossAction();
+  }
+
+  if (!state.battle.bossAwakened && state.battle.bossHp > 0 && state.battle.bossHp <= state.battle.bossMaxHp * 0.62) {
+    awakenBossForm();
+  }
+  if (!state.battle.bossFinalForm && state.battle.bossHp > 0 && state.battle.bossHp <= state.battle.bossMaxHp * 0.30) {
+    awakenBossFinalForm();
+  }
+
+  renderBattleUI();
+
+  var anyAlive = state.party.some(function(p) { return p.hp > 0; });
+  var bossDead = state.battle.bossHp <= 0;
+  if (bossDead || !anyAlive || (state.battle.turn >= state.battle.maxTurns && state.battle.queue.length === 0)) {
+    finishBattle();
+  }
+}
+
+// ④ 技の「ひらめき（電球演出）」システムの導入（MP消費なし）
+function performRacerAction(p) {
+  if (state.battle.bossHp <= 0) return;
+
+  var stageInfo = getRaceStageInfo(state.battle.turn);
+  var tierScale = p.jobTier === 'A1' ? 1.08 : (p.jobTier === 'A2' ? 1.04 : 1.00);
+  var underdogBoost = p.jobTier === 'B' ? 1.06 : 1.00;
+
+  // 回復・蘇生術判定（MP消費なし、愛・精神が高いクラスやmagic_healロールが発動）
+  if (p.role === 'magic_heal' || p.lov >= 68) {
+    var fallen = state.party.find(function(x) { return x.hp <= 0; });
+    var injured = state.party.filter(function(x) { return x.hp > 0 && x.hp < x.maxHp * 0.5; });
+    var reviveSpell = p.jobTier === 'A1' ? 'エリクサー・再生' : '癒しの水・蘇生';
+    var healSpell = p.jobTier === 'B' ? '傷薬・全体散布' : 'ヒールライト・天恵';
+
+    if (fallen && nextBattleRng() < 0.48) {
+      p.sparkCount++;
+      fallen.hp = Math.round(fallen.maxHp * (p.jobTier === 'A1' ? 0.80 : 0.55));
+      state.battle.lastTechBanner = { actor: p.name, tech: reviveSpell, sparked: false };
+      state.battle.popups.push({ targetType: 'racer', teiban: fallen.teiban, value: String(fallen.hp), style: 'heal' });
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'の「' + reviveSpell + '」！ ' + fallen.name + 'が戦線に復帰した！', 'text-emerald-300 font-bold');
+      p.goldEarned += 175;
+      return;
+    } else if (injured.length >= 2 && nextBattleRng() < 0.42) {
+      p.sparkCount++;
+      state.battle.lastTechBanner = { actor: p.name, tech: healSpell, sparked: false };
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'の「' + healSpell + '」！ パーティのHPが回復した！', 'text-emerald-300');
+      for (var i = 0; i < state.party.length; i++) {
+        if (state.party[i].hp > 0) {
+          var prevHp = state.party[i].hp;
+          var healAmt = Math.round(55 + p.lov * 0.45);
+          state.party[i].hp = Math.min(state.party[i].maxHp, state.party[i].hp + healAmt);
+          var healed = state.party[i].hp - prevHp;
+          if (healed > 0) {
+            state.battle.popups.push({ targetType: 'racer', teiban: state.party[i].teiban, value: String(healed), style: 'heal' });
+          }
+        }
+      }
+      p.goldEarned += 145;
+      return;
+    }
+  }
+
+  // ひらめき判定（知力・精神・魅力およびターンの進行度によって電球「💡ピコーン！」が発生）
+  var unlearnedTechs = [];
+  if (p.sparkedTechs.indexOf(p.tech1) === -1) unlearnedTechs.push({ name: p.tech1, rank: 1 });
+  if (p.sparkedTechs.indexOf(p.tech2) === -1) unlearnedTechs.push({ name: p.tech2, rank: 2 });
+  if ((stageInfo.stage >= 3 || state.battle.bossAwakened) && p.sparkedTechs.indexOf(p.ultName) === -1) {
+    unlearnedTechs.push({ name: p.ultName, rank: 3 });
+  }
+
+  var sparkProb = clamp(0.28 + (p.int + p.wil + p.cha) / 600 + (stageInfo.stage * 0.05), 0.25, 0.68);
+  var didSpark = unlearnedTechs.length > 0 && (nextBattleRng() < sparkProb);
+
+  var chosenTechName = p.normalAttack;
+  var techRank = 0; // 0:通常, 1:技1, 2:技2, 3:奥義
+
+  if (didSpark) {
+    var nextTech = unlearnedTechs[0];
+    // 終盤やボス覚醒時は一気に奥義をひらめく可能性も
+    if (unlearnedTechs.length > 1 && (stageInfo.stage >= 4 || state.battle.bossFinalForm) && nextBattleRng() < 0.45) {
+      nextTech = unlearnedTechs[unlearnedTechs.length - 1];
+    }
+    p.sparkedTechs.push(nextTech.name);
+    p.sparkCount++;
+    chosenTechName = nextTech.name;
+    techRank = nextTech.rank;
+    state.battle.lastSparkTeiban = p.teiban;
+    state.battle.lastSparkTechName = chosenTechName;
+  } else if (p.sparkedTechs.length > 0 && nextBattleRng() < 0.80) {
+    // すでにひらめいた技をMP消費なしで自在に繰り出す
+    var idx = Math.floor(nextBattleRng() * p.sparkedTechs.length);
+    chosenTechName = p.sparkedTechs[idx];
+    if (chosenTechName === p.ultName) techRank = 3;
+    else if (chosenTechName === p.tech2) techRank = 2;
+    else techRank = 1;
+  }
+
+  state.battle.lastTechBanner = {
+    actor: p.name,
+    tech: chosenTechName,
+    sparked: didSpark
+  };
+
+  // 9ステータスを活用したダメージ計算
+  var baseStatPower = p.str;
+  var critChance = clamp(0.05 + (p.dex + p.cha) / 1100 + (p.jobTier === 'B' ? 0.02 : 0), 0.05, 0.24);
+
+  if (p.role === 'phys_heavy') {
+    baseStatPower = p.str * 1.12 + p.vit * 0.35 + p.dex * 0.25;
+  } else if (p.role === 'speed_crit') {
+    baseStatPower = p.agi * 1.10 + p.str * 0.40 + p.dex * 0.25;
+    critChance = clamp(critChance + 0.07, 0.10, 0.28);
+  } else if (p.role === 'tech_combo') {
+    baseStatPower = p.dex * 1.12 + p.agi * 0.38 + p.wil * 0.25;
+  } else if (p.role === 'magic_heal') {
+    baseStatPower = p.mag * 0.75 + p.int * 0.75 + p.wil * 0.25;
+  } else if (p.role === 'gamble_wild') {
+    baseStatPower = (p.cha * 1.02 + p.agi * 0.42 + p.int * 0.30) * (0.78 + nextBattleRng() * 0.62);
+    critChance = clamp(critChance + 0.06, 0.09, 0.27);
+  }
+
+  var isCrit = nextBattleRng() < critChance;
+  var mult = techRank === 3 ? 1.56 : (techRank === 2 ? 1.32 : (techRank === 1 ? 1.18 : 0.92));
+  if (didSpark) mult *= 1.12; // ひらめき初撃ボーナス
+
+  var dmg = Math.round(baseStatPower * mult * tierScale * underdogBoost * (0.90 + nextBattleRng() * 0.24));
+  if (isCrit) {
+    p.critCount++;
+    dmg = Math.round(dmg * 1.38);
+  }
+
+  var goldMult = techRank === 3 ? 1.35 : (techRank >= 1 ? 1.18 : 1.0);
+  if (didSpark) goldMult += 0.12;
+  if (isCrit) goldMult += 0.15;
+  var goldGain = Math.round(dmg * goldMult);
+
+  if (didSpark) {
+    SoundFX.spark();
+    addBattleLog('💡 ピコーン！ ' + p.name + 'は 新技「' + chosenTechName + '」をひらめいた！！（' + dmg + 'ダメージ）', 'text-yellow-300 font-bold');
+  } else if (techRank === 3) {
+    SoundFX.crit();
+    addBattleLog('▶ ' + p.name + 'の奥義「' + chosenTechName + '」が邪神ウインビーに炸裂！（' + dmg + 'ダメージ）', 'text-amber-300 font-bold');
+  } else if (techRank >= 1) {
+    if (isCrit) {
+      SoundFX.crit();
+      addBattleLog('▶ ' + p.name + 'の「' + chosenTechName + '」！ クリティカルヒット！（' + dmg + 'ダメージ）', 'text-yellow-300 font-bold');
+    } else {
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'は「' + chosenTechName + '」をくりだした！（' + dmg + 'ダメージ）', 'text-cyan-300');
+    }
+  } else {
+    SoundFX.attack();
+    addBattleLog('▶ ' + p.name + 'の「' + chosenTechName + '」！（' + dmg + 'ダメージ）', 'text-white');
+  }
+
+  state.battle.lastHitEnemy = 'boss';
+  state.battle.lastWeaponFx = {
+    teiban: p.teiban,
+    fxType: resolveWeaponEffectType(p),
+    isSpecial: (didSpark || isCrit || techRank >= 2)
+  };
+  state.battle.popups.push({
+    targetType: 'enemy',
+    enemyId: 'boss',
+    value: String(dmg),
+    style: (didSpark || isCrit || techRank === 3) ? 'crit' : 'damage'
+  });
+
+  var prevBossHp = state.battle.bossHp;
+  state.battle.bossHp = Math.max(0, state.battle.bossHp - dmg);
+  if (prevBossHp > 0 && state.battle.bossHp <= 0) {
+    markEnemyDefeated();
+  }
+
+  p.damageDealt += dmg;
+  p.goldEarned += goldGain;
+}
+
+function applyKnockoutGoldPenalty(target) {
+  if (!target || target.hp > 0) return;
+  target.goldEarned = Math.floor(target.goldEarned * 0.5);
+  target.koPenaltyApplied = true;
+  addBattleLog('💀 ' + target.name + 'は LPが尽きて倒れた！ 獲得ゴールドが 半分になった！', 'text-red-400 font-bold');
+}
+
+// ⑥ 邪神ウインビー1体による神罰・天界攻撃アクション
+function performBossAction() {
+  if (state.battle.bossHp <= 0) return;
+  var alive = state.party.filter(function(p) { return p.hp > 0; });
+  if (alive.length === 0) return;
+
+  // 邪神の再生能力（中盤に低確率で神気をまとってHP回復）
+  if (state.battle.bossHp < state.battle.bossMaxHp * 0.65 && nextBattleRng() < 0.16) {
+    var healAmt = state.battle.bossFinalForm ? 260 : 180;
+    state.battle.bossHp = Math.min(state.battle.bossMaxHp, state.battle.bossHp + healAmt);
+    state.battle.popups.push({ targetType: 'enemy', enemyId: 'boss', value: String(healAmt), style: 'heal' });
+    SoundFX.spell();
+    addBattleLog('◆ 邪神ウインビーは「天界の再生光」をまとった！ HPが ' + healAmt + ' 回復！', 'text-emerald-300 font-bold');
+    return;
+  }
+
+  var moves = [];
+  if (state.battle.bossFinalForm) {
+    moves.push({ actor: '破壊神ウインビー', name: '最終試練・オーバーソウルスリット', type: 'all', base: 70 });
+    moves.push({ actor: '破壊神ウインビー', name: '邪神の三連撃・デスハリケーン', type: 'single', base: 145 });
+  } else if (state.battle.bossAwakened) {
+    moves.push({ actor: '覚醒・邪神ウインビー', name: '天界の荒川大渦・メイルシュトローム', type: 'all', base: 52 });
+    moves.push({ actor: '覚醒・邪神ウインビー', name: '裁きの雷・キャビテーション', type: 'single', base: 112 });
+  } else {
+    moves.push({ actor: '邪神ウインビー', name: '天界からの烈風・向かい風嵐', type: 'all', base: 36 });
+    moves.push({ actor: '邪神ウインビー', name: '神槍ウインビースマッシュ', type: 'single', base: 72 });
+  }
+
+  var m = moves[Math.floor(nextBattleRng() * moves.length)];
+  state.battle.lastTechBanner = { actor: m.actor, tech: m.name, sparked: false, isBoss: true };
+  SoundFX.damageTaken();
+
+  if (m.type === 'all') {
+    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」！ 天界の激流がパーティ全員を襲う！', 'text-red-400 font-bold');
+    for (var i = 0; i < alive.length; i++) {
+      // 体力(VIT)と精神(WIL)で被ダメージ軽減
+      var defMitigation = Math.round((alive[i].vit + alive[i].wil) * 0.12);
+      var taken = Math.max(10, Math.round(m.base * (0.82 + nextBattleRng() * 0.38)) - defMitigation);
+      alive[i].hp = Math.max(0, alive[i].hp - taken);
+      state.battle.popups.push({ targetType: 'racer', teiban: alive[i].teiban, value: String(taken), style: 'damage' });
+      if (alive[i].hp <= 0) {
+        applyKnockoutGoldPenalty(alive[i]);
+      }
+    }
+  } else {
+    // 前列（1〜3号艇）の方が狙われやすいロマサガ陣形特性
+    var weightedPool = [];
+    for (var j = 0; j < alive.length; j++) {
+      weightedPool.push(alive[j]);
+      if (alive[j].teiban <= 3) weightedPool.push(alive[j]);
+    }
+    var target = weightedPool[Math.floor(nextBattleRng() * weightedPool.length)];
+    var defMit = Math.round((target.vit + target.wil) * 0.14);
+    var takenSingle = Math.max(16, Math.round(m.base * (0.85 + nextBattleRng() * 0.38)) - defMit);
+    target.hp = Math.max(0, target.hp - takenSingle);
+    state.battle.popups.push({ targetType: 'racer', teiban: target.teiban, value: String(takenSingle), style: 'damage' });
+    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」が ' + target.name + 'をおそう！（' + takenSingle + 'ダメージ）', 'text-red-300');
+    if (target.hp <= 0) {
+      applyKnockoutGoldPenalty(target);
+    }
+  }
+}
+
+function finishBattle() {
+  if (state.battle.finished) return;
+  stopAutoBattle();
+  state.battle.finished = true;
+
+  for (var i = 0; i < state.party.length; i++) {
+    var p = state.party[i];
+    if (p.hp > 0) {
+      p.goldEarned += Math.round(150 + (p.hp / p.maxHp) * 200);
+    } else if (!p.koPenaltyApplied) {
+      p.goldEarned = Math.floor(p.goldEarned * 0.5);
+      p.koPenaltyApplied = true;
+    }
+  }
+
+  var win = state.battle.bossHp <= 0;
+  if (win) {
+    SoundFX.victory();
+    addBattleLog('★ 天界の支配者・邪神ウインビーを 完全討伐しました！！', 'text-yellow-300 font-bold');
+  } else {
+    SoundFX.confirm();
+    addBattleLog('★ 全12ターン完走！ 獲得ゴールド（ジュエル）を集計します。', 'text-cyan-300 font-bold');
+  }
+
+  if ($('#autoBattleBtn')) $('#autoBattleBtn').disabled = true;
+  if ($('#stepBattleBtn')) $('#stepBattleBtn').disabled = true;
+  if ($('#turnStepBtn')) $('#turnStepBtn').disabled = true;
+  if ($('#toPhase4Btn')) {
+    $('#toPhase4Btn').disabled = false;
+    $('#toPhase4Btn').classList.add('animate-pulse');
+  }
+  renderBattleUI();
+}
+
+function spawnFloatingPopup(container, text, styleType) {
+  if (!container) return;
+  var old = container.querySelectorAll('.ff-dmg-popup');
+  for (var i = 0; i < old.length; i++) {
+    old[i].remove();
+  }
+  var pop = document.createElement('div');
+  var cls = 'ff-dmg-damage';
+  if (styleType === 'crit') cls = 'ff-dmg-crit';
+  else if (styleType === 'heal') cls = 'ff-dmg-heal';
+  pop.className = 'ff-dmg-popup ' + cls;
+  pop.textContent = text;
+  container.appendChild(pop);
+  setTimeout(function() {
+    if (pop && pop.parentNode) pop.parentNode.removeChild(pop);
+  }, 900);
+}
+
+// ③ 攻撃する選手の前面（左側）で「剣を振る」「槍を突く」「弓を射る」ロマサガ風武器モーションを描画
+function spawnWeaponAttackEffect(container, fxInfo) {
+  if (!container || !fxInfo) return;
+  var old = container.querySelectorAll('.saga-weapon-fx');
+  for (var i = 0; i < old.length; i++) old[i].remove();
+
+  var fxType = fxInfo.fxType || 'sword';
+  var animClass = 'saga-wep-swing';
+  var svgInner = '';
+
+  if (fxType === 'legend_sword') {
+    // レフトハンドソード／聖剣：黄金の柄と輝く大剣をキャラ前面で振り下ろす＋黄金の斬撃弧
+    animClass = 'saga-wep-swing';
+    svgInner =
+      '<path d="M 18,8 A 42,42 0 0,0 14,72" fill="none" stroke="#fef08a" stroke-width="7" stroke-linecap="round" opacity="0.9"/>' +
+      '<path d="M 14,12 A 38,38 0 0,0 10,68" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<g transform="translate(40, 42) rotate(-35)">' +
+        '<rect x="-36" y="-4" width="32" height="8" rx="2" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>' +
+        '<line x1="-32" y1="0" x2="-6" y2="0" stroke="#ef4444" stroke-width="2.5"/>' +
+        '<polygon points="-36,-4 -44,0 -36,4" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>' +
+        '<rect x="-5" y="-11" width="5" height="22" rx="1.5" fill="#facc15" stroke="#78350f" stroke-width="1.5"/>' +
+        '<rect x="0" y="-2.5" width="10" height="5" fill="#991b1b" stroke="#450a0a" stroke-width="1"/>' +
+        '<circle cx="11" cy="0" r="3.5" fill="#facc15" stroke="#78350f" stroke-width="1"/>' +
+      '</g>';
+  } else if (fxType === 'ice_sword') {
+    // アイスソード：蒼氷の大剣を前面で振り下ろす＋冷気の斬撃軌跡と氷結晶
+    animClass = 'saga-wep-swing';
+    svgInner =
+      '<path d="M 18,8 A 42,42 0 0,0 14,72" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0.88"/>' +
+      '<path d="M 16,12 A 38,38 0 0,0 12,68" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<polygon points="8,26 15,20 14,30" fill="#bae6fd"/>' +
+      '<polygon points="6,48 14,44 12,55" fill="#ffffff"/>' +
+      '<g transform="translate(40, 42) rotate(-35)">' +
+        '<rect x="-36" y="-4" width="32" height="8" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>' +
+        '<line x1="-33" y1="0" x2="-6" y2="0" stroke="#ffffff" stroke-width="2.5"/>' +
+        '<polygon points="-36,-4 -45,0 -36,4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>' +
+        '<polygon points="-4,-12 1,-4 1,4 -4,12 -7,0" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>' +
+        '<rect x="1" y="-2.5" width="9" height="5" fill="#1e3a8a"/>' +
+      '</g>';
+  } else if (fxType === 'spear') {
+    // ウコムの鉾／ハルベルト：キャラの前面から左（敵方向）へ穂先を鋭く突き出す
+    animClass = 'saga-wep-thrust';
+    svgInner =
+      '<ellipse cx="24" cy="40" rx="6" ry="16" fill="none" stroke="#38bdf8" stroke-width="2.5" opacity="0.85"/>' +
+      '<line x1="66" y1="40" x2="18" y2="40" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<polygon points="2,40 22,31 18,40 22,49" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>' +
+      '<polygon points="16,32 26,24 24,35" fill="#facc15" stroke="#b45309" stroke-width="1"/>' +
+      '<polygon points="16,48 26,56 24,45" fill="#facc15" stroke="#b45309" stroke-width="1"/>' +
+      '<line x1="4" y1="40" x2="28" y2="40" stroke="#fef08a" stroke-width="2"/>';
+  } else if (fxType === 'bow') {
+    // エリスの弓／狩人：キャラの前面で黄金の弓を構え、左へ光の矢を放つ
+    animClass = 'saga-wep-shot';
+    svgInner =
+      '<path d="M 38,14 Q 18,40 38,66" fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M 36,16 Q 20,40 36,64" fill="none" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<line x1="38" y1="14" x2="38" y2="66" stroke="#e2e8f0" stroke-width="1.5"/>' +
+      '<line x1="42" y1="40" x2="4" y2="40" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<polygon points="0,40 13,34 10,40 13,46" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>' +
+      '<polygon points="36,36 44,33 41,40 44,47 36,44" fill="#4ade80"/>';
+  } else if (fxType === 'axe') {
+    // 青竜の斧／鍛冶屋：重厚なバトルアクス・ハンマーをキャラ前面で豪快に振り下ろす
+    animClass = 'saga-wep-swing';
+    svgInner =
+      '<path d="M 18,8 A 42,42 0 0,0 14,72" fill="none" stroke="#f97316" stroke-width="8" stroke-linecap="round" opacity="0.9"/>' +
+      '<path d="M 15,12 A 38,38 0 0,0 12,68" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>' +
+      '<g transform="translate(42, 44) rotate(-30)">' +
+        '<rect x="-32" y="-2.5" width="38" height="5" rx="2" fill="#78350f" stroke="#451a03" stroke-width="1.2"/>' +
+        '<path d="M -28,-3 C -36,-18 -12,-22 -12,-3 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>' +
+        '<path d="M -29,-6 C -35,-16 -16,-19 -14,-6" fill="none" stroke="#ffffff" stroke-width="2"/>' +
+        '<path d="M -26,3 C -32,14 -14,16 -14,3 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>' +
+        '<rect x="-26" y="-4" width="10" height="8" rx="1" fill="#facc15" stroke="#b45309" stroke-width="1.2"/>' +
+      '</g>';
+  } else if (fxType === 'martial') {
+    // 体術／武闘家：キャラの前面に黄金の拳オーラと衝撃波を突き出す
+    animClass = 'saga-wep-thrust';
+    svgInner =
+      '<path d="M 18,20 A 24,24 0 0,0 18,60" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M 10,26 A 18,18 0 0,0 10,54" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<g transform="translate(26, 40)">' +
+        '<rect x="-12" y="-9" width="18" height="18" rx="5" fill="#fde047" stroke="#b45309" stroke-width="2"/>' +
+        '<rect x="-15" y="-7" width="6" height="4" rx="1.5" fill="#ffffff"/>' +
+        '<rect x="-15" y="-2" width="6" height="4" rx="1.5" fill="#ffffff"/>' +
+        '<rect x="-15" y="3" width="6" height="4" rx="1.5" fill="#ffffff"/>' +
+        '<rect x="4" y="-6" width="8" height="12" rx="2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>' +
+      '</g>';
+  } else if (fxType === 'magic') {
+    // 術法／魔術士／ウィザード：キャラの前面にルーンの杖を掲げ、先端から魔導陣を放つ
+    animClass = 'saga-wep-shot';
+    svgInner =
+      '<g transform="translate(36, 44) rotate(-20)">' +
+        '<rect x="-24" y="-2" width="34" height="4" rx="1.5" fill="#78350f" stroke="#451a03" stroke-width="1.2"/>' +
+        '<circle cx="-26" cy="0" r="6" fill="#c084fc" stroke="#fef08a" stroke-width="2"/>' +
+        '<circle cx="-26" cy="0" r="13" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,3"/>' +
+        '<polygon points="-26,-12 -15,6 -37,6" fill="none" stroke="#f472b6" stroke-width="1.8"/>' +
+        '<polygon points="-26,12 -15,-6 -37,-6" fill="none" stroke="#fef08a" stroke-width="1.8"/>' +
+      '</g>';
+  } else if (fxType === 'rapier') {
+    // 細剣・小剣（シーフ／赤魔道士）：キャラの前面でレイピアを閃かせて高速連続突き
+    animClass = 'saga-wep-thrust';
+    svgInner =
+      '<line x1="48" y1="30" x2="4" y2="24" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<line x1="48" y1="50" x2="6" y2="54" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<line x1="52" y1="40" x2="2" y2="40" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M 46,30 C 38,30 38,50 46,50" fill="none" stroke="#facc15" stroke-width="3.5"/>' +
+      '<line x1="46" y1="27" x2="46" y2="53" stroke="#eab308" stroke-width="2.5"/>' +
+      '<rect x="46" y="38" width="10" height="4" rx="1" fill="#dc2626"/>';
+  } else {
+    // 標準の剣・長剣・大剣：キャラの前面で白銀の剣を振り下ろす＋鮮やかな斬撃弧
+    animClass = 'saga-wep-swing';
+    svgInner =
+      '<path d="M 18,10 A 40,40 0 0,0 14,70" fill="none" stroke="#bae6fd" stroke-width="7" stroke-linecap="round" opacity="0.88"/>' +
+      '<path d="M 15,14 A 36,36 0 0,0 12,66" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<g transform="translate(40, 42) rotate(-35)">' +
+        '<rect x="-34" y="-3.5" width="30" height="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>' +
+        '<line x1="-31" y1="-1" x2="-6" y2="-1" stroke="#ffffff" stroke-width="2"/>' +
+        '<polygon points="-34,-3.5 -42,0 -34,3.5" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>' +
+        '<rect x="-5" y="-9.5" width="4.5" height="19" rx="1" fill="#facc15" stroke="#92400e" stroke-width="1.3"/>' +
+        '<rect x="-0.5" y="-2" width="9" height="4" fill="#1e3a8a" stroke="#0f172a" stroke-width="1"/>' +
+        '<circle cx="9.5" cy="0" r="2.8" fill="#facc15" stroke="#92400e" stroke-width="1"/>' +
+      '</g>';
+  }
+
+  var fxEl = document.createElement('div');
+  fxEl.className = 'saga-weapon-fx ' + animClass;
+  fxEl.innerHTML = '<svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">' + svgInner + '</svg>';
+  container.appendChild(fxEl);
+
+  setTimeout(function() {
+    if (fxEl && fxEl.parentNode) fxEl.parentNode.removeChild(fxEl);
+  }, 560);
+}
+
+// ④ ピコーン！ひらめき電球SVG＋ひらめいた技名をキャラ頭上に直接ポップアップ表示
+function spawnSparkLightbulb(container, techName) {
+  if (!container) return;
+  var old = container.querySelectorAll('.saga-spark-bulb');
+  for (var i = 0; i < old.length; i++) old[i].remove();
+
+  var labelText = techName ? ('💡' + techName + '!') : '💡';
+  var bulb = document.createElement('div');
+  bulb.className = 'saga-spark-bulb flex flex-col items-center';
+  bulb.innerHTML =
+    '<svg viewBox="0 0 24 24" class="w-8 h-8 sm:w-10 sm:h-10">' +
+      '<circle cx="12" cy="10" r="7" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>' +
+      '<rect x="9" y="16" width="6" height="4" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>' +
+      '<line x1="12" y1="0" x2="12" y2="2.5" stroke="#ffffff" stroke-width="2"/>' +
+      '<line x1="2" y1="10" x2="4.5" y2="10" stroke="#ffffff" stroke-width="2"/>' +
+      '<line x1="19.5" y1="10" x2="22" y2="10" stroke="#ffffff" stroke-width="2"/>' +
+      '<line x1="4.5" y1="3.5" x2="6.5" y2="5.5" stroke="#fef08a" stroke-width="2"/>' +
+      '<line x1="19.5" y1="3.5" x2="17.5" y2="5.5" stroke="#fef08a" stroke-width="2"/>' +
+    '</svg>' +
+    '<span class="px-1.5 py-0.5 rounded bg-yellow-400 text-slate-950 font-bold text-[10px] sm:text-xs shadow whitespace-nowrap">' + esc(labelText) + '</span>';
+  container.appendChild(bulb);
+  setTimeout(function() {
+    if (bulb && bulb.parentNode) bulb.parentNode.removeChild(bulb);
+  }, 1050);
+}
+
+// ③・④・⑤ ロマサガ風バトル画面の描画（キャラ周辺表記なし・ひらめき時技名表示・パーティ状態から技名削除）
+function renderBattleUI() {
+  // 邪神HPバー更新
+  var hpPct = clamp(Math.round((state.battle.bossHp / Math.max(1, state.battle.bossMaxHp)) * 100), 0, 100);
+  if ($('#bossHpBar')) $('#bossHpBar').style.width = hpPct + '%';
+  if ($('#bossHpText')) $('#bossHpText').textContent = state.battle.bossHp;
+  if ($('#bossMaxHpText')) $('#bossMaxHpText').textContent = state.battle.bossMaxHp;
+
+  if (state.battle.lastHitEnemy === 'boss') {
+    var hitEl = $('#jashinWinbySvg');
+    if (hitEl) {
+      hitEl.classList.remove('dq-hit-shake');
+      void hitEl.offsetWidth;
+      hitEl.classList.add('dq-hit-shake');
+    }
+  }
+
+  // 技名バナー表示（ひらめき時は「ひらめき」ではなく技名を強調表示）
+  var bannerHost = $('#techBannerHost');
+  if (bannerHost) {
+    if (state.battle.lastTechBanner) {
+      var tb = state.battle.lastTechBanner;
+      var borderColor = tb.sparked
+        ? 'border-amber-600 bg-amber-100 text-amber-950'
+        : (tb.isBoss ? 'border-red-700 bg-red-100 text-red-950' : 'border-sky-700 bg-sky-100 text-sky-950');
+      bannerHost.innerHTML =
+        '<div class="saga-tech-banner absolute left-1/2 top-1 px-4 py-1 rounded-full border-2 ' + borderColor + ' shadow-[0_2px_12px_rgba(0,0,0,0.65)] text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2">' +
+          (tb.sparked ? '<span>💡</span>' : '') +
+          '<span class="opacity-80 text-[11px]">' + esc(tb.actor) + '</span>' +
+          '<span>「' + esc(tb.tech) + '」</span>' +
+        '</div>';
+    } else {
+      bannerHost.innerHTML = '';
+    }
+  }
+  // ②・③ 2列×6段陣形グリッド（前列1〜3号艇と後列4〜6号艇の間隔を近づけて一体感のあるロマサガ陣形に）
+  var formGrid = $('#battleFormationGrid');
+  if (formGrid) {
+    var cellsHtml = '';
+    for (var row = 1; row <= 6; row++) {
+      for (var col = 1; col <= 2; col++) {
+        var shouldPlace = (col === 1 && row <= 3) || (col === 2 && row >= 4);
+        if (shouldPlace) {
+          var p = state.party.find(function(x) { return x.teiban === row; });
+          if (p) {
+            var dead = p.hp <= 0;
+            var isActing = !dead && state.battle.lastActorTeiban === p.teiban;
+            var rowOffsetCls = col === 1 ? 'translate-x-1 sm:translate-x-2' : '-translate-x-1 sm:-translate-x-2';
+
+            cellsHtml +=
+              '<div id="formationSlot-' + p.teiban + '" class="relative w-12 sm:w-14 h-11 sm:h-13 flex items-center justify-center ' + rowOffsetCls + ' ' + (isActing ? 'saga-lunge-left' : '') + '">' +
+                renderRacerSpriteSvg(p, p.gender, 'w-11 h-13 sm:w-13 sm:h-15 drop-shadow-[0_4px_5px_rgba(0,0,0,0.75)]', true) +
+              '</div>';
+          }
+        } else {
+          // 空席スロット（前列と後列が離れすぎないようコンパクトな幅に調整）
+          cellsHtml += '<div class="w-12 sm:w-14 h-11 sm:h-13 pointer-events-none select-none"></div>';
+        }
+      }
+    }
+    formGrid.innerHTML = cellsHtml;
+  }
+
+  // ⑥ 下部パーティステータスカード（1行目：名前、2行目：HP、3行目：職業 の3行構成で表示）
+  var bar = $('#battlePartyBar');
+  if (bar) {
+    bar.innerHTML = state.party.map(function(p) {
+      var r = p.hp / p.maxHp;
+      var dead = p.hp <= 0;
+      var isActing = !dead && state.battle.lastActorTeiban === p.teiban;
+      var borderCls = dead ? 'border-red-700 bg-red-200/70 text-red-950' : (r < 0.35 ? 'border-amber-700 bg-amber-200/70 text-amber-950' : 'border-amber-800/70 bg-slate-950 text-white');
+      var hpColor = dead ? 'text-red-800' : (r < 0.35 ? 'text-amber-800' : 'text-emerald-800');
+
+      return '<div id="racerCard-' + p.teiban + '" class="relative p-1.5 sm:p-2 rounded-lg border-2 ' + borderCls + (isActing ? ' dq-acting-card' : '') + ' text-xs flex items-center gap-2">' +
+        '<div class="relative shrink-0">' +
+          renderRacerSpriteSvg(p, p.gender, 'w-7 h-9 sm:w-8 sm:h-10', true) +
+          '<span class="boat-badge boat-' + p.teiban + ' !w-3.5 !h-3.5 !text-[9px] absolute -top-1 -left-1">' + p.teiban + '</span>' +
+        '</div>' +
+        '<div class="min-w-0 flex-1 flex flex-col justify-center space-y-0.5 leading-tight">' +
+          '<div class="font-bold break-words whitespace-normal text-xs sm:text-sm">' + esc(p.name) + (dead ? ' <span class="text-[9px] text-red-800 font-bold">[不能]</span>' : '') + '</div>' +
+          '<div class="font-mono text-[11px] sm:text-xs font-bold flex items-baseline gap-1">' +
+            '<span class="text-[10px] text-slate-400">HP</span>' +
+            '<span class="' + hpColor + '">' + p.hp + '</span>' +
+            '<span class="text-[10px] text-slate-500">/ ' + p.maxHp + '</span>' +
+          '</div>' +
+          '<div class="text-[10px] sm:text-[11px] text-cyan-300 font-bold break-words whitespace-normal">' + (p.gender === 'F' ? '♀' : '♂') + ' ' + esc(p.job) + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ④ ひらめき電球ポップアップ表示（「ひらめき」の代わりにひらめいた技名を表示）
+  if (state.battle.lastSparkTeiban) {
+    var sparkSlot = $('#formationSlot-' + state.battle.lastSparkTeiban);
+    spawnSparkLightbulb(sparkSlot, state.battle.lastSparkTechName);
+  }
+
+  // ③ 攻撃する選手の前面（左側）に、装備・クラスに対応した武器スイング・突き・射撃エフェクトを表示
+  if (state.battle.lastWeaponFx && state.battle.lastWeaponFx.teiban) {
+    var attackerSlotForFx = $('#formationSlot-' + state.battle.lastWeaponFx.teiban);
+    spawnWeaponAttackEffect(attackerSlotForFx, state.battle.lastWeaponFx);
+    state.battle.lastWeaponFx = null;
+  }
+
+  // ③ ダメージ＆回復ポップアップ表示（天界ステージ上のキャラ・邪神のみに表示し、下部パーティ状態カードには表示しない）
+  if (state.battle.popups && state.battle.popups.length > 0) {
+    for (var i = 0; i < state.battle.popups.length; i++) {
+      var popInfo = state.battle.popups[i];
+      if (popInfo.targetType === 'enemy') {
+        var enemyWrap = $('#bossSpriteWrap');
+        spawnFloatingPopup(enemyWrap, popInfo.value, popInfo.style);
+      } else if (popInfo.targetType === 'racer') {
+        var slotEl = $('#formationSlot-' + popInfo.teiban);
+        spawnFloatingPopup(slotEl, popInfo.value, popInfo.style);
+      }
+    }
+    state.battle.popups = [];
+  }
+}
+
+function addBattleLog(msg, cls) {
+  cls = cls || 'text-slate-100';
+  var log = $('#battleLog');
+  if (!log) return;
+  var d = document.createElement('div');
+  d.className = cls + ' break-words whitespace-normal';
+  d.textContent = msg;
+  log.appendChild(d);
+  while (log.children.length > 7) {
+    log.removeChild(log.firstElementChild);
+  }
+}
+
+// ============================================================================
+// 9. Phase 4: Prediction & Trifecta Formation (8 - 16 Tickets)
+// ============================================================================
+function buildFormationTickets(ranked) {
+  var g1 = ranked[0].goldEarned;
+  var g2 = ranked[1].goldEarned;
+  var g3 = ranked[2].goldEarned;
+  var gap12 = g1 - g2;
+  var gap23 = g2 - g3;
+
+  var first = [], second = [], third = [], strat = '';
+  if (gap12 >= 300) {
+    first = [ranked[0].teiban];
+    if (gap23 >= 200) {
+      second = [ranked[1].teiban, ranked[2].teiban];
+      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+      strat = '1着鉄板・本線絞り型（8点）';
+    } else {
+      second = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
+      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+      strat = '1着軸・ヒモ手広型（12点）';
+    }
+  } else if (gap23 >= 180) {
+    first = [ranked[0].teiban, ranked[1].teiban];
+    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
+    strat = '2強折り返し・バランス型（12点）';
+  } else {
+    first = [ranked[0].teiban, ranked[1].teiban];
+    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+    strat = '混戦対応・高配当カバー型（16点）';
+  }
+
+  var combos = [];
+  for (var i = 0; i < first.length; i++) {
+    var a = first[i];
+    for (var j = 0; j < second.length; j++) {
+      var b = second[j];
+      if (a === b) continue;
+      for (var k = 0; k < third.length; k++) {
+        var c = third[k];
+        if (c === a || c === b) continue;
+        combos.push([a, b, c]);
+      }
+    }
+  }
+  return { firstBoats: first, secondBoats: second, thirdBoats: third, combos: combos.slice(0, 16), strategyName: strat };
+}
+
+function renderPhase4() {
+  var ranked = state.party.slice().sort(function(a, b) {
+    return (b.goldEarned - a.goldEarned) || (b.damageDealt - a.damageDealt);
+  });
+  var maxGold = Math.max(1, ranked[0].goldEarned);
+
+  if ($('#battleOutcomeBadge')) {
+    var bossDead = state.battle.bossHp <= 0;
+    $('#battleOutcomeBadge').textContent = bossDead
+      ? '★ ' + state.battle.turn + 'ターンで邪神ウインビー完全討伐！'
+      : '★ ' + state.battle.turn + 'ターン天界死闘完走！';
+  }
+
+  if ($('#goldRankingList')) {
+    $('#goldRankingList').innerHTML = ranked.map(function(p, idx) {
+      var pct = clamp(Math.round((p.goldEarned / maxGold) * 100), 10, 100);
+      var badge = idx === 0 ? '1着本命軸' : (idx === 1 ? '対抗・筆頭' : '連下・ヒモ穴');
+      return '<div class="p-3 rounded-lg border-2 ' + (idx === 0 ? 'border-amber-700 bg-amber-100/75' : 'border-slate-700 bg-slate-950/90') + '">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">' +
+          '<div class="flex items-center gap-2.5">' +
+            '<span class="font-mono font-bold text-sm ' + (idx === 0 ? 'text-yellow-300' : 'text-slate-400') + '">' + (idx + 1) + '位</span>' +
+            renderRacerSpriteSvg(p, p.gender, 'w-8 h-8', true) +
+            '<span class="boat-badge boat-' + p.teiban + '">' + p.teiban + '</span>' +
+            '<span class="font-bold text-white">' + esc(p.name) + '</span>' +
+            '<span class="text-xs text-amber-300 font-bold">[' + esc(p.job) + ']</span>' +
+            '<span class="text-xs px-2 py-0.5 rounded bg-amber-200/80 text-amber-950 font-bold border border-amber-700/60">' + badge + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-3 text-xs sm:text-sm font-mono">' +
+            '<span class="text-slate-400">与ダメ:' + p.damageDealt + ' / 💡ひらめき:' + p.sparkedTechs.length + '</span>' +
+            '<span class="text-yellow-300 font-bold text-base">' + p.goldEarned.toLocaleString() + ' G</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-full h-2.5 bg-amber-950/20 rounded overflow-hidden border border-amber-800/50"><div class="h-full ' + (idx === 0 ? 'bg-amber-600' : 'bg-emerald-600') + '" style="width:' + pct + '%"></div></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var form = buildFormationTickets(ranked);
+  var notation = form.firstBoats.join('') + ' - ' + form.secondBoats.join('') + ' - ' + form.thirdBoats.join('');
+
+  if ($('#formationNotation')) $('#formationNotation').textContent = notation;
+  if ($('#formationStrategyTag')) $('#formationStrategyTag').textContent = form.strategyName;
+  if ($('#ticketCountBadge')) $('#ticketCountBadge').textContent = '計 ' + form.combos.length + '点';
+
+  if ($('#formationMatrix')) {
+    $('#formationMatrix').innerHTML = [
+      { label: '1着（アタマ）', boats: form.firstBoats },
+      { label: '2着（相手）', boats: form.secondBoats },
+      { label: '3着（ヒモ）', boats: form.thirdBoats }
+    ].map(function(s) {
+      return '<div class="p-3 rounded-lg border border-slate-600 bg-slate-900/90 flex items-center justify-between gap-2">' +
+        '<span class="text-xs font-bold text-slate-300">' + s.label + '</span>' +
+        '<div class="flex items-center gap-1.5">' + s.boats.map(function(b) { return '<span class="boat-badge boat-' + b + '">' + b + '</span>'; }).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  if ($('#ticketsGrid')) {
+    $('#ticketsGrid').innerHTML = form.combos.map(function(combo, i) {
+      var key = combo.join('');
+      var odd = state.oddsMap[key] || ((12.5 + i * 4.2).toFixed(1) + '倍');
+      var main = i < 2;
+      return '<div class="p-2.5 rounded-lg border-2 ' + (main ? 'border-yellow-400 bg-yellow-950/25' : 'border-slate-600 bg-slate-900/90') + ' flex items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-1">' +
+          '<span class="boat-badge boat-' + combo[0] + ' !w-6 !h-6 !text-xs">' + combo[0] + '</span>' +
+          '<span class="text-slate-400 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[1] + ' !w-6 !h-6 !text-xs">' + combo[1] + '</span>' +
+          '<span class="text-slate-400 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[2] + ' !w-6 !h-6 !text-xs">' + combo[2] + '</span>' +
+        '</div>' +
+        '<div class="text-right">' +
+          '<div class="text-[10px] ' + (main ? 'text-yellow-300 font-bold' : 'text-slate-400') + '">' + (main ? '★本線' : '押さえ') + '</div>' +
+          '<div class="text-xs font-mono text-cyan-200">' + odd + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+  <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

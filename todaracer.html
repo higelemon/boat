@@ -1,0 +1,3111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c192c">
+<title>戸田レーサー</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background-color: #0c192c;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(14, 165, 233, 0.25) 0%, transparent 35%),
+      radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.18) 0%, transparent 35%),
+      linear-gradient(180deg, #091322 0%, #0f2942 55%, #091322 100%);
+    color: #f8fafc;
+    font-family: 'DotGothic16', monospace;
+    letter-spacing: 0.03em;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .arcade-panel {
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 4px solid #0f172a;
+    border-radius: 14px;
+    box-shadow:
+      0 0 0 3px #f59e0b,
+      inset 0 0 0 2px #ffffff,
+      0 14px 30px rgba(0, 0, 0, 0.45);
+    position: relative;
+    color: #0f172a;
+  }
+
+  .arcade-panel-title {
+    position: absolute;
+    top: -16px;
+    left: 16px;
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    border: 3px solid #0f172a;
+    border-radius: 8px;
+    padding: 2px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 0.08em;
+    box-shadow: 0 3px 0 #0f172a;
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  .arcade-btn {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    border: 3px solid #0f172a;
+    border-radius: 8px;
+    color: #0f172a;
+    padding: 8px 14px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease, filter 0.12s ease;
+    box-shadow: 0 4px 0 #0f172a, inset 0 2px 0 rgba(255, 255, 255, 0.75);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+  }
+
+  .arcade-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .arcade-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0f172a;
+  }
+
+  .arcade-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .arcade-btn-red {
+    background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+    color: #ffffff !important;
+  }
+
+  .arcade-btn-green {
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    color: #ffffff !important;
+  }
+
+  .arcade-btn-blue {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff !important;
+  }
+
+  .boat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid #0f172a;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+  .boat-1 { background: #ffffff !important; color: #0f172a !important; }
+  .boat-2 { background: #1e293b !important; color: #ffffff !important; }
+  .boat-3 { background: #dc2626 !important; color: #ffffff !important; }
+  .boat-4 { background: #2563eb !important; color: #ffffff !important; }
+  .boat-5 { background: #facc15 !important; color: #0f172a !important; }
+  .boat-6 { background: #16a34a !important; color: #ffffff !important; }
+
+  .arcade-input {
+    background: #ffffff;
+    border: 3px solid #0f172a;
+    border-radius: 8px;
+    color: #0f172a;
+    padding: 7px 12px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  @keyframes blinkCursor {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .cursor-blink {
+    display: inline-block;
+    animation: blinkCursor 0.8s infinite;
+  }
+
+  @keyframes floatMascot {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  .mascot-float {
+    animation: floatMascot 2.2s ease-in-out infinite;
+  }
+</style>
+</head>
+<body class="p-2 sm:p-4 md:p-5">
+
+  <div id="appShell" class="max-w-6xl mx-auto space-y-4">
+
+    <!-- HEADER -->
+    <header class="arcade-panel p-3 sm:p-4 flex flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+        <!-- 疾走感のあるカスタムボートタイトルロゴSVG -->
+        <div class="w-16 h-12 sm:w-24 sm:h-16 rounded-xl bg-gradient-to-br from-sky-500 via-blue-700 to-slate-900 border-4 border-[#0f172a] shadow-[0_4px_0_#0f172a] flex items-center justify-center shrink-0 overflow-hidden select-none">
+          <svg viewBox="0 0 110 70" class="w-full h-full">
+            <line x1="4" y1="16" x2="36" y2="16" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="2" y1="26" x2="26" y2="26" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="6" y1="36" x2="32" y2="36" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8,52 Q24,36 42,48 Q28,56 10,58 Z" fill="#e0f2fe" opacity="0.9"/>
+            <path d="M16,56 Q34,42 52,51 Q38,60 18,61 Z" fill="#38bdf8" opacity="0.8"/>
+            <circle cx="15" cy="44" r="2.2" fill="#ffffff"/>
+            <circle cx="23" cy="39" r="1.8" fill="#bae6fd"/>
+            <circle cx="11" cy="49" r="1.6" fill="#ffffff"/>
+            <g transform="translate(56, 37) rotate(-8)">
+              <rect x="-28" y="-5" width="8" height="12" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+              <polygon points="-22,7 -14,-9 18,-7 38,3 16,10 -22,10" fill="#ef4444" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="-16,2 14,-3 32,3 14,6 -16,6" fill="#ffffff"/>
+              <polygon points="-12,-5 12,-5 22,0 -12,-1" fill="#facc15"/>
+              <circle cx="-1" cy="-9" r="6.2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <path d="M1,-11 L6,-10 L5,-6 L0,-7 Z" fill="#0284c7"/>
+            </g>
+            <path d="M4,60 Q32,54 58,60 T106,58" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[10px] sm:text-xs font-bold text-sky-700 tracking-widest">BOATRACE TODA REALISTIC ARCADE PREDICTOR</div>
+          <h1 class="text-xl sm:text-3xl md:text-4xl font-black tracking-wider text-slate-900 truncate drop-shadow-[0_2px_0_rgba(250,204,21,0.85)]">
+            戸田レーサー
+          </h1>
+          <div class="text-xs text-slate-700 font-bold truncate">戸田競艇場リアル航空水面・左回り3周（1800m）白熱バトル予想！</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="soundToggleBtn" type="button" class="arcade-btn text-xs sm:text-sm py-1.5 px-3">
+          🔊 SE: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 1: 出走データ取得・確認                                    -->
+    <!-- ================================================================ -->
+    <section id="phase1" class="phase-panel space-y-4">
+      <div class="arcade-panel p-4 sm:p-6 pt-7">
+        <div class="arcade-panel-title">STAGE 1 : 戸田競艇場 出走データ取得</div>
+
+        <div class="space-y-4">
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            開催日とレース番号を選択し、「公式データ取得」または「デモ出走データ読込」を押してください。戸田競艇場の公式XMLおよびオリジナル展示タイムから、6艇それぞれの<strong>機体性能・カスタム艇体デザイン・脚質個性</strong>を決定論的に算出します。
+          </p>
+
+          <div class="p-3.5 sm:p-4 rounded-xl border-3 border-[#0f172a] bg-sky-100/90 space-y-3">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+              <input type="date" id="dateInput" class="arcade-input w-full sm:w-auto text-xs sm:text-sm">
+              <select id="raceSelect" class="arcade-input w-full sm:w-auto text-xs sm:text-sm" aria-label="レース番号"></select>
+              <button id="fetchOfficialBtn" type="button" class="arcade-btn arcade-btn-red col-span-2 sm:col-span-1 w-full sm:w-auto text-xs sm:text-sm">
+                <span class="cursor-blink">▶</span> 公式データ取得
+              </button>
+              <button id="loadDemoBtn" type="button" class="arcade-btn arcade-btn-green col-span-2 sm:col-span-1 w-full sm:w-auto text-xs sm:text-sm">
+                🚤 デモ出走データ読込
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800 pt-2 border-t border-sky-300">
+              <span id="weatherBadge" class="px-2.5 py-1 rounded border-2 border-[#0f172a] bg-white text-slate-900 font-bold">
+                水面: ボートレース戸田（コース幅107.5m / 左回り3周1800m）
+              </span>
+              <span id="fetchStatusMsg" class="text-rose-700 font-bold"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="rosterPreviewSection" class="mt-6 space-y-3 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-sky-900">▼ 出走レーサー＆オリジナル展示タイム</h3>
+            <span id="raceTitleDisplay" class="text-xs sm:text-sm text-sky-950 font-bold px-3 py-1 rounded bg-amber-200 border-2 border-[#0f172a]"></span>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border-3 border-[#0f172a] bg-white shadow">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-800 text-white border-b-2 border-[#0f172a] text-[11px] sm:text-xs">
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-600 w-11">枠</th>
+                  <th rowspan="2" class="p-2.5 border-r border-slate-600 min-w-[175px]">選手名 / 脚質個性</th>
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-600 w-12">級別</th>
+                  <th class="p-2 text-right">全国勝率</th>
+                  <th class="p-2 text-right">当地勝率</th>
+                  <th class="p-2 text-right">モーター2連</th>
+                  <th class="p-2 text-right">平均ST</th>
+                  <th class="p-2 text-right">チルト</th>
+                </tr>
+                <tr class="bg-sky-100 text-sky-950 border-b-2 border-[#0f172a] text-[11px] sm:text-xs">
+                  <th class="p-2 text-right border-t border-slate-300">展示T / ST</th>
+                  <th class="p-2 text-right border-t border-slate-300">一周T</th>
+                  <th class="p-2 text-right border-t border-slate-300">まわり足T</th>
+                  <th colspan="2" class="p-2 text-right border-t border-slate-300">直線T</th>
+                </tr>
+              </thead>
+              <tbody id="phase1TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="noDataNotice" class="mt-6 p-6 rounded-xl border-3 border-dashed border-slate-500 bg-white/80 text-center space-y-1.5">
+          <div class="text-rose-700 font-bold text-sm sm:text-base">＊ 出走データがまだ読み込まれていません ＊</div>
+          <div class="text-xs sm:text-sm text-slate-700">上の「▶ 公式データ取得」または「🚤 デモ出走データ読込」ボタンを押してください。</div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button id="toPhase2Btn" type="button" disabled class="arcade-btn arcade-btn-red text-base sm:text-lg px-6 py-3">
+            <span class="cursor-blink">▶</span> 機体スペック確認へ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 2: 機体性能・カスタム艇体確認                                -->
+    <!-- ================================================================ -->
+    <section id="phase2" class="phase-panel hidden space-y-4">
+      <div class="arcade-panel p-4 sm:p-6 pt-7">
+        <div class="arcade-panel-title">STAGE 2 : カスタム艇体スペック</div>
+
+        <div class="mb-4 p-3 rounded-xl border-3 border-[#0f172a] bg-amber-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-sky-700 text-white font-bold text-xs mr-2">戸田競艇場 リアル3周1800m</span>
+            <span class="font-bold text-slate-900">6艇一斉スリット発進＆左回り3周バトル</span>
+            <div class="text-xs text-slate-700 mt-0.5">
+              選手個性に応じた6種のカスタムハイドロ艇体で出走。コース内の「うずしお」「大ダコ」「ウインビー（ビーム砲）＆ウインク（爆弾投下）」を突破し3連単を導きます（ランダム要素ゼロ）。
+            </div>
+          </div>
+        </div>
+
+        <div id="partySetupGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button id="backToPhase1Btn" type="button" class="arcade-btn">
+            ◀ 出走表に戻る
+          </button>
+          <button id="toPhase3Btn" type="button" class="arcade-btn arcade-btn-green text-base sm:text-lg px-6 py-3">
+            <span class="cursor-blink">▶</span> 戸田3周レース開始！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 3: 戸田競艇場 航空写真準拠リアル俯瞰レース画面              -->
+    <!-- ================================================================ -->
+    <section id="phase3" class="phase-panel hidden space-y-3">
+      <div class="arcade-panel p-2.5 sm:p-4 pt-6">
+        <div class="arcade-panel-title" id="raceStageTitle">BOATRACE TODA : 3周（1800m）左回り激突バトル</div>
+
+        <!-- コントロールバー（スマホでも押しやすいグリッド・折り返し設計） -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5 bg-slate-200 p-2 rounded-xl border-2 border-[#0f172a]">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-bold text-slate-900">
+            <span id="racePhasePill" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-sky-700 text-white">進入待機中</span>
+            <span id="stageWeatherPill" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-amber-200 border border-slate-400 text-slate-900">☀️ 昼ステージ</span>
+            <span id="slitClockLabel" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-slate-900 text-amber-300 font-mono">大時計: -5.0s</span>
+            <span id="lapLeaderLabel" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-white border border-slate-400">先頭: 進入中</span>
+          </div>
+
+          <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5">
+            <button id="speed1xBtn" type="button" class="arcade-btn !py-1.5 !px-2 !text-[11px] sm:!text-xs arcade-btn-green">0.7x</button>
+            <button id="speed2xBtn" type="button" class="arcade-btn !py-1.5 !px-2 !text-[11px] sm:!text-xs">1.0x</button>
+            <button id="speed3xBtn" type="button" class="arcade-btn !py-1.5 !px-2 !text-[11px] sm:!text-xs">1.5x</button>
+            <button id="pauseRaceBtn" type="button" class="arcade-btn !py-1.5 !px-2 !text-[11px] sm:!text-xs">⏸ 停止</button>
+            <button id="retryRaceBtn" type="button" class="arcade-btn !py-1.5 !px-2 !text-[11px] sm:!text-xs">🔄 再走</button>
+            <button id="toPhase4Btn" type="button" disabled class="arcade-btn arcade-btn-red !py-1.5 !px-2.5 !text-[11px] sm:!text-xs">
+              ★ 予想結果
+            </button>
+          </div>
+        </div>
+
+        <!-- 戸田競艇場縦長キャンバス（実描画解像度 520x1000 と同じ縦横比で引き延ばし防止） -->
+        <div class="relative w-full max-w-[360px] sm:max-w-[400px] mx-auto rounded-xl border-4 border-[#0f172a] overflow-hidden bg-[#0c4a6e] shadow-xl">
+          <canvas id="todaRaceCanvas" class="w-full aspect-[520/1000] h-auto block"></canvas>
+
+          <!-- 実況ティッカー -->
+          <div id="liveTicker" class="bg-slate-950 text-amber-300 border-t-2 border-[#0f172a] px-2.5 py-1.5 text-[11px] sm:text-sm font-bold truncate">
+            🏁 進入開始！6艇が中央スタートラインへ向けて加速を開始しました！
+          </div>
+
+          <!-- 全6艇ゴール後のフィニッシュ祝福ポップアップ -->
+          <div id="finishCeremonyOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-30 flex items-center justify-center p-3">
+            <div class="arcade-panel max-w-lg w-full p-4 sm:p-6 text-center space-y-3 border-4 border-amber-400">
+              <div class="text-xs font-bold text-sky-700 tracking-widest">✨ BOATRACE TODA ALL BOATS GOAL ✨</div>
+              <h3 class="text-lg sm:text-2xl font-black text-rose-700">
+                全6艇ゴール！戸田3周激闘決着！
+              </h3>
+
+              <div class="flex items-center justify-center gap-4 sm:gap-7 py-2">
+                <div class="mascot-float flex flex-col items-center">
+                  <div id="winbySvgSlot" class="w-20 h-20 sm:w-24 sm:h-24"></div>
+                  <span class="px-2 py-0.5 rounded-full bg-sky-200 border-2 border-sky-800 text-sky-950 text-xs font-bold mt-1">
+                    ウインビー
+                  </span>
+                </div>
+
+                <div class="flex flex-col items-center">
+                  <div id="winnerBoatSlot" class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center"></div>
+                  <span id="winnerNameBadge" class="px-2.5 py-0.5 rounded-full bg-amber-300 border-2 border-[#0f172a] text-slate-950 text-xs font-bold mt-1">
+                    1着艇
+                  </span>
+                </div>
+
+                <div class="mascot-float flex flex-col items-center" style="animation-delay:0.5s;">
+                  <div id="winkSvgSlot" class="w-20 h-20 sm:w-24 sm:h-24"></div>
+                  <span class="px-2 py-0.5 rounded-full bg-pink-200 border-2 border-pink-700 text-pink-950 text-xs font-bold mt-1">
+                    ウインク
+                  </span>
+                </div>
+              </div>
+
+              <p id="ceremonyMessageText" class="text-xs sm:text-sm text-slate-800 bg-sky-50 border-2 border-sky-400 rounded-lg p-2.5 font-bold leading-relaxed"></p>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button id="closeCeremonyBtn" type="button" class="arcade-btn text-xs sm:text-sm">
+                  水面リプレイ画面へ
+                </button>
+                <button id="ceremonyToPhase4Btn" type="button" class="arcade-btn arcade-btn-red text-sm sm:text-base px-5 py-2.5">
+                  <span class="cursor-blink">▶</span> 着順結果＆推奨3連単へ
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 4: 着順結果＆3連単推奨買い目                               -->
+    <!-- ================================================================ -->
+    <section id="phase4" class="phase-panel hidden space-y-4">
+      <div class="arcade-panel p-3.5 sm:p-6 pt-7">
+        <div class="arcade-panel-title">RACE RESULT : 戸田3周着順＆3連単推奨買い目</div>
+
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-sky-900">
+              ▼ シミュレーション着順結果
+            </h3>
+            <span id="raceOutcomeBadge" class="px-3 py-1 rounded-lg border-2 border-[#0f172a] bg-amber-300 text-xs sm:text-sm font-bold text-slate-900">
+              3周1800m決着！
+            </span>
+          </div>
+          <div id="distanceRankingList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border-3 border-[#0f172a] bg-amber-100/90 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-amber-500">
+            <div>
+              <span class="text-xs text-rose-700 font-bold">DETERMINISTIC TRIFECTA PREDICTION / 3連単推奨買い目</span>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">
+                3連単フォーメーション：<span id="formationNotation" class="text-rose-700 font-mono">1 - 23 - 23456</span>
+              </h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="formationStrategyTag" class="px-2.5 py-1 rounded bg-emerald-200 border-2 border-emerald-800 text-emerald-950 font-bold text-xs">
+                本線重視型
+              </span>
+              <span id="ticketCountBadge" class="px-3 py-1 rounded-lg bg-amber-300 border-2 border-[#0f172a] text-slate-950 font-bold text-sm">
+                計 12点
+              </span>
+            </div>
+          </div>
+
+          <div id="formationMatrix" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+
+          <div class="text-xs text-slate-800 font-bold mb-2">▼ 3連単推奨買い目リスト（公式オッズ連携）</div>
+          <div id="ticketsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="replayActionBtn" type="button" class="arcade-btn arcade-btn-green">
+            🔄 もう一度同じレースを再現する
+          </button>
+          <button id="backToStartBtn" type="button" class="arcade-btn">
+            ◀ 出走表に戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+// ============================================================================
+// 1. Arcade Sound Engine (Web Audio API)
+// ============================================================================
+var SoundFX = (function() {
+  var ctx = null;
+  var enabled = true;
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    if (!ctx) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, duration, type, delay, vol) {
+    duration = duration || 0.08;
+    type = type || 'square';
+    delay = delay || 0;
+    vol = vol || 0.04;
+    try {
+      var ac = ensureCtx();
+      if (!ac) return;
+      var now = ac.currentTime + delay;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  return {
+    toggle: function() {
+      enabled = !enabled;
+      return enabled;
+    },
+    cursor: function() { playTone(880, 0.05, 'square', 0, 0.035); },
+    confirm: function() { playTone(880, 0.06, 'square', 0, 0.04); playTone(1318.5, 0.16, 'square', 0.06, 0.045); },
+    slitHorn: function() {
+      playTone(587.33, 0.14, 'sawtooth', 0, 0.055);
+      playTone(880.0, 0.24, 'sawtooth', 0.12, 0.06);
+    },
+    bump: function() {
+      playTone(150, 0.06, 'triangle', 0, 0.06);
+      playTone(105, 0.08, 'sawtooth', 0.03, 0.05);
+    },
+    mascotHit: function() {
+      playTone(620, 0.06, 'square', 0, 0.045);
+      playTone(390, 0.09, 'square', 0.05, 0.045);
+      playTone(260, 0.12, 'square', 0.10, 0.045);
+    },
+    bombExplosion: function() {
+      playTone(130, 0.18, 'sawtooth', 0, 0.085);
+      playTone(88, 0.28, 'square', 0.04, 0.09);
+      playTone(62, 0.36, 'sawtooth', 0.09, 0.08);
+      playTone(210, 0.14, 'triangle', 0.02, 0.06);
+    },
+    goalFanfare: function() {
+      var notes = [
+        [523.25, 0.10, 0.00],
+        [659.25, 0.10, 0.11],
+        [783.99, 0.10, 0.22],
+        [1046.50, 0.22, 0.33],
+        [783.99, 0.12, 0.56],
+        [1046.50, 0.42, 0.70]
+      ];
+      for (var i = 0; i < notes.length; i++) {
+        playTone(notes[i][0], notes[i][1], 'square', notes[i][2], 0.05);
+      }
+    }
+  };
+})();
+
+// ============================================================================
+// 2. Boat Colors & Custom Hull SVG Renderers (6 Personality Variations)
+// ============================================================================
+var BOAT_COLORS = {
+  1: { hull: '#ffffff', cowl: '#e2e8f0', helmet: '#f8fafc', text: '#0f172a', stroke: '#0f172a' },
+  2: { hull: '#1e293b', cowl: '#475569', helmet: '#0f172a', text: '#ffffff', stroke: '#020617' },
+  3: { hull: '#dc2626', cowl: '#fca5a5', helmet: '#991b1b', text: '#ffffff', stroke: '#450a0a' },
+  4: { hull: '#2563eb', cowl: '#93c5fd', helmet: '#1e3a8a', text: '#ffffff', stroke: '#172554' },
+  5: { hull: '#facc15', cowl: '#fef08a', helmet: '#ca8a04', text: '#0f172a', stroke: '#422006' },
+  6: { hull: '#16a34a', cowl: '#86efac', helmet: '#14532d', text: '#ffffff', stroke: '#052e16' }
+};
+
+function detectRacerGender(name, rawSex) {
+  rawSex = String(rawSex || '').trim();
+  if (rawSex === '2' || rawSex === '女' || rawSex === '女性' || /^F/i.test(rawSex)) return 'F';
+  if (rawSex === '1' || rawSex === '男' || rawSex === '男性' || /^M/i.test(rawSex)) return 'M';
+  var clean = String(name || '').replace(/[\s　]+/g, '');
+  var parts = String(name || '').trim().split(/[\s　]+/);
+  var given = parts[1] || clean.slice(-2);
+  var femaleExact = ['守屋美穂', '遠藤エミ', '平高奈菜', '大山千広', '浜田亜理沙', '田口節子', '長嶋万記', '細川裕子', '寺田千恵', '日高逸子', '三浦永理', '渡邉優美', '高田ひかる', '西橋奈未', '清埜翔子', '中田夕貴', '平山智加', '香川素子', '鎌倉涼', '宇野弥生', '落合直子', '實森美祐', '川井萌', '土屋南', '大瀧明日香'];
+  if (femaleExact.indexOf(clean) !== -1) return 'F';
+  if (/子$|美$|香$|奈$|菜$|花$|華$|恵$|絵$|江$|枝$|乃$|音$|愛$|舞$|衣$|里$|梨$|理$|彩$|沙$|紗$|織$|希$|姫$|凛$|桜$|楓$|葵$|茜$|杏$|実$|帆$|穂/.test(given)) {
+    if (!/(樹|輔|介|太|郎|男|夫|雄|彦|宏|広|博|勝|正|光|幸|明|司|史|志|士|人|斗|翔|大|貴|也|浩|竜|翼|哲|之)/.test(given)) {
+      return 'F';
+    }
+  }
+  return 'M';
+}
+
+function renderHydroBoatSvg(teiban, gender, sizeClass) {
+  sizeClass = sizeClass || 'w-12 h-12';
+  var c = BOAT_COLORS[teiban] || BOAT_COLORS[1];
+  var spec = null;
+  if (state.party && state.party.length) {
+    spec = state.party.find(function(p) { return p.teiban === teiban; });
+  }
+  var pid = (spec && spec.personality && spec.personality.id) || 'toda_trickster';
+
+  var hullSvg = '';
+  if (pid === 'iron_in') {
+    hullSvg =
+      '<polygon points="5,29 14,14 31,12 44,24 31,36 14,34" fill="' + c.hull + '" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<polygon points="15,24 29,15 38,24 29,33" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.6"/>' +
+      '<rect x="7" y="15" width="4" height="18" rx="1" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.4"/>';
+  } else if (pid === 'outer_makuri') {
+    hullSvg =
+      '<polygon points="4,27 22,10 46,24 22,38 4,21" fill="' + c.hull + '" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<polygon points="16,24 30,17 41,24 30,31" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.6"/>' +
+      '<polygon points="10,16 20,14 17,20" fill="#ef4444"/><polygon points="10,32 20,34 17,28" fill="#ef4444"/>';
+  } else if (pid === 'turn_master') {
+    hullSvg =
+      '<polygon points="7,28 24,12 42,24 24,36 7,20" fill="' + c.hull + '" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<polygon points="29,13 38,16 33,20" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.2"/>' +
+      '<polygon points="29,35 38,32 33,28" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.2"/>' +
+      '<polygon points="16,24 27,17 36,24 27,31" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.5"/>';
+  } else if (pid === 'slit_sniper') {
+    hullSvg =
+      '<polygon points="5,28 26,13 46,24 26,35 5,20" fill="' + c.hull + '" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<line x1="12" y1="24" x2="43" y2="24" stroke="' + c.cowl + '" stroke-width="4"/>' +
+      '<polygon points="16,24 28,18 36,24 28,30" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.4"/>';
+  } else if (pid === 'heavy_fighter') {
+    hullSvg =
+      '<rect x="7" y="13" width="27" height="22" rx="5" fill="' + c.hull + '" stroke="#0f172a" stroke-width="2.4"/>' +
+      '<polygon points="31,13 44,24 31,35" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="2.2"/>' +
+      '<rect x="11" y="17" width="18" height="14" rx="2" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.4"/>';
+  } else {
+    hullSvg =
+      '<polygon points="6,26 28,12 43,24 28,35 6,29" fill="' + c.hull + '" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<polygon points="15,24 28,16 37,24 28,31" fill="' + c.cowl + '" stroke="#0f172a" stroke-width="1.6"/>';
+  }
+
+  return '<svg viewBox="0 0 48 48" class="' + sizeClass + ' shrink-0">' +
+    '<ellipse cx="24" cy="37" rx="18" ry="4.5" fill="#7dd3fc" opacity="0.65"/>' +
+    hullSvg +
+    '<circle cx="24" cy="24" r="4.8" fill="' + c.helmet + '" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<rect x="25" y="22" width="4" height="3" rx="1" fill="#38bdf8"/>' +
+    (gender === 'F' ? '<circle cx="21" cy="20.5" r="2.2" fill="#f472b6"/>' : '') +
+    '<rect x="3" y="20" width="5" height="8" rx="1" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>' +
+  '</svg>';
+}
+
+function renderWinbySvg() {
+  // ボートレース戸田公式マスコット「ウインビー」（水色のビーバー・大きな前歯・レース帽）
+  return '<svg viewBox="0 0 80 80" class="w-full h-full drop-shadow">' +
+    // 平たいビーバーのしっぽ
+    '<ellipse cx="58" cy="54" rx="13" ry="7" transform="rotate(-24 58 54)" fill="#0369a1" stroke="#0f172a" stroke-width="2"/>' +
+    '<path d="M51 52 L64 56 M54 48 L62 59 M58 47 L56 60" stroke="#0c4a6e" stroke-width="1.2"/>' +
+    // 丸いビーバー耳
+    '<circle cx="22" cy="18" r="6" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>' +
+    '<circle cx="22" cy="18" r="3" fill="#bae6fd"/>' +
+    '<circle cx="58" cy="18" r="6" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>' +
+    '<circle cx="58" cy="18" r="3" fill="#bae6fd"/>' +
+    // 体（水色ビーバー＋白いお腹）
+    '<ellipse cx="40" cy="56" rx="16" ry="15" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>' +
+    '<ellipse cx="40" cy="57" rx="10" ry="10" fill="#ffffff"/>' +
+    // 手足
+    '<ellipse cx="22" cy="52" rx="6" ry="4" transform="rotate(-20 22 52)" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="58" cy="50" rx="6" ry="4" transform="rotate(25 58 50)" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="32" cy="70" rx="7" ry="4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="48" cy="70" rx="7" ry="4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8"/>' +
+    // 頭（ふっくらビーバー顔）
+    '<ellipse cx="40" cy="30" rx="20" ry="16" fill="#0284c7" stroke="#0f172a" stroke-width="2.2"/>' +
+    // 白い口元マズル
+    '<ellipse cx="40" cy="35" rx="12" ry="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+    // ビーバーの大きな2本の前歯
+    '<rect x="35.5" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>' +
+    '<rect x="40.3" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>' +
+    // 赤いレースキャップ帽
+    '<path d="M24 18 Q40 8 56 18 Z" fill="#ef4444" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="40" cy="18" rx="18" ry="3.2" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>' +
+    // 黒い鼻とヒゲ
+    '<ellipse cx="40" cy="31" rx="3.8" ry="2.6" fill="#0f172a"/>' +
+    '<line x1="23" y1="33" x2="31" y2="34" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="23" y1="37" x2="31" y2="36.5" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="49" y1="34" x2="57" y2="33" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="49" y1="36.5" x2="57" y2="37" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    // 元気な目
+    '<ellipse cx="33" cy="25" rx="3" ry="3.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+    '<circle cx="33.5" cy="25.2" r="1.8" fill="#0f172a"/>' +
+    '<ellipse cx="47" cy="25" rx="3" ry="3.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+    '<circle cx="46.5" cy="25.2" r="1.8" fill="#0f172a"/>' +
+  '</svg>';
+}
+
+function renderWinkSvg() {
+  // ボートレース戸田公式マスコット「ウインク」（ピンクのビーバー・大きなリボン・大きな前歯・ウインク顔）
+  return '<svg viewBox="0 0 80 80" class="w-full h-full drop-shadow">' +
+    // 平たいビーバーのしっぽ
+    '<ellipse cx="22" cy="54" rx="13" ry="7" transform="rotate(24 22 54)" fill="#db2777" stroke="#831843" stroke-width="2"/>' +
+    '<path d="M16 56 L29 52 M18 59 L26 48 M24 60 L22 47" stroke="#9d174d" stroke-width="1.2"/>' +
+    // 丸いビーバー耳
+    '<circle cx="22" cy="18" r="6" fill="#f472b6" stroke="#831843" stroke-width="2"/>' +
+    '<circle cx="22" cy="18" r="3" fill="#fbcfe8"/>' +
+    '<circle cx="58" cy="18" r="6" fill="#f472b6" stroke="#831843" stroke-width="2"/>' +
+    '<circle cx="58" cy="18" r="3" fill="#fbcfe8"/>' +
+    // 体（ピンクビーバー＋白いお腹）
+    '<ellipse cx="40" cy="56" rx="15" ry="15" fill="#f472b6" stroke="#831843" stroke-width="2"/>' +
+    '<ellipse cx="40" cy="57" rx="9.5" ry="10" fill="#ffffff"/>' +
+    // 手足
+    '<ellipse cx="22" cy="50" rx="6" ry="4" transform="rotate(-25 22 50)" fill="#f472b6" stroke="#831843" stroke-width="1.8"/>' +
+    '<ellipse cx="58" cy="52" rx="6" ry="4" transform="rotate(20 58 52)" fill="#f472b6" stroke="#831843" stroke-width="1.8"/>' +
+    '<ellipse cx="32" cy="70" rx="7" ry="4" fill="#fbbf24" stroke="#831843" stroke-width="1.8"/>' +
+    '<ellipse cx="48" cy="70" rx="7" ry="4" fill="#fbbf24" stroke="#831843" stroke-width="1.8"/>' +
+    // 頭（ふっくらビーバー顔）
+    '<ellipse cx="40" cy="30" rx="20" ry="16" fill="#f472b6" stroke="#831843" stroke-width="2.2"/>' +
+    // 頭上の大きなリボン
+    '<polygon points="27,10 39,16 27,22" fill="#facc15" stroke="#831843" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<polygon points="53,10 41,16 53,22" fill="#facc15" stroke="#831843" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<circle cx="40" cy="16" r="3.6" fill="#ef4444" stroke="#831843" stroke-width="1.5"/>' +
+    // 白い口元マズル
+    '<ellipse cx="40" cy="35" rx="12" ry="8" fill="#ffffff" stroke="#831843" stroke-width="1.4"/>' +
+    // ビーバーの大きな2本の前歯
+    '<rect x="35.5" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#831843" stroke-width="1.5"/>' +
+    '<rect x="40.3" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#831843" stroke-width="1.5"/>' +
+    // 鼻とヒゲ
+    '<ellipse cx="40" cy="31" rx="3.6" ry="2.5" fill="#831843"/>' +
+    '<line x1="23" y1="33" x2="31" y2="34" stroke="#831843" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="23" y1="37" x2="31" y2="36.5" stroke="#831843" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="49" y1="34" x2="57" y2="33" stroke="#831843" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="49" y1="36.5" x2="57" y2="37" stroke="#831843" stroke-width="1.4" stroke-linecap="round"/>' +
+    // ウインクしている左目＆パッチリ右目
+    '<path d="M29 26 Q33 21.5 37 26" fill="none" stroke="#831843" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<ellipse cx="47" cy="25" rx="3.2" ry="4" fill="#ffffff" stroke="#831843" stroke-width="1.4"/>' +
+    '<circle cx="46.5" cy="25.2" r="2" fill="#831843"/>' +
+    '<circle cx="45.8" cy="24" r="0.9" fill="#ffffff"/>' +
+  '</svg>';
+}
+
+// ============================================================================
+// 2.5 Global State, DOM Helpers & Official XML Data Loaders
+// ============================================================================
+var state = {
+  phase: 1,
+  dataLoaded: false,
+  raceTitle: 'データ未取得',
+  oddsMap: {},
+  racers: [],
+  party: [],
+  sim: {
+    running: false,
+    paused: false,
+    finished: false,
+    ceremonyShown: false,
+    speedMultiplier: 0.7,
+    elapsedSec: 0,
+    slitClockSec: -5.0,
+    stepAccum: 0,
+    boats: [],
+    mascots: [],
+    hazards: [],
+    wakes: [],
+    sparks: [],
+    bombs: [],
+    beams: [],
+    explosions: [],
+    shakeTimer: 0,
+    stageTheme: null,
+    rafId: null,
+    lastFrameTs: 0
+  }
+};
+
+function $(s) { return document.querySelector(s); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function on(sel, ev, fn) {
+  var el = $(sel);
+  if (el) el.addEventListener(ev, fn);
+}
+function parseCleanFloat(raw) {
+  if (raw == null) return NaN;
+  var str = String(raw)
+    .replace(/[０-９．－]/g, function(ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    })
+    .replace(/[^0-9.-]+/g, '');
+  if (!str || str === '-' || str === '.') return NaN;
+  return parseFloat(str);
+}
+
+// ============================================================================
+// 3. Official Boatrace Toda XML Data Fetchers & Demo Data
+// ============================================================================
+function fetchWithTimeout(url, timeoutMs) {
+  timeoutMs = timeoutMs || 2600;
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var timer = setTimeout(function() {
+      if (!done) {
+        done = true;
+        reject(new Error('Timeout'));
+      }
+    }, timeoutMs);
+
+    fetch(url, { cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(text) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(text);
+        }
+      })
+      .catch(function(err) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+  });
+}
+
+function fetchXmlWithFallback(url) {
+  return fetchWithTimeout(url, 2500).catch(function() {
+    var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    return fetchWithTimeout(proxyUrl, 3200);
+  });
+}
+
+function extractOritenFromXmlNode(bn) {
+  var out = { isshu: null, mawari: null, chokusen: null };
+  if (!bn) return out;
+  var pickTagVal = function(tags, minV, maxV) {
+    for (var i = 0; i < tags.length; i++) {
+      var nd = bn.querySelector(tags[i]);
+      if (nd && nd.textContent) {
+        var v = parseCleanFloat(nd.textContent);
+        if (!isNaN(v) && v >= minV && v <= maxV) return v;
+      }
+      if (bn.hasAttribute && bn.hasAttribute(tags[i])) {
+        var av = parseCleanFloat(bn.getAttribute(tags[i]));
+        if (!isNaN(av) && av >= minV && av <= maxV) return av;
+      }
+    }
+    return null;
+  };
+  out.isshu = pickTagVal(['rnd', 'isshu', 'isshutime', 'isshu_time', 'issyu', 'issyutime', 'issyu_time', 'laptime', 'around_time', 't_isshu', 'otime1'], 30.0, 45.0);
+  out.mawari = pickTagVal(['cnr', 'mawari', 'mawaritime', 'mawari_time', 'mawariashi', 'turn', 'turntime', 'turn_time', 't_mawari', 'otime2'], 4.0, 7.5);
+  out.chokusen = pickTagVal(['str', 'chokusen', 'chokusentime', 'chokusen_time', 'cyokusen', 'tyokusen', 'straight', 'straight_time', 't_chokusen', 'otime3'], 5.8, 8.8);
+  return out;
+}
+
+function applyOriginalXmlString(oRaw) {
+  if (!oRaw || !state.racers || state.racers.length === 0) return false;
+  var oXml = new DOMParser().parseFromString(oRaw, 'application/xml');
+  if (oXml.querySelector('parsererror')) return false;
+  var oRecords = oXml.querySelectorAll('record');
+  for (var j = 0; j < oRecords.length; j++) {
+    var onNode = oRecords[j];
+    var tbNode = onNode.querySelector('teiban, waku');
+    var tbAttr = onNode.getAttribute('teiban') || onNode.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && oRecords.length === 6) tb = j + 1;
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+    var ttNode = onNode.querySelector('ttime');
+    var tlNode = onNode.querySelector('tiltc');
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    if (!isNaN(tt) && tt > 0 && t.ttime == null) t.ttime = tt;
+    if (!isNaN(tl)) t.tiltc = tl;
+    var ori = extractOritenFromXmlNode(onNode);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+  }
+  return true;
+}
+
+function applyBeforeXmlString(bRaw) {
+  if (!bRaw || !state.racers || state.racers.length === 0) return false;
+  var bXml = new DOMParser().parseFromString(bRaw, 'application/xml');
+  if (bXml.querySelector('parsererror')) return false;
+  var bRecords = bXml.querySelectorAll('record');
+  for (var j = 0; j < bRecords.length; j++) {
+    var bn = bRecords[j];
+    var tbNode = bn.querySelector('teiban, waku');
+    var tbAttr = bn.getAttribute('teiban') || bn.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && bRecords.length === 6) tb = j + 1;
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+    var ttNode = bn.querySelector('ttime');
+    var stNode = bn.querySelector('sst');
+    var tlNode = bn.querySelector('tiltc');
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var st = parseCleanFloat(stNode ? stNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    if (!isNaN(tt) && tt > 0) t.ttime = tt;
+    if (!isNaN(st)) t.sst = st;
+    if (!isNaN(tl)) t.tiltc = tl;
+    var ori = extractOritenFromXmlNode(bn);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+  }
+  return true;
+}
+
+function applyCourseStatsXml(raw) {
+  if (!raw) return;
+  var xml = new DOMParser().parseFromString(raw, 'application/xml');
+  if (xml.querySelector('parsererror')) return;
+  var byFrame = {};
+  var recs = xml.querySelectorAll('record');
+  for (var i = 0; i < recs.length; i++) {
+    var n = recs[i];
+    var frame = Number(n.getAttribute('waku') || (n.querySelector('waku') ? n.querySelector('waku').textContent : 0));
+    var course = Number(n.getAttribute('cose'));
+    if (!frame || !course) continue;
+    byFrame[frame] = byFrame[frame] || {};
+    byFrame[frame][course] = {
+      avgST: parseCleanFloat(n.querySelector('p_sttiming') ? n.querySelector('p_sttiming').textContent : 0) || 0,
+      first: parseCleanFloat(n.querySelector('chaku1') ? n.querySelector('chaku1').textContent : 0) || 0,
+      second: parseCleanFloat(n.querySelector('chaku2') ? n.querySelector('chaku2').textContent : 0) || 0,
+      third: parseCleanFloat(n.querySelector('chaku3') ? n.querySelector('chaku3').textContent : 0) || 0
+    };
+  }
+  for (var k = 0; k < state.racers.length; k++) {
+    var r = state.racers[k];
+    if (byFrame[r.teiban] && byFrame[r.teiban][r.teiban]) {
+      r.courseStats = byFrame[r.teiban][r.teiban];
+    }
+  }
+}
+
+function loadOfficialOdds(date, race) {
+  state.oddsMap = {};
+  fetchXmlWithFallback('https://www.boatrace-toda.jp/xml/kaisai/' + date + '/odds_' + race + '.xml')
+    .then(function(raw) {
+      if (!raw) return;
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      var table = xml.querySelector('odds_rt3');
+      if (!table) return;
+      var children = table.children;
+      for (var i = 0; i < children.length; i++) {
+        var node = children[i];
+        var m = node.tagName.match(/^rt3_(\d)(\d)(\d)$/);
+        var val = parseCleanFloat(node.textContent);
+        if (m && !isNaN(val) && val > 0) {
+          state.oddsMap[m[1] + m[2] + m[3]] = val.toFixed(1) + '倍';
+        }
+      }
+    }).catch(function() {});
+}
+
+function loadOfficialData() {
+  var date = $('#dateInput').value.replace(/-/g, '');
+  var race = pad2($('#raceSelect').value);
+  var fetchBtn = $('#fetchOfficialBtn');
+  var statusMsg = $('#fetchStatusMsg');
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (statusMsg) statusMsg.textContent = '戸田競艇場の公式XMLを取得中...';
+
+  var baseUrl = 'https://www.boatrace-toda.jp/xml/kaisai/' + date + '/';
+
+  fetchXmlWithFallback(baseUrl + 'race_table_' + race + '.xml')
+    .then(function(raw) {
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('XMLパースエラー');
+
+      var recNodes = xml.querySelectorAll('record');
+      var records = [];
+      for (var i = 0; i < recNodes.length; i++) {
+        var n = recNodes[i];
+        var nameNode = n.querySelector('name');
+        var name = nameNode ? nameNode.textContent.trim() : '選手未定';
+        var sexNode = n.querySelector('seibetu');
+        var rawSex = sexNode ? sexNode.textContent.trim() : '';
+        var tbNode = n.querySelector('teiban');
+        var kyuNode = n.querySelector('kyu');
+        var zsyoNode = n.querySelector('zsyo');
+        var jsyoNode = n.querySelector('jsyo');
+        var m2renNode = n.querySelector('m2ren');
+        var pstNode = n.querySelector('p_st');
+
+        var tb = parseInt(tbNode ? tbNode.textContent.trim() : '', 10);
+        if (isNaN(tb) && recNodes.length === 6) tb = i + 1;
+
+        records.push({
+          teiban: tb || (i + 1),
+          name: name,
+          gender: detectRacerGender(name, rawSex),
+          kyu: kyuNode ? kyuNode.textContent.trim() : 'B1',
+          zsyo: parseCleanFloat(zsyoNode ? zsyoNode.textContent : 4.8) || 4.8,
+          jsyo: parseCleanFloat(jsyoNode ? jsyoNode.textContent : 4.8) || 4.8,
+          m2ren: parseCleanFloat(m2renNode ? m2renNode.textContent : 32) || 32.0,
+          p_st: parseCleanFloat(pstNode ? pstNode.textContent : 0.17) || 0.17,
+          ttime: null,
+          sst: null,
+          isshu: null,
+          mawari: null,
+          chokusen: null,
+          tiltc: -0.5,
+          courseStats: null
+        });
+      }
+
+      records = records.filter(function(x) { return x.teiban >= 1 && x.teiban <= 6; });
+      records.sort(function(a, b) { return a.teiban - b.teiban; });
+      if (records.length !== 6) throw new Error('6艇分の出走表が未公開です');
+
+      state.dataLoaded = true;
+      state.racers = records;
+      state.raceTitle = '戸田 公式 ' + Number(race) + 'R';
+
+      if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+      buildBoatSpecs();
+      renderPhase1Table();
+
+      var beforePromise = fetchXmlWithFallback(baseUrl + 'race_table_before_' + race + '.xml').catch(function() { return null; });
+      var originalPromise = fetchXmlWithFallback(baseUrl + 'race_table_original_' + race + '.xml').catch(function() { return null; });
+      var coursePromise = fetchXmlWithFallback(baseUrl + 'racer_course_in_result_' + race + '.xml').catch(function() { return null; });
+      loadOfficialOdds(date, race);
+
+      return Promise.all([beforePromise, originalPromise, coursePromise]).then(function(results) {
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (statusMsg) statusMsg.textContent = '★ 公式データ取得完了！機体性能・脚質個性を算出しました！';
+        if (results[0]) applyBeforeXmlString(results[0]);
+        if (results[1]) applyOriginalXmlString(results[1]);
+        if (results[2]) applyCourseStatsXml(results[2]);
+
+        buildBoatSpecs();
+        renderPhase1Table();
+        if (state.phase === 2) renderPhase2();
+      });
+    })
+    .catch(function() {
+      if (fetchBtn) fetchBtn.disabled = false;
+      if (statusMsg) statusMsg.textContent = '※選択日の公式XMLが未公開のため、右の「🚤 デモ出走データ読込」をお試しください。';
+    });
+}
+
+function loadDemoSampleData() {
+  var race = Number($('#raceSelect').value || 12);
+  state.dataLoaded = true;
+  state.raceTitle = '戸田 優勝戦・特別選抜 ' + race + 'R（デモ）';
+  state.racers = [
+    { teiban: 1, name: '桐生 順平', gender: 'M', kyu: 'A1', zsyo: 7.82, jsyo: 8.15, m2ren: 44.5, p_st: 0.13, ttime: 6.71, sst: 0.11, isshu: 36.25, mawari: 5.28, chokusen: 6.62, tiltc: -0.5, courseStats: { avgST: 0.13, first: 68, second: 18, third: 6 } },
+    { teiban: 2, name: '浜田 亜理沙', gender: 'F', kyu: 'A1', zsyo: 7.24, jsyo: 7.45, m2ren: 39.2, p_st: 0.14, ttime: 6.73, sst: 0.13, isshu: 36.38, mawari: 5.21, chokusen: 6.68, tiltc: -0.5, courseStats: { avgST: 0.14, first: 26, second: 38, third: 16 } },
+    { teiban: 3, name: '中田 竜太', gender: 'M', kyu: 'A2', zsyo: 6.38, jsyo: 6.82, m2ren: 46.8, p_st: 0.15, ttime: 6.69, sst: 0.12, isshu: 36.18, mawari: 5.24, chokusen: 6.58, tiltc: 0.0, courseStats: { avgST: 0.15, first: 24, second: 28, third: 22 } },
+    { teiban: 4, name: '清埜 翔子', gender: 'F', kyu: 'A2', zsyo: 6.12, jsyo: 6.45, m2ren: 36.4, p_st: 0.15, ttime: 6.74, sst: 0.14, isshu: 36.52, mawari: 5.32, chokusen: 6.65, tiltc: -0.5, courseStats: { avgST: 0.15, first: 21, second: 25, third: 24 } },
+    { teiban: 5, name: '佐藤 航', gender: 'M', kyu: 'B1', zsyo: 5.35, jsyo: 5.68, m2ren: 41.0, p_st: 0.16, ttime: 6.72, sst: 0.12, isshu: 36.45, mawari: 5.30, chokusen: 6.61, tiltc: 0.5, courseStats: { avgST: 0.16, first: 12, second: 22, third: 28 } },
+    { teiban: 6, name: '中田 夕貴', gender: 'F', kyu: 'B1', zsyo: 5.18, jsyo: 5.42, m2ren: 33.5, p_st: 0.17, ttime: 6.77, sst: 0.15, isshu: 36.70, mawari: 5.39, chokusen: 6.72, tiltc: -0.5, courseStats: { avgST: 0.17, first: 8, second: 16, third: 26 } }
+  ];
+
+  if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+  if ($('#fetchStatusMsg')) $('#fetchStatusMsg').textContent = '★ デモ出走データを読み込みました！';
+
+  buildBoatSpecs();
+  renderPhase1Table();
+  if (state.phase === 2) renderPhase2();
+}
+
+// ============================================================================
+// 4. Racer Personality & Boat Performance Parameter Calculation
+// ============================================================================
+function computeRankMap(list, key) {
+  var valid = [];
+  for (var i = 0; i < list.length; i++) {
+    var v = list[i][key];
+    if (v != null && !isNaN(v) && v > 0) valid.push(Number(v));
+  }
+  valid.sort(function(a, b) { return a - b; });
+  var map = {};
+  for (var j = 0; j < list.length; j++) {
+    var r = list[j];
+    var val = r[key];
+    if (val != null && !isNaN(val) && val > 0) {
+      var rank = 1;
+      for (var k = 0; k < valid.length; k++) {
+        if (valid[k] < val - 0.0001) rank++;
+      }
+      map[r.teiban] = rank;
+    } else {
+      map[r.teiban] = null;
+    }
+  }
+  return map;
+}
+
+function formatOritenBadge(val, rank) {
+  if (val == null || isNaN(val) || Number(val) <= 0) return '<span class="text-slate-400">-</span>';
+  var s = Number(val).toFixed(2);
+  if (rank === 1) {
+    return '<span class="text-rose-700 font-bold">★' + s + '</span> <span class="px-1.5 py-0.5 rounded bg-amber-300 border border-amber-800 text-amber-950 text-[10px] font-bold">1位</span>';
+  }
+  if (rank === 2) {
+    return '<span class="text-sky-800 font-bold">' + s + '</span> <span class="px-1.5 py-0.5 rounded bg-sky-200 border border-sky-800 text-sky-950 text-[10px] font-bold">2位</span>';
+  }
+  return '<span class="text-slate-800">' + s + '</span>' + (rank ? ' <span class="text-[10px] text-slate-500">' + rank + '位</span>' : '');
+}
+
+function determineRacerPersonality(r, stats) {
+  var tilt = Number(r.tiltc) || -0.5;
+  var histST = Number(r.courseStats && r.courseStats.avgST) || Number(r.p_st) || 0.17;
+  var sst = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst) : histST;
+
+  if (r.teiban === 1 && (r.kyu === 'A1' || Number(r.jsyo) >= 6.8)) {
+    return {
+      id: 'iron_in',
+      title: '鉄壁のイン逃走王',
+      badgeCls: 'bg-slate-800 text-amber-300 border-amber-400',
+      desc: '1マーク先マイ時のブロック力と直線押し切りが超強力。',
+      straightBonus: 1.04,
+      turnBonus: 1.03,
+      collisionMass: 1.24,
+      hazardResist: 0.85,
+      makuriDrive: 0.0
+    };
+  }
+  if (tilt >= 0.0 || (r.teiban >= 3 && stats.straight >= 82)) {
+    return {
+      id: 'outer_makuri',
+      title: 'チルト跳ね一撃まくり屋',
+      badgeCls: 'bg-rose-100 text-rose-900 border-rose-500',
+      desc: 'スリット後の伸び足が凄まじく、外から一気に全艇を飲み込む攻撃型。',
+      straightBonus: 1.08,
+      turnBonus: 0.98,
+      collisionMass: 1.12,
+      hazardResist: 0.72,
+      makuriDrive: 1.35
+    };
+  }
+  if (stats.turn >= 80 || (r.mawari != null && Number(r.mawari) <= 5.26)) {
+    return {
+      id: 'turn_master',
+      title: '神業小回り差し職人',
+      badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-600',
+      desc: '狭い戸田の1・2マークを最短半径で旋回し、引き波を越えて鋭く差す技巧派。',
+      straightBonus: 1.00,
+      turnBonus: 1.09,
+      collisionMass: 0.98,
+      hazardResist: 0.88,
+      makuriDrive: 0.55
+    };
+  }
+  if (sst <= 0.13 || histST <= 0.14) {
+    return {
+      id: 'slit_sniper',
+      title: 'ゼロ台スリット弾丸',
+      badgeCls: 'bg-amber-100 text-amber-950 border-amber-600',
+      desc: 'スタート反応が鋭く、スリット通過直後の1周目第1マークへ猛チャージ。',
+      straightBonus: 1.05,
+      turnBonus: 1.01,
+      collisionMass: 1.04,
+      hazardResist: 0.78,
+      makuriDrive: 0.85
+    };
+  }
+  if (Number(r.m2ren) >= 40.0 || Number(r.jsyo) >= 6.4) {
+    return {
+      id: 'heavy_fighter',
+      title: '重戦車インファイター',
+      badgeCls: 'bg-sky-100 text-sky-950 border-sky-600',
+      desc: '艇同士の接触バトルに滅法強く、弾き合いを制して混戦から浮上するパワー型。',
+      straightBonus: 1.03,
+      turnBonus: 1.02,
+      collisionMass: 1.30,
+      hazardResist: 0.86,
+      makuriDrive: 0.65
+    };
+  }
+  return {
+    id: 'toda_trickster',
+    title: '戸田水面巧者',
+    badgeCls: 'bg-purple-100 text-purple-950 border-purple-500',
+    desc: 'お邪魔キャラや波乱の展開を巧みにかわし、着実に上位入着を狙うバランス型。',
+    straightBonus: 1.02,
+    turnBonus: 1.03,
+    collisionMass: 1.00,
+    hazardResist: 0.94,
+    makuriDrive: 0.60
+  };
+}
+
+function buildBoatSpecs() {
+  var calcMetricStats = function(key) {
+    var vals = [];
+    for (var i = 0; i < state.racers.length; i++) {
+      var v = state.racers[i][key];
+      if (v != null && !isNaN(v) && v > 0) vals.push(Number(v));
+    }
+    if (vals.length === 0) return { avg: null };
+    var sum = 0;
+    for (var j = 0; j < vals.length; j++) sum += vals[j];
+    return { avg: sum / vals.length };
+  };
+
+  var ttimeStat = calcMetricStats('ttime');
+  var isshuStat = calcMetricStats('isshu');
+  var mawariStat = calcMetricStats('mawari');
+  var chokusenStat = calcMetricStats('chokusen');
+
+  state.party = state.racers.map(function(r) {
+    var gender = r.gender || detectRacerGender(r.name);
+    var kyuBonus = r.kyu === 'A1' ? 10 : (r.kyu === 'A2' ? 6 : (r.kyu === 'B1' ? 2 : 0));
+    var zsyo = clamp(Number(r.zsyo) || 4.8, 3.2, 8.5);
+    var jsyo = clamp(Number(r.jsyo) || zsyo, 3.2, 8.5);
+    var m2ren = clamp(Number(r.m2ren) || 32, 15, 68);
+    var histST = Number(r.courseStats && r.courseStats.avgST) || Number(r.p_st) || 0.17;
+    var sst = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst) : histST;
+    var effST = histST * 0.55 + sst * 0.45;
+    var tilt = Number(r.tiltc) || -0.5;
+
+    var ttimeEdge = (ttimeStat.avg != null && r.ttime != null) ? clamp((ttimeStat.avg - r.ttime) * 150, -12, 16) : 0;
+    var isshuEdge = (isshuStat.avg != null && r.isshu != null) ? clamp((isshuStat.avg - r.isshu) * 40, -12, 18) : 0;
+    var mawariEdge = (mawariStat.avg != null && r.mawari != null) ? clamp((mawariStat.avg - r.mawari) * 130, -12, 18) : 0;
+    var chokusenEdge = (chokusenStat.avg != null && r.chokusen != null) ? clamp((chokusenStat.avg - r.chokusen) * 150, -12, 18) : 0;
+
+    var straight = clamp(Math.round(70 + (m2ren - 32) * 0.45 + chokusenEdge * 0.65 + ttimeEdge * 0.5 + Math.max(0, tilt + 0.5) * 6 + kyuBonus * 0.35), 62, 95);
+    var turn = clamp(Math.round(70 + mawariEdge * 0.72 + isshuEdge * 0.45 + jsyo * 1.4 + kyuBonus * 0.4 - Math.max(0, tilt) * 4), 62, 95);
+    var startReact = clamp(Math.round(70 + (0.18 - effST) * 260 + kyuBonus * 0.3), 62, 95);
+    var power = clamp(Math.round(68 + jsyo * 1.8 + (m2ren - 30) * 0.45 + (7 - r.teiban) * 1.6 + kyuBonus * 0.4), 62, 95);
+    var todaSkill = clamp(Math.round(66 + jsyo * 2.2 + isshuEdge * 0.4 + kyuBonus * 0.45), 62, 95);
+
+    var personality = determineRacerPersonality(r, {
+      straight: straight,
+      turn: turn,
+      startReact: startReact,
+      power: power,
+      todaSkill: todaSkill
+    });
+
+    return {
+      teiban: r.teiban,
+      name: r.name,
+      gender: gender,
+      kyu: r.kyu,
+      zsyo: r.zsyo,
+      jsyo: r.jsyo,
+      m2ren: r.m2ren,
+      p_st: r.p_st,
+      ttime: r.ttime,
+      sst: r.sst,
+      effST: effST,
+      isshu: r.isshu,
+      mawari: r.mawari,
+      chokusen: r.chokusen,
+      tiltc: tilt,
+      courseStats: r.courseStats,
+      straight: straight,
+      turn: turn,
+      startReact: startReact,
+      power: power,
+      todaSkill: todaSkill,
+      personality: personality
+    };
+  });
+}
+
+function renderPhase1Table() {
+  var hasData = state.dataLoaded && state.racers && state.racers.length === 6;
+  var rosterSection = $('#rosterPreviewSection');
+  var noDataNotice = $('#noDataNotice');
+  var nextBtn = $('#toPhase2Btn');
+
+  if (rosterSection) rosterSection.classList.toggle('hidden', !hasData);
+  if (noDataNotice) noDataNotice.classList.toggle('hidden', hasData);
+  if (nextBtn) nextBtn.disabled = !hasData;
+
+  var tbody = $('#phase1TableBody');
+  if (!tbody) return;
+  if (!hasData) {
+    tbody.innerHTML = '';
+    return;
+  }
+
+  var isshuRank = computeRankMap(state.party, 'isshu');
+  var mawariRank = computeRankMap(state.party, 'mawari');
+  var chokusenRank = computeRankMap(state.party, 'chokusen');
+
+  tbody.innerHTML = state.party.map(function(r) {
+    var st = (r.courseStats && r.courseStats.avgST) || r.p_st;
+    var exTime = (r.ttime != null && !isNaN(r.ttime) && Number(r.ttime) > 0) ? Number(r.ttime).toFixed(2) : '-';
+    var exSt = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst).toFixed(2) : '-';
+
+    return '<tr class="bg-white hover:bg-sky-50/70 border-t-2 border-[#0f172a]">' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-300"><span class="boat-badge boat-' + r.teiban + '">' + r.teiban + '</span></td>' +
+      '<td rowspan="2" class="p-2.5 align-middle border-r border-slate-300 font-bold text-slate-900 whitespace-nowrap">' +
+        '<div class="flex items-center gap-2">' +
+          renderHydroBoatSvg(r.teiban, r.gender, 'w-10 h-10') +
+          '<div>' +
+            '<div>' + esc(r.name) + '</div>' +
+            '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded border text-[10px] font-bold ' + r.personality.badgeCls + '">' + esc(r.personality.title) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</td>' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-300 text-sky-900 font-bold">' + esc(r.kyu) + '</td>' +
+      '<td class="p-2 text-right font-mono font-bold">' + Number(r.zsyo).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono font-bold">' + Number(r.jsyo).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono ' + (Number(r.m2ren) >= 40 ? 'text-rose-700 font-bold' : '') + '">' + Number(r.m2ren).toFixed(1) + '%</td>' +
+      '<td class="p-2 text-right font-mono">' + Number(st).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + (r.tiltc != null ? Number(r.tiltc).toFixed(1) + '°' : '-0.5°') + '</td>' +
+    '</tr>' +
+    '<tr class="bg-sky-50/80 border-b border-slate-300 text-xs">' +
+      '<td class="p-2 text-right font-mono text-slate-800 whitespace-nowrap border-t border-slate-200">' + exTime + ' / ' + exSt + '</td>' +
+      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-200">' + formatOritenBadge(r.isshu, isshuRank[r.teiban]) + '</td>' +
+      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-200">' + formatOritenBadge(r.mawari, mawariRank[r.teiban]) + '</td>' +
+      '<td colspan="2" class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-200">' + formatOritenBadge(r.chokusen, chokusenRank[r.teiban]) + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function renderPhase2() {
+  var grid = $('#partySetupGrid');
+  if (!grid) return;
+
+  grid.innerHTML = state.party.map(function(p) {
+    var statBar = function(label, val, colorCls) {
+      return '<div class="space-y-0.5">' +
+        '<div class="flex justify-between text-xs font-bold"><span>' + label + '</span><span class="font-mono">' + val + '</span></div>' +
+        '<div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden border border-slate-500">' +
+          '<div class="h-full ' + colorCls + '" style="width:' + clamp(val, 15, 100) + '%"></div>' +
+        '</div>' +
+      '</div>';
+    };
+
+    return '<div class="p-4 rounded-xl border-3 border-[#0f172a] bg-white shadow flex flex-col justify-between space-y-3">' +
+      '<div class="flex items-center justify-between gap-2 pb-2 border-b-2 border-slate-200">' +
+        '<div class="flex items-center gap-2.5 min-w-0">' +
+          '<div class="relative p-1 rounded-lg border-2 border-[#0f172a] bg-sky-100 shrink-0">' +
+            renderHydroBoatSvg(p.teiban, p.gender, 'w-12 h-12') +
+            '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
+          '</div>' +
+          '<div class="min-w-0">' +
+            '<div class="font-bold text-base text-slate-900 truncate">' + esc(p.name) + ' <span class="text-xs text-sky-800">[' + esc(p.kyu) + ']</span></div>' +
+            '<span class="inline-block px-2 py-0.5 rounded border text-xs font-bold ' + p.personality.badgeCls + '">' + esc(p.personality.title) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="text-xs text-slate-700 bg-slate-100 rounded-lg p-2 border border-slate-300 leading-snug">' +
+        esc(p.personality.desc) +
+      '</div>' +
+
+      '<div class="space-y-2">' +
+        statBar('🚀 直線スピード（展示・直線・機力）', p.straight, 'bg-sky-500') +
+        statBar('🔄 旋回ターン力（まわり足・一周T）', p.turn, 'bg-emerald-500') +
+        statBar('⏱️ スタート反応（平均ST・展示ST）', p.startReact, 'bg-amber-500') +
+        statBar('💥 接触強度・ブロック力（当地勝率）', p.power, 'bg-rose-500') +
+        statBar('🌊 戸田水面適性（お邪魔回避・復旧）', p.todaSkill, 'bg-purple-500') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ============================================================================
+// 5. Boatrace Toda Geometry & Deterministic 3-Lap Physics Simulation
+// ============================================================================
+var STAGE_THEMES = [
+  {
+    id: 'day',
+    label: '☀️ 昼ステージ',
+    skyTop: '#0369a1',
+    skyBottom: '#38bdf8',
+    waterTop: '#065f46',
+    waterMid: '#0f766e',
+    waterBot: '#064e3b',
+    shimmer: 'rgba(186, 230, 253, 0.14)',
+    northGround: '#4b5563',
+    southGround: '#334155',
+    bridgeMain: '#ea580c',
+    bridgeEdge: '#fdba74',
+    ambientOverlay: null
+  },
+  {
+    id: 'sunset',
+    label: '🌇 夕暮ステージ',
+    skyTop: '#7c2d12',
+    skyBottom: '#fb923c',
+    waterTop: '#312e81',
+    waterMid: '#4c1d95',
+    waterBot: '#1e1b4b',
+    shimmer: 'rgba(253, 186, 116, 0.18)',
+    northGround: '#44403c',
+    southGround: '#292524',
+    bridgeMain: '#dc2626',
+    bridgeEdge: '#fde047',
+    ambientOverlay: 'rgba(249, 115, 22, 0.14)'
+  },
+  {
+    id: 'nighter',
+    label: '🌙 ナイターステージ',
+    skyTop: '#020617',
+    skyBottom: '#0f172a',
+    waterTop: '#042f2e',
+    waterMid: '#083344',
+    waterBot: '#020617',
+    shimmer: 'rgba(56, 189, 248, 0.18)',
+    northGround: '#1e293b',
+    southGround: '#0f172a',
+    bridgeMain: '#f97316',
+    bridgeEdge: '#fef08a',
+    ambientOverlay: 'rgba(2, 6, 23, 0.28)'
+  },
+  {
+    id: 'rain',
+    label: '☔ 雨ステージ',
+    skyTop: '#1e293b',
+    skyBottom: '#475569',
+    waterTop: '#1e3a5f',
+    waterMid: '#1e293b',
+    waterBot: '#0f172a',
+    shimmer: 'rgba(148, 163, 184, 0.14)',
+    northGround: '#334155',
+    southGround: '#1e293b',
+    bridgeMain: '#c2410c',
+    bridgeEdge: '#cbd5e1',
+    ambientOverlay: 'rgba(30, 58, 138, 0.18)'
+  },
+  {
+    id: 'snow',
+    label: '❄️ 雪ステージ',
+    skyTop: '#475569',
+    skyBottom: '#cbd5e1',
+    waterTop: '#0f4c5c',
+    waterMid: '#164e63',
+    waterBot: '#083344',
+    shimmer: 'rgba(241, 245, 249, 0.22)',
+    northGround: '#e2e8f0',
+    southGround: '#cbd5e1',
+    bridgeMain: '#ea580c',
+    bridgeEdge: '#ffffff',
+    ambientOverlay: 'rgba(248, 250, 252, 0.12)'
+  }
+];
+
+function getDeterministicStageTheme() {
+  var dateStr = ($('#dateInput') && $('#dateInput').value) ? $('#dateInput').value.replace(/-/g, '') : '20260101';
+  var raceNum = Number(($('#raceSelect') && $('#raceSelect').value) || 1);
+  var dayNum = Number(dateStr.slice(-2)) || 1;
+  var idx = (dayNum + raceNum - 1) % STAGE_THEMES.length;
+  return STAGE_THEMES[idx];
+}
+
+var TODA_TRACK = {
+  width: 1000,
+  height: 520,
+  waterTop: 42,
+  waterBottom: 478,
+  startX: 478,
+  mark1: { x: 785, y: 312 },
+  mark2: { x: 170, y: 260 },
+  bridgeX: 952,
+  lapMeters: 600,
+  totalMeters: 1800,
+  maxLaneWidth: 112
+};
+
+function getTrackStateAt(progressMeters, laneOffset) {
+  var L1 = 307.0;
+  var R1 = 44.0 + laneOffset * 0.88;
+  var A1 = Math.PI * R1;
+  var L2 = 615.0;
+  var R2 = 44.0 + laneOffset * 0.92;
+  var A2 = Math.PI * R2;
+  var L3 = 308.0;
+  var totalArc = L1 + A1 + L2 + A2 + L3;
+
+  var m = progressMeters % TODA_TRACK.lapMeters;
+  if (m < 0) m += TODA_TRACK.lapMeters;
+  var d = (m / TODA_TRACK.lapMeters) * totalArc;
+
+  if (d < L1) {
+    var t1 = d / L1;
+    var x1 = TODA_TRACK.startX + t1 * (TODA_TRACK.mark1.x - TODA_TRACK.startX);
+    var y1 = (TODA_TRACK.mark1.y + R1) - t1 * (R1 - (44.0 + laneOffset * 0.88));
+    return { x: x1, y: y1, heading: 0, inTurn: false, turnFactor: 0 };
+  }
+  d -= L1;
+
+  if (d < A1) {
+    var frac1 = d / A1;
+    var ang1 = Math.PI * 0.5 - frac1 * Math.PI;
+    return {
+      x: TODA_TRACK.mark1.x + Math.cos(ang1) * R1,
+      y: TODA_TRACK.mark1.y + Math.sin(ang1) * R1,
+      heading: ang1 - Math.PI * 0.5,
+      inTurn: true,
+      turnFactor: Math.sin(frac1 * Math.PI)
+    };
+  }
+  d -= A1;
+
+  if (d < L2) {
+    var t2 = d / L2;
+    var yStart2 = TODA_TRACK.mark1.y - R1;
+    var yEnd2 = TODA_TRACK.mark2.y - R2;
+    var x2 = TODA_TRACK.mark1.x - t2 * (TODA_TRACK.mark1.x - TODA_TRACK.mark2.x);
+    var y2 = yStart2 + t2 * (yEnd2 - yStart2);
+    var h2 = Math.atan2(yEnd2 - yStart2, TODA_TRACK.mark2.x - TODA_TRACK.mark1.x);
+    return { x: x2, y: y2, heading: h2, inTurn: false, turnFactor: 0 };
+  }
+  d -= L2;
+
+  if (d < A2) {
+    var frac2 = d / A2;
+    var ang2 = -Math.PI * 0.5 - frac2 * Math.PI;
+    return {
+      x: TODA_TRACK.mark2.x + Math.cos(ang2) * R2,
+      y: TODA_TRACK.mark2.y + Math.sin(ang2) * R2,
+      heading: ang2 - Math.PI * 0.5,
+      inTurn: true,
+      turnFactor: Math.sin(frac2 * Math.PI)
+    };
+  }
+  d -= A2;
+
+  var t3 = clamp(d / L3, 0, 1);
+  var yStart3 = TODA_TRACK.mark2.y + R2;
+  var yEnd3 = TODA_TRACK.mark1.y + (44.0 + laneOffset * 0.88);
+  var x3 = TODA_TRACK.mark2.x + t3 * (TODA_TRACK.startX - TODA_TRACK.mark2.x);
+  var y3 = yStart3 + t3 * (yEnd3 - yStart3);
+  var h3 = Math.atan2(yEnd3 - yStart3, TODA_TRACK.startX - TODA_TRACK.mark2.x);
+  return { x: x3, y: y3, heading: h3, inTurn: false, turnFactor: 0 };
+}
+
+function startTodaRace() {
+  stopTodaRaceLoop();
+  buildBoatSpecs();
+
+  var sim = state.sim;
+  sim.running = true;
+  sim.paused = false;
+  sim.finished = false;
+  sim.ceremonyShown = false;
+  sim.elapsedSec = 0;
+  sim.slitClockSec = -5.0;
+  sim.stepAccum = 0;
+  sim.wakes = [];
+  sim.sparks = [];
+  sim.bombs = [];
+  sim.beams = [];
+  sim.explosions = [];
+  sim.shakeTimer = 0;
+  sim.stageTheme = getDeterministicStageTheme();
+
+  if ($('#stageWeatherPill') && sim.stageTheme) {
+    $('#stageWeatherPill').textContent = sim.stageTheme.label;
+  }
+
+  // コース上のお邪魔ギミック：上側の広いバックストレッチに「うずしお」1個、下側〜中央寄りに「大ダコ」1個
+  sim.hazards = [
+    {
+      type: 'whirlpool',
+      name: 'うずしお',
+      x: 560,
+      y: 135,
+      radius: 26,
+      angle: 0
+    },
+    {
+      type: 'octopus',
+      name: '大ダコ',
+      baseX: 350,
+      baseY: 260,
+      x: 350,
+      y: 260,
+      radius: 23,
+      phase: 0.8
+    }
+  ];
+
+  // 川岸固定のウインビー（北岸・ビーム攻撃）＆ウインク（南岸・爆弾投下）
+  sim.mascots = [
+    {
+      id: 'winby',
+      name: 'ウインビー',
+      attackType: 'beam',
+      x: 420,
+      y: 26,
+      bombTimer: 2.2,
+      bombInterval: 3.1
+    },
+    {
+      id: 'wink',
+      name: 'ウインク',
+      attackType: 'bomb',
+      x: 650,
+      y: 492,
+      bombTimer: 3.2,
+      bombInterval: 3.2
+    }
+  ];
+
+  // 1〜3コース（前方隊形）・4〜6コース（後方隊形）で中央スタートラインを目指す（UIにはスロー/ダッシュ表記なし）
+  sim.boats = state.party.map(function(p) {
+    var isOuterGroup = p.teiban >= 4;
+    var waitBackMeters = isOuterGroup ? 200 : 150;
+    var targetST = clamp(p.effST, 0.05, 0.25);
+    var baseCruiseSpeed = (58 + (p.straight - 70) * 0.24) * p.personality.straightBonus;
+    var turnSpeedFactor = (0.88 + (p.turn - 70) * 0.004) * p.personality.turnBonus;
+    var startLagSec = isOuterGroup ? 0.0 : 1.05;
+    var initialLane = (p.teiban - 1) * 18.5;
+
+    return {
+      teiban: p.teiban,
+      name: p.name,
+      gender: p.gender,
+      kyu: p.kyu,
+      personality: p.personality,
+      straightStat: p.straight,
+      turnStat: p.turn,
+      powerStat: p.power,
+      todaSkillStat: p.todaSkill,
+      isOuterGroup: isOuterGroup,
+      targetST: targetST,
+      actualST: null,
+      startLagSec: startLagSec,
+      phase: 'approach',
+      slitMeters: -waitBackMeters,
+      progressMeters: 0,
+      laneOffset: initialLane,
+      targetLane: initialLane,
+      laneVel: 0,
+      x: TODA_TRACK.startX - waitBackMeters * 1.45,
+      y: TODA_TRACK.mark1.y + 44 + initialLane * 0.88,
+      heading: 0,
+      speed: 20,
+      baseCruiseSpeed: baseCruiseSpeed,
+      turnSpeedFactor: turnSpeedFactor,
+      lap: 1,
+      spinTimer: 0,
+      spinAngle: 0,
+      boostTimer: 0,
+      makuriActive: false,
+      daiMakuriActive: false,
+      daiMakuriUsed: false,
+      daiMakuriTimer: 0,
+      hazardCooldown: 0,
+      bumpCount: 0,
+      mascotHits: 0,
+      finished: false,
+      finishTime: null
+    };
+  });
+
+  if ($('#finishCeremonyOverlay')) $('#finishCeremonyOverlay').classList.add('hidden');
+  if ($('#toPhase4Btn')) $('#toPhase4Btn').disabled = true;
+  if ($('#pauseRaceBtn')) $('#pauseRaceBtn').textContent = '⏸ 停止';
+  if ($('#racePhasePill')) $('#racePhasePill').textContent = '進入加速中';
+  setTickerMessage('🏁 進入開始！6艇が中央スタートラインへ向けて加速を開始しました！');
+
+  sim.lastFrameTs = performance.now();
+  sim.rafId = requestAnimationFrame(todaLoopStep);
+}
+
+function stopTodaRaceLoop() {
+  if (state.sim.rafId) {
+    cancelAnimationFrame(state.sim.rafId);
+    state.sim.rafId = null;
+  }
+  state.sim.running = false;
+}
+
+function setTickerMessage(msg) {
+  var el = $('#liveTicker');
+  if (el && el.textContent !== msg) {
+    el.textContent = msg;
+  }
+}
+
+function getSortedBoats() {
+  var list = state.sim.boats.slice();
+  list.sort(function(a, b) {
+    if (a.finished && b.finished) return a.finishTime - b.finishTime;
+    if (a.finished) return -1;
+    if (b.finished) return 1;
+    if (a.phase === 'racing' && b.phase === 'racing') {
+      return b.progressMeters - a.progressMeters;
+    }
+    if (a.phase === 'racing') return -1;
+    if (b.phase === 'racing') return 1;
+    return b.slitMeters - a.slitMeters;
+  });
+  return list;
+}
+
+function triggerBombExplosion(sim, x, y, sourceName) {
+  SoundFX.bombExplosion();
+  sim.shakeTimer = 0.36;
+  sim.explosions.push({
+    x: x,
+    y: y,
+    life: 0.72,
+    maxLife: 0.72,
+    maxRadius: 68
+  });
+
+  var sparkColors = ['#ffffff', '#fde047', '#f97316', '#ef4444', '#38bdf8'];
+  for (var sp = 0; sp < 34; sp++) {
+    var ang = (Math.PI * 2 * sp) / 34 + (sp % 3) * 0.14;
+    var spd = 70 + (sp % 5) * 42;
+    sim.sparks.push({
+      x: x,
+      y: y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 0.55 + (sp % 4) * 0.12,
+      size: 4 + (sp % 3) * 2,
+      color: sparkColors[sp % sparkColors.length]
+    });
+  }
+
+  var blastRadius = 64;
+  var hitBoatNames = [];
+  for (var i = 0; i < sim.boats.length; i++) {
+    var b = sim.boats[i];
+    if (b.finished) continue;
+    var dx = b.x - x;
+    var dy = b.y - y;
+    var dist = Math.hypot(dx, dy);
+    if (dist <= blastRadius) {
+      b.mascotHits++;
+      b.spinTimer = Math.max(b.spinTimer, 1.35);
+      b.spinDir = (dy >= 0 ? 1 : -1);
+      b.speed *= 0.62;
+      var pushLane = (dy >= 0 ? 1 : -1) * (24 - (b.todaSkillStat - 70) * 0.25);
+      b.laneOffset = clamp(b.laneOffset + pushLane, 4, TODA_TRACK.maxLaneWidth - 4);
+      hitBoatNames.push(b.teiban + '号艇');
+    }
+  }
+
+  if (hitBoatNames.length > 0) {
+    setTickerMessage('💥 ' + sourceName + 'の攻撃が炸裂！' + hitBoatNames.join('・') + 'が爆風スピンで弾き飛ばされた！');
+  }
+}
+
+function updateTodaPhysics(dt) {
+  var sim = state.sim;
+  if (sim.finished) return;
+
+  sim.elapsedSec += dt;
+  sim.slitClockSec += dt;
+  if (sim.shakeTimer > 0) sim.shakeTimer = Math.max(0, sim.shakeTimer - dt);
+
+  // 1) 障害物アニメーション更新
+  for (var h = 0; h < sim.hazards.length; h++) {
+    var hz = sim.hazards[h];
+    if (hz.type === 'whirlpool') {
+      hz.angle += dt * 3.8;
+    } else if (hz.type === 'octopus') {
+      hz.phase += dt * 1.4;
+      // 90度回転後の縦長画面において「横方向（画面の左右方向）」へ大きく往復移動する
+      hz.x = hz.baseX;
+      hz.y = hz.baseY + Math.sin(hz.phase) * 145;
+    }
+  }
+
+  // 2) 川岸固定のウインビー（ビーム）＆ウインク（爆弾）攻撃制御
+  if (sim.slitClockSec >= 1.2) {
+    for (var m = 0; m < sim.mascots.length; m++) {
+      var mc = sim.mascots[m];
+      mc.bombTimer -= dt;
+      if (mc.bombTimer <= 0) {
+        mc.bombTimer = mc.bombInterval;
+        var activeBoats = sim.boats.filter(function(bt) { return !bt.finished && bt.phase === 'racing'; });
+        if (activeBoats.length > 0) {
+          var targetBoat = activeBoats[(Math.floor(sim.elapsedSec * 3) + m * 2) % activeBoats.length];
+          var leadX = clamp(targetBoat.x + Math.cos(targetBoat.heading) * 28, 135, 845);
+          var leadY = clamp(targetBoat.y + Math.sin(targetBoat.heading) * 28, TODA_TRACK.waterTop + 26, TODA_TRACK.waterBottom - 26);
+
+          if (mc.attackType === 'beam') {
+            sim.beams.push({
+              startX: mc.x,
+              startY: mc.y,
+              targetX: leadX,
+              targetY: leadY,
+              life: 0.42,
+              maxLife: 0.42
+            });
+            triggerBombExplosion(sim, leadX, leadY, mc.name + 'のビーム');
+          } else {
+            sim.bombs.push({
+              owner: mc.name,
+              startX: mc.x,
+              startY: mc.y,
+              targetX: leadX,
+              targetY: leadY,
+              x: mc.x,
+              y: mc.y,
+              flyTime: 0,
+              flyDuration: 0.28,
+              landed: false,
+              fuseLife: 3.4,
+              radius: 22
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // 3) ビーム減衰更新
+  for (var bmI = sim.beams.length - 1; bmI >= 0; bmI--) {
+    sim.beams[bmI].life -= dt;
+    if (sim.beams[bmI].life <= 0) sim.beams.splice(bmI, 1);
+  }
+
+  // 4) 投下爆弾の飛行＆着水起爆判定
+  for (var bIdx = sim.bombs.length - 1; bIdx >= 0; bIdx--) {
+    var bomb = sim.bombs[bIdx];
+    if (!bomb.landed) {
+      bomb.flyTime += dt;
+      var t = clamp(bomb.flyTime / bomb.flyDuration, 0, 1);
+      var arc = Math.sin(t * Math.PI) * 28;
+      bomb.x = bomb.startX + (bomb.targetX - bomb.startX) * t;
+      bomb.y = bomb.startY + (bomb.targetY - bomb.startY) * t - arc;
+      if (t >= 1) {
+        bomb.landed = true;
+        bomb.x = bomb.targetX;
+        bomb.y = bomb.targetY;
+      }
+    } else {
+      bomb.fuseLife -= dt;
+      var detonated = false;
+      for (var bt = 0; bt < sim.boats.length; bt++) {
+        var boat = sim.boats[bt];
+        if (boat.finished) continue;
+        if (Math.hypot(boat.x - bomb.x, boat.y - bomb.y) <= bomb.radius + 15) {
+          detonated = true;
+          break;
+        }
+      }
+      if (detonated || bomb.fuseLife <= 0) {
+        if (detonated) {
+          triggerBombExplosion(sim, bomb.x, bomb.y, bomb.owner + 'の爆弾');
+        }
+        sim.bombs.splice(bIdx, 1);
+      }
+    }
+  }
+
+  // 5) 6艇の物理移動＆大外大まくりロジック
+  var rankedNow = getSortedBoats();
+  var rankMap = {};
+  for (var rk = 0; rk < rankedNow.length; rk++) {
+    rankMap[rankedNow[rk].teiban] = rk + 1;
+  }
+
+  var allStarted = true;
+  for (var i = 0; i < sim.boats.length; i++) {
+    var b = sim.boats[i];
+
+    // ゴール済みの艇はウイニングランとして減速しながら少し走ってから停止する
+    if (b.finished) {
+      if (b.speed > 0.5) {
+        b.speed = Math.max(0, b.speed - 36 * dt);
+        b.progressMeters += b.speed * dt;
+        var postPos = getTrackStateAt(b.progressMeters, b.laneOffset);
+        b.x = postPos.x;
+        b.y = postPos.y;
+        b.heading = postPos.heading;
+        if (b.speed > 10 && Math.floor(sim.elapsedSec * 20) % 2 === 0) {
+          sim.wakes.push({
+            x: b.x - Math.cos(postPos.heading) * 10,
+            y: b.y - Math.sin(postPos.heading) * 10,
+            radius: 2.5,
+            life: 0.65,
+            isTurn: false
+          });
+        }
+      } else {
+        b.speed = 0;
+      }
+      continue;
+    }
+
+    if (b.hazardCooldown > 0) b.hazardCooldown = Math.max(0, b.hazardCooldown - dt);
+    if (b.boostTimer > 0) b.boostTimer = Math.max(0, b.boostTimer - dt);
+
+    if (b.spinTimer > 0) {
+      b.spinTimer = Math.max(0, b.spinTimer - dt);
+      b.spinAngle = (b.spinAngle || 0) + (b.spinDir || 1) * dt * 19.5;
+    } else {
+      b.spinAngle = 0;
+    }
+
+    if (b.phase === 'approach') {
+      allStarted = false;
+      var activeApproachTime = sim.slitClockSec + 5.0 - b.startLagSec;
+      if (activeApproachTime > 0) {
+        var remTime = Math.max(0.15, b.targetST - sim.slitClockSec);
+        var reqSpeed = Math.abs(b.slitMeters) / remTime;
+        var accel = b.isOuterGroup ? 44 : 34;
+        b.speed = clamp(b.speed + accel * dt, 22, Math.min(b.baseCruiseSpeed * 1.08, reqSpeed * 1.04));
+        b.slitMeters += b.speed * dt;
+      }
+
+      if (b.slitMeters >= 0) {
+        b.phase = 'racing';
+        b.actualST = clamp(Math.max(0.01, sim.slitClockSec), 0.01, 0.35);
+        b.progressMeters = b.slitMeters;
+        if (i === 0) SoundFX.slitHorn();
+      } else {
+        var fracApp = clamp(1 - Math.abs(b.slitMeters) / 210, 0, 1);
+        b.x = TODA_TRACK.startX + b.slitMeters * 1.42;
+        b.y = TODA_TRACK.mark1.y + 44 + b.laneOffset * 0.88;
+        b.heading = 0;
+        if (Math.floor(sim.elapsedSec * 20) % 2 === 0 && fracApp > 0.1) {
+          sim.wakes.push({ x: b.x - 10, y: b.y, radius: 3, life: 0.7, isTurn: false });
+        }
+        continue;
+      }
+    }
+
+    // レース本番走行（左回り3周 1800m）
+    var currentRank = rankMap[b.teiban] || 6;
+    var lapMetersMod = b.progressMeters % TODA_TRACK.lapMeters;
+    var posNow = getTrackStateAt(b.progressMeters, b.laneOffset);
+
+    // 大逆転要素：中盤〜終盤に4位以下の外枠・伸び型艇が発動する「大外大まくり」
+    if (!b.daiMakuriUsed && b.progressMeters >= 680 && b.progressMeters <= 1480 && currentRank >= 4 && !posNow.inTurn) {
+      if (b.straightStat >= 78 || b.teiban >= 4) {
+        b.daiMakuriUsed = true;
+        b.daiMakuriActive = true;
+        b.daiMakuriTimer = 4.6;
+        b.targetLane = 107;
+        setTickerMessage('🔥 大逆転劇！' + b.teiban + '号艇 ' + b.name + ' が最外周から豪快な「大外大まくり」を発動！！');
+      }
+    }
+
+    if (b.daiMakuriActive) {
+      b.daiMakuriTimer -= dt;
+      b.targetLane = 107;
+      if (b.daiMakuriTimer <= 0) {
+        b.daiMakuriActive = false;
+      }
+    } else if (posNow.inTurn) {
+      // ターンマーク旋回時は内を突く
+      var idealTurnLane = clamp((b.teiban - 1) * 14 + (currentRank - 1) * 5, 6, 86);
+      b.targetLane = idealTurnLane;
+    } else {
+      // 直線では前艇をかわすライン取り
+      var baseStraightLane = clamp((b.teiban - 1) * 16.5, 8, 96);
+      if (b.personality.makuriDrive >= 1.0 && lapMetersMod < 190 && currentRank >= 2) {
+        b.makuriActive = true;
+        b.targetLane = clamp(baseStraightLane + 24, 24, 102);
+      } else {
+        b.makuriActive = false;
+        b.targetLane = baseStraightLane;
+      }
+    }
+
+    var laneDiff = b.targetLane - b.laneOffset;
+    b.laneOffset += clamp(laneDiff * 2.1 * dt, -34 * dt, 34 * dt);
+    b.laneOffset = clamp(b.laneOffset, 4, TODA_TRACK.maxLaneWidth - 4);
+
+    var targetSpd = b.baseCruiseSpeed;
+    if (posNow.inTurn) {
+      targetSpd *= b.turnSpeedFactor * (1 - posNow.turnFactor * 0.14);
+    }
+    if (b.daiMakuriActive) {
+      targetSpd *= 1.24;
+    } else if (b.makuriActive) {
+      targetSpd *= 1.11;
+    }
+    if (b.boostTimer > 0) {
+      targetSpd *= 1.09;
+    }
+    if (b.spinTimer > 0) {
+      targetSpd *= 0.45;
+    }
+
+    b.speed += (targetSpd - b.speed) * Math.min(1, dt * 3.5);
+    b.progressMeters += b.speed * dt;
+    b.lap = Math.min(3, Math.floor(b.progressMeters / TODA_TRACK.lapMeters) + 1);
+
+    var nextPos = getTrackStateAt(b.progressMeters, b.laneOffset);
+    b.x = nextPos.x;
+    b.y = nextPos.y;
+    b.heading = nextPos.heading + (b.spinTimer > 0 ? b.spinAngle : 0);
+
+    // 障害物（うずしお・大ダコ）接触判定
+    if (b.hazardCooldown <= 0) {
+      for (var hzI = 0; hzI < sim.hazards.length; hzI++) {
+        var hObj = sim.hazards[hzI];
+        if (Math.hypot(b.x - hObj.x, b.y - hObj.y) <= hObj.radius + 11) {
+          b.hazardCooldown = 2.4;
+          b.mascotHits++;
+          b.spinTimer = 1.25;
+          b.spinDir = (b.teiban % 2 === 0 ? 1 : -1);
+          b.speed *= 0.65;
+          SoundFX.mascotHit();
+          setTickerMessage('🐙 ' + b.teiban + '号艇 ' + b.name + ' が「' + hObj.name + '」に巻き込まれてスピン！');
+          break;
+        }
+      }
+    }
+
+    if (Math.floor(sim.elapsedSec * 24) % 2 === 0) {
+      sim.wakes.push({
+        x: b.x - Math.cos(nextPos.heading) * 10,
+        y: b.y - Math.sin(nextPos.heading) * 10,
+        radius: nextPos.inTurn || b.daiMakuriActive ? 4.5 : 3,
+        life: 0.85,
+        isTurn: nextPos.inTurn || b.daiMakuriActive
+      });
+    }
+
+    // 3周（1800m）ゴール判定
+    if (b.progressMeters >= TODA_TRACK.totalMeters) {
+      b.finished = true;
+      b.finishTime = sim.elapsedSec;
+      var finRank = sim.boats.filter(function(x) { return x.finished; }).length;
+      if (finRank === 1) {
+        SoundFX.goalFanfare();
+        setTickerMessage('🏆 1着ゴール！' + b.teiban + '号艇 ' + b.name + ' が戸田1800mを制しました！');
+      }
+    }
+  }
+
+  // 6) 艇同士の接触・弾き合い物理（決定論的）
+  for (var aIdx = 0; aIdx < sim.boats.length; aIdx++) {
+    for (var cIdx = aIdx + 1; cIdx < sim.boats.length; cIdx++) {
+      var b1 = sim.boats[aIdx];
+      var b2 = sim.boats[cIdx];
+      if (b1.finished || b2.finished || b1.phase !== 'racing' || b2.phase !== 'racing') continue;
+      var dxB = b2.x - b1.x;
+      var dyB = b2.y - b1.y;
+      var distB = Math.hypot(dxB, dyB);
+      if (distB > 0 && distB < 18) {
+        var mass1 = b1.personality.collisionMass || 1.0;
+        var mass2 = b2.personality.collisionMass || 1.0;
+        var totalM = mass1 + mass2;
+        var push = (18 - distB) * 0.45;
+        if (b1.laneOffset <= b2.laneOffset) {
+          b1.laneOffset = clamp(b1.laneOffset - push * (mass2 / totalM), 4, TODA_TRACK.maxLaneWidth - 4);
+          b2.laneOffset = clamp(b2.laneOffset + push * (mass1 / totalM), 4, TODA_TRACK.maxLaneWidth - 4);
+        } else {
+          b1.laneOffset = clamp(b1.laneOffset + push * (mass2 / totalM), 4, TODA_TRACK.maxLaneWidth - 4);
+          b2.laneOffset = clamp(b2.laneOffset - push * (mass1 / totalM), 4, TODA_TRACK.maxLaneWidth - 4);
+        }
+        if (b1.hazardCooldown <= 0 && b2.hazardCooldown <= 0) {
+          b1.bumpCount++;
+          b2.bumpCount++;
+          b1.hazardCooldown = 0.6;
+          b2.hazardCooldown = 0.6;
+          SoundFX.bump();
+        }
+      }
+    }
+  }
+
+  // 7) パーティクル＆爆発エフェクト減衰
+  for (var wI = sim.wakes.length - 1; wI >= 0; wI--) {
+    sim.wakes[wI].life -= dt * 1.4;
+    sim.wakes[wI].radius += dt * 11;
+    if (sim.wakes[wI].life <= 0) sim.wakes.splice(wI, 1);
+  }
+  for (var sI = sim.sparks.length - 1; sI >= 0; sI--) {
+    var spk = sim.sparks[sI];
+    spk.x += spk.vx * dt;
+    spk.y += spk.vy * dt;
+    spk.life -= dt;
+    if (spk.life <= 0) sim.sparks.splice(sI, 1);
+  }
+  for (var eI = sim.explosions.length - 1; eI >= 0; eI--) {
+    sim.explosions[eI].life -= dt;
+    if (sim.explosions[eI].life <= 0) sim.explosions.splice(eI, 1);
+  }
+
+  // 8) HUD表示更新
+  var leader = rankedNow[0];
+  if ($('#slitClockLabel')) {
+    $('#slitClockLabel').textContent = sim.slitClockSec < 0
+      ? ('大時計: ' + sim.slitClockSec.toFixed(1) + 's')
+      : ('経過: ' + sim.slitClockSec.toFixed(1) + 's');
+  }
+  if ($('#racePhasePill')) {
+    $('#racePhasePill').textContent = allStarted ? ('第' + (leader ? leader.lap : 1) + '周目バトル中') : 'スリット進入中';
+  }
+  if ($('#lapLeaderLabel') && leader) {
+    $('#lapLeaderLabel').textContent = '先頭: ' + leader.teiban + '号艇 ' + leader.name;
+  }
+  // 全6艇ゴール＆減速停止判定
+  var finishedCount = sim.boats.filter(function(x) { return x.finished; }).length;
+  var allStopped = sim.boats.every(function(x) { return x.finished && x.speed <= 0.5; });
+  if (finishedCount === 6 && allStopped && !sim.finished) {
+    sim.finished = true;
+    sim.running = false;
+    if ($('#racePhasePill')) $('#racePhasePill').textContent = '全艇ゴール！';
+    if ($('#toPhase4Btn')) $('#toPhase4Btn').disabled = false;
+    showFinishCeremony(rankedNow);
+  }
+}
+
+function showFinishCeremony(ranked) {
+  if (state.sim.ceremonyShown || !ranked || ranked.length === 0) return;
+  state.sim.ceremonyShown = true;
+
+  var winner = ranked[0];
+  if ($('#winbySvgSlot')) $('#winbySvgSlot').innerHTML = renderWinbySvg();
+  if ($('#winkSvgSlot')) $('#winkSvgSlot').innerHTML = renderWinkSvg();
+  if ($('#winnerBoatSlot')) $('#winnerBoatSlot').innerHTML = renderHydroBoatSvg(winner.teiban, winner.gender, 'w-20 h-20');
+  if ($('#winnerNameBadge')) $('#winnerNameBadge').textContent = '🏆 1着 ' + winner.teiban + '号艇 ' + winner.name;
+  if ($('#ceremonyMessageText')) {
+    $('#ceremonyMessageText').textContent =
+      '1着 ' + winner.teiban + '号艇 ' + winner.name +
+      ' ／ 2着 ' + ranked[1].teiban + '号艇 ' + ranked[1].name +
+      ' ／ 3着 ' + ranked[2].teiban + '号艇 ' + ranked[2].name + ' で決着！';
+  }
+  if ($('#finishCeremonyOverlay')) {
+    $('#finishCeremonyOverlay').classList.remove('hidden');
+  }
+}
+
+function todaLoopStep(nowTs) {
+  var sim = state.sim;
+  if (!sim.running) return;
+
+  var rawDt = Math.min(0.05, Math.max(0.001, (nowTs - sim.lastFrameTs) / 1000));
+  sim.lastFrameTs = nowTs;
+
+  if (!sim.paused) {
+    var fixedDt = 1 / 60;
+    sim.stepAccum += rawDt * sim.speedMultiplier;
+    var guard = 0;
+    while (sim.stepAccum >= fixedDt && guard < 8 && !sim.finished) {
+      updateTodaPhysics(fixedDt);
+      sim.stepAccum -= fixedDt;
+      guard++;
+    }
+  }
+
+  renderTodaCanvas();
+
+  if (!sim.finished) {
+    sim.rafId = requestAnimationFrame(todaLoopStep);
+  }
+}
+
+// ============================================================================
+// 6. Aerial Photo Realistic Canvas Renderer (Boatrace Toda)
+// ============================================================================
+function renderTodaCanvas() {
+  var canvas = $('#todaRaceCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var W = TODA_TRACK.width;
+  var H = TODA_TRACK.height;
+
+  if (canvas.width !== H || canvas.height !== W) {
+    canvas.width = H;
+    canvas.height = W;
+  }
+
+  var sim = state.sim;
+  var theme = sim.stageTheme || STAGE_THEMES[0];
+  var waterH = TODA_TRACK.waterBottom - TODA_TRACK.waterTop;
+
+  ctx.save();
+  ctx.translate(0, W);
+  ctx.rotate(-Math.PI / 2);
+  if (sim.shakeTimer > 0) {
+    var shakeMag = (sim.shakeTimer / 0.36) * 8.5;
+    var sxOff = Math.sin(sim.elapsedSec * 95) * shakeMag;
+    var syOff = Math.cos(sim.elapsedSec * 110) * shakeMag;
+    ctx.translate(sxOff, syOff);
+  }
+
+  // 1) 競技水面（ステージ別のリアル航空グラデーション＆太陽光反射のさざ波）
+  var waterGrad = ctx.createLinearGradient(0, TODA_TRACK.waterTop, 0, TODA_TRACK.waterBottom);
+  waterGrad.addColorStop(0, theme.waterTop);
+  waterGrad.addColorStop(0.5, theme.waterMid);
+  waterGrad.addColorStop(1, theme.waterBot);
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(0, TODA_TRACK.waterTop, W, waterH);
+
+  // 水面のさざ波・光沢パターン（決定論的）
+  ctx.strokeStyle = theme.shimmer;
+  ctx.lineWidth = 1.4;
+  for (var wy = TODA_TRACK.waterTop + 18; wy < TODA_TRACK.waterBottom - 12; wy += 24) {
+    ctx.beginPath();
+    for (var wx = 12; wx < W - 60; wx += 48) {
+      var shift = Math.sin(wy * 0.13 + wx * 0.04 + sim.elapsedSec * 1.4) * 5;
+      ctx.moveTo(wx + shift, wy);
+      ctx.lineTo(wx + 22 + shift, wy);
+    }
+    ctx.stroke();
+  }
+
+  // 2) 北岸（上側のスリムな護岸・立体並木道・駐車場区画）
+  ctx.fillStyle = theme.northGround;
+  ctx.fillRect(0, 0, W, TODA_TRACK.waterTop);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(0, TODA_TRACK.waterTop - 6, W, 6);
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+  ctx.fillRect(0, TODA_TRACK.waterTop, W, 5);
+
+  // 駐車場の白線区画
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.lineWidth = 1;
+  for (var pkX = 630; pkX < 920; pkX += 16) {
+    ctx.beginPath();
+    ctx.moveTo(pkX, 4);
+    ctx.lineTo(pkX, 22);
+    ctx.stroke();
+  }
+
+  // 北岸の立体並木
+  for (var trX = 28; trX < 610; trX += 34) {
+    ctx.fillStyle = theme.id === 'snow' ? '#94a3b8' : '#064e3b';
+    ctx.beginPath();
+    ctx.arc(trX + 2, 24, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = theme.id === 'snow' ? '#f8fafc' : (theme.id === 'sunset' ? '#d97706' : '#15803d');
+    ctx.beginPath();
+    ctx.arc(trX, 22, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 3) 南岸（下側のスリムな護岸・ピット桟橋・銀色メタリックスタンド棟）
+  ctx.fillStyle = theme.southGround;
+  ctx.fillRect(0, TODA_TRACK.waterBottom, W, H - TODA_TRACK.waterBottom);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(0, TODA_TRACK.waterBottom, W, 5);
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+  ctx.fillRect(0, TODA_TRACK.waterBottom - 5, W, 5);
+
+  // ピット桟橋（左側）
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(145, TODA_TRACK.waterBottom - 6, 200, 11);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(145, TODA_TRACK.waterBottom - 6, 200, 11);
+
+  // メタリック銀色スタンド＆ドーム屋根（中央下）
+  var standGrad = ctx.createLinearGradient(365, TODA_TRACK.waterBottom + 4, 365, H);
+  standGrad.addColorStop(0, '#f1f5f9');
+  standGrad.addColorStop(0.5, '#cbd5e1');
+  standGrad.addColorStop(1, '#94a3b8');
+  ctx.fillStyle = standGrad;
+  ctx.fillRect(365, TODA_TRACK.waterBottom + 4, 345, H - TODA_TRACK.waterBottom - 4);
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(365, TODA_TRACK.waterBottom + 4, 345, H - TODA_TRACK.waterBottom - 4);
+
+  ctx.beginPath();
+  ctx.arc(435, H + 6, 48, Math.PI, 0);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 1.8;
+  for (var ribX = 485; ribX <= 695; ribX += 24) {
+    ctx.beginPath();
+    ctx.moveTo(ribX, TODA_TRACK.waterBottom + 5);
+    ctx.lineTo(ribX, H);
+    ctx.stroke();
+  }
+
+  // 4) 戸田競艇場の象徴：右端を縦断する「戸田公園大橋」
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+  ctx.fillRect(TODA_TRACK.bridgeX + 18, TODA_TRACK.waterTop, 16, waterH);
+  ctx.fillStyle = theme.bridgeMain;
+  ctx.fillRect(TODA_TRACK.bridgeX - 10, 0, 26, H);
+  ctx.strokeStyle = theme.bridgeEdge;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(TODA_TRACK.bridgeX - 10, 0, 26, H);
+
+  ctx.save();
+  ctx.translate(TODA_TRACK.bridgeX + 3, 250);
+  ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 11px DotGothic16, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('戸田公園大橋', 0, 4);
+  ctx.restore();
+
+  // 5) 競走水面の白線マーク（中央スタート／ゴールライン・大時計・反時計回りガイド・1M・2M）
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([12, 10]);
+  ctx.beginPath();
+  ctx.moveTo(TODA_TRACK.mark2.x + 15, TODA_TRACK.mark2.y);
+  ctx.lineTo(TODA_TRACK.mark1.x - 15, TODA_TRACK.mark1.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 中央スタート / ゴールライン
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([7, 5]);
+  ctx.beginPath();
+  ctx.moveTo(TODA_TRACK.startX, TODA_TRACK.mark1.y + 18);
+  ctx.lineTo(TODA_TRACK.startX, TODA_TRACK.waterBottom - 6);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 中央の大時計
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(TODA_TRACK.startX, TODA_TRACK.waterBottom - 16, 15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  var handAngle = -Math.PI * 0.5 + (sim.slitClockSec / 5) * Math.PI * 2;
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(TODA_TRACK.startX, TODA_TRACK.waterBottom - 16);
+  ctx.lineTo(TODA_TRACK.startX + Math.cos(handAngle) * 11, TODA_TRACK.waterBottom - 16 + Math.sin(handAngle) * 11);
+  ctx.stroke();
+
+  // 第1ターンマーク（左下寄り）＆ 第2ターンマーク（左奥）
+  drawTurnBuoy(ctx, TODA_TRACK.mark1.x, TODA_TRACK.mark1.y, '1M');
+  drawTurnBuoy(ctx, TODA_TRACK.mark2.x, TODA_TRACK.mark2.y, '2M');
+
+  // 6) コース上の障害物（うずしお 1個・大ダコ 1個）描画
+  for (var hIdx = 0; hIdx < sim.hazards.length; hIdx++) {
+    drawCourseHazard(ctx, sim.hazards[hIdx]);
+  }
+
+  // 7) 川岸のウインビー＆ウインクとビーム・投下爆弾の描画
+  for (var mIdx = 0; mIdx < sim.mascots.length; mIdx++) {
+    drawCourseMascot(ctx, sim.mascots[mIdx]);
+  }
+  for (var bmDraw = 0; bmDraw < sim.beams.length; bmDraw++) {
+    drawCourseBeam(ctx, sim.beams[bmDraw]);
+  }
+  for (var bmI = 0; bmI < sim.bombs.length; bmI++) {
+    drawCourseBomb(ctx, sim.bombs[bmI]);
+  }
+
+  // 8) 航跡（白波）描画
+  for (var w = 0; w < sim.wakes.length; w++) {
+    var wk = sim.wakes[w];
+    ctx.strokeStyle = wk.isTurn
+      ? ('rgba(224, 242, 254, ' + (wk.life * 0.72) + ')')
+      : ('rgba(186, 230, 253, ' + (wk.life * 0.55) + ')');
+    ctx.lineWidth = wk.isTurn ? 2.6 : 1.7;
+    ctx.beginPath();
+    ctx.arc(wk.x, wk.y, wk.radius, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 9) 6艇のリアルハイドロプレーン描画
+  var drawOrder = sim.boats.slice().sort(function(a, b) { return a.y - b.y; });
+  for (var bIdx = 0; bIdx < drawOrder.length; bIdx++) {
+    drawRaceBoat(ctx, drawOrder[bIdx]);
+  }
+
+  // 10) 派手な爆弾爆発エフェクト＆接触火花描画
+  for (var exIdx = 0; exIdx < sim.explosions.length; exIdx++) {
+    drawBombExplosionEffect(ctx, sim.explosions[exIdx]);
+  }
+
+  for (var s = 0; s < sim.sparks.length; s++) {
+    var sp = sim.sparks[s];
+    var sz = sp.size || 5;
+    ctx.fillStyle = sp.color;
+    ctx.fillRect(sp.x - sz * 0.5, sp.y - sz * 0.5, sz, sz);
+  }
+
+  // 11) ステージ別の天候・照明オーバーレイ（昼・夕暮・ナイター・雨・雪）
+  if (theme.ambientOverlay) {
+    ctx.fillStyle = theme.ambientOverlay;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (theme.id === 'nighter') {
+    var spotXs = [210, 478, 760];
+    for (var spI = 0; spI < spotXs.length; spI++) {
+      var sGrad = ctx.createRadialGradient(spotXs[spI], 260, 18, spotXs[spI], 260, 175);
+      sGrad.addColorStop(0, 'rgba(254, 249, 195, 0.16)');
+      sGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+      ctx.fillStyle = sGrad;
+      ctx.fillRect(0, TODA_TRACK.waterTop, W, waterH);
+    }
+  } else if (theme.id === 'rain') {
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (var rI = 0; rI < 55; rI++) {
+      var rx = ((rI * 97 + sim.elapsedSec * 140) % W);
+      var ry = ((rI * 61 + sim.elapsedSec * 420) % H);
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 5, ry + 14);
+    }
+    ctx.stroke();
+  } else if (theme.id === 'snow') {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    for (var snI = 0; snI < 48; snI++) {
+      var sx = ((snI * 83 + Math.sin(sim.elapsedSec * 1.5 + snI) * 24 + W) % W);
+      var sy = ((snI * 53 + sim.elapsedSec * 45) % H);
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawBombExplosionEffect(ctx, ex) {
+  var prog = 1 - clamp(ex.life / ex.maxLife, 0, 1);
+  var alpha = clamp(1 - prog * 1.1, 0, 1);
+  var rOuter = 14 + prog * ex.maxRadius;
+  var rInner = 8 + prog * (ex.maxRadius * 0.62);
+
+  ctx.save();
+  ctx.translate(ex.x, ex.y);
+
+  // 爆風の水柱・衝撃波リング（二重）
+  ctx.strokeStyle = 'rgba(255, 255, 255, ' + (alpha * 0.9) + ')';
+  ctx.lineWidth = 5 * (1 - prog * 0.6);
+  ctx.beginPath();
+  ctx.arc(0, 0, rOuter, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(250, 204, 21, ' + (alpha * 0.85) + ')';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, rInner, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // もくもく黒煙クラウド
+  ctx.fillStyle = 'rgba(30, 41, 59, ' + (alpha * 0.55) + ')';
+  for (var sm = 0; sm < 7; sm++) {
+    var sAng = (Math.PI * 2 * sm) / 7 + prog * 0.8;
+    var sDist = rInner * 0.65;
+    ctx.beginPath();
+    ctx.arc(Math.cos(sAng) * sDist, Math.sin(sAng) * sDist, 11 + prog * 12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 中心のギザギザ火球（オレンジ〜イエロー〜白熱コア）
+  if (prog < 0.72) {
+    var fScale = 1 - prog / 0.72;
+    ctx.fillStyle = 'rgba(239, 68, 68, ' + fScale + ')';
+    ctx.beginPath();
+    for (var p = 0; p < 16; p++) {
+      var a = (Math.PI * 2 * p) / 16 + prog * 2.5;
+      var rad = (p % 2 === 0 ? 34 : 18) * (0.65 + prog * 0.85);
+      if (p === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(253, 224, 71, ' + fScale + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, 20 * fScale + 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + fScale + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, 10 * fScale + 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawCourseHazard(ctx, hz) {
+  ctx.save();
+  ctx.translate(hz.x, hz.y);
+  if (hz.type === 'whirlpool') {
+    ctx.rotate(hz.angle);
+    for (var ring = 0; ring < 3; ring++) {
+      var r = 8 + ring * 7;
+      ctx.strokeStyle = ring === 0 ? '#bae6fd' : 'rgba(56, 189, 248, 0.72)';
+      ctx.lineWidth = 2.4 - ring * 0.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, ring * 1.1, ring * 1.1 + Math.PI * 1.45);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#020617';
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (hz.type === 'octopus') {
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+    ctx.beginPath();
+    ctx.arc(0, 0, hz.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 3.2;
+    for (var leg = 0; leg < 6; leg++) {
+      var la = (Math.PI * 2 * leg) / 6 + Math.sin(hz.phase * 2 + leg) * 0.25;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(la) * 6, Math.sin(la) * 6);
+      ctx.quadraticCurveTo(
+        Math.cos(la + 0.35) * 14,
+        Math.sin(la + 0.35) * 14,
+        Math.cos(la) * 20,
+        Math.sin(la) * 20
+      );
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#e11d48';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, -2, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-3.5, -2, 2.5, 0, Math.PI * 2);
+    ctx.arc(3.5, -2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-3.5, -2, 1.2, 0, Math.PI * 2);
+    ctx.arc(3.5, -2, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCourseBeam(ctx, beam) {
+  var alpha = clamp(beam.life / beam.maxLife, 0, 1);
+  ctx.save();
+  ctx.lineCap = 'round';
+
+  // 外側の青いプラズマ光線オーラ
+  ctx.strokeStyle = 'rgba(14, 165, 233, ' + (alpha * 0.48) + ')';
+  ctx.lineWidth = 18 * alpha + 4;
+  ctx.beginPath();
+  ctx.moveTo(beam.startX, beam.startY);
+  ctx.lineTo(beam.targetX, beam.targetY);
+  ctx.stroke();
+
+  // 中間のシアンビーム
+  ctx.strokeStyle = 'rgba(56, 189, 248, ' + (alpha * 0.85) + ')';
+  ctx.lineWidth = 9 * alpha + 2;
+  ctx.beginPath();
+  ctx.moveTo(beam.startX, beam.startY);
+  ctx.lineTo(beam.targetX, beam.targetY);
+  ctx.stroke();
+
+  // 中心の白熱レーザーコア
+  ctx.strokeStyle = 'rgba(255, 255, 255, ' + alpha + ')';
+  ctx.lineWidth = 3.5 * alpha + 1;
+  ctx.beginPath();
+  ctx.moveTo(beam.startX, beam.startY);
+  ctx.lineTo(beam.targetX, beam.targetY);
+  ctx.stroke();
+
+  // 発射口フラッシュ
+  ctx.fillStyle = 'rgba(186, 230, 253, ' + alpha + ')';
+  ctx.beginPath();
+  ctx.arc(beam.startX, beam.startY, 12 * alpha + 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawCourseBomb(ctx, bomb) {
+  ctx.save();
+  if (!bomb.landed) {
+    var tFly = clamp(bomb.flyTime / bomb.flyDuration, 0, 1);
+    var shadowX = bomb.startX + (bomb.targetX - bomb.startX) * tFly;
+    var shadowY = bomb.startY + (bomb.targetY - bomb.startY) * tFly;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(shadowX, shadowY, 8 * tFly + 4, 4 * tFly + 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    var pulse = 0.55 + Math.sin(bomb.fuseLife * 10) * 0.35;
+    ctx.strokeStyle = 'rgba(239, 68, 68, ' + pulse + ')';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(bomb.x, bomb.y, bomb.radius + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.translate(bomb.x, bomb.y);
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath();
+  ctx.arc(-3, -3, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(-3, -12, 6, 3.5);
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.quadraticCurveTo(5, -17, 8, -14);
+  ctx.stroke();
+
+  ctx.fillStyle = Math.floor(bomb.fuseLife * 16) % 2 === 0 ? '#ef4444' : '#facc15';
+  ctx.beginPath();
+  ctx.arc(8, -14, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTurnBuoy(ctx, x, y, label) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 16, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ef4444';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 9px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 0, -14);
+  ctx.restore();
+}
+
+function drawCourseMascot(ctx, mc) {
+  ctx.save();
+  ctx.translate(mc.x, mc.y);
+  var isWinby = mc.id === 'winby';
+  var mainCol = isWinby ? '#0284c7' : '#f472b6';
+  var strokeCol = isWinby ? '#0f172a' : '#831843';
+
+  // 背景プレート
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.strokeStyle = isWinby ? '#38bdf8' : '#f472b6';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // ビーバーの平たいしっぽ
+  ctx.fillStyle = isWinby ? '#0369a1' : '#db2777';
+  ctx.beginPath();
+  ctx.ellipse(isWinby ? 11 : -11, 7, 6, 3.5, isWinby ? -0.4 : 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 丸いビーバー耳
+  ctx.fillStyle = mainCol;
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(-8.5, -8.5, 3.5, 0, Math.PI * 2);
+  ctx.arc(8.5, -8.5, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // ビーバーの丸顔
+  ctx.fillStyle = mainCol;
+  ctx.beginPath();
+  ctx.ellipse(0, -1, 11, 9.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // ウインビーの帽子 / ウインクのリボン
+  if (isWinby) {
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(0, -8.5, 6, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(-7, -9, 14, 2);
+  } else {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(-6, -12);
+    ctx.lineTo(0, -9);
+    ctx.lineTo(-6, -6);
+    ctx.moveTo(6, -12);
+    ctx.lineTo(0, -9);
+    ctx.lineTo(6, -6);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(0, -9, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 白い口元マズル
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.ellipse(0, 2.5, 6.8, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ビーバーの大きな2本の前歯
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 1.1;
+  ctx.fillRect(-2.6, 5.2, 2.5, 4.2);
+  ctx.strokeRect(-2.6, 5.2, 2.5, 4.2);
+  ctx.fillRect(0.1, 5.2, 2.5, 4.2);
+  ctx.strokeRect(0.1, 5.2, 2.5, 4.2);
+
+  // 鼻＆ヒゲ
+  ctx.fillStyle = strokeCol;
+  ctx.beginPath();
+  ctx.ellipse(0, 0.5, 2.2, 1.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 目（ウインクは片目ウインク）
+  if (isWinby) {
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-4.2, -3.2, 1.6, 0, Math.PI * 2);
+    ctx.arc(4.2, -3.2, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = '#831843';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(-4.2, -2.6, 2.2, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.fillStyle = '#831843';
+    ctx.beginPath();
+    ctx.arc(4.2, -3.2, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawRaceBoat(ctx, b) {
+  var c = BOAT_COLORS[b.teiban] || BOAT_COLORS[1];
+  var pid = (b.personality && b.personality.id) || 'toda_trickster';
+  var boatScale = 0.7;
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.heading);
+  ctx.scale(boatScale, boatScale);
+
+  if (b.speed > 75 || b.makuriActive || b.daiMakuriActive) {
+    var sprayLen = b.daiMakuriActive ? 46 : (b.makuriActive ? 34 : 24);
+    ctx.fillStyle = b.daiMakuriActive ? 'rgba(254, 240, 138, 0.78)' : 'rgba(224, 242, 254, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(-10, -6);
+    ctx.lineTo(-sprayLen, -14);
+    ctx.lineTo(-sprayLen + 4, 0);
+    ctx.lineTo(-sprayLen, 14);
+    ctx.lineTo(-10, 6);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  if (b.spinTimer > 0) {
+    ctx.save();
+    ctx.rotate(b.spinAngle || 0);
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 3.2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 23, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0.4, Math.PI * 1.4);
+    ctx.stroke();
+    ctx.restore();
+  } else if (b.daiMakuriActive) {
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (b.makuriActive || b.boostTimer > 0) {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(2, 4, 17, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = c.hull;
+  ctx.strokeStyle = c.stroke;
+  ctx.lineWidth = 2;
+
+  if (pid === 'iron_in') {
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.lineTo(5, -9.5);
+    ctx.lineTo(-14, -8.5);
+    ctx.lineTo(-14, 8.5);
+    ctx.lineTo(5, 9.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = c.cowl;
+    ctx.fillRect(-13, -7, 3.5, 14);
+  } else if (pid === 'outer_makuri') {
+    ctx.beginPath();
+    ctx.moveTo(18, 0);
+    ctx.lineTo(1, -10.5);
+    ctx.lineTo(-16, -5.5);
+    ctx.lineTo(-13, 0);
+    ctx.lineTo(-16, 5.5);
+    ctx.lineTo(1, 10.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (pid === 'turn_master') {
+    ctx.beginPath();
+    ctx.moveTo(15, 0);
+    ctx.lineTo(2, -9);
+    ctx.lineTo(-14, -7.5);
+    ctx.lineTo(-14, 7.5);
+    ctx.lineTo(2, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = c.cowl;
+    ctx.fillRect(6, -8.5, 4, 2.5);
+    ctx.fillRect(6, 6, 4, 2.5);
+  } else if (pid === 'slit_sniper') {
+    ctx.beginPath();
+    ctx.moveTo(19, 0);
+    ctx.lineTo(2, -7.5);
+    ctx.lineTo(-15, -6.5);
+    ctx.lineTo(-15, 6.5);
+    ctx.lineTo(2, 7.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (pid === 'heavy_fighter') {
+    ctx.beginPath();
+    ctx.moveTo(15, 0);
+    ctx.lineTo(6, -10);
+    ctx.lineTo(-14, -10);
+    ctx.lineTo(-14, 10);
+    ctx.lineTo(6, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.lineTo(3, -8.5);
+    ctx.lineTo(-14, -7.5);
+    ctx.lineTo(-14, 7.5);
+    ctx.lineTo(3, 8.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = c.cowl;
+  ctx.beginPath();
+  ctx.ellipse(2, 0, 7, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = c.helmet;
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-18, -3, 4.5, 6);
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle = c.hull;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.4;
+  ctx.fillRect(b.x - 6.5, b.y - 18, 13, 11);
+  ctx.strokeRect(b.x - 6.5, b.y - 18, 13, 11);
+  ctx.fillStyle = c.text;
+  ctx.font = 'bold 9px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(b.teiban), b.x, b.y - 9.5);
+  ctx.restore();
+}
+
+// ============================================================================
+// 7. Phase 4: Final Ranking & Deterministic Trifecta Formation
+// ============================================================================
+function buildFormationTickets(ranked) {
+  var first = [ranked[0].teiban, ranked[1].teiban];
+  var second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+  var third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
+  var strat = '上位2艇軸・バランス型（12点）';
+
+  var margin = (ranked[1].finishTime || 99) - (ranked[0].finishTime || 0);
+  if (margin >= 0.65) {
+    first = [ranked[0].teiban];
+    second = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
+    third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+    strat = '1着独走アタマ固定・本線型（12点）';
+  }
+
+  var combos = [];
+  for (var i = 0; i < first.length; i++) {
+    var a = first[i];
+    for (var j = 0; j < second.length; j++) {
+      var b = second[j];
+      if (a === b) continue;
+      for (var k = 0; k < third.length; k++) {
+        var c = third[k];
+        if (c === a || c === b) continue;
+        combos.push([a, b, c]);
+      }
+    }
+  }
+  return {
+    firstBoats: first,
+    secondBoats: second,
+    thirdBoats: third,
+    combos: combos.slice(0, 12),
+    strategyName: strat
+  };
+}
+
+function renderPhase4() {
+  var ranked = getSortedBoats();
+  if (!ranked || ranked.length === 0) return;
+
+  if ($('#raceOutcomeBadge')) {
+    $('#raceOutcomeBadge').textContent =
+      '🏆 1着 ' + ranked[0].teiban + '号艇 ' + ranked[0].name;
+  }
+
+  if ($('#distanceRankingList')) {
+    $('#distanceRankingList').innerHTML = ranked.map(function(b, idx) {
+      var timeStr = b.finishTime != null ? (b.finishTime.toFixed(2) + '秒') : (Math.round(b.progressMeters) + 'm');
+      var stStr = b.actualST != null ? ('ST .' + pad2(Math.round(b.actualST * 100))) : '-';
+
+      return '<div class="p-2.5 sm:p-3 rounded-xl border-2 ' + (idx === 0 ? 'border-rose-600 bg-amber-100' : 'border-[#0f172a] bg-white') + '">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-1.5 sm:gap-2 min-w-0">' +
+            '<span class="font-mono font-black text-sm sm:text-base ' + (idx === 0 ? 'text-rose-700' : 'text-slate-700') + '">' + (idx + 1) + '着</span>' +
+            renderHydroBoatSvg(b.teiban, b.gender, 'w-8 h-8 sm:w-9 sm:h-9') +
+            '<span class="boat-badge boat-' + b.teiban + '">' + b.teiban + '</span>' +
+            '<span class="font-bold text-sm sm:text-base text-slate-900 truncate">' + esc(b.name) + '</span>' +
+            '<span class="px-1.5 py-0.5 rounded border text-[10px] sm:text-xs font-bold ' + b.personality.badgeCls + '">' + esc(b.personality.title) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 sm:gap-3 text-xs font-bold ml-auto">' +
+            '<span class="font-mono text-sky-900">' + stStr + '</span>' +
+            '<span class="text-slate-600">接触×' + b.bumpCount + ' / 妨害×' + b.mascotHits + '</span>' +
+            '<span class="font-mono text-rose-700 text-xs sm:text-sm">' + timeStr + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var form = buildFormationTickets(ranked);
+  var notation = form.firstBoats.join('') + ' - ' + form.secondBoats.join('') + ' - ' + form.thirdBoats.join('');
+
+  if ($('#formationNotation')) $('#formationNotation').textContent = notation;
+  if ($('#formationStrategyTag')) $('#formationStrategyTag').textContent = form.strategyName;
+  if ($('#ticketCountBadge')) $('#ticketCountBadge').textContent = '計 ' + form.combos.length + '点';
+
+  if ($('#formationMatrix')) {
+    $('#formationMatrix').innerHTML = [
+      { label: '1着（アタマ）', boats: form.firstBoats },
+      { label: '2着（相手）', boats: form.secondBoats },
+      { label: '3着（ヒモ）', boats: form.thirdBoats }
+    ].map(function(s) {
+      return '<div class="p-3 rounded-lg border-2 border-[#0f172a] bg-white flex items-center justify-between gap-2">' +
+        '<span class="text-xs font-bold text-slate-800">' + s.label + '</span>' +
+        '<div class="flex items-center gap-1.5">' + s.boats.map(function(b) { return '<span class="boat-badge boat-' + b + '">' + b + '</span>'; }).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  if ($('#ticketsGrid')) {
+    $('#ticketsGrid').innerHTML = form.combos.map(function(combo, i) {
+      var key = combo.join('');
+      var odd = state.oddsMap[key] || ((8.6 + i * 3.4).toFixed(1) + '倍');
+      var main = i < 3;
+      return '<div class="p-2.5 rounded-lg border-2 ' + (main ? 'border-rose-600 bg-amber-50' : 'border-[#0f172a] bg-white') + ' flex items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-1">' +
+          '<span class="boat-badge boat-' + combo[0] + ' !w-6 !h-6 !text-xs">' + combo[0] + '</span>' +
+          '<span class="text-slate-500 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[1] + ' !w-6 !h-6 !text-xs">' + combo[1] + '</span>' +
+          '<span class="text-slate-500 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[2] + ' !w-6 !h-6 !text-xs">' + combo[2] + '</span>' +
+        '</div>' +
+        '<div class="text-right">' +
+          '<div class="text-[10px] ' + (main ? 'text-rose-700 font-bold' : 'text-slate-500') + '">' + (main ? '★本線' : '押さえ') + '</div>' +
+          '<div class="text-xs font-mono font-bold text-slate-900">' + odd + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+// ============================================================================
+// 8. App Initialization & Event Wiring
+// ============================================================================
+function goToPhase(p) {
+  state.phase = p;
+  for (var n = 1; n <= 4; n++) {
+    var el = $('#phase' + n);
+    if (el) el.classList.toggle('hidden', n !== p);
+  }
+  if (p === 2) renderPhase2();
+}
+
+function init() {
+  var now = new Date();
+  var dateEl = $('#dateInput');
+  if (dateEl) {
+    dateEl.value = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  }
+
+  var raceSelectEl = $('#raceSelect');
+  if (raceSelectEl) {
+    var raceOpts = '';
+    for (var i = 1; i <= 12; i++) {
+      raceOpts += '<option value="' + i + '">' + i + 'R</option>';
+    }
+    raceSelectEl.innerHTML = raceOpts;
+  }
+
+  on('#soundToggleBtn', 'click', function() {
+    var enabled = SoundFX.toggle();
+    $('#soundToggleBtn').textContent = enabled ? '🔊 SE: ON' : '🔇 SE: OFF';
+  });
+
+  on('#fetchOfficialBtn', 'click', function() {
+    SoundFX.confirm();
+    loadOfficialData();
+  });
+
+  on('#loadDemoBtn', 'click', function() {
+    SoundFX.confirm();
+    loadDemoSampleData();
+  });
+
+  on('#toPhase2Btn', 'click', function() {
+    SoundFX.confirm();
+    buildBoatSpecs();
+    goToPhase(2);
+  });
+
+  on('#backToPhase1Btn', 'click', function() {
+    SoundFX.cursor();
+    goToPhase(1);
+  });
+
+  on('#toPhase3Btn', 'click', function() {
+    SoundFX.confirm();
+    goToPhase(3);
+    startTodaRace();
+  });
+
+  on('#speed1xBtn', 'click', function() {
+    state.sim.speedMultiplier = 0.7;
+    $('#speed1xBtn').classList.add('arcade-btn-green');
+    $('#speed2xBtn').classList.remove('arcade-btn-green');
+    $('#speed3xBtn').classList.remove('arcade-btn-green');
+  });
+
+  on('#speed2xBtn', 'click', function() {
+    state.sim.speedMultiplier = 1.0;
+    $('#speed2xBtn').classList.add('arcade-btn-green');
+    $('#speed1xBtn').classList.remove('arcade-btn-green');
+    $('#speed3xBtn').classList.remove('arcade-btn-green');
+  });
+
+  on('#speed3xBtn', 'click', function() {
+    state.sim.speedMultiplier = 1.5;
+    $('#speed3xBtn').classList.add('arcade-btn-green');
+    $('#speed1xBtn').classList.remove('arcade-btn-green');
+    $('#speed2xBtn').classList.remove('arcade-btn-green');
+  });
+
+  on('#pauseRaceBtn', 'click', function() {
+    state.sim.paused = !state.sim.paused;
+    $('#pauseRaceBtn').textContent = state.sim.paused ? '▶ 再開' : '⏸ 停止';
+  });
+
+  on('#retryRaceBtn', 'click', function() {
+    SoundFX.confirm();
+    startTodaRace();
+  });
+
+  on('#closeCeremonyBtn', 'click', function() {
+    SoundFX.cursor();
+    if ($('#finishCeremonyOverlay')) $('#finishCeremonyOverlay').classList.add('hidden');
+  });
+
+  on('#ceremonyToPhase4Btn', 'click', function() {
+    SoundFX.confirm();
+    stopTodaRaceLoop();
+    renderPhase4();
+    goToPhase(4);
+  });
+
+  on('#toPhase4Btn', 'click', function() {
+    SoundFX.confirm();
+    stopTodaRaceLoop();
+    renderPhase4();
+    goToPhase(4);
+  });
+
+  on('#replayActionBtn', 'click', function() {
+    SoundFX.confirm();
+    goToPhase(3);
+    startTodaRace();
+  });
+
+  on('#backToStartBtn', 'click', function() {
+    SoundFX.cursor();
+    stopTodaRaceLoop();
+    goToPhase(1);
+  });
+
+  renderPhase1Table();
+  goToPhase(1);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+  <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

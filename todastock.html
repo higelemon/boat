@@ -1,0 +1,2030 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d16">
+<title>戸田証券取引所 - 株式取引風 競艇予想シミュレーター -</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tse-bg: #070b14;
+    --tse-panel: #0f172a;
+    --tse-border: #1e293b;
+    --tse-accent: #38bdf8;
+    --tse-bull: #ef4444; /* 日本株準拠：上昇（陽線）＝赤 */
+    --tse-bear: #3b82f6; /* 日本株準拠：下落（陰線）＝青 */
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--tse-bg);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(239, 68, 68, 0.06) 0%, transparent 40%),
+      linear-gradient(180deg, #070b14 0%, #0b1120 100%);
+    color: #f1f5f9;
+    font-family: 'Noto Sans JP', 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', 'Inter', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tse-card {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(51, 65, 85, 0.85);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(8px);
+  }
+
+  .tse-btn {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #475569;
+    border-radius: 10px;
+    color: #f8fafc;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tse-btn:hover:not(:disabled) {
+    border-color: #38bdf8;
+    background: linear-gradient(180deg, #27354f 0%, #162038 100%);
+  }
+
+  .tse-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .tse-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .tse-btn-primary {
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+  }
+
+  .tse-btn-gold {
+    background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+    border-color: #fbbf24;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+  }
+
+  .tse-input {
+    background: #090d16;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    color: #f8fafc;
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .tse-input:focus {
+    outline: none;
+    border-color: #38bdf8;
+  }
+
+  /* ボートレース枠番カラーバッジ */
+  .boat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  .boat-1 { background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8; }
+  .boat-2 { background: #1e293b; color: #ffffff; border: 1px solid #64748b; }
+  .boat-3 { background: #dc2626; color: #ffffff; border: 1px solid #fca5a5; }
+  .boat-4 { background: #2563eb; color: #ffffff; border: 1px solid #93c5fd; }
+  .boat-5 { background: #facc15; color: #0f172a; border: 1px solid #ca8a04; }
+  .boat-6 { background: #16a34a; color: #ffffff; border: 1px solid #86efac; }
+
+  /* 市場区分バッジ */
+  .market-prime {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    color: #fca5a5;
+  }
+  .market-standard {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+  }
+  .market-growth {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #6ee7b7;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: #090d16; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+</style>
+</head>
+<body class="pb-10">
+
+  <!-- TOP STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-3 py-2.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- ゴールドコイン風タイトルロゴ SVG -->
+        <svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0 drop-shadow-[0_2px_6px_rgba(245,158,11,0.45)]" role="img" aria-label="戸田証券取引所 コインロゴ">
+          <defs>
+            <linearGradient id="coinRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="45%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+            <radialGradient id="coinFaceGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="40%" stop-color="#fbbf24"/>
+              <stop offset="85%" stop-color="#d97706"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </radialGradient>
+            <linearGradient id="coinInnerRing" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <!-- コイン外周＆ギザギザ縁（ミルドエッジ） -->
+          <circle cx="32" cy="32" r="30" fill="url(#coinRimGrad)" stroke="#78350f" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="27" fill="none" stroke="#fef9c3" stroke-width="1.2" stroke-dasharray="2.2,2.2" opacity="0.85"/>
+          <!-- コイン表面 -->
+          <circle cx="32" cy="32" r="24.5" fill="url(#coinFaceGrad)" stroke="url(#coinInnerRing)" stroke-width="1.5"/>
+          <!-- 内側装飾リング -->
+          <circle cx="32" cy="32" r="20.5" fill="none" stroke="#78350f" stroke-width="0.9" opacity="0.55"/>
+          <!-- 中央エンブレム：上昇チャート＆水面の波・刻印「戸田」 -->
+          <path d="M16,39 Q24,36 32,39 Q40,42 48,39" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
+          <polyline points="17,33 25,27 31,30 43,19" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+          <polygon points="45,17 39,18 44,23" fill="#78350f" opacity="0.45"/>
+          <text x="32" y="34" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-weight="900" font-size="14" fill="#451a03" stroke="#fef9c3" stroke-width="0.6" paint-order="stroke" letter-spacing="0.5">戸田</text>
+          <text x="32" y="47" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="6.5" fill="#78350f" letter-spacing="1">EXCHANGE</text>
+          <!-- 光沢ハイライト -->
+          <path d="M14,19 A22,22 0 0,1 42,11" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+        </svg>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-amber-300 truncate">戸田証券取引所</h1>
+          </div>
+          <p class="text-[10px] text-slate-400 truncate">株式取引風 競艇予想シミュレーター</p>
+        </div>
+      </div>
+
+      <button id="soundToggleBtn" type="button" class="tse-btn px-2.5 py-1.5 text-[11px] shrink-0">
+        🔊 SE: ON
+      </button>
+    </div>
+  </header>
+
+  <!-- STEP NAVIGATION BAR -->
+  <div class="max-w-3xl mx-auto px-2.5 pt-2.5">
+    <div class="grid grid-cols-4 gap-1.5 text-[11px] sm:text-xs font-bold text-center">
+      <div id="stepTab1" class="py-1.5 px-1 rounded-lg border border-sky-500 bg-sky-950/60 text-sky-300">1.市場データ</div>
+      <div id="stepTab2" class="py-1.5 px-1 rounded-lg border border-slate-800 bg-slate-900/60 text-slate-500">2.銘柄目論見</div>
+      <div id="stepTab3" class="py-1.5 px-1 rounded-lg border border-slate-800 bg-slate-900/60 text-slate-500">3.10年間取引</div>
+      <div id="stepTab4" class="py-1.5 px-1 rounded-lg border border-slate-800 bg-slate-900/60 text-slate-500">4.決算予想</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-3xl mx-auto px-2.5 pt-3 space-y-3">
+
+    <!-- ================================================================== -->
+    <!-- STEP 1: 公式出走データ取得                                         -->
+    <!-- ================================================================== -->
+    <section id="phase1" class="space-y-3">
+      <div class="tse-card p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">STEP 1 / MARKET DATA FEED</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">新規上場（IPO）出走データ取得</h2>
+          </div>
+          <span id="weatherBadge" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300">
+            北風 3m/s
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">
+          ボートレース戸田の公式XMLおよび直前・オリジナル展示タイムを取得し、出走6選手を上場企業銘柄へと変換します。
+        </p>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <input type="date" id="dateInput" class="tse-input w-full sm:w-auto">
+            <select id="raceSelect" class="tse-input w-full sm:w-auto" aria-label="レース番号"></select>
+            <button id="fetchOfficialBtn" type="button" class="tse-btn tse-btn-primary py-2.5 px-3 text-xs sm:text-sm col-span-2 sm:col-span-1">
+              📡 公式データ取得
+            </button>
+            <button id="loadDemoBtn" type="button" class="tse-btn py-2.5 px-3 text-xs sm:text-sm col-span-2 sm:col-span-1 border-amber-500/60 text-amber-300">
+              ⚡ デモ銘柄読込
+            </button>
+          </div>
+          <div id="fetchStatusMsg" class="text-xs font-bold text-amber-300 min-h-[16px]"></div>
+        </div>
+
+        <!-- 取得後：出走表＆上場銘柄プレビュー -->
+        <div id="rosterPreviewSection" class="hidden space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold text-sky-300">▼ 上場予定6銘柄（出走メンバー）</h3>
+            <span id="raceTitleDisplay" class="text-xs font-bold text-slate-300"></span>
+          </div>
+          <div id="phase1MobileList" class="space-y-2"></div>
+        </div>
+
+        <div id="noDataNotice" class="p-5 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 text-center space-y-1">
+          <div class="text-xs sm:text-sm font-bold text-slate-300">出走データが未取得です</div>
+          <div class="text-[11px] text-slate-400">「📡 公式データ取得」または「⚡ デモ銘柄読込」をタップしてください。</div>
+        </div>
+
+        <button id="toPhase2Btn" type="button" disabled class="tse-btn tse-btn-primary w-full py-3 text-sm sm:text-base">
+          銘柄目論見書（企業ステータス）へ ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- STEP 2: 銘柄目論見書（東証33業種・社名・企業イラスト・5指標）      -->
+    <!-- ================================================================== -->
+    <section id="phase2" class="hidden space-y-3">
+      <div class="tse-card p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">STEP 2 / IPO PROSPECTUS</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">上場6銘柄 企業プロフィール＆基礎指標</h2>
+          </div>
+          <span class="text-[11px] text-slate-400 font-bold">東証33業種準拠</span>
+        </div>
+
+        <div id="companyCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="backToPhase1Btn" type="button" class="tse-btn py-3 text-xs sm:text-sm">
+            ◀ データ選択へ
+          </button>
+          <button id="toPhase3Btn" type="button" class="tse-btn tse-btn-gold py-3 text-xs sm:text-sm">
+            📈 10年間取引を開始 ▶
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- STEP 3: 10年間（120か月）株式マーケット取引＆2列×3行チャート一覧   -->
+    <!-- ================================================================== -->
+    <section id="phase3" class="hidden space-y-2.5">
+
+      <!-- マーケット時計＆コントロールヘッダー -->
+      <div class="tse-card p-2.5 sm:p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-baseline gap-2">
+            <span id="simDateLabel" class="text-sm sm:text-base font-extrabold text-white font-mono-num">1年目 1か月目</span>
+            <span id="simProgressText" class="text-[11px] font-mono-num text-sky-400 font-bold">(0 / 120か月)</span>
+          </div>
+        </div>
+
+        <!-- スマホ操作最適化コントロールボタン -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="step1MonthBtn" type="button" class="tse-btn py-2 px-1 text-xs sm:text-sm">
+            ▶ 1か月
+          </button>
+          <button id="step12MonthBtn" type="button" class="tse-btn py-2 px-1 text-xs sm:text-sm">
+            ⏩ 1年
+          </button>
+          <button id="autoSimBtn" type="button" class="tse-btn tse-btn-primary py-2 px-1 text-xs sm:text-sm">
+            ⚡ オート
+          </button>
+          <button id="toPhase4Btn" type="button" disabled class="tse-btn tse-btn-gold py-2 px-1 text-xs sm:text-sm">
+            🏆 結果へ
+          </button>
+        </div>
+      </div>
+
+      <!-- 全6銘柄 2列×3行 ローソク足チャートグリッド -->
+      <div>
+        <!-- 2列×3行 (grid-cols-2) の6銘柄同時チャートコンテナ -->
+        <div id="multiChartsGrid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- コンパクト速報ニュースティッカー（白文字部分は2行高さを固定） -->
+      <div id="newsCard" class="tse-card p-2.5 border-l-4 border-l-amber-400 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span id="newsCategoryBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            IPO / 上場初日
+          </span>
+          <span id="newsMonthTag" class="text-[10px] font-mono-num text-slate-400">初値形成</span>
+        </div>
+        <div id="newsHeadline" class="text-xs font-bold text-white leading-[1.35] h-[2.7em] line-clamp-2 overflow-hidden">
+          全6銘柄が戸田証券取引所に新規上場！1か月ごとの経済イベントで10年間の株価が変動します。
+        </div>
+        <div id="newsImpactBadges" class="flex flex-wrap gap-1 text-[10px] font-bold">
+          <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">「▶ 1か月」「⏩ 1年」または「⚡ オート」で取引開始</span>
+        </div>
+      </div>
+
+      <!-- タップした銘柄の四本値（OHLC）詳細ポップオーバーモーダル -->
+      <div id="ohlcModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="tse-card w-full max-w-md p-4 space-y-3 border-slate-700 shadow-2xl">
+          <div id="ohlcModalHeader" class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5"></div>
+          <div id="ohlcModalBody" class="space-y-2.5 text-xs"></div>
+          <button id="closeOhlcModalBtn" type="button" class="tse-btn tse-btn-primary w-full py-2.5 text-xs sm:text-sm">
+            閉じる
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- STEP 4: 10年後決算（勝敗決定）＆3連単フォーメーション推奨買い目     -->
+    <!-- ================================================================== -->
+    <section id="phase4" class="hidden space-y-4">
+      <div class="tse-card p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">STEP 4 / 10-YEAR FINAL SETTLEMENT</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">10年後（120か月目）最終株価・勝敗ランキング</h2>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">
+            120か月取引終了
+          </span>
+        </div>
+
+        <!-- 騰落率ランキング（初期株価からの増減パーセンテージで勝敗決定） -->
+        <div id="finalRankingList" class="space-y-2.5"></div>
+
+        <!-- 3連単フォーメーション推奨買い目 -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950 border border-amber-500/60 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div>
+              <div class="text-[10px] font-bold text-sky-400">AI QUANT TRIFECTA FORECAST</div>
+              <div class="text-base sm:text-lg font-extrabold text-white">
+                3連単フォーメーション：<span id="formationNotation" class="text-amber-300 font-mono-num">1 - 23 - 2345</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="formationStrategyTag" class="px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold"></span>
+              <span id="ticketCountBadge" class="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold font-mono-num"></span>
+            </div>
+          </div>
+
+          <div id="formationMatrix" class="grid grid-cols-3 gap-2"></div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-400">▼ 推奨買い目・公式オッズ連携</div>
+            <div id="ticketsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="replaySameBtn" type="button" class="tse-btn py-3 text-xs sm:text-sm">
+            🔄 同条件で再検証
+          </button>
+          <button id="backToStartBtn" type="button" class="tse-btn tse-btn-primary py-3 text-xs sm:text-sm">
+            ◀ 別のレースを選ぶ
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+// ============================================================================
+// 1. Web Audio API サウンドエンジン
+// ============================================================================
+var SoundFX = (function() {
+  var ctx = null;
+  var enabled = true;
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    if (!ctx) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, duration, type, delay, vol) {
+    duration = duration || 0.06;
+    type = type || 'sine';
+    delay = delay || 0;
+    vol = vol || 0.04;
+    try {
+      var ac = ensureCtx();
+      if (!ac) return;
+      var now = ac.currentTime + delay;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  return {
+    toggle: function() {
+      enabled = !enabled;
+      return enabled;
+    },
+    tap: function() { playTone(740, 0.04, 'sine', 0, 0.03); },
+    confirm: function() { playTone(587.33, 0.05, 'triangle', 0, 0.045); playTone(880, 0.09, 'triangle', 0.05, 0.045); },
+    bullTick: function() { playTone(880, 0.045, 'sine', 0, 0.025); playTone(1174.66, 0.06, 'sine', 0.04, 0.025); },
+    bearTick: function() { playTone(392, 0.05, 'triangle', 0, 0.025); playTone(311.13, 0.07, 'triangle', 0.04, 0.025); },
+    finishBell: function() {
+      playTone(1046.5, 0.14, 'triangle', 0, 0.06);
+      playTone(1318.5, 0.14, 'triangle', 0.12, 0.06);
+      playTone(1568.0, 0.35, 'triangle', 0.24, 0.07);
+    }
+  };
+})();
+
+// ============================================================================
+// 2. 東証33業種マスター＆日本企業風社名（選手名もじり）・企業イメージイラスト生成
+// ============================================================================
+var TSE_33_SECTORS = [
+  { id: 'fishery',     name: '水産・農林業',         group: 'primary',    icon: 'fish',     corpWords: ['水産', 'アグリ', '海洋食', '農林'], suffix: '㈱' },
+  { id: 'mining',      name: '鉱業',                 group: 'resource',   icon: 'oil',      corpWords: ['資源', '鉱業', 'エナジー', 'ガス'], suffix: '㈱' },
+  { id: 'construction',name: '建設業',               group: 'infra',      icon: 'crane',    corpWords: ['建設', '工務', '開発', '土木'], suffix: '㈱' },
+  { id: 'foods',       name: '食料品',               group: 'consumer',   icon: 'food',     corpWords: ['フーズ', '製菓', '食品', '醸造'], suffix: '㈱' },
+  { id: 'textiles',    name: '繊維製品',             group: 'material',   icon: 'fiber',    corpWords: ['繊維', '紡績', '織物', '東繊'], suffix: '㈱' },
+  { id: 'pulp',        name: 'パルプ・紙',           group: 'material',   icon: 'paper',    corpWords: ['製紙', 'パルプ', '紙業', '包装'], suffix: '㈱' },
+  { id: 'chemicals',   name: '化学',                 group: 'material',   icon: 'flask',    corpWords: ['化学', '化成', '素材', 'ケミカル'], suffix: '㈱' },
+  { id: 'pharma',      name: '医薬品',               group: 'healthcare', icon: 'pill',     corpWords: ['製薬', '創薬', '薬品', 'バイオ'], suffix: '㈱' },
+  { id: 'oil_coal',    name: '石油・石炭製品',       group: 'resource',   icon: 'refinery', corpWords: ['石油', '燃料', '精製', '石炭'], suffix: '㈱' },
+  { id: 'rubber',      name: 'ゴム製品',             group: 'auto',       icon: 'tire',     corpWords: ['ゴム', 'タイヤ', '護謨', '樹脂'], suffix: '㈱' },
+  { id: 'glass',       name: 'ガラス・土石製品',     group: 'material',   icon: 'crystal',  corpWords: ['硝子', '窯業', '陶磁', 'セメント'], suffix: '㈱' },
+  { id: 'steel',       name: '鉄鋼',                 group: 'material',   icon: 'steel',    corpWords: ['製鉄', '特殊鋼', '製鋼', '鉄鋼'], suffix: '㈱' },
+  { id: 'nonferrous',  name: '非鉄金属',             group: 'material',   icon: 'copper',   corpWords: ['電線', '精錬', 'アルミ', '非鉄'], suffix: '㈱' },
+  { id: 'metal',       name: '金属製品',             group: 'infra',      icon: 'gear',     corpWords: ['金属', '建材', 'プレス', '発条'], suffix: '㈱' },
+  { id: 'machinery',   name: '機械',                 group: 'export',     icon: 'robot',    corpWords: ['重工', '精機', '機械', 'ロボ'], suffix: '㈱' },
+  { id: 'electric',    name: '電気機器',             group: 'export',     icon: 'chip',     corpWords: ['電機', '電子', '半導体', '電器'], suffix: '㈱' },
+  { id: 'transport_eq',name: '輸送用機器',           group: 'auto',       icon: 'boat',     corpWords: ['造船', '重機', '自動車', '技研'], suffix: '㈱' },
+  { id: 'precision',   name: '精密機器',             group: 'export',     icon: 'lens',     corpWords: ['精密', '光学', '計測', '計器'], suffix: '㈱' },
+  { id: 'other_prod',  name: 'その他製品',           group: 'consumer',   icon: 'game',     corpWords: ['娯楽', '印刷', '楽器', '玩具'], suffix: '㈱' },
+  { id: 'utilities',   name: '電気・ガス業',         group: 'infra',      icon: 'bolt',     corpWords: ['電力', 'ガス', '発電', '新電力'], suffix: '㈱' },
+  { id: 'land_trans',  name: '陸運業',               group: 'domestic',   icon: 'train',    corpWords: ['電鉄', '物流', '急行', '陸運'], suffix: '㈱' },
+  { id: 'marine_trans',name: '海運業',               group: 'global',     icon: 'ship',     corpWords: ['海運', '汽船', '商船', '郵船'], suffix: '㈱' },
+  { id: 'air_trans',   name: '空運業',               group: 'global',     icon: 'plane',    corpWords: ['航空', '空輸', 'エア', '翼航空'], suffix: '㈱' },
+  { id: 'warehouse',   name: '倉庫・運輸関連業',     group: 'domestic',   icon: 'box',      corpWords: ['倉庫', '港運', '運輸', '保管'], suffix: '㈱' },
+  { id: 'info_comm',   name: '情報・通信業',         group: 'tech',       icon: 'cloud',    corpWords: ['通信', '総研', 'ソフト', 'IT'], suffix: '㈱' },
+  { id: 'wholesale',   name: '卸売業',               group: 'global',     icon: 'globe',    corpWords: ['商事', '物産', '通商', '貿易'], suffix: '㈱' },
+  { id: 'retail',      name: '小売業',               group: 'consumer',   icon: 'shop',     corpWords: ['百貨', 'マート', 'ストア', '小売'], suffix: '㈱' },
+  { id: 'banks',       name: '銀行業',               group: 'finance',    icon: 'bank',     corpWords: ['銀行', '信託', '信金', '中銀'], suffix: '㈱' },
+  { id: 'securities',  name: '証券、商品先物取引業', group: 'finance',    icon: 'chart',    corpWords: ['証券', '投資', '先物', '投信'], suffix: '㈱' },
+  { id: 'insurance',   name: '保険業',               group: 'finance',    icon: 'shield',   corpWords: ['保険', '生命', '損保', '共済'], suffix: '㈱' },
+  { id: 'other_fin',   name: 'その他金融業',         group: 'finance',    icon: 'card',     corpWords: ['リース', '信販', '金融', '決済'], suffix: '㈱' },
+  { id: 'real_estate', name: '不動産業',             group: 'domestic',   icon: 'building', corpWords: ['不動産', '地所', '建物', '興産'], suffix: '㈱' },
+  { id: 'services',    name: 'サービス業',           group: 'tech',       icon: 'spark',    corpWords: ['観光', '人材', '総業', '企画'], suffix: '㈱' }
+];
+
+// 選手名をもじったコンパクトな日本企業風社名を生成する関数
+function generatePunCompanyName(racerName, sector, hash) {
+  var trimmed = String(racerName || '').trim();
+  var parts = trimmed.split(/[\s　]+/);
+  var sei = parts[0] || trimmed.slice(0, 2) || '戸田';
+  var mei = parts[1] || trimmed.slice(2) || '';
+  var firstSei = sei.charAt(0) || '戸';
+  var firstMei = mei.charAt(0) || '';
+  var corpWord = sector.corpWords[hash % sector.corpWords.length];
+
+  // 短くすっきり収まる社名バリエーション（例：桐生造船㈱、浜田電機㈱、中竜重工㈱）
+  var patterns = [
+    sei + corpWord + sector.suffix,
+    firstSei + (firstMei || sei.charAt(1) || '田') + corpWord + sector.suffix,
+    '新' + sei + corpWord + sector.suffix
+  ];
+  return patterns[hash % patterns.length];
+}
+
+// 33業種ごとの企業イメージイラスト（SVGベクターグラフィック）
+function renderCompanyIllustrationSvg(sector, teiban, tier) {
+  var palette = [
+    null,
+    { bg: '#1e293b', acc: '#f8fafc', sub: '#38bdf8' }, // 1号艇：白・スカイ
+    { bg: '#0f172a', acc: '#94a3b8', sub: '#facc15' }, // 2号艇：黒・ゴールド
+    { bg: '#450a0a', acc: '#fca5a5', sub: '#ef4444' }, // 3号艇：赤・クリムゾン
+    { bg: '#172554', acc: '#93c5fd', sub: '#3b82f6' }, // 4号艇：青・コバルト
+    { bg: '#422006', acc: '#fde047', sub: '#f59e0b' }, // 5号艇：黄・アンバー
+    { bg: '#052e16', acc: '#86efac', sub: '#10b981' }  // 6号艇：緑・エメラルド
+  ][teiban] || { bg: '#1e293b', acc: '#38bdf8', sub: '#facc15' };
+
+  var icon = sector.icon;
+  var art = '';
+
+  if (icon === 'boat' || icon === 'ship') {
+    art =
+      '<path d="M8,36 Q24,31 40,36 L36,42 L12,42 Z" fill="' + palette.sub + '"/>' +
+      '<polygon points="16,33 24,18 33,33" fill="' + palette.acc + '"/>' +
+      '<path d="M6,43 Q15,40 24,43 Q33,46 42,43" fill="none" stroke="#38bdf8" stroke-width="2"/>';
+  } else if (icon === 'chip' || icon === 'robot' || icon === 'lens') {
+    art =
+      '<rect x="13" y="13" width="22" height="22" rx="4" fill="' + palette.sub + '" opacity="0.25" stroke="' + palette.acc + '" stroke-width="2"/>' +
+      '<rect x="18" y="18" width="12" height="12" rx="2" fill="' + palette.acc + '"/>' +
+      '<line x1="24" y1="7" x2="24" y2="13" stroke="' + palette.sub + '" stroke-width="2"/>' +
+      '<line x1="24" y1="35" x2="24" y2="41" stroke="' + palette.sub + '" stroke-width="2"/>' +
+      '<line x1="7" y1="24" x2="13" y2="24" stroke="' + palette.sub + '" stroke-width="2"/>' +
+      '<line x1="35" y1="24" x2="41" y2="24" stroke="' + palette.sub + '" stroke-width="2"/>';
+  } else if (icon === 'bank' || icon === 'chart' || icon === 'shield' || icon === 'card') {
+    art =
+      '<polygon points="24,9 39,18 9,18" fill="' + palette.acc + '"/>' +
+      '<rect x="13" y="20" width="4" height="15" fill="' + palette.sub + '"/>' +
+      '<rect x="22" y="20" width="4" height="15" fill="' + palette.sub + '"/>' +
+      '<rect x="31" y="20" width="4" height="15" fill="' + palette.sub + '"/>' +
+      '<rect x="9" y="36" width="30" height="4" rx="1" fill="' + palette.acc + '"/>';
+  } else if (icon === 'building' || icon === 'crane' || icon === 'box' || icon === 'train') {
+    art =
+      '<rect x="11" y="14" width="12" height="26" rx="1.5" fill="' + palette.acc + '"/>' +
+      '<rect x="25" y="20" width="12" height="20" rx="1.5" fill="' + palette.sub + '"/>' +
+      '<rect x="14" y="18" width="2.5" height="3" fill="' + palette.bg + '"/>' +
+      '<rect x="18" y="18" width="2.5" height="3" fill="' + palette.bg + '"/>' +
+      '<rect x="14" y="24" width="2.5" height="3" fill="' + palette.bg + '"/>' +
+      '<rect x="18" y="24" width="2.5" height="3" fill="' + palette.bg + '"/>' +
+      '<rect x="28" y="24" width="2.5" height="3" fill="' + palette.bg + '"/>' +
+      '<rect x="32" y="24" width="2.5" height="3" fill="' + palette.bg + '"/>';
+  } else if (icon === 'flask' || icon === 'pill' || icon === 'oil' || icon === 'refinery' || icon === 'bolt') {
+    art =
+      '<polygon points="20,11 28,11 28,19 36,36 12,36 20,19" fill="none" stroke="' + palette.acc + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<polygon points="15,28 33,28 35,35 13,35" fill="' + palette.sub + '"/>' +
+      '<circle cx="23" cy="23" r="2" fill="#facc15"/>';
+  } else if (icon === 'cloud' || icon === 'globe' || icon === 'plane' || icon === 'spark') {
+    art =
+      '<circle cx="24" cy="24" r="13" fill="none" stroke="' + palette.acc + '" stroke-width="2"/>' +
+      '<ellipse cx="24" cy="24" rx="6" ry="13" fill="none" stroke="' + palette.sub + '" stroke-width="1.6"/>' +
+      '<line x1="11" y1="24" x2="37" y2="24" stroke="' + palette.sub + '" stroke-width="1.6"/>';
+  } else {
+    // 製造・素材・食品・小売等の産業シンボル
+    art =
+      '<circle cx="24" cy="24" r="11" fill="none" stroke="' + palette.acc + '" stroke-width="2.5" stroke-dasharray="5,3"/>' +
+      '<circle cx="24" cy="24" r="5" fill="' + palette.sub + '"/>' +
+      '<path d="M10,38 L38,38" stroke="' + palette.acc + '" stroke-width="2" stroke-linecap="round"/>';
+  }
+
+  var ringColor = tier === 'PRIME' ? '#f87171' : (tier === 'STANDARD' ? '#38bdf8' : '#34d399');
+
+  return '<svg viewBox="0 0 48 48" class="w-11 h-11 rounded-xl shrink-0 border border-slate-700" style="background:' + palette.bg + '">' +
+    '<circle cx="24" cy="24" r="21" fill="none" stroke="' + ringColor + '" stroke-width="1" opacity="0.45"/>' +
+    art +
+  '</svg>';
+}
+
+// ============================================================================
+// 3. 72種類の経済・産業・企業イベントマスター (仕様③)
+// ============================================================================
+var MARKET_EVENTS = [
+  // --- マクロ経済・金融・為替・通商イベント (22種) ---
+  { id: 'm01', cat: '金融政策', title: '日銀が政策金利の引き上げを決定！銀行・保険株に追い風、不動産に逆風', fav: ['finance'], unfav: ['domestic', 'infra'], impact: 1.25 },
+  { id: 'm02', cat: '金融政策', title: '大規模金融緩和の継続を発表！不動産・ハイテク株へ資金流入', fav: ['domestic', 'tech'], unfav: ['finance'], impact: 1.20 },
+  { id: 'm03', cat: '為替動向', title: '急速な円安ドル高が進行！自動車・電機・精密など輸出関連が急伸', fav: ['export', 'auto', 'global'], unfav: ['resource', 'consumer'], impact: 1.35 },
+  { id: 'm04', cat: '為替動向', title: '円高ショック発生！輸入コスト低下で食品・小売が買われ輸出株は下落', fav: ['consumer', 'domestic'], unfav: ['export', 'auto'], impact: 1.30 },
+  { id: 'm05', cat: '通商政策', title: '米国で新たな高率関税が発動！輸送用機器・鉄鋼・電機に警戒売り', fav: ['domestic', 'tech'], unfav: ['auto', 'export', 'material'], impact: 1.40 },
+  { id: 'm06', cat: '通商政策', title: 'アジア広域自由貿易協定（EPA）が発効！商社・海運・空運が急騰', fav: ['global', 'export'], unfav: [], impact: 1.25 },
+  { id: 'm07', cat: '資源市況', title: '中東情勢緊迫で原油先物が急騰！鉱業・石油株が買われ空運・陸運は圧迫', fav: ['resource'], unfav: ['global', 'domestic', 'consumer'], impact: 1.35 },
+  { id: 'm08', cat: '資源市況', title: '国際商品市況が落ち着き資源価格が急落！電力・ガス・化学の採算改善', fav: ['infra', 'material', 'consumer'], unfav: ['resource'], impact: 1.20 },
+  { id: 'm09', cat: '内需景気', title: '全国的な賃上げ機運が高まり個人消費が活性化！小売・サービス・食品に恩恵', fav: ['consumer', 'tech', 'domestic'], unfav: [], impact: 1.20 },
+  { id: 'm10', cat: '税制改正', title: '大型インフラ強靭化予算が閣議決定！建設・鉄鋼・金属製品が大幅高', fav: ['infra', 'material'], unfav: [], impact: 1.30 },
+  { id: 'm11', cat: '税制改正', title: 'NISA拡充で個人マネーが株式市場へ流入！証券・銀行・情報通信が上昇', fav: ['finance', 'tech'], unfav: [], impact: 1.25 },
+  { id: 'm12', cat: 'インバウンド', title: '訪日外国人旅行者が過去最高を更新！空運・陸運・小売・不動産が活況', fav: ['global', 'domestic', 'consumer'], unfav: [], impact: 1.30 },
+  { id: 'm13', cat: '環境規制', title: 'カーボンプライシング強化法案が通過！再生エネ・精密機器に買い、重厚長大に売り', fav: ['tech', 'export'], unfav: ['resource', 'material'], impact: 1.25 },
+  { id: 'm14', cat: '物流危機', title: '国際海上運賃指数が急騰！海運・倉庫・卸売業の収益が大幅上振れ', fav: ['global', 'domestic'], unfav: ['consumer'], impact: 1.30 },
+  { id: 'm15', cat: '技術革新', title: '次世代生成AIの産業実装が加速！情報通信・電気機器・精密機器が急騰', fav: ['tech', 'export'], unfav: [], impact: 1.35 },
+  { id: 'm16', cat: '労働市場', title: '深刻な人手不足で省力化投資が急増！機械・ロボティクス・ITサービスが注目', fav: ['export', 'tech'], unfav: ['domestic', 'infra'], impact: 1.25 },
+  { id: 'm17', cat: '景気指標', title: '国内GDP速報値が市場予想を上回る高成長！幅広い内需・金融株に買い', fav: ['finance', 'domestic', 'consumer'], unfav: [], impact: 1.15 },
+  { id: 'm18', cat: '景気指標', title: '世界景気の減速懸念が台頭！ディフェンシブな医薬品・食料品・電力へ資金逃避', fav: ['healthcare', 'consumer', 'infra'], unfav: ['export', 'auto', 'global'], impact: 1.25 },
+  { id: 'm19', cat: '医療政策', title: '創薬スタートアップ支援補助金が成立！医薬品・精密医療機器に買い殺到', fav: ['healthcare', 'export'], unfav: [], impact: 1.30 },
+  { id: 'm20', cat: '海洋開発', title: '日本近海のメタンハイドレート・レアアース試掘成功！鉱業・非鉄金属が急騰', fav: ['resource', 'material'], unfav: [], impact: 1.40 },
+  { id: 'm21', cat: '金利動向', title: '長期金利が急上昇し国債利回りが拡大！銀行・保険の利ざや改善期待', fav: ['finance'], unfav: ['domestic', 'tech'], impact: 1.25 },
+  { id: 'm22', cat: '災害対策', title: '首都圏の防災・耐震化プロジェクト始動！建設・ガラス土石・保険が物色', fav: ['infra', 'material', 'finance'], unfav: [], impact: 1.20 },
+
+  // --- 東証33業種ピンポイント特需・逆風イベント (34種) ---
+  { id: 's01', cat: '業種特需', title: '【水産・農林業】スマート養殖技術が海外で高評価！水産株に買い注文集中', sector: 'fishery', dir: 1, impact: 1.45 },
+  { id: 's02', cat: '業種特需', title: '【鉱業】天然ガス・資源開発権益の拡大報道で鉱業セクターがストップ高気配', sector: 'mining', dir: 1, impact: 1.50 },
+  { id: 's03', cat: '業種特需', title: '【建設業】大型再開発とデータセンター建設ラッシュで建設受注が過去最高', sector: 'construction', dir: 1, impact: 1.40 },
+  { id: 's04', cat: '業種特需', title: '【食料品】高機能ヘルシー食品の輸出が急増！食料品セクターが堅調推移', sector: 'foods', dir: 1, impact: 1.35 },
+  { id: 's05', cat: '業種特需', title: '【繊維製品】航空機向け炭素繊維の需要爆発！繊維製品株に業績上方修正期待', sector: 'textiles', dir: 1, impact: 1.45 },
+  { id: 's06', cat: '業種特需', title: '【パルプ・紙】脱プラスチック包装材の採用拡大でパルプ・紙銘柄が急反発', sector: 'pulp', dir: 1, impact: 1.35 },
+  { id: 's07', cat: '業種特需', title: '【化学】次世代半導体フォトレジストの需要が急拡大！化学メーカーに買い', sector: 'chemicals', dir: 1, impact: 1.45 },
+  { id: 's08', cat: '業種特需', title: '【医薬品】画期的な新薬の治験成功が相次ぎ医薬品セクターへ買い殺到', sector: 'pharma', dir: 1, impact: 1.50 },
+  { id: 's09', cat: '業種特需', title: '【石油・石炭】次世代バイオ燃料の商業化発表で石油・石炭製品が上昇', sector: 'oil_coal', dir: 1, impact: 1.35 },
+  { id: 's10', cat: '業種特需', title: '【ゴム製品】EV向け高耐久タイヤのシェア拡大！ゴム製品株が年初来高値更新', sector: 'rubber', dir: 1, impact: 1.40 },
+  { id: 's11', cat: '業種特需', title: '【ガラス・土石】次世代太陽電池向け特殊ガラスの需要急騰！関連銘柄が急伸', sector: 'glass', dir: 1, impact: 1.40 },
+  { id: 's12', cat: '業種特需', title: '【鉄鋼】高張力鋼板の造船・インフラ向け出荷が好調！鉄鋼セクターが上昇', sector: 'steel', dir: 1, impact: 1.35 },
+  { id: 's13', cat: '業種特需', title: '【非鉄金属】AIデータセンター向け光ファイバー・銅需要が急増！非鉄金属が急騰', sector: 'nonferrous', dir: 1, impact: 1.45 },
+  { id: 's14', cat: '業種特需', title: '【金属製品】次世代バッテリー筐体の受注急増で金属製品セクターに資金流入', sector: 'metal', dir: 1, impact: 1.35 },
+  { id: 's15', cat: '業種特需', title: '【機械】工作機械の受注統計が大幅プラス転換！機械セクター全面高', sector: 'machinery', dir: 1, impact: 1.45 },
+  { id: 's16', cat: '業種特需', title: '【電気機器】次世代パワー半導体の量産投資が加速！電気機器株が市場を牽引', sector: 'electric', dir: 1, impact: 1.50 },
+  { id: 's17', cat: '業種特需', title: '【輸送用機器】新型ハイブリッド艇・次世代モビリティが世界的大ヒット！', sector: 'transport_eq', dir: 1, impact: 1.50 },
+  { id: 's18', cat: '業種特需', title: '【精密機器】半導体検査装置と医療用内視鏡の海外受注が急拡大！', sector: 'precision', dir: 1, impact: 1.45 },
+  { id: 's19', cat: '業種特需', title: '【その他製品】新型ゲーム機・デジタルコンテンツの世界販売が記録的ペース！', sector: 'other_prod', dir: 1, impact: 1.45 },
+  { id: 's20', cat: '業種特需', title: '【電気・ガス】データセンター向け大口電力契約が増加！電気・ガス株が堅調', sector: 'utilities', dir: 1, impact: 1.35 },
+  { id: 's21', cat: '業種特需', title: '【陸運業】EC宅配取扱量と観光鉄道の利用者が急増！陸運セクターが上昇', sector: 'land_trans', dir: 1, impact: 1.35 },
+  { id: 's22', cat: '業種特需', title: '【海運業】コンテナ船運賃の急騰と増配発表で海運株に個人投資家の買い殺到', sector: 'marine_trans', dir: 1, impact: 1.55 },
+  { id: 's23', cat: '業種特需', title: '【空運業】国際線ビジネス需要が完全回復し空運セクターの営業利益が急拡大', sector: 'air_trans', dir: 1, impact: 1.40 },
+  { id: 's24', cat: '業種特需', title: '【倉庫・運輸】自動化冷蔵倉庫の稼働率が過去最高！倉庫・運輸株がじり高', sector: 'warehouse', dir: 1, impact: 1.35 },
+  { id: 's25', cat: '業種特需', title: '【情報・通信】国産大規模言語モデル（LLM）の商用導入が急拡大！IT株急騰', sector: 'info_comm', dir: 1, impact: 1.50 },
+  { id: 's26', cat: '業種特需', title: '【卸売業】著名投資家による日本商社株の買い増し観測で卸売業が大幅高！', sector: 'wholesale', dir: 1, impact: 1.45 },
+  { id: 's27', cat: '業種特需', title: '【小売業】既存店売上高が12か月連続プラス！小売セクターに業績上振れ期待', sector: 'retail', dir: 1, impact: 1.35 },
+  { id: 's28', cat: '業種特需', title: '【銀行業】法人向け設備投資融資が急増！銀行セクターが揃って高値更新', sector: 'banks', dir: 1, impact: 1.40 },
+  { id: 's29', cat: '業種特需', title: '【証券・先物】東証売買代金が連日活況！手数料収入増で証券株が急伸', sector: 'securities', dir: 1, impact: 1.45 },
+  { id: 's30', cat: '業種特需', title: '【保険業】資産運用利回りの改善と自社株買い発表で保険セクターが急騰', sector: 'insurance', dir: 1, impact: 1.40 },
+  { id: 's31', cat: '業種特需', title: '【その他金融】キャッシュレス決済取扱高が過去最高を更新！フィンテック関連上昇', sector: 'other_fin', dir: 1, impact: 1.35 },
+  { id: 's32', cat: '業種特需', title: '【不動産業】都心オフィス空室率が大幅低下し賃料上昇！不動産株が全面高', sector: 'real_estate', dir: 1, impact: 1.40 },
+  { id: 's33', cat: '業種特需', title: '【サービス業】企業のDXコンサル需要が爆発！サービス業セクターが急反発', sector: 'services', dir: 1, impact: 1.40 },
+  { id: 's34', cat: '業種逆風', title: '原材料高と価格転嫁の遅れから素材・製造セクターの一角に利益確定売り', fav: ['tech', 'finance'], unfav: ['material', 'primary'], impact: 1.25 },
+
+  // --- 個別企業イベント（トップ銘柄・中堅・穴銘柄へのピンポイント材料 16種） ---
+  { id: 'c01', cat: '企業IR速報', title: '【新製品大ヒット】{TARGET}の新製品が世界市場で大ヒット！業績予想を大幅上方修正', targetType: 'creativity', dir: 1, impact: 1.65 },
+  { id: 'c02', cat: '企業IR速報', title: '【大型提携】{TARGET}がグローバル大手と資本業務提携を発表！買い気配スタート', targetType: 'talent', dir: 1, impact: 1.55 },
+  { id: 'c03', cat: '企業IR速報', title: '【株主還元】{TARGET}が過去最大規模の自社株買いと増配を発表！市場が好感', targetType: 'health', dir: 1, impact: 1.50 },
+  { id: 'c04', cat: '企業IR速報', title: '【特許取得】{TARGET}が革新的なコア技術の国際特許を取得！成長期待が急膨張', targetType: 'product', dir: 1, impact: 1.60 },
+  { id: 'c05', cat: '企業IR速報', title: '【業績上振れ】{TARGET}の第3四半期決算がコンセンサスを大幅超過！', targetType: 'leader', dir: 1, impact: 1.45 },
+  { id: 'c06', cat: '企業IR速報', title: '【リコール懸念】{TARGET}の主力製品に不具合報告！リスク管理体制が問われ売り先行', targetType: 'low_risk', dir: -1, impact: 1.55 },
+  { id: 'c07', cat: '企業IR速報', title: '【開発遅延】{TARGET}の新規プロジェクトに遅延発生！短期筋の失望売りが波及', targetType: 'low_health', dir: -1, impact: 1.45 },
+  { id: 'c08', cat: '企業IR速報', title: '【SNSバズ】{TARGET}の独自サービスが若年層で爆発的ブーム！注文殺到', targetType: 'underdog', dir: 1, impact: 1.75 },
+  { id: 'c09', cat: '企業IR速報', title: '【海外大型受注】{TARGET}が欧州・北米向けの大型案件を単独受注！', targetType: 'product', dir: 1, impact: 1.50 },
+  { id: 'c10', cat: '企業IR速報', title: '【AI効率化】{TARGET}が全社AI導入で営業利益率を劇的改善！アナリスト格上げ', targetType: 'creativity', dir: 1, impact: 1.50 },
+  { id: 'c11', cat: '企業IR速報', title: '【不祥事・調査】{TARGET}の取引先でコンプライアンス違反が発覚し連れ安', targetType: 'low_risk', dir: -1, impact: 1.45 },
+  { id: 'c12', cat: '企業IR速報', title: '【機関投資家買い】海外大手ファンドが{TARGET}の大量保有報告書を提出！', targetType: 'underdog', dir: 1, impact: 1.70 },
+  { id: 'c13', cat: '企業IR速報', title: '【設備稼働停止】{TARGET}の主力工場で一時的なライン停止が発生し株価軟調', targetType: 'leader', dir: -1, impact: 1.35 },
+  { id: 'c14', cat: '企業IR速報', title: '【メディア特集】経済番組で{TARGET}の独創的ビジネスモデルが特集され急騰！', targetType: 'creativity', dir: 1, impact: 1.55 },
+  { id: 'c15', cat: '企業IR速報', title: '【人材獲得成功】{TARGET}に業界トップクラスのエンジニア陣が参画！開発力強化', targetType: 'talent', dir: 1, impact: 1.45 },
+  { id: 'c16', cat: '企業IR速報', title: '【黒字転換】{TARGET}が通期営業黒字転換を発表！中小型株ファンドが買い集め', targetType: 'underdog', dir: 1, impact: 1.65 }
+];
+
+// ============================================================================
+// 4. Global State & Deterministic PRNG
+// ============================================================================
+var state = {
+  phase: 1,
+  dataLoaded: false,
+  raceTitle: 'データ未取得',
+  wind: { label: '北風', speed: 3 },
+  oddsMap: {},
+  racers: [],
+  companies: [],
+  modalTeiban: null,
+  sim: {
+    month: 0,
+    maxMonths: 120,
+    finished: false,
+    autoTimer: null,
+    rngState: 123456789,
+    usedEventIds: [],
+    latestNews: null,
+    indexHistory: [1000.0]
+  }
+};
+
+function $(s) { return document.querySelector(s); }
+function $$(s) { return document.querySelectorAll(s); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function parseCleanFloat(raw) {
+  if (raw == null) return NaN;
+  var str = String(raw)
+    .replace(/[０-９．－]/g, function(ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    })
+    .replace(/[^0-9.-]+/g, '');
+  if (!str || str === '-' || str === '.') return NaN;
+  return parseFloat(str);
+}
+
+// 仕様⑦：何度やっても同じ結果となる決定論的シード計算（FNV-1a ハッシュ）
+function computeSimulationSeed() {
+  var str = String(state.raceTitle || '');
+  for (var i = 0; i < state.companies.length; i++) {
+    var c = state.companies[i];
+    str += '|' + c.teiban + ':' + c.racerName + ':' + c.companyName + ':' + c.sectorId +
+           ':' + c.initPrice + ':' + c.health + ':' + c.talent + ':' + c.product + ':' + c.riskMgmt + ':' + c.creativity;
+  }
+  var h = 2166136261 >>> 0;
+  for (var j = 0; j < str.length; j++) {
+    h ^= str.charCodeAt(j);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h || 987654321;
+}
+
+// Mulberry32 決定論的擬似乱数ジェネレータ
+function nextSimRng() {
+  var t = (state.sim.rngState += 0x6D2B79F5) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function formatYen(val) {
+  return '¥' + Math.round(val).toLocaleString();
+}
+
+function formatPct(pct) {
+  var sign = pct > 0 ? '+' : '';
+  return sign + pct.toFixed(1) + '%';
+}
+
+function formatSimYearMonth(monthIdx) {
+  if (monthIdx <= 0) return '上場初日 (IPO)';
+  var year = Math.floor((monthIdx - 1) / 12) + 1;
+  var m = ((monthIdx - 1) % 12) + 1;
+  return year + '年目 ' + m + 'か月目';
+}
+
+// ============================================================================
+// 5. Initialization & Event Listeners
+// ============================================================================
+function init() {
+  var now = new Date();
+  var dateEl = $('#dateInput');
+  if (dateEl) {
+    dateEl.value = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  }
+
+  var raceSelectEl = $('#raceSelect');
+  if (raceSelectEl) {
+    var opts = '';
+    for (var i = 1; i <= 12; i++) {
+      opts += '<option value="' + i + '">' + i + 'R</option>';
+    }
+    raceSelectEl.innerHTML = opts;
+  }
+
+  $('#soundToggleBtn').addEventListener('click', function() {
+    var on = SoundFX.toggle();
+    $('#soundToggleBtn').textContent = on ? '🔊 SE: ON' : '🔇 SE: OFF';
+    if (on) SoundFX.tap();
+  });
+
+  $('#fetchOfficialBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    loadOfficialData();
+  });
+
+  $('#loadDemoBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    loadDemoSampleData();
+  });
+
+  $('#toPhase2Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    buildCompaniesFromRacers();
+    goToPhase(2);
+  });
+
+  $('#backToPhase1Btn').addEventListener('click', function() {
+    SoundFX.tap();
+    goToPhase(1);
+  });
+
+  $('#toPhase3Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    initMarketSimulation();
+    goToPhase(3);
+  });
+
+  $('#step1MonthBtn').addEventListener('click', function() {
+    stopAutoSim();
+    advanceMonths(1, false);
+  });
+
+  $('#step12MonthBtn').addEventListener('click', function() {
+    stopAutoSim();
+    advanceMonths(12, false);
+  });
+
+  $('#autoSimBtn').addEventListener('click', function() {
+    SoundFX.tap();
+    toggleAutoSim();
+  });
+
+  $('#toPhase4Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    renderPhase4();
+    goToPhase(4);
+  });
+
+  $('#closeOhlcModalBtn').addEventListener('click', function() {
+    SoundFX.tap();
+    closeOhlcModal();
+  });
+
+  $('#ohlcModal').addEventListener('click', function(e) {
+    if (e.target === $('#ohlcModal')) closeOhlcModal();
+  });
+
+  $('#replaySameBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    initMarketSimulation();
+    goToPhase(3);
+  });
+
+  $('#backToStartBtn').addEventListener('click', function() {
+    SoundFX.tap();
+    stopAutoSim();
+    goToPhase(1);
+  });
+
+  renderPhase1List();
+  goToPhase(1);
+}
+
+function goToPhase(p) {
+  state.phase = p;
+  for (var n = 1; n <= 4; n++) {
+    var el = $('#phase' + n);
+    if (el) el.classList.toggle('hidden', n !== p);
+
+    var tab = $('#stepTab' + n);
+    if (tab) {
+      if (n === p) {
+        tab.className = 'py-1.5 px-1 rounded-lg border border-sky-500 bg-sky-950/70 text-sky-300 shadow';
+      } else if (n < p) {
+        tab.className = 'py-1.5 px-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-300';
+      } else {
+        tab.className = 'py-1.5 px-1 rounded-lg border border-slate-800 bg-slate-900/50 text-slate-500';
+      }
+    }
+  }
+
+  if (p === 2) renderPhase2();
+  if (p === 3) renderMarketUI();
+}
+
+// ============================================================================
+// 6. STEP 1: ボートレース戸田 公式XML取得＆デモデータ読込 (仕様②)
+// ============================================================================
+function fetchWithTimeout(url, timeoutMs) {
+  timeoutMs = timeoutMs || 2500;
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var timer = setTimeout(function() {
+      if (!done) {
+        done = true;
+        reject(new Error('Timeout'));
+      }
+    }, timeoutMs);
+
+    fetch(url, { cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(text) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(text);
+        }
+      })
+      .catch(function(err) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+  });
+}
+
+function fetchXmlWithFallback(url) {
+  return fetchWithTimeout(url, 2400).catch(function() {
+    var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    return fetchWithTimeout(proxyUrl, 2800);
+  });
+}
+
+function extractOritenFromXmlNode(bn) {
+  var out = { isshu: null, mawari: null, chokusen: null };
+  if (!bn) return out;
+  var pickTagVal = function(tags, minV, maxV) {
+    for (var i = 0; i < tags.length; i++) {
+      var nd = bn.querySelector(tags[i]);
+      if (nd && nd.textContent) {
+        var v = parseCleanFloat(nd.textContent);
+        if (!isNaN(v) && v >= minV && v <= maxV) return v;
+      }
+    }
+    return null;
+  };
+  out.isshu = pickTagVal(['rnd', 'isshu', 'isshutime', 'isshu_time', 'issyu', 'issyutime', 'laptime', 'otime1'], 30.0, 45.0);
+  out.mawari = pickTagVal(['cnr', 'mawari', 'mawaritime', 'mawari_time', 'mawariashi', 'turn', 'turntime', 'otime2'], 4.0, 7.5);
+  out.chokusen = pickTagVal(['str', 'chokusen', 'chokusentime', 'chokusen_time', 'cyokusen', 'straight', 'otime3'], 5.8, 8.8);
+  return out;
+}
+
+function applyBeforeXmlString(bRaw) {
+  if (!bRaw || !state.racers.length) return;
+  var bXml = new DOMParser().parseFromString(bRaw, 'application/xml');
+  if (bXml.querySelector('parsererror')) return;
+  var recs = bXml.querySelectorAll('record');
+  for (var j = 0; j < recs.length; j++) {
+    var bn = recs[j];
+    var tb = parseInt(bn.getAttribute('teiban') || (bn.querySelector('teiban') ? bn.querySelector('teiban').textContent : ''), 10);
+    if (isNaN(tb) && recs.length === 6) tb = j + 1;
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+    var tt = parseCleanFloat(bn.querySelector('ttime') ? bn.querySelector('ttime').textContent : '');
+    var st = parseCleanFloat(bn.querySelector('sst') ? bn.querySelector('sst').textContent : '');
+    var tl = parseCleanFloat(bn.querySelector('tiltc') ? bn.querySelector('tiltc').textContent : '');
+    var ct = parseCleanFloat(bn.querySelector('ctaiju') ? bn.querySelector('ctaiju').textContent : '');
+    if (!isNaN(tt) && tt > 0) t.ttime = tt;
+    if (!isNaN(st)) t.sst = st;
+    if (!isNaN(tl)) t.tiltc = tl;
+    if (!isNaN(ct)) t.ctaiju = ct;
+    var ori = extractOritenFromXmlNode(bn);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+    var partsNodes = bn.querySelectorAll('parts, buhin, koukan');
+    var pArr = [];
+    for (var pIdx = 0; pIdx < partsNodes.length; pIdx++) {
+      var txt = partsNodes[pIdx].textContent.trim();
+      if (txt && txt !== '-') pArr.push(txt);
+    }
+    if (pArr.length) t.parts = pArr.join('・');
+  }
+}
+
+function applyOriginalXmlString(oRaw) {
+  if (!oRaw || !state.racers.length) return;
+  var oXml = new DOMParser().parseFromString(oRaw, 'application/xml');
+  if (oXml.querySelector('parsererror')) return;
+  var recs = oXml.querySelectorAll('record');
+  for (var j = 0; j < recs.length; j++) {
+    var on = recs[j];
+    var tb = parseInt(on.getAttribute('teiban') || (on.querySelector('teiban') ? on.querySelector('teiban').textContent : ''), 10);
+    if (isNaN(tb) && recs.length === 6) tb = j + 1;
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+    var ori = extractOritenFromXmlNode(on);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+  }
+}
+
+function applyCourseStatsXml(raw) {
+  var xml = new DOMParser().parseFromString(raw, 'application/xml');
+  if (xml.querySelector('parsererror')) return;
+  var byFrame = {};
+  var recs = xml.querySelectorAll('record');
+  for (var i = 0; i < recs.length; i++) {
+    var n = recs[i];
+    var frame = Number(n.getAttribute('waku') || (n.querySelector('waku') ? n.querySelector('waku').textContent : 0));
+    var course = Number(n.getAttribute('cose'));
+    if (!frame || !course) continue;
+    byFrame[frame] = byFrame[frame] || {};
+    byFrame[frame][course] = {
+      avgST: parseCleanFloat(n.querySelector('p_sttiming') ? n.querySelector('p_sttiming').textContent : 0) || 0,
+      first: parseCleanFloat(n.querySelector('chaku1') ? n.querySelector('chaku1').textContent : 0) || 0,
+      second: parseCleanFloat(n.querySelector('chaku2') ? n.querySelector('chaku2').textContent : 0) || 0,
+      third: parseCleanFloat(n.querySelector('chaku3') ? n.querySelector('chaku3').textContent : 0) || 0
+    };
+  }
+  for (var k = 0; k < state.racers.length; k++) {
+    var r = state.racers[k];
+    if (byFrame[r.teiban] && byFrame[r.teiban][r.teiban]) {
+      r.courseStats = byFrame[r.teiban][r.teiban];
+    }
+  }
+}
+
+function loadOfficialOdds(date, race) {
+  state.oddsMap = {};
+  fetchXmlWithFallback('https://www.boatrace-toda.jp/xml/kaisai/' + date + '/odds_' + race + '.xml')
+    .then(function(raw) {
+      if (!raw) return;
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      var table = xml.querySelector('odds_rt3');
+      if (!table) return;
+      var children = table.children;
+      for (var i = 0; i < children.length; i++) {
+        var node = children[i];
+        var m = node.tagName.match(/^rt3_(\d)(\d)(\d)$/);
+        var val = parseCleanFloat(node.textContent);
+        if (m && !isNaN(val) && val > 0) {
+          state.oddsMap[m[1] + m[2] + m[3]] = val.toFixed(1) + '倍';
+        }
+      }
+    }).catch(function() {});
+}
+
+function loadOfficialData() {
+  var date = $('#dateInput').value.replace(/-/g, '');
+  var race = pad2($('#raceSelect').value);
+  var fetchBtn = $('#fetchOfficialBtn');
+  var statusMsg = $('#fetchStatusMsg');
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (statusMsg) statusMsg.textContent = '戸田公式XMLフィードを取得中...';
+
+  var baseUrl = 'https://www.boatrace-toda.jp/xml/kaisai/' + date + '/';
+
+  fetchXmlWithFallback(baseUrl + 'race_table_' + race + '.xml')
+    .then(function(raw) {
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('XMLパースエラー');
+
+      var recNodes = xml.querySelectorAll('record');
+      var records = [];
+      for (var i = 0; i < recNodes.length; i++) {
+        var n = recNodes[i];
+        var nameNode = n.querySelector('name');
+        var name = nameNode ? nameNode.textContent.trim() : '選手未定';
+        var tbNode = n.querySelector('teiban');
+        var kyuNode = n.querySelector('kyu');
+        var zsyoNode = n.querySelector('zsyo');
+        var jsyoNode = n.querySelector('jsyo');
+        var m2renNode = n.querySelector('m2ren');
+        var pstNode = n.querySelector('p_st');
+
+        var tb = parseInt(tbNode ? tbNode.textContent.trim() : '', 10);
+        if (isNaN(tb) && recNodes.length === 6) tb = i + 1;
+
+        records.push({
+          teiban: tb || 0,
+          name: name,
+          kyu: kyuNode ? kyuNode.textContent.trim() : 'B1',
+          zsyo: parseCleanFloat(zsyoNode ? zsyoNode.textContent : 4.5) || 4.5,
+          jsyo: parseCleanFloat(jsyoNode ? jsyoNode.textContent : 4.5) || 4.5,
+          m2ren: parseCleanFloat(m2renNode ? m2renNode.textContent : 30) || 30.0,
+          p_st: parseCleanFloat(pstNode ? pstNode.textContent : 0.17) || 0.17,
+          ttime: null,
+          sst: null,
+          isshu: null,
+          mawari: null,
+          chokusen: null,
+          tiltc: -0.5,
+          parts: '',
+          ctaiju: 0,
+          courseStats: null
+        });
+      }
+
+      records = records.filter(function(x) { return x.teiban >= 1 && x.teiban <= 6; });
+      records.sort(function(a, b) { return a.teiban - b.teiban; });
+      if (records.length !== 6) throw new Error('6艇分の出走表が未公開です');
+
+      state.dataLoaded = true;
+      state.racers = records;
+      state.raceTitle = '戸田 公式 ' + Number(race) + 'R';
+
+      var beforeP = fetchXmlWithFallback(baseUrl + 'race_table_before_' + race + '.xml').catch(function() { return null; });
+      var origP = fetchXmlWithFallback(baseUrl + 'race_table_original_' + race + '.xml').catch(function() { return null; });
+      var courseP = fetchXmlWithFallback(baseUrl + 'racer_course_in_result_' + race + '.xml').catch(function() { return null; });
+      loadOfficialOdds(date, race);
+
+      return Promise.all([beforeP, origP, courseP]).then(function(res) {
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (statusMsg) statusMsg.textContent = '✅ 公式データ取得完了！6銘柄が上場準備完了です。';
+        if (res[0]) applyBeforeXmlString(res[0]);
+        if (res[1]) applyOriginalXmlString(res[1]);
+        if (res[2]) applyCourseStatsXml(res[2]);
+
+        $('#raceTitleDisplay').textContent = state.raceTitle;
+        buildCompaniesFromRacers();
+        renderPhase1List();
+      });
+    })
+    .catch(function() {
+      if (fetchBtn) fetchBtn.disabled = false;
+      if (statusMsg) statusMsg.textContent = '※選択日の公式XMLが未公開のため、「⚡ デモ銘柄読込」もお試しください。';
+    });
+}
+
+function loadDemoSampleData() {
+  var race = Number($('#raceSelect').value || 12);
+  state.dataLoaded = true;
+  state.raceTitle = '戸田 特別選抜戦 ' + race + 'R（デモ）';
+  state.oddsMap = {};
+  state.racers = [
+    { teiban: 1, name: '桐生 順平', kyu: 'A1', zsyo: 7.82, jsyo: 8.15, m2ren: 44.5, p_st: 0.13, ttime: 6.71, sst: 0.11, isshu: 36.25, mawari: 5.28, chokusen: 6.62, tiltc: -0.5, parts: '', ctaiju: 0, courseStats: { avgST: 0.13, first: 68, second: 18, third: 6 } },
+    { teiban: 2, name: '浜田 亜理沙', kyu: 'A1', zsyo: 7.24, jsyo: 7.45, m2ren: 39.2, p_st: 0.14, ttime: 6.73, sst: 0.13, isshu: 36.38, mawari: 5.21, chokusen: 6.68, tiltc: -0.5, parts: 'リング1', ctaiju: 0, courseStats: { avgST: 0.14, first: 26, second: 38, third: 16 } },
+    { teiban: 3, name: '中田 竜太', kyu: 'A2', zsyo: 6.38, jsyo: 6.82, m2ren: 46.8, p_st: 0.15, ttime: 6.69, sst: 0.12, isshu: 36.18, mawari: 5.24, chokusen: 6.58, tiltc: 0.0, parts: '', ctaiju: 0, courseStats: { avgST: 0.15, first: 24, second: 28, third: 22 } },
+    { teiban: 4, name: '清埜 翔子', kyu: 'A2', zsyo: 6.12, jsyo: 6.45, m2ren: 36.4, p_st: 0.15, ttime: 6.74, sst: 0.14, isshu: 36.52, mawari: 5.32, chokusen: 6.65, tiltc: -0.5, parts: 'ギヤ', ctaiju: 0, courseStats: { avgST: 0.15, first: 21, second: 25, third: 24 } },
+    { teiban: 5, name: '佐藤 航', kyu: 'B1', zsyo: 5.35, jsyo: 5.68, m2ren: 41.0, p_st: 0.16, ttime: 6.72, sst: 0.12, isshu: 36.45, mawari: 5.30, chokusen: 6.61, tiltc: 0.5, parts: '', ctaiju: 0, courseStats: { avgST: 0.16, first: 12, second: 22, third: 28 } },
+    { teiban: 6, name: '中田 夕貴', kyu: 'B1', zsyo: 5.18, jsyo: 5.42, m2ren: 33.5, p_st: 0.17, ttime: 6.77, sst: 0.15, isshu: 36.70, mawari: 5.39, chokusen: 6.72, tiltc: -0.5, parts: '', ctaiju: 0.5, courseStats: { avgST: 0.17, first: 8, second: 16, third: 26 } }
+  ];
+  $('#raceTitleDisplay').textContent = state.raceTitle;
+  $('#fetchStatusMsg').textContent = '✅ デモ出走データを読み込みました！';
+
+  buildCompaniesFromRacers();
+  renderPhase1List();
+}
+
+function renderPhase1List() {
+  var hasData = state.dataLoaded && state.racers.length === 6;
+  $('#rosterPreviewSection').classList.toggle('hidden', !hasData);
+  $('#noDataNotice').classList.toggle('hidden', hasData);
+  $('#toPhase2Btn').disabled = !hasData;
+
+  var listEl = $('#phase1MobileList');
+  if (!listEl || !hasData) return;
+
+  listEl.innerHTML = state.companies.map(function(c) {
+    var marketCls = c.marketTier === 'PRIME' ? 'market-prime' : (c.marketTier === 'STANDARD' ? 'market-standard' : 'market-growth');
+    return '<div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">' +
+      '<div class="flex items-center gap-2 min-w-0">' +
+        '<span class="boat-badge boat-' + c.teiban + '">' + c.teiban + '</span>' +
+        '<div class="min-w-0">' +
+          '<div class="flex items-center gap-1.5">' +
+            '<span class="text-xs sm:text-sm font-extrabold text-white truncate">' + esc(c.companyName) + '</span>' +
+            '<span class="text-[10px] font-mono-num text-slate-400">(' + c.tickerCode + ')</span>' +
+          '</div>' +
+          '<div class="text-[11px] text-slate-400 truncate">社長: ' + esc(c.racerName) + ' [' + esc(c.kyu) + '] / 業種: ' + esc(c.sectorName) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="text-right shrink-0 space-y-0.5">' +
+        '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold ' + marketCls + '">' + c.marketLabel + '</span>' +
+        '<div class="text-xs font-mono-num font-bold text-amber-300">初値 ' + formatYen(c.initPrice) + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ============================================================================
+// 7. STEP 2: 銘柄生成＆5つの企業パラメータ算出 (仕様①②)
+// ============================================================================
+function buildCompaniesFromRacers() {
+  var calcAvg = function(key) {
+    var sum = 0, cnt = 0;
+    for (var i = 0; i < state.racers.length; i++) {
+      var v = state.racers[i][key];
+      if (v != null && !isNaN(v) && v > 0) { sum += Number(v); cnt++; }
+    }
+    return cnt > 0 ? (sum / cnt) : null;
+  };
+
+  var avgTtime = calcAvg('ttime');
+  var avgIsshu = calcAvg('isshu');
+  var avgMawari = calcAvg('mawari');
+  var avgChokusen = calcAvg('chokusen');
+
+  var usedSectorIndices = [];
+
+  state.companies = state.racers.map(function(r) {
+    // 仕様①：級別に応じた市場区分（A1=プライム、A2=スタンダード、B1・B2=グロース）
+    var marketTier = r.kyu === 'A1' ? 'PRIME' : (r.kyu === 'A2' ? 'STANDARD' : 'GROWTH');
+    var marketLabel = r.kyu === 'A1' ? 'プライム' : (r.kyu === 'A2' ? 'スタンダード' : 'グロース');
+
+    // 選手名と枠番から一意のインデックスを算出し、東証33業種を重複なく割り当て
+    var nameHash = 0;
+    for (var h = 0; h < r.name.length; h++) {
+      nameHash = (nameHash * 31 + r.name.charCodeAt(h)) >>> 0;
+    }
+    var sectorIdx = (nameHash + r.teiban * 5) % TSE_33_SECTORS.length;
+    while (usedSectorIndices.indexOf(sectorIdx) !== -1) {
+      sectorIdx = (sectorIdx + 1) % TSE_33_SECTORS.length;
+    }
+    usedSectorIndices.push(sectorIdx);
+    var sector = TSE_33_SECTORS[sectorIdx];
+
+    var companyName = generatePunCompanyName(r.name, sector, nameHash + r.teiban);
+    var tickerCode = String(1300 + ((nameHash % 850) * 10) + r.teiban);
+
+    // 公式データの偏差計算
+    var zsyo = clamp(Number(r.zsyo) || 4.8, 3.0, 8.5);
+    var jsyo = clamp(Number(r.jsyo) || zsyo, 3.0, 8.5);
+    var m2ren = clamp(Number(r.m2ren) || 30, 15, 65);
+    var histST = Number(r.courseStats && r.courseStats.avgST) || Number(r.p_st) || 0.17;
+    var sst = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst) : histST;
+    var effST = histST * 0.6 + sst * 0.4;
+
+    var ttimeEdge = (avgTtime != null && r.ttime != null) ? clamp((avgTtime - r.ttime) * 180, -15, 20) : 0;
+    var isshuEdge = (avgIsshu != null && r.isshu != null) ? clamp((avgIsshu - r.isshu) * 45, -15, 22) : 0;
+    var mawariEdge = (avgMawari != null && r.mawari != null) ? clamp((avgMawari - r.mawari) * 150, -15, 24) : 0;
+    var chokusenEdge = (avgChokusen != null && r.chokusen != null) ? clamp((avgChokusen - r.chokusen) * 180, -15, 24) : 0;
+
+    var tilt = Number(r.tiltc) || -0.5;
+    var c1 = (r.courseStats && r.courseStats.first != null) ? r.courseStats.first : (r.teiban === 1 ? 45 : 15);
+    var c23 = ((r.courseStats && r.courseStats.second != null) ? r.courseStats.second : 18) + ((r.courseStats && r.courseStats.third != null) ? r.courseStats.third : 18);
+
+    // 仕様②：5つの企業パラメータ（1〜100スケール）
+    // 1. 経営体力（当地勝率・モーター2連対率・内枠実績・調整重量から算出）
+    var health = clamp(Math.round(35 + jsyo * 5.2 + (m2ren - 25) * 0.55 + (r.teiban === 1 ? 8 : (r.teiban <= 3 ? 4 : 0)) + (Number(r.ctaiju) || 0) * 4), 25, 99);
+
+    // 2. 人材力（全国勝率・級別・1着/連対実績から算出）
+    var kyuPts = r.kyu === 'A1' ? 14 : (r.kyu === 'A2' ? 8 : (r.kyu === 'B1' ? 3 : 0));
+    var talent = clamp(Math.round(32 + zsyo * 5.6 + kyuPts + c1 * 0.15), 25, 99);
+
+    // 3. 商品力（モーター2連対率・展示タイム・オリジナル展示 一周＆直線から算出）
+    var product = clamp(Math.round(36 + (m2ren - 22) * 0.85 + ttimeEdge * 0.65 + isshuEdge * 0.55 + chokusenEdge * 0.55), 25, 99);
+
+    // 4. リスク管理（平均STの安定性・2〜3着連対率・まわり足展示から算出）
+    var stStability = clamp((0.21 - effST) * 360, -10, 32);
+    var riskMgmt = clamp(Math.round(38 + stStability + c23 * 0.35 + mawariEdge * 0.55), 25, 99);
+
+    // 5. 独創力（チルト角度・部品交換整備・まくり/差しポテンシャルから算出）
+    var partsBonus = (r.parts && r.parts !== '-' && r.parts !== 'なし') ? 11 : 0;
+    var tiltBonus = Math.max(0, tilt + 0.5) * 18;
+    var creativity = clamp(Math.round(36 + tiltBonus + partsBonus + chokusenEdge * 0.65 + (r.teiban >= 4 ? 7 : 2)), 25, 99);
+
+    // 仕様②：株価の初期値（IPO初値・100円単位）
+    var rawInit = 1200 + (zsyo + jsyo) * 180 + kyuPts * 45 + (m2ren - 30) * 20 + (r.teiban === 1 ? 350 : (r.teiban <= 3 ? 120 : 0)) + (isshuEdge + mawariEdge + chokusenEdge) * 12;
+    var initPrice = Math.max(800, Math.round(rawInit / 10) * 10);
+
+    return {
+      teiban: r.teiban,
+      racerName: r.name,
+      kyu: r.kyu,
+      marketTier: marketTier,
+      marketLabel: marketLabel,
+      sectorId: sector.id,
+      sectorName: sector.name,
+      sectorGroup: sector.group,
+      sectorIcon: sector.icon,
+      sectorObj: sector,
+      companyName: companyName,
+      tickerCode: tickerCode,
+      initPrice: initPrice,
+      currentPrice: initPrice,
+      health: health,
+      talent: talent,
+      product: product,
+      riskMgmt: riskMgmt,
+      creativity: creativity,
+      candles: [],
+      sma6: [],
+      sma12: []
+    };
+  });
+}
+
+function renderPhase2() {
+  var grid = $('#companyCardsGrid');
+  if (!grid) return;
+
+  grid.innerHTML = state.companies.map(function(c) {
+    var marketCls = c.marketTier === 'PRIME' ? 'market-prime' : (c.marketTier === 'STANDARD' ? 'market-standard' : 'market-growth');
+    var stats = [
+      { label: '経営体力', val: c.health, color: 'bg-emerald-500' },
+      { label: '人材力',   val: c.talent, color: 'bg-sky-500' },
+      { label: '商品力',   val: c.product, color: 'bg-amber-500' },
+      { label: 'リスク管理', val: c.riskMgmt, color: 'bg-indigo-500' },
+      { label: '独創力',   val: c.creativity, color: 'bg-rose-500' }
+    ];
+
+    var barsHtml = stats.map(function(st) {
+      return '<div class="flex items-center gap-2 text-[11px]">' +
+        '<span class="w-16 text-slate-400 font-bold shrink-0">' + st.label + '</span>' +
+        '<div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">' +
+          '<div class="h-full ' + st.color + '" style="width:' + st.val + '%"></div>' +
+        '</div>' +
+        '<span class="w-6 text-right font-mono-num font-bold text-slate-200">' + st.val + '</span>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">' +
+      '<div class="flex items-start gap-2.5">' +
+        renderCompanyIllustrationSvg(c.sectorObj, c.teiban, c.marketTier) +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="flex items-center justify-between gap-1">' +
+            '<div class="flex items-center gap-1.5 min-w-0">' +
+              '<span class="boat-badge boat-' + c.teiban + ' !w-5 !h-5 !text-[11px]">' + c.teiban + '</span>' +
+              '<span class="text-[11px] font-mono-num text-slate-400">' + c.tickerCode + '</span>' +
+            '</div>' +
+            '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ' + marketCls + '">' + c.marketLabel + '</span>' +
+          '</div>' +
+          '<div class="text-xs sm:text-sm font-extrabold text-white truncate mt-0.5">' + esc(c.companyName) + '</div>' +
+          '<div class="text-[10px] text-sky-300 font-bold truncate">社長: ' + esc(c.racerName) + ' / 業種: ' + esc(c.sectorName) + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">' +
+        '<span class="text-slate-400 font-bold">IPO初値</span>' +
+        '<span class="font-mono-num font-extrabold text-amber-300">' + formatYen(c.initPrice) + '</span>' +
+      '</div>' +
+
+      '<div class="space-y-1.5 pt-0.5">' + barsHtml + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ============================================================================
+// 8. STEP 3: 10年間（120か月）マーケットシミュレーション＆ローソク足描画 (仕様③⑤⑥⑦)
+// ============================================================================
+function initMarketSimulation() {
+  stopAutoSim();
+  buildCompaniesFromRacers();
+
+  state.modalTeiban = null;
+  state.sim = {
+    month: 0,
+    maxMonths: 120,
+    finished: false,
+    autoTimer: null,
+    rngState: computeSimulationSeed(),
+    usedEventIds: [],
+    latestNews: null,
+    indexHistory: [1000.0]
+  };
+
+  // 上場初日（0か月目）の基準足を追加
+  for (var i = 0; i < state.companies.length; i++) {
+    var c = state.companies[i];
+    c.candles = [{
+      month: 0,
+      label: 'IPO',
+      open: c.initPrice,
+      high: c.initPrice,
+      low: c.initPrice,
+      close: c.initPrice,
+      volume: 100,
+      eventTitle: '新規上場（IPO初値形成）',
+      impactType: 'neutral'
+    }];
+    c.sma6 = [c.initPrice];
+    c.sma12 = [c.initPrice];
+  }
+
+  $('#step1MonthBtn').disabled = false;
+  $('#step12MonthBtn').disabled = false;
+  $('#autoSimBtn').disabled = false;
+  $('#autoSimBtn').innerHTML = '⚡ オート';
+  $('#toPhase4Btn').disabled = true;
+  $('#toPhase4Btn').classList.remove('animate-pulse');
+
+  renderMarketUI();
+}
+
+function toggleAutoSim() {
+  if (state.sim.finished) return;
+  if (state.sim.autoTimer) {
+    stopAutoSim();
+  } else {
+    $('#autoSimBtn').innerHTML = '■ 停止';
+    state.sim.autoTimer = setInterval(function() {
+      advanceMonths(1, true);
+    }, 140);
+  }
+}
+
+function stopAutoSim() {
+  if (state.sim.autoTimer) {
+    clearInterval(state.sim.autoTimer);
+    state.sim.autoTimer = null;
+  }
+  var btn = $('#autoSimBtn');
+  if (btn && !state.sim.finished) {
+    btn.innerHTML = '⚡ オート';
+  }
+}
+
+function advanceMonths(stepCount, isAuto) {
+  if (state.sim.finished) return;
+
+  var actualSteps = Math.min(stepCount, state.sim.maxMonths - state.sim.month);
+  for (var s = 0; s < actualSteps; s++) {
+    simulateSingleMonth();
+  }
+
+  if (!isAuto && state.sim.latestNews) {
+    var hasFav = state.sim.latestNews.impacts.some(function(x) { return x.type === 'fav'; });
+    if (hasFav) SoundFX.bullTick();
+    else SoundFX.bearTick();
+  }
+
+  renderMarketUI();
+
+  if (state.sim.month >= state.sim.maxMonths) {
+    finishMarketSimulation();
+  }
+}
+
+function pickMonthlyEvent() {
+  var available = MARKET_EVENTS.filter(function(ev) {
+    return state.sim.usedEventIds.indexOf(ev.id) === -1;
+  });
+  if (available.length === 0) {
+    state.sim.usedEventIds = [];
+    available = MARKET_EVENTS.slice();
+  }
+  var idx = Math.floor(nextSimRng() * available.length);
+  var chosen = available[idx];
+  state.sim.usedEventIds.push(chosen.id);
+  return chosen;
+}
+
+function resolveTargetCompanyForEvent(ev) {
+  var sorted = state.companies.slice();
+  if (ev.targetType === 'creativity') {
+    sorted.sort(function(a, b) { return b.creativity - a.creativity; });
+    return sorted[0];
+  }
+  if (ev.targetType === 'talent') {
+    sorted.sort(function(a, b) { return b.talent - a.talent; });
+    return sorted[0];
+  }
+  if (ev.targetType === 'health') {
+    sorted.sort(function(a, b) { return b.health - a.health; });
+    return sorted[0];
+  }
+  if (ev.targetType === 'product') {
+    sorted.sort(function(a, b) { return b.product - a.product; });
+    return sorted[0];
+  }
+  if (ev.targetType === 'leader') {
+    sorted.sort(function(a, b) { return (b.currentPrice / b.initPrice) - (a.currentPrice / a.initPrice); });
+    return sorted[0];
+  }
+  if (ev.targetType === 'underdog') {
+    sorted.sort(function(a, b) { return (a.currentPrice / a.initPrice) - (b.currentPrice / b.initPrice); });
+    var pickIdx = Math.min(sorted.length - 1, Math.floor(nextSimRng() * 2));
+    return sorted[pickIdx];
+  }
+  if (ev.targetType === 'low_risk') {
+    sorted.sort(function(a, b) { return a.riskMgmt - b.riskMgmt; });
+    return sorted[0];
+  }
+  if (ev.targetType === 'low_health') {
+    sorted.sort(function(a, b) { return a.health - b.health; });
+    return sorted[0];
+  }
+  return sorted[Math.floor(nextSimRng() * sorted.length)];
+}
+
+function simulateSingleMonth() {
+  state.sim.month++;
+  var m = state.sim.month;
+  var ev = pickMonthlyEvent();
+
+  var targetCompany = null;
+  var headlineText = ev.title;
+  if (ev.targetType) {
+    targetCompany = resolveTargetCompanyForEvent(ev);
+    headlineText = headlineText.replace('{TARGET}', targetCompany.companyName + '(' + targetCompany.teiban + '号艇)');
+  }
+
+  var impactsSummary = [];
+  var totalRatioSum = 0;
+
+  for (var i = 0; i < state.companies.length; i++) {
+    var c = state.companies[i];
+    var open = c.currentPrice;
+
+    // 業種・銘柄ごとのイベント判定：有利(fav) / 不利(unfav) / 影響なし(neutral)
+    var impactType = 'neutral';
+    if (ev.targetType && targetCompany) {
+      if (c.teiban === targetCompany.teiban) {
+        impactType = ev.dir > 0 ? 'fav' : 'unfav';
+      }
+    } else if (ev.sector) {
+      if (c.sectorId === ev.sector) {
+        impactType = ev.dir > 0 ? 'fav' : 'unfav';
+      }
+    } else {
+      if (ev.fav && ev.fav.indexOf(c.sectorGroup) !== -1) impactType = 'fav';
+      else if (ev.unfav && ev.unfav.indexOf(c.sectorGroup) !== -1) impactType = 'unfav';
+    }
+
+    // 基礎成長トレンド（経営体力・人材力・商品力の総合評価・10年スケール調整）
+    var fundamentalScore = (c.health * 0.30 + c.talent * 0.30 + c.product * 0.40 - 52) / 100;
+    var baseDrift = fundamentalScore * 0.016;
+
+    // ランダムな市場ノイズ（独創力が高いほど上振れ余地が大きく、リスク管理が高いほど下振れが小さい）
+    var rawNoise = (nextSimRng() - 0.485) * 0.068;
+    if (rawNoise > 0) {
+      rawNoise *= (0.85 + c.creativity / 160);
+    } else {
+      rawNoise *= (1.18 - c.riskMgmt / 170);
+    }
+
+    // イベントによる株価変動率（10年・120か月スパンに適したボラティリティ調整）
+    var eventDelta = 0;
+    var mult = ev.impact || 1.15;
+    if (impactType === 'fav') {
+      // 有利イベント：商品力＆独創力が高いほど大きく上昇
+      eventDelta = (0.042 + nextSimRng() * 0.045) * mult * (0.82 + (c.product + c.creativity) / 260);
+    } else if (impactType === 'unfav') {
+      // 不利イベント：リスク管理＆経営体力が高いほど下落幅を抑制
+      var shield = clamp(1.25 - (c.riskMgmt * 0.55 + c.health * 0.45) / 145, 0.38, 1.05);
+      eventDelta = -(0.038 + nextSimRng() * 0.040) * mult * shield;
+    } else {
+      // 影響なし（中立）：市場全体の地合い連れ高・連れ安がわずかに発生
+      eventDelta = (nextSimRng() - 0.5) * 0.020;
+    }
+
+    var totalPctChange = clamp(baseDrift + rawNoise + eventDelta, -0.22, 0.28);
+    var close = Math.max(100, Math.round(open * (1 + totalPctChange)));
+
+    // ローソク足の高値・安値を生成（ヒゲの長さはボラティリティと独創力に連動）
+    var wickUpPct = (0.012 + nextSimRng() * 0.035) * (impactType === 'fav' ? 1.35 : 0.9);
+    var wickDownPct = (0.012 + nextSimRng() * 0.035) * (impactType === 'unfav' ? 1.35 : 0.9);
+    var high = Math.max(open, close) + Math.max(5, Math.round(Math.max(open, close) * wickUpPct));
+    var low = Math.max(80, Math.min(open, close) - Math.max(5, Math.round(Math.min(open, close) * wickDownPct)));
+
+    c.currentPrice = close;
+    c.candles.push({
+      month: m,
+      label: m + 'M',
+      open: open,
+      high: high,
+      low: low,
+      close: close,
+      eventTitle: headlineText,
+      impactType: impactType
+    });
+
+    // 仕様⑥：短期（6か月）と中期（12か月）の単純移動平均線（SMA）を算出
+    c.sma6.push(calcMovingAverage(c.candles, 6));
+    c.sma12.push(calcMovingAverage(c.candles, 12));
+
+    if (impactType !== 'neutral') {
+      impactsSummary.push({
+        teiban: c.teiban,
+        companyName: c.companyName,
+        sectorName: c.sectorName,
+        type: impactType
+      });
+    }
+
+    totalRatioSum += (close / c.initPrice);
+  }
+
+  var idxVal = (totalRatioSum / 6) * 1000;
+  state.sim.indexHistory.push(idxVal);
+  state.sim.latestNews = {
+    month: m,
+    category: ev.cat,
+    headline: headlineText,
+    impacts: impactsSummary
+  };
+}
+
+function calcMovingAverage(candles, period) {
+  var len = candles.length;
+  var count = Math.min(len, period);
+  var sum = 0;
+  for (var i = len - count; i < len; i++) {
+    sum += candles[i].close;
+  }
+  return sum / count;
+}
+
+function finishMarketSimulation() {
+  if (state.sim.finished) return;
+  stopAutoSim();
+  state.sim.finished = true;
+
+  SoundFX.finishBell();
+
+  $('#step1MonthBtn').disabled = true;
+  $('#step12MonthBtn').disabled = true;
+  $('#autoSimBtn').disabled = true;
+  $('#autoSimBtn').innerHTML = '完了';
+  $('#toPhase4Btn').disabled = false;
+  $('#toPhase4Btn').classList.add('animate-pulse');
+}
+
+function renderMarketUI() {
+  var m = state.sim.month;
+  var maxM = state.sim.maxMonths;
+
+  $('#simDateLabel').textContent = formatSimYearMonth(m);
+  $('#simProgressText').textContent = '(' + m + ' / ' + maxM + 'か月)';
+
+  // ニュースティッカー更新
+  if (state.sim.latestNews) {
+    var nw = state.sim.latestNews;
+    $('#newsCategoryBadge').textContent = nw.category;
+    $('#newsMonthTag').textContent = formatSimYearMonth(nw.month);
+    $('#newsHeadline').textContent = nw.headline;
+
+    if (nw.impacts.length > 0) {
+      $('#newsImpactBadges').innerHTML = nw.impacts.map(function(imp) {
+        var isFav = imp.type === 'fav';
+        var badgeCls = isFav
+          ? 'bg-red-500/20 border-red-500/50 text-red-300'
+          : 'bg-blue-500/20 border-blue-500/50 text-blue-300';
+        return '<span class="px-1.5 py-0.5 rounded border ' + badgeCls + '">' +
+          imp.teiban + '号艇 ' + (isFav ? '▲有利' : '▼不利') +
+        '</span>';
+      }).join('');
+    } else {
+      $('#newsImpactBadges').innerHTML = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">全業種：影響なし（自律需給相場）</span>';
+    }
+  }
+
+  // 全6銘柄を2列×3行のローソク足チャートカードとして一斉描画
+  renderMultiCandlestickGrid();
+
+  // モーダルが開いている場合はリアルタイム更新
+  if (state.modalTeiban != null) {
+    renderOhlcModalContent(state.modalTeiban);
+  }
+}
+
+// 2列×3行（全6銘柄同時表示）ローソク足グリッド描画
+function renderMultiCandlestickGrid() {
+  var grid = $('#multiChartsGrid');
+  if (!grid) return;
+
+  // 現在の騰落率順位を算出
+  var rankMap = {};
+  var sorted = state.companies.slice().sort(function(a, b) {
+    return (b.currentPrice / b.initPrice) - (a.currentPrice / a.initPrice);
+  });
+  for (var rIdx = 0; rIdx < sorted.length; rIdx++) {
+    rankMap[sorted[rIdx].teiban] = rIdx + 1;
+  }
+
+  // 枠番順（1〜6号艇）に2列×3行で整然と配置
+  grid.innerHTML = state.companies.map(function(c) {
+    var totalPct = ((c.currentPrice - c.initPrice) / c.initPrice) * 100;
+    var isUp = totalPct >= 0;
+    var rank = rankMap[c.teiban] || 1;
+    var latestCandle = c.candles[c.candles.length - 1];
+    var impactMark = '';
+    if (latestCandle && latestCandle.impactType === 'fav') {
+      impactMark = '<span class="px-1 py-0.2 rounded bg-red-500/25 text-red-300 text-[9px] font-extrabold">▲</span>';
+    } else if (latestCandle && latestCandle.impactType === 'unfav') {
+      impactMark = '<span class="px-1 py-0.2 rounded bg-blue-500/25 text-blue-300 text-[9px] font-extrabold">▼</span>';
+    }
+
+    var rankBadgeCls = rank === 1
+      ? 'bg-amber-400 text-slate-950'
+      : (rank <= 3 ? 'bg-slate-700 text-white' : 'bg-slate-900 text-slate-400 border border-slate-700');
+
+    return '<div data-teiban="' + c.teiban + '" class="mini-chart-card tse-card p-2 flex flex-col justify-between space-y-1.5 cursor-pointer hover:border-sky-500/70 transition-colors">' +
+      '<!-- カード上部：枠番・順位・社名・現在値・騰落率 -->' +
+      '<div class="space-y-1">' +
+        '<div class="flex items-center justify-between gap-1">' +
+          '<div class="flex items-center gap-1 min-w-0">' +
+            '<span class="boat-badge boat-' + c.teiban + ' !w-4 !h-4 !text-[10px]">' + c.teiban + '</span>' +
+            '<span class="px-1 py-0.2 rounded text-[9px] font-extrabold font-mono-num ' + rankBadgeCls + '">' + rank + '位</span>' +
+            '<span class="text-[11px] font-extrabold text-white truncate">' + esc(c.companyName) + '</span>' +
+          '</div>' +
+          impactMark +
+        '</div>' +
+
+        '<div class="flex items-baseline justify-between gap-1">' +
+          '<span class="text-[9px] text-slate-400 truncate">' + esc(c.sectorName) + '</span>' +
+          '<div class="flex items-baseline gap-1 shrink-0">' +
+            '<span class="text-xs font-extrabold font-mono-num text-white">' + formatYen(c.currentPrice) + '</span>' +
+            '<span class="text-[10px] font-extrabold font-mono-num ' + (isUp ? 'text-red-400' : 'text-blue-400') + '">' + formatPct(totalPct) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<!-- コンパクト高精細ローソク足SVG -->' +
+      '<div class="w-full rounded-lg bg-slate-950/95 border border-slate-800/90 overflow-hidden">' +
+        buildMiniCandlestickSvg(c) +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var cards = $$('.mini-chart-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].addEventListener('click', function(e) {
+      SoundFX.tap();
+      var tb = Number(e.currentTarget.getAttribute('data-teiban'));
+      openOhlcModal(tb);
+    });
+  }
+}
+
+// 2列×3行カード専用のすっきり高精細ローソク足SVG生成（10年・120か月スケール対応）
+function buildMiniCandlestickSvg(c) {
+  var candles = c.candles;
+
+  var W = 280;
+  var H = 112;
+  var padL = 34;
+  var padR = 5;
+  var padT = 8;
+  var padB = 15;
+  var plotW = W - padL - padR;
+  var plotH = H - padT - padB;
+
+  var minP = Infinity;
+  var maxP = -Infinity;
+  for (var i = 0; i < candles.length; i++) {
+    if (candles[i].low < minP) minP = candles[i].low;
+    if (candles[i].high > maxP) maxP = candles[i].high;
+  }
+  if (maxP - minP < 120) {
+    var mid = (maxP + minP) / 2;
+    maxP = mid + 60;
+    minP = Math.max(50, mid - 60);
+  } else {
+    var margin = (maxP - minP) * 0.08;
+    maxP += margin;
+    minP = Math.max(50, minP - margin);
+  }
+
+  var yOf = function(price) {
+    return padT + ((maxP - price) / (maxP - minP)) * plotH;
+  };
+
+  var totalSlots = 121;
+  var slotW = plotW / totalSlots;
+  var xOf = function(idx) {
+    return padL + (idx + 0.5) * slotW;
+  };
+
+  var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-auto block select-none">';
+
+  // 横グリッド（上限・中央・下限の3本）
+  for (var g = 0; g <= 2; g++) {
+    var pVal = minP + ((maxP - minP) * g) / 2;
+    var gy = yOf(pVal);
+    out += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#1e293b" stroke-width="0.9" stroke-dasharray="2,2"/>';
+    out += '<text x="' + (padL - 3) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="#94a3b8">' + Math.round(pVal).toLocaleString() + '</text>';
+  }
+
+  // 年区切り（IPO・2年・5年・8年・10年）
+  var yearMarks = [
+    { idx: 0, label: 'IPO' },
+    { idx: 24, label: '2年' },
+    { idx: 60, label: '5年' },
+    { idx: 96, label: '8年' },
+    { idx: 120, label: '10年' }
+  ];
+  for (var ym = 0; ym < yearMarks.length; ym++) {
+    var xMark = xOf(yearMarks[ym].idx);
+    out += '<line x1="' + xMark.toFixed(1) + '" y1="' + padT + '" x2="' + xMark.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#1e293b" stroke-width="0.8"/>';
+    out += '<text x="' + xMark.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-weight="700" font-size="8" fill="#64748b">' + yearMarks[ym].label + '</text>';
+  }
+
+  // IPO初期値基準線
+  var initY = yOf(c.initPrice);
+  out += '<line x1="' + padL + '" y1="' + initY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + initY.toFixed(1) + '" stroke="#64748b" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.7"/>';
+
+  // ローソク足（陽線：赤 #ef4444、陰線：青 #3b82f6）
+  var bodyW = Math.max(1.3, slotW * 0.68);
+  for (var k = 0; k < candles.length; k++) {
+    var d = candles[k];
+    var cx = xOf(k);
+    var isBull = d.close >= d.open;
+    var color = d.month === 0 ? '#94a3b8' : (isBull ? '#ef4444' : '#3b82f6');
+
+    var yHigh = yOf(d.high);
+    var yLow = yOf(d.low);
+    var yOpen = yOf(d.open);
+    var yClose = yOf(d.close);
+    var rectTop = Math.min(yOpen, yClose);
+    var rectH = Math.max(1.4, Math.abs(yClose - yOpen));
+
+    out += '<line x1="' + cx.toFixed(1) + '" y1="' + yHigh.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yLow.toFixed(1) + '" stroke="' + color + '" stroke-width="0.75"/>';
+    out += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + rectTop.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + rectH.toFixed(1) + '" fill="' + color + '"/>';
+  }
+
+  out += '</svg>';
+  return out;
+}
+
+// タップした銘柄の四本値（OHLC）詳細モーダル
+function openOhlcModal(teiban) {
+  state.modalTeiban = teiban;
+  renderOhlcModalContent(teiban);
+  $('#ohlcModal').classList.remove('hidden');
+}
+
+function closeOhlcModal() {
+  state.modalTeiban = null;
+  $('#ohlcModal').classList.add('hidden');
+}
+
+function renderOhlcModalContent(teiban) {
+  var c = state.companies.find(function(x) { return x.teiban === teiban; });
+  if (!c) return;
+
+  var totalPct = ((c.currentPrice - c.initPrice) / c.initPrice) * 100;
+  var isUp = totalPct >= 0;
+  var maxHigh = Math.max.apply(null, c.candles.map(function(x) { return x.high; }));
+  var minLow = Math.min.apply(null, c.candles.map(function(x) { return x.low; }));
+
+  $('#ohlcModalHeader').innerHTML =
+    '<div class="flex items-center gap-2 min-w-0">' +
+      '<span class="boat-badge boat-' + c.teiban + '">' + c.teiban + '</span>' +
+      '<div class="min-w-0">' +
+        '<div class="text-sm font-extrabold text-white truncate">' + esc(c.companyName) + '</div>' +
+        '<div class="text-[11px] text-slate-400">' + esc(c.sectorName) + ' / 社長: ' + esc(c.racerName) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="text-right shrink-0">' +
+      '<div class="text-base font-extrabold font-mono-num text-white">' + formatYen(c.currentPrice) + '</div>' +
+      '<div class="text-xs font-extrabold font-mono-num ' + (isUp ? 'text-red-400' : 'text-blue-400') + '">' + formatPct(totalPct) + '</div>' +
+    '</div>';
+
+  var recent = c.candles.slice(-6).reverse();
+  var rowsHtml = recent.map(function(d) {
+    var bull = d.close >= d.open;
+    return '<tr class="border-t border-slate-800 font-mono-num text-[11px]">' +
+      '<td class="py-1.5 text-slate-300 font-bold">' + (d.month === 0 ? 'IPO' : d.month + 'か月') + '</td>' +
+      '<td class="py-1.5 text-right text-slate-300">' + d.open.toLocaleString() + '</td>' +
+      '<td class="py-1.5 text-right text-red-300">' + d.high.toLocaleString() + '</td>' +
+      '<td class="py-1.5 text-right text-blue-300">' + d.low.toLocaleString() + '</td>' +
+      '<td class="py-1.5 text-right font-extrabold ' + (bull ? 'text-red-400' : 'text-blue-400') + '">' + d.close.toLocaleString() + '</td>' +
+    '</tr>';
+  }).join('');
+
+  $('#ohlcModalBody').innerHTML =
+    '<div class="grid grid-cols-3 gap-1.5 text-center">' +
+      '<div class="p-2 rounded-lg bg-slate-950 border border-slate-800">' +
+        '<div class="text-[10px] text-slate-400">IPO初値</div>' +
+        '<div class="font-mono-num font-bold text-slate-200">' + formatYen(c.initPrice) + '</div>' +
+      '</div>' +
+      '<div class="p-2 rounded-lg bg-slate-950 border border-slate-800">' +
+        '<div class="text-[10px] text-slate-400">期間高値</div>' +
+        '<div class="font-mono-num font-bold text-red-300">' + formatYen(maxHigh) + '</div>' +
+      '</div>' +
+      '<div class="p-2 rounded-lg bg-slate-950 border border-slate-800">' +
+        '<div class="text-[10px] text-slate-400">期間安値</div>' +
+        '<div class="font-mono-num font-bold text-blue-300">' + formatYen(minLow) + '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1.5">' +
+      '<table class="w-full text-left">' +
+        '<thead>' +
+          '<tr class="text-[10px] text-slate-400">' +
+            '<th class="py-1">時点</th>' +
+            '<th class="py-1 text-right">始値</th>' +
+            '<th class="py-1 text-right">高値</th>' +
+            '<th class="py-1 text-right">安値</th>' +
+            '<th class="py-1 text-right">終値</th>' +
+          '</tr>' +
+        '</thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+    '</div>';
+}
+
+// ============================================================================
+// 9. STEP 4: 10年後決算（初期株価比の騰落率で勝敗決定）＆3連単予想 (仕様④)
+// ============================================================================
+function buildFormationTickets(ranked) {
+  var r1 = ranked[0].pctChange;
+  var r2 = ranked[1].pctChange;
+  var r3 = ranked[2].pctChange;
+  var gap12 = r1 - r2;
+  var gap23 = r2 - r3;
+
+  var first = [], second = [], third = [], strat = '';
+  if (gap12 >= 28) {
+    first = [ranked[0].teiban];
+    if (gap23 >= 18) {
+      second = [ranked[1].teiban, ranked[2].teiban];
+      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+      strat = '1着鉄板・本線絞り（8点）';
+    } else {
+      second = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
+      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+      strat = '1着軸・ヒモ手広型（12点）';
+    }
+  } else if (gap23 >= 15) {
+    first = [ranked[0].teiban, ranked[1].teiban];
+    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
+    strat = '2強折り返し型（12点）';
+  } else {
+    first = [ranked[0].teiban, ranked[1].teiban];
+    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+    strat = '大混戦・高配当カバー（16点）';
+  }
+
+  var combos = [];
+  for (var i = 0; i < first.length; i++) {
+    var a = first[i];
+    for (var j = 0; j < second.length; j++) {
+      var b = second[j];
+      if (a === b) continue;
+      for (var k = 0; k < third.length; k++) {
+        var c = third[k];
+        if (c === a || c === b) continue;
+        combos.push([a, b, c]);
+      }
+    }
+  }
+
+  return {
+    firstBoats: first,
+    secondBoats: second,
+    thirdBoats: third,
+    combos: combos.slice(0, 16),
+    strategyName: strat
+  };
+}
+
+function renderPhase4() {
+  // 仕様④：初期の株価からどれくらいのパーセンテージの増減があったかで勝敗を決定
+  var ranked = state.companies.map(function(c) {
+    var pctChange = ((c.currentPrice - c.initPrice) / c.initPrice) * 100;
+    return Object.assign({}, c, { pctChange: pctChange });
+  }).sort(function(a, b) {
+    return (b.pctChange - a.pctChange) || (b.currentPrice - a.currentPrice);
+  });
+
+  $('#finalRankingList').innerHTML = ranked.map(function(c, idx) {
+    var isUp = c.pctChange >= 0;
+
+    return '<div class="p-3 rounded-xl border ' + (idx === 0 ? 'border-amber-400/80 bg-amber-950/20' : 'border-slate-800 bg-slate-950/90') + '">' +
+      '<div class="flex items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-2 min-w-0">' +
+          '<span class="font-mono-num font-extrabold text-sm ' + (idx === 0 ? 'text-amber-300' : 'text-slate-400') + '">' + (idx + 1) + '位</span>' +
+          '<span class="boat-badge boat-' + c.teiban + '">' + c.teiban + '</span>' +
+          '<div class="min-w-0">' +
+            '<div class="text-xs sm:text-sm font-extrabold text-white truncate">' + esc(c.companyName) + '</div>' +
+            '<div class="text-[11px] text-slate-400 truncate">社長: ' + esc(c.racerName) + ' / ' + esc(c.sectorName) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="text-right shrink-0">' +
+          '<div class="text-sm sm:text-base font-extrabold font-mono-num ' + (isUp ? 'text-red-400' : 'text-blue-400') + '">' +
+            formatPct(c.pctChange) +
+          '</div>' +
+          '<div class="text-[10px] font-mono-num text-slate-400">' + formatYen(c.initPrice) + ' → ' + formatYen(c.currentPrice) + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var form = buildFormationTickets(ranked);
+  var notation = form.firstBoats.join('') + ' - ' + form.secondBoats.join('') + ' - ' + form.thirdBoats.join('');
+
+  $('#formationNotation').textContent = notation;
+  $('#formationStrategyTag').textContent = form.strategyName;
+  $('#ticketCountBadge').textContent = '計 ' + form.combos.length + '点';
+
+  $('#formationMatrix').innerHTML = [
+    { label: '1着（頭）', boats: form.firstBoats },
+    { label: '2着（相手）', boats: form.secondBoats },
+    { label: '3着（ヒモ）', boats: form.thirdBoats }
+  ].map(function(col) {
+    return '<div class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-center space-y-1">' +
+      '<div class="text-[10px] font-bold text-slate-400">' + col.label + '</div>' +
+      '<div class="flex flex-wrap items-center justify-center gap-1">' +
+        col.boats.map(function(b) { return '<span class="boat-badge boat-' + b + ' !w-5 !h-5 !text-[11px]">' + b + '</span>'; }).join('') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  $('#ticketsGrid').innerHTML = form.combos.map(function(combo, idx) {
+    var key = combo.join('');
+    var odd = state.oddsMap[key] || ((11.8 + idx * 4.5).toFixed(1) + '倍');
+    var isMain = idx < 2;
+    return '<div class="p-2 rounded-lg border ' + (isMain ? 'border-amber-400/80 bg-amber-950/20' : 'border-slate-800 bg-slate-900/90') + ' flex items-center justify-between gap-1">' +
+      '<div class="flex items-center gap-1">' +
+        '<span class="boat-badge boat-' + combo[0] + ' !w-5 !h-5 !text-[11px]">' + combo[0] + '</span>' +
+        '<span class="text-slate-500 text-[10px]">-</span>' +
+        '<span class="boat-badge boat-' + combo[1] + ' !w-5 !h-5 !text-[11px]">' + combo[1] + '</span>' +
+        '<span class="text-slate-500 text-[10px]">-</span>' +
+        '<span class="boat-badge boat-' + combo[2] + ' !w-5 !h-5 !text-[11px]">' + combo[2] + '</span>' +
+      '</div>' +
+      '<div class="text-right">' +
+        '<div class="text-[9px] font-bold ' + (isMain ? 'text-amber-300' : 'text-slate-400') + '">' + (isMain ? '★本線' : '押さえ') + '</div>' +
+        '<div class="text-[11px] font-mono-num text-sky-300 font-bold">' + odd + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+    <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

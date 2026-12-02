@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>戸田の穴</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308080a'/%3E%3Cpath d='M12 18L16 8L25 14L32 12L39 14L48 8L52 18L56 29L51 39L48 49L39 57L32 59L25 57L16 49L13 39L8 29Z' fill='%23f59e0b' stroke='%2308080a' stroke-width='2'/%3E%3Cpath d='M18 35C18 30 24 28 32 28C40 28 46 30 46 35C46 46 41 55 32 55C23 55 18 46 18 35Z' fill='%237f1d1d' stroke='%2308080a' stroke-width='2'/%3E%3Cpath d='M22 36L25 46L28 36ZM36 36L39 46L42 36Z' fill='%23ffffff'/%3E%3Cpath d='M24 52L26 45L29 52ZM35 52L38 45L40 52Z' fill='%23ffffff'/%3E%3Cpath d='M21 23L29 26L23 27Z' fill='%23fef08a'/%3E%3Cpath d='M43 23L35 26L41 27Z' fill='%23fef08a'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#08080a',
+              900: '#121216',
+              800: '#1c1c22',
+              700: '#2a2a33'
+            },
+            tiger: {
+              gold: '#facc15',
+              amber: '#f59e0b',
+              red: '#dc2626'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out both;
+    }
+    /* 虎の穴：漆黒×猛虎ゴールドのストライプ装飾 */
+    .tiger-stripe-top {
+      background: repeating-linear-gradient(
+        -55deg,
+        #facc15 0px,
+        #facc15 14px,
+        #09090b 14px,
+        #09090b 26px
+      );
+    }
+    .tiger-stripe-subtle {
+      background-image: repeating-linear-gradient(
+        -55deg,
+        rgba(250, 204, 21, 0.045) 0px,
+        rgba(250, 204, 21, 0.045) 12px,
+        transparent 12px,
+        transparent 28px
+      );
+    }
+    .tiger-hero-card {
+      background:
+        repeating-linear-gradient(
+          -55deg,
+          rgba(250, 204, 21, 0.06) 0px,
+          rgba(250, 204, 21, 0.06) 10px,
+          transparent 10px,
+          transparent 24px
+        ),
+        linear-gradient(135deg, rgba(127, 29, 29, 0.35) 0%, #121216 52%, rgba(113, 63, 18, 0.32) 100%);
+    }
+    /* 競艇6艇カラー定義 */
+    .boat-1 { background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8; }
+    .boat-2 { background: #1e293b; color: #f8fafc; border: 1.5px solid #52525b; }
+    .boat-3 { background: #dc2626; color: #ffffff; border: 1.5px solid #f87171; }
+    .boat-4 { background: #2563eb; color: #ffffff; border: 1.5px solid #60a5fa; }
+    .boat-5 { background: #eab308; color: #0f172a; border: 1.5px solid #fde047; }
+    .boat-6 { background: #16a34a; color: #ffffff; border: 1.5px solid #4ade80; }
+  </style>
+</head>
+<body class="bg-navy-950 text-zinc-100 min-h-screen font-sans antialiased selection:bg-yellow-400/30 selection:text-yellow-200">
+
+  <!-- 虎柄トップアクセントバー -->
+  <div class="h-1.5 w-full tiger-stripe-top"></div>
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-navy-950/92 backdrop-blur-md border-b border-yellow-500/25">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <!-- 咆哮する猛虎エンブレム -->
+        <div class="relative w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-300 via-amber-500 to-red-600 p-[2px] shadow-lg shadow-yellow-500/25 shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-gradient-to-b from-[#1a0a0a] via-[#0c0a0d] to-[#08080a] flex items-center justify-center relative overflow-hidden">
+            <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none" aria-label="咆哮する猛虎アイコン">
+              <defs>
+                <radialGradient id="tigerBgGlow" cx="50%" cy="48%" r="52%">
+                  <stop offset="0%" stop-color="#dc2626" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#08080a" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="tigerFur" x1="32" y1="8" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="48%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="tigerMouth" x1="32" y1="33" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#450a0a"/>
+                  <stop offset="55%" stop-color="#991b1b"/>
+                  <stop offset="100%" stop-color="#dc2626"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 闘気オーラ -->
+              <circle cx="32" cy="32" r="30" fill="url(#tigerBgGlow)"/>
+
+              <!-- 耳（左右） -->
+              <path d="M13 21L10 9L22 14Z" fill="url(#tigerFur)" stroke="#09090b" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M51 21L54 9L42 14Z" fill="url(#tigerFur)" stroke="#09090b" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M14 18L13 12L19 15Z" fill="#18181b"/>
+              <path d="M50 18L51 12L45 15Z" fill="#18181b"/>
+
+              <!-- 猛虎の顔輪郭・頬のたてがみ -->
+              <path d="M18 14C23 11 41 11 46 14L53 22L57 29L52 33L55 39L49 44L47 52L39 58L32 60L25 58L17 52L15 44L9 39L12 33L7 29L11 22Z" fill="url(#tigerFur)" stroke="#09090b" stroke-width="1.8" stroke-linejoin="round"/>
+
+              <!-- 頬の白い毛並み -->
+              <path d="M12 34L19 36L16 44L11 39Z" fill="#fef3c7" opacity="0.9"/>
+              <path d="M52 34L45 36L48 44L53 39Z" fill="#fef3c7" opacity="0.9"/>
+
+              <!-- 額・頬の虎縞（漆黒ストライプ） -->
+              <path d="M32 12L30 21L32 23L34 21Z" fill="#09090b"/>
+              <path d="M23 13L27 19L23 20L19 15Z" fill="#09090b"/>
+              <path d="M41 13L37 19L41 20L45 15Z" fill="#09090b"/>
+              <path d="M11 25L20 27L17 29L10 28Z" fill="#09090b"/>
+              <path d="M53 25L44 27L47 29L54 28Z" fill="#09090b"/>
+              <path d="M12 31L18 32L15 34L10 33Z" fill="#09090b"/>
+              <path d="M52 31L46 32L49 34L54 33Z" fill="#09090b"/>
+
+              <!-- 鋭い吊り目＆眼光 -->
+              <path d="M17 22L29 26L27 28L18 26Z" fill="#09090b"/>
+              <path d="M47 22L35 26L37 28L46 26Z" fill="#09090b"/>
+              <path d="M19 23.8L27 26.2L22.5 27.3Z" fill="#fef08a"/>
+              <path d="M45 23.8L37 26.2L41.5 27.3Z" fill="#fef08a"/>
+              <circle cx="23.5" cy="25.8" r="1.1" fill="#dc2626"/>
+              <circle cx="40.5" cy="25.8" r="1.1" fill="#dc2626"/>
+
+              <!-- 鼻筋のしわ＆マズル -->
+              <path d="M28 28L36 28L35 32L29 32Z" fill="#d97706"/>
+              <path d="M29 29.5H35" stroke="#09090b" stroke-width="1.2" stroke-linecap="round"/>
+              <!-- 上唇（むき出しのマズル） -->
+              <path d="M20 35C20 31.5 25 30.5 32 32C39 30.5 44 31.5 44 35C44 37.5 41 38.5 38 38C35.5 37.5 33.8 36 32 36C30.2 36 28.5 37.5 26 38C23 38.5 20 37.5 20 35Z" fill="#fffbeb" stroke="#09090b" stroke-width="1.5"/>
+              <!-- 鼻 -->
+              <path d="M28.5 31.5L35.5 31.5L32 35.2Z" fill="#dc2626" stroke="#09090b" stroke-width="1.2" stroke-linejoin="round"/>
+
+              <!-- 大きく開けた咆哮の口（ガオォー！） -->
+              <path d="M19 37C21 35 26 35 32 35C38 35 43 35 45 37C46 47 41 56 32 56C23 56 18 47 19 37Z" fill="url(#tigerMouth)" stroke="#09090b" stroke-width="1.8" stroke-linejoin="round"/>
+
+              <!-- 舌 -->
+              <path d="M25 49C27 45.5 37 45.5 39 49C37.5 53.5 35 55 32 55C29 55 26.5 53.5 25 49Z" fill="#f43f5e"/>
+              <path d="M32 47V54" stroke="#9f1239" stroke-width="1.1" stroke-linecap="round"/>
+
+              <!-- 上の鋭い牙（犬歯＆前歯） -->
+              <path d="M22 37L24.8 46.5L27.5 37Z" fill="#ffffff" stroke="#09090b" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M42 37L39.2 46.5L36.5 37Z" fill="#ffffff" stroke="#09090b" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M28.2 36.8L29.6 40.5L31 36.8L32 40.2L33 36.8L34.4 40.5L35.8 36.8Z" fill="#ffffff" stroke="#09090b" stroke-width="0.8" stroke-linejoin="round"/>
+
+              <!-- 下の鋭い牙（犬歯＆前歯） -->
+              <path d="M23.5 52.5L26 45L28.5 52.5Z" fill="#ffffff" stroke="#09090b" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M40.5 52.5L38 45L35.5 52.5Z" fill="#ffffff" stroke="#09090b" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M29 53.2L30.5 50.2L32 53.2L33.5 50.2L35 53.2Z" fill="#ffffff"/>
+
+              <!-- 下顎の白い毛 -->
+              <path d="M26 56.5C29 59 35 59 38 56.5" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- 髭 -->
+              <path d="M18 35L9 34M18 38L10 39" stroke="#fef9c3" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+              <path d="M46 35L55 34M46 38L54 39" stroke="#fef9c3" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight flex items-center gap-2.5">
+            <span class="bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-200 bg-clip-text text-transparent">戸田の穴</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 font-semibold tracking-wide">
+            ボートレース戸田・インを喰らう猛虎の高配当予想
+          </p>
+        </div>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-extrabold text-yellow-400/90 bg-navy-900 border border-yellow-500/25 rounded-xl px-3 py-1.5">
+        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+        高配当特化・激走1艇ピックアップ
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- ① 日付選択＆レース選択コントロールエリア -->
+    <section class="mb-6 bg-navy-900/90 tiger-stripe-subtle backdrop-blur-md border border-yellow-500/25 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/50">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <!-- 日付ピッカー -->
+        <div class="md:col-span-5">
+          <label for="raceDateInput" class="block text-xs font-extrabold text-yellow-400 uppercase tracking-wider mb-1.5">
+            開催日
+          </label>
+          <input
+            id="raceDateInput"
+            type="date"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-zinc-700 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 text-zinc-100 text-sm font-bold outline-none transition"
+          />
+        </div>
+
+        <!-- 12R一括取得ボタン -->
+        <div class="md:col-span-4">
+          <button
+            id="fetchRaceBtn"
+            type="button"
+            class="w-full py-2.5 px-5 rounded-xl font-black text-sm sm:text-base text-navy-950 bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:brightness-110 active:scale-[0.98] shadow-lg shadow-yellow-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <span id="fetchBtnText">全12Rまとめて見る</span>
+          </button>
+        </div>
+
+        <!-- 最新開催日クイック読込 -->
+        <div class="md:col-span-3">
+          <button
+            id="quickLatestBtn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-yellow-300 bg-navy-950 hover:bg-navy-800 border border-yellow-500/35 active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            最新の開催日を開く
+          </button>
+        </div>
+      </div>
+
+      <!-- レース別選択バー（1R〜12R） -->
+      <div class="mt-4 pt-3.5 border-t border-zinc-800/90">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold text-yellow-400 flex items-center gap-1.5">
+            <span>⚡ レースを選ぶ（1R〜12R）</span>
+          </span>
+          <span id="singleRacePickerHint" class="text-[11px] text-zinc-400">
+            見たいレース番号をタップすると、最新の予想と買い目をすぐ表示します
+          </span>
+        </div>
+        <div id="raceNumberButtonsGrid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
+      </div>
+
+      <!-- 通知・ステータスバナー -->
+      <div id="fetchStatusBanner" class="hidden mt-4 rounded-xl px-4 py-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <span id="fetchStatusIcon" class="shrink-0 mt-0.5 sm:mt-0"></span>
+          <p id="fetchStatusMessage" class="leading-relaxed"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="loadLatestJsonBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-navy-950 font-black text-xs transition cursor-pointer">
+            最新の開催日を開く
+          </button>
+          <button id="loadDemoDataBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-yellow-300 font-bold text-xs transition cursor-pointer">
+            サンプルで試す
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ローディング表示 -->
+    <div id="loadingOverlay" class="hidden my-10 text-center py-14 bg-navy-900/80 border border-yellow-500/25 rounded-2xl">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full border-4 border-yellow-500/20 border-t-yellow-400 animate-spin mb-4"></div>
+      <p id="loadingStepText" class="text-base font-bold text-yellow-300">レース情報を読み込み中...</p>
+      <p class="text-xs text-zinc-400 mt-1.5">直前展示・オッズ・結果を確認しています</p>
+    </div>
+
+    <!-- 初期案内エリア（データ取得前のみ表示） -->
+    <section id="initialGuideSection" class="animate-fade-up bg-navy-900/85 tiger-stripe-subtle border border-yellow-500/25 rounded-2xl p-6 sm:p-8 text-center shadow-xl">
+      <div class="max-w-2xl mx-auto">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-red-600/20 text-red-300 border border-red-500/45 mb-3">
+          全国屈指の波乱水面・ボートレース戸田特化
+        </span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mb-2">
+          インを喰らい、猛虎の穴艇で高配当を掴む
+        </h2>
+        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+          半分以上のレースでインが崩れるボートレース戸田。上の
+          <span class="text-yellow-300 font-bold">「1R〜12R」ボタン</span>から見たいレースを選ぶだけで、波乱度と激走する穴艇を瞬時に導き出します。
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+          <div class="bg-navy-950/90 border border-zinc-800 hover:border-yellow-500/40 rounded-xl p-4 transition">
+            <div class="w-7 h-7 rounded-lg bg-yellow-400 text-navy-950 font-black text-sm flex items-center justify-center mb-2">1</div>
+            <h3 class="font-bold text-sm text-zinc-100 mb-1">イン崩壊レースを見抜く</h3>
+            <p class="text-xs text-zinc-400">2コースの壁・風向・外枠の攻め力から、インが飛ぶ波乱レースを数値化します。</p>
+          </div>
+          <div class="bg-navy-950/90 border border-zinc-800 hover:border-yellow-500/40 rounded-xl p-4 transition">
+            <div class="w-7 h-7 rounded-lg bg-amber-500 text-navy-950 font-black text-sm flex items-center justify-center mb-2">2</div>
+            <h3 class="font-bold text-sm text-zinc-100 mb-1">猛虎の穴艇を1艇厳選</h3>
+            <p class="text-xs text-zinc-400">今節の勢い・モーター・チルト跳ね・直前展示の気配から激走候補を1艇ピックアップ。</p>
+          </div>
+          <div class="bg-navy-950/90 border border-zinc-800 hover:border-yellow-500/40 rounded-xl p-4 transition">
+            <div class="w-7 h-7 rounded-lg bg-red-600 text-white font-black text-sm flex items-center justify-center mb-2">3</div>
+            <h3 class="font-bold text-sm text-zinc-100 mb-1">戸田スジ20点フォーメーション</h3>
+            <p class="text-xs text-zinc-400">穴艇1着・2着流し（各8点）に加え、イン残り押さえ4点の計20点で高配当を狙います。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 12レース分 波乱度＆激走穴艇一覧画面 -->
+    <section id="summaryListView" class="hidden animate-fade-up space-y-5">
+      <!-- 当日サマリーヘッダー -->
+      <div class="bg-navy-900/90 border border-yellow-500/30 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 font-black text-sm">
+                ボートレース戸田
+              </span>
+              <span id="summaryDateLabel" class="text-lg sm:text-xl font-black text-white">----/--/--</span>
+              <span id="summaryRaceCountBadge" class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-xs font-bold">全12R</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1.5">
+              更新: <span id="summaryUpdatedAt" class="text-zinc-300 font-mono">-</span>
+              <span class="ml-2 text-yellow-400/90">※各レースをタップすると詳細＆20点買い目へ移動します</span>
+            </p>
+          </div>
+
+          <!-- サマリー統計カード -->
+          <div class="grid grid-cols-3 gap-2 shrink-0">
+            <div class="bg-navy-950/90 border border-red-500/35 rounded-xl px-3 py-2 text-center">
+              <div class="text-[10px] text-red-300 font-bold">穴勝負(52%↑)</div>
+              <div id="statAnaCount" class="text-base font-black text-red-400 mt-0.5">-</div>
+            </div>
+            <div class="bg-navy-950/90 border border-yellow-500/35 rounded-xl px-3 py-2 text-center">
+              <div class="text-[10px] text-yellow-300 font-bold">穴艇3着内</div>
+              <div id="statAnaTop3Count" class="text-base font-black text-yellow-300 mt-0.5">-</div>
+            </div>
+            <div class="bg-navy-950/90 border border-zinc-700 rounded-xl px-3 py-2 text-center">
+              <div class="text-[10px] text-zinc-300 font-bold">確定/イン飛び</div>
+              <div id="statResultSummary" class="text-base font-black text-white mt-0.5">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ソート切替バー -->
+        <div class="pt-3 border-t border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-zinc-400 font-semibold">並び替え:</span>
+            <button id="sortByRaceBtn" type="button" class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">
+              レース順 (1R〜12R)
+            </button>
+            <button id="sortByUpsetBtn" type="button" class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">
+              🔥 波乱度が高い順
+            </button>
+          </div>
+          <span class="text-[11px] text-zinc-400">波乱度 = イン崩壊率（高いほど高配当チャンス）</span>
+        </div>
+      </div>
+
+      <!-- 12レース一覧グリッド -->
+      <div id="summaryCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ③ 個別レース：出走表画面 -->
+    <section id="racerListView" class="hidden animate-fade-up space-y-5">
+      <!-- 上部ナビゲーションバー -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-navy-900/90 border border-zinc-800 rounded-2xl px-4 py-3">
+        <button id="backToSummaryFromListBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-zinc-700 text-sm font-bold text-zinc-200 hover:text-yellow-300 flex items-center gap-2 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          12R一覧に戻る
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="refreshLiveXmlFromListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 border border-yellow-500/40 text-yellow-300 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+            🔄 最新情報に更新
+          </button>
+          <button id="toPredFromListTopBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:brightness-110 text-navy-950 text-xs sm:text-sm font-black flex items-center gap-1.5 shadow-md transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            穴艇予想・買い目を見る
+          </button>
+        </div>
+      </div>
+
+      <!-- レース見出し＆戸田水面気象情報 -->
+      <div class="bg-navy-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="viewRaceTitle" class="text-xl sm:text-2xl font-black text-white">戸田 1R</h2>
+              <span id="viewRaceDate" class="px-2.5 py-0.5 rounded-lg bg-zinc-800 text-yellow-300 text-xs font-bold font-mono">----/--/--</span>
+              <span id="viewStabilizerBadge" class="hidden px-2.5 py-0.5 rounded-lg bg-yellow-500/20 text-yellow-300 border border-yellow-400/40 text-xs font-extrabold">安定板装着</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1">
+              更新: <span id="viewUpdatedAt" class="font-mono text-zinc-300">-</span>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="bg-navy-950 border border-zinc-800 rounded-xl px-3 py-2">
+              <span class="text-zinc-400">天候:</span>
+              <span id="weatherCondVal" class="font-bold text-white ml-1">-</span>
+            </div>
+            <div class="bg-navy-950 border border-zinc-800 rounded-xl px-3 py-2">
+              <span class="text-zinc-400">風:</span>
+              <span id="windDirVal" class="font-bold text-yellow-300 ml-1">-</span>
+              <span id="windSpeedVal" class="font-mono font-bold text-white ml-1">-</span>
+            </div>
+            <div class="bg-navy-950 border border-zinc-800 rounded-xl px-3 py-2">
+              <span class="text-zinc-400">波高:</span>
+              <span id="waveHeightVal" class="font-mono font-bold text-white ml-1">-</span>
+            </div>
+            <button id="openEditModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-zinc-700 text-yellow-300 font-bold flex items-center gap-1.5 transition cursor-pointer">
+              条件を調整
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 出走表テーブル（PC表示） -->
+      <div class="hidden md:block bg-navy-900/90 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-navy-950/90 border-b border-zinc-800 text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+              <th class="py-3 px-4 w-16 text-center">枠</th>
+              <th class="py-3 px-4">選手名</th>
+              <th class="py-3 px-3 text-center">級別</th>
+              <th class="py-3 px-3 text-center">F数 / 平均ST</th>
+              <th class="py-3 px-3 text-right">全国勝率 / 2連率</th>
+              <th class="py-3 px-3 text-right">当地勝率</th>
+              <th class="py-3 px-3 text-right">モーター(2連率)</th>
+              <th class="py-3 px-3 text-center">今節着順</th>
+              <th class="py-3 px-4 text-right">展示 / チルト / 展ST</th>
+            </tr>
+          </thead>
+          <tbody id="racerTableBody" class="divide-y divide-zinc-800/80 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- 出走表カード（モバイル表示） -->
+      <div id="racerMobileCards" class="md:hidden space-y-3"></div>
+
+      <!-- 穴判定CTA -->
+      <div class="pt-2 flex justify-center">
+        <button id="predictAnaBtn" type="button" class="w-full sm:w-auto px-10 py-4 rounded-2xl font-black text-base sm:text-lg text-navy-950 bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:brightness-110 active:scale-[0.98] shadow-xl shadow-yellow-500/20 transition flex items-center justify-center gap-2.5 cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          このレースの激走穴艇を見る
+        </button>
+      </div>
+    </section>
+
+    <!-- ④ 個別レース：穴分析＆高配当買い目画面 -->
+    <section id="predictionView" class="hidden animate-fade-up space-y-6">
+      <!-- 上部ナビゲーションバー -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-navy-900/90 border border-zinc-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <button id="backToSummaryFromPredBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-zinc-700 text-xs sm:text-sm font-bold text-zinc-200 hover:text-yellow-300 flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            12R一覧に戻る
+          </button>
+          <button id="backToListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-zinc-700 text-xs sm:text-sm font-bold text-yellow-300 flex items-center gap-1.5 transition cursor-pointer">
+            出走表を見る
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <span id="predRaceBadge" class="px-2.5 py-1 rounded-lg bg-yellow-400/20 text-yellow-300 border border-yellow-400/40">戸田 1R</span>
+          <span id="predDateText" class="text-zinc-300 font-mono"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="refreshLiveXmlFromPredBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 border border-yellow-500/40 text-xs font-extrabold text-yellow-300 flex items-center gap-1.5 transition cursor-pointer">
+            🔄 最新情報に更新
+          </button>
+          <button id="openEditFromPredBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-zinc-700 text-xs font-bold text-zinc-200 hover:text-yellow-300 flex items-center gap-1.5 transition cursor-pointer">
+            条件を調整
+          </button>
+        </div>
+      </div>
+
+      <!-- 確定レース結果バナー -->
+      <div id="predResultBanner" class="hidden rounded-2xl px-4 py-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="px-2.5 py-0.5 rounded-md bg-black/70 text-xs font-extrabold tracking-wide">確定結果</span>
+          <span id="predResultCombo" class="text-base sm:text-lg font-black font-mono text-white">3-1-5</span>
+          <span id="predResultKimarite" class="px-2 py-0.5 rounded-md text-xs font-bold">まくり</span>
+          <span id="predResultPayout" class="text-xs sm:text-sm font-mono font-bold text-yellow-300"></span>
+        </div>
+        <div id="predResultVerdict" class="text-xs font-extrabold"></div>
+      </div>
+
+      <!-- 結果発表前の手動的中チェックバー -->
+      <div id="manualResultBar" class="hidden rounded-xl px-4 py-2.5 bg-navy-900/80 border border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-zinc-400">
+          結果発表前（手動で着順を入力して的中チェックも可能です）
+        </span>
+        <div class="flex items-center gap-1.5">
+          <input id="manualResultComboInput" type="text" placeholder="例: 2-3-5" maxlength="5" class="w-24 px-2.5 py-1 rounded-lg bg-navy-950 border border-zinc-700 focus:border-yellow-400 text-white font-mono text-xs outline-none" />
+          <input id="manualResultPayoutInput" type="number" placeholder="払戻(任意)" class="w-24 px-2.5 py-1 rounded-lg bg-navy-950 border border-zinc-700 focus:border-yellow-400 text-white font-mono text-xs outline-none" />
+          <button id="applyManualResultBtn" type="button" class="px-3 py-1 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-navy-950 font-black text-xs transition cursor-pointer">
+            的中判定
+          </button>
+        </div>
+      </div>
+
+      <!-- 波乱度＆激走穴艇ピックアップ メインパネル -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左：波乱度（イン崩壊率）円形ゲージ -->
+        <div class="lg:col-span-5 bg-navy-900/95 border border-zinc-800 rounded-2xl p-5 flex flex-col items-center justify-center text-center shadow-lg">
+          <div class="relative w-48 h-48 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#27272a" stroke-width="10"></circle>
+              <circle id="upsetGaugeArc" cx="60" cy="60" r="52" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" class="transition-all duration-700"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-[11px] font-bold text-zinc-400">波乱度（イン崩壊率）</span>
+              <div id="upsetValueText" class="text-4xl font-black font-mono text-white mt-0.5">0.0%</div>
+              <span id="verdictBadge" class="mt-2 px-3 py-0.5 rounded-full text-xs font-extrabold border">判定中</span>
+            </div>
+          </div>
+
+          <!-- サブ指標：1号艇状態＆イン逃げ率 -->
+          <div class="w-full mt-5 pt-4 border-t border-zinc-800 text-left space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400 font-semibold">参考：イン逃げ率</span>
+              <span id="refInNigeProb" class="font-mono font-bold text-zinc-300">0.0%</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-navy-950/85 border border-zinc-800 rounded-xl p-2.5">
+              <span class="boat-1 w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center shrink-0">1</span>
+              <div class="min-w-0">
+                <div id="boat1SummaryName" class="font-extrabold text-xs sm:text-sm text-white truncate">-</div>
+                <div id="boat1SummaryMeta" class="text-[11px] text-zinc-400 font-mono mt-0.5">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：激走穴艇ヒーローカード＆波乱ファクター -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <!-- 激走穴艇ピックアップカード（虎の穴スタイル） -->
+          <div class="tiger-hero-card border-2 border-yellow-400/60 rounded-2xl p-5 shadow-xl shadow-yellow-500/10">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-yellow-400 to-amber-400 text-navy-950 font-black text-xs tracking-wide">
+                🔥 激走ピックアップ穴艇（1艇厳選）
+              </span>
+              <span id="anaScoreBadge" class="font-mono text-xs font-extrabold text-yellow-300">穴指数 --pt</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div id="anaBoatBadgeWrap" class="shrink-0"></div>
+                <div class="min-w-0">
+                  <div id="anaBoatName" class="text-xl sm:text-2xl font-black text-white flex items-center gap-2 flex-wrap">-</div>
+                  <div id="anaBoatKana" class="text-xs text-yellow-200/75 mt-0.5">-</div>
+                  <div id="anaBoatStats" class="text-xs font-mono text-zinc-300 mt-1.5">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 選出理由タグ -->
+            <div id="anaReasonTags" class="mt-4 flex flex-wrap gap-2"></div>
+
+            <!-- 対抗穴（次点） -->
+            <div class="mt-4 pt-3 border-t border-yellow-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-zinc-400 font-semibold">展開連動・対抗穴（次点）:</span>
+              <div id="subAnaBoatWrap" class="flex items-center gap-2 font-bold text-zinc-200"></div>
+            </div>
+          </div>
+
+          <!-- 戸田・波乱5項目ファクター＆展開コメント -->
+          <div class="bg-navy-900/95 border border-zinc-800 rounded-2xl p-5 shadow-lg">
+            <h3 class="text-sm font-extrabold text-yellow-400 mb-3.5 flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-yellow-400"></span>
+              イン崩壊・波乱5項目ファクター分析
+            </h3>
+            <div id="scoreBarsContainer" class="space-y-3"></div>
+            <div class="mt-4 pt-3.5 border-t border-zinc-800">
+              <div class="text-xs font-bold text-zinc-400 mb-1.5">戸田・穴展開シナリオ</div>
+              <p id="analysisCommentText" class="text-xs sm:text-sm text-zinc-200 leading-relaxed bg-navy-950/85 border border-zinc-800 rounded-xl p-3.5"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 高配当狙い 推奨買い目パネル -->
+      <div class="bg-navy-900/95 border border-yellow-500/35 rounded-2xl p-5 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-gradient-to-b from-yellow-400 to-red-600"></span>
+              激走穴艇 軸・高配当3連単フォーメーション（計20点）
+            </h3>
+            <p class="text-xs text-zinc-400 mt-0.5">ピックアップ1着・2着流し（各8点）＋ イン残り押さえ（4点）の計20点</p>
+          </div>
+          <span id="oddsSourceBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-300 border border-zinc-700">
+            オッズ発表前
+          </span>
+        </div>
+
+        <!-- 戸田スジ舟券ルール解説バー -->
+        <div class="rounded-xl bg-yellow-950/30 border border-yellow-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md bg-yellow-400 text-navy-950 font-black text-[11px]">戸田スジ舟券</span>
+            <span id="sujiRuleTitle" class="font-extrabold text-yellow-200">-</span>
+          </div>
+          <div id="sujiRuleDetail" class="text-zinc-300 text-[11px] font-semibold">-</div>
+        </div>
+
+        <!-- イン堅調レース時の注意喚起バナー -->
+        <div id="solidWarningBox" class="hidden rounded-xl bg-zinc-900/90 border border-zinc-700 px-4 py-3 text-xs text-zinc-300">
+          ※このレースは波乱度が低め（イン堅調傾向）です。無理に穴勝負せず「見送り」または少額での高配当狙いを推奨します。
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- ① 3連単 ピックアップ1着 - 展開2艇 - 総流し（8点） -->
+          <div class="bg-navy-950/90 border border-red-500/40 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs sm:text-sm font-black text-red-400">① ピックアップ1着流し（8点）</span>
+              <span id="mainSyntheticOdds" class="text-[11px] font-mono font-bold text-zinc-300">合成: －</span>
+            </div>
+            <div id="mainFormLabel" class="text-[11px] font-mono font-bold text-yellow-300/90 mb-3">-</div>
+            <div id="mainTrifectaList" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- ② 3連単 展開2艇 - ピックアップ2着 - 総流し（8点） -->
+          <div class="bg-navy-950/90 border border-yellow-500/35 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs sm:text-sm font-black text-yellow-300">② ピックアップ2着流し（8点）</span>
+              <span id="subSyntheticOdds" class="text-[11px] font-mono font-bold text-zinc-300">合成: －</span>
+            </div>
+            <div id="subFormLabel" class="text-[11px] font-mono font-bold text-yellow-300/90 mb-3">-</div>
+            <div id="subTrifectaList" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- ③ 3連単 イン残り押さえ（4点） -->
+          <div class="md:col-span-2 bg-navy-950/90 border border-zinc-700 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs sm:text-sm font-black text-zinc-200">③ イン残り押さえ（4点）</span>
+              <span id="inRemainSyntheticOdds" class="text-[11px] font-mono font-bold text-zinc-300">合成: －</span>
+            </div>
+            <div id="inRemainFormLabel" class="text-[11px] font-mono font-bold text-zinc-300/90 mb-3">-</div>
+            <div id="inRemainTrifectaList" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- データ手動調整モーダル -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-900 border border-yellow-500/30 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="font-black text-base text-yellow-300">レース条件・展示データ手動調整</h3>
+        <button id="closeEditModalBtn" type="button" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- 気象条件 -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">天候</label>
+            <input id="editWeather" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-navy-950 border border-zinc-700 text-white text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">風向</label>
+            <select id="editWindDir" class="w-full px-2.5 py-1.5 rounded-lg bg-navy-950 border border-zinc-700 text-white text-xs">
+              <option value="無風">無風</option>
+              <option value="追い風">追い風</option>
+              <option value="向かい風">向かい風</option>
+              <option value="左横風">左横風</option>
+              <option value="右横風">右横風</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">風速(m)</label>
+            <input id="editWindSpeed" type="number" step="1" min="0" max="20" class="w-full px-2.5 py-1.5 rounded-lg bg-navy-950 border border-zinc-700 text-white text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">波高(cm)</label>
+            <input id="editWaveHeight" type="number" step="1" min="0" max="30" class="w-full px-2.5 py-1.5 rounded-lg bg-navy-950 border border-zinc-700 text-white text-xs font-mono" />
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-yellow-300 cursor-pointer">
+              <input id="editStabilizer" type="checkbox" class="rounded bg-navy-950 border-zinc-600 text-yellow-400" />
+              安定板装着
+            </label>
+          </div>
+        </div>
+
+        <!-- 6艇データ -->
+        <div id="editBoatsContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-zinc-800 flex items-center justify-end gap-2.5">
+        <button id="cancelEditBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold cursor-pointer">キャンセル</button>
+        <button id="saveEditBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-400 text-navy-950 text-xs font-black cursor-pointer">保存して再計算</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 定数・アプリ状態・DOM参照
+     * ============================================================================
+     */
+    const VERCEL_RACE_API_URL = 'https://boat-iota-eight.vercel.app/api/race';
+    const TODA_DATA_BASE_URL = 'https://higelemon.github.io/boat/data';
+    const TODA_OFFICIAL_XML_BASE = 'https://www.boatrace-toda.jp/xml/kaisai';
+    const FINISHED_CACHE_STORAGE_KEY = 'toda_ana_finished_races_v1';
+    const RACER_CSV_URLS = [
+      'https://higelemon.github.io/boat/racer_master.csv',
+      'https://higelemon.github.io/boat/data/racer_master.csv',
+      './racer_master.csv'
+    ];
+
+    const CORS_PROXIES = [
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+      (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+    ];
+
+    const appState = {
+      selectedDate: '',
+      currentView: 'initial',
+      sortMode: 'race',
+      dayMeta: null,
+      dayRaces: [],
+      raceData: null,
+      lastPrediction: null,
+      racerMasterMap: new Map(),
+      syncToken: 0,
+      directXmlBlocked: false,
+      preferredProxyIdx: 0,
+      activeRaceNo: null,
+      fullDayLoaded: false,
+      loadedRaceNos: new Set(),
+      cachedDayJson: { date: '', bundle: null, tried: false }
+    };
+
+    const el = {
+      raceDateInput: document.getElementById('raceDateInput'),
+      fetchRaceBtn: document.getElementById('fetchRaceBtn'),
+      fetchBtnText: document.getElementById('fetchBtnText'),
+      quickLatestBtn: document.getElementById('quickLatestBtn'),
+      raceNumberButtonsGrid: document.getElementById('raceNumberButtonsGrid'),
+      singleRacePickerHint: document.getElementById('singleRacePickerHint'),
+      fetchStatusBanner: document.getElementById('fetchStatusBanner'),
+      fetchStatusIcon: document.getElementById('fetchStatusIcon'),
+      fetchStatusMessage: document.getElementById('fetchStatusMessage'),
+      loadLatestJsonBtn: document.getElementById('loadLatestJsonBtn'),
+      loadDemoDataBtn: document.getElementById('loadDemoDataBtn'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      loadingStepText: document.getElementById('loadingStepText'),
+      initialGuideSection: document.getElementById('initialGuideSection'),
+      summaryListView: document.getElementById('summaryListView'),
+      summaryDateLabel: document.getElementById('summaryDateLabel'),
+      summaryRaceCountBadge: document.getElementById('summaryRaceCountBadge'),
+      summaryUpdatedAt: document.getElementById('summaryUpdatedAt'),
+      statAnaCount: document.getElementById('statAnaCount'),
+      statAnaTop3Count: document.getElementById('statAnaTop3Count'),
+      statResultSummary: document.getElementById('statResultSummary'),
+      sortByRaceBtn: document.getElementById('sortByRaceBtn'),
+      sortByUpsetBtn: document.getElementById('sortByUpsetBtn'),
+      summaryCardsGrid: document.getElementById('summaryCardsGrid'),
+      racerListView: document.getElementById('racerListView'),
+      backToSummaryFromListBtn: document.getElementById('backToSummaryFromListBtn'),
+      refreshLiveXmlFromListBtn: document.getElementById('refreshLiveXmlFromListBtn'),
+      toPredFromListTopBtn: document.getElementById('toPredFromListTopBtn'),
+      viewRaceTitle: document.getElementById('viewRaceTitle'),
+      viewRaceDate: document.getElementById('viewRaceDate'),
+      viewStabilizerBadge: document.getElementById('viewStabilizerBadge'),
+      viewUpdatedAt: document.getElementById('viewUpdatedAt'),
+      weatherCondVal: document.getElementById('weatherCondVal'),
+      windDirVal: document.getElementById('windDirVal'),
+      windSpeedVal: document.getElementById('windSpeedVal'),
+      waveHeightVal: document.getElementById('waveHeightVal'),
+      openEditModalBtn: document.getElementById('openEditModalBtn'),
+      racerTableBody: document.getElementById('racerTableBody'),
+      racerMobileCards: document.getElementById('racerMobileCards'),
+      predictAnaBtn: document.getElementById('predictAnaBtn'),
+      predictionView: document.getElementById('predictionView'),
+      backToSummaryFromPredBtn: document.getElementById('backToSummaryFromPredBtn'),
+      backToListBtn: document.getElementById('backToListBtn'),
+      predRaceBadge: document.getElementById('predRaceBadge'),
+      predDateText: document.getElementById('predDateText'),
+      refreshLiveXmlFromPredBtn: document.getElementById('refreshLiveXmlFromPredBtn'),
+      openEditFromPredBtn: document.getElementById('openEditFromPredBtn'),
+      predResultBanner: document.getElementById('predResultBanner'),
+      predResultCombo: document.getElementById('predResultCombo'),
+      predResultKimarite: document.getElementById('predResultKimarite'),
+      predResultPayout: document.getElementById('predResultPayout'),
+      predResultVerdict: document.getElementById('predResultVerdict'),
+      manualResultBar: document.getElementById('manualResultBar'),
+      manualResultComboInput: document.getElementById('manualResultComboInput'),
+      manualResultPayoutInput: document.getElementById('manualResultPayoutInput'),
+      applyManualResultBtn: document.getElementById('applyManualResultBtn'),
+      upsetGaugeArc: document.getElementById('upsetGaugeArc'),
+      upsetValueText: document.getElementById('upsetValueText'),
+      verdictBadge: document.getElementById('verdictBadge'),
+      refInNigeProb: document.getElementById('refInNigeProb'),
+      boat1SummaryName: document.getElementById('boat1SummaryName'),
+      boat1SummaryMeta: document.getElementById('boat1SummaryMeta'),
+      anaScoreBadge: document.getElementById('anaScoreBadge'),
+      anaBoatBadgeWrap: document.getElementById('anaBoatBadgeWrap'),
+      anaBoatName: document.getElementById('anaBoatName'),
+      anaBoatKana: document.getElementById('anaBoatKana'),
+      anaBoatStats: document.getElementById('anaBoatStats'),
+      anaReasonTags: document.getElementById('anaReasonTags'),
+      subAnaBoatWrap: document.getElementById('subAnaBoatWrap'),
+      scoreBarsContainer: document.getElementById('scoreBarsContainer'),
+      analysisCommentText: document.getElementById('analysisCommentText'),
+      oddsSourceBadge: document.getElementById('oddsSourceBadge'),
+      sujiRuleTitle: document.getElementById('sujiRuleTitle'),
+      sujiRuleDetail: document.getElementById('sujiRuleDetail'),
+      solidWarningBox: document.getElementById('solidWarningBox'),
+      mainSyntheticOdds: document.getElementById('mainSyntheticOdds'),
+      mainFormLabel: document.getElementById('mainFormLabel'),
+      mainTrifectaList: document.getElementById('mainTrifectaList'),
+      subSyntheticOdds: document.getElementById('subSyntheticOdds'),
+      subFormLabel: document.getElementById('subFormLabel'),
+      subTrifectaList: document.getElementById('subTrifectaList'),
+      inRemainSyntheticOdds: document.getElementById('inRemainSyntheticOdds'),
+      inRemainFormLabel: document.getElementById('inRemainFormLabel'),
+      inRemainTrifectaList: document.getElementById('inRemainTrifectaList'),
+      editModal: document.getElementById('editModal'),
+      closeEditModalBtn: document.getElementById('closeEditModalBtn'),
+      editWeather: document.getElementById('editWeather'),
+      editWindDir: document.getElementById('editWindDir'),
+      editWindSpeed: document.getElementById('editWindSpeed'),
+      editWaveHeight: document.getElementById('editWaveHeight'),
+      editStabilizer: document.getElementById('editStabilizer'),
+      editBoatsContainer: document.getElementById('editBoatsContainer'),
+      cancelEditBtn: document.getElementById('cancelEditBtn'),
+      saveEditBtn: document.getElementById('saveEditBtn')
+    };
+
+    /**
+     * ============================================================================
+     * 2. ユーティリティ＆選手データ読込
+     * ============================================================================
+     */
+    function isTodayDate(dateStr) {
+      if (!dateStr) return false;
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      return dateStr === todayStr;
+    }
+
+    function readFinishedCacheStore() {
+      try {
+        const raw = localStorage.getItem(FINISHED_CACHE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.date && parsed.races) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function saveFinishedRaceToCache(raceData) {
+      if (!raceData || !raceData.date || !raceData.raceNo) return;
+      if (!raceData.result || !raceData.result.combo) return;
+      if (!isTodayDate(raceData.date)) return;
+      try {
+        let store = readFinishedCacheStore();
+        if (!store || store.date !== raceData.date) {
+          store = { date: raceData.date, races: {} };
+        }
+        store.races[String(raceData.raceNo)] = raceData;
+        localStorage.setItem(FINISHED_CACHE_STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function restoreFinishedRacesFromCache(dateStr) {
+      if (!dateStr || !isTodayDate(dateStr)) return 0;
+      const store = readFinishedCacheStore();
+      if (!store) return 0;
+      if (store.date !== dateStr) {
+        try { localStorage.removeItem(FINISHED_CACHE_STORAGE_KEY); } catch (e) {}
+        return 0;
+      }
+
+      let restored = 0;
+      Object.keys(store.races)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .forEach((rno) => {
+          const cachedRace = store.races[String(rno)];
+          if (!cachedRace || !cachedRace.result || !cachedRace.result.combo) return;
+          const pred = analyzeTodaAna(cachedRace);
+          const existingIdx = appState.dayRaces.findIndex((it) => it.raceNo === rno);
+          if (existingIdx >= 0) {
+            appState.dayRaces[existingIdx] = { raceNo: rno, raceData: cachedRace, prediction: pred };
+          } else {
+            appState.dayRaces.push({ raceNo: rno, raceData: cachedRace, prediction: pred });
+          }
+          appState.loadedRaceNos.add(rno);
+          restored++;
+        });
+      appState.dayRaces.sort((a, b) => a.raceNo - b.raceNo);
+      return restored;
+    }
+
+    /**
+     * 選手情報をバックグラウンドで読み込み、カナ・性別を補完する
+     */
+    async function loadRacerCsv() {
+      for (const url of RACER_CSV_URLS) {
+        try {
+          const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const buf = await res.arrayBuffer();
+          let text = new TextDecoder('utf-8').decode(buf);
+          if (text.includes('\uFFFD')) {
+            try {
+              text = new TextDecoder('shift_jis').decode(buf);
+            } catch (e) {}
+          }
+
+          const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim().length > 0);
+          if (lines.length < 2) continue;
+
+          const map = new Map();
+          const headerCols = lines[0].split(',').map((s) => s.replace(/^"|"$/g, '').trim().toLowerCase());
+          const hasHeader = headerCols.some((h) => h.includes('登番') || h.includes('reg') || h.includes('選手') || h.includes('name'));
+          const startIdx = hasHeader ? 1 : 0;
+
+          let idxReg = 0;
+          let idxName = 1;
+          let idxKana = 2;
+          let idxGender = 3;
+          if (hasHeader) {
+            const findCol = (keys, fallback) => {
+              const found = headerCols.findIndex((h) => keys.some((k) => h.includes(k)));
+              return found >= 0 ? found : fallback;
+            };
+            idxReg = findCol(['登番', '登録', 'reg', 'toban'], 0);
+            idxName = findCol(['選手名', '氏名', 'name'], 1);
+            idxKana = findCol(['カナ', 'ｶﾅ', 'フリガナ', 'kana'], 2);
+            idxGender = findCol(['性別', 'gender', 'sex'], 3);
+          }
+
+          for (let i = startIdx; i < lines.length; i++) {
+            const cols = lines[i].split(',').map((s) => s.replace(/^"|"$/g, '').trim());
+            const regNo = (cols[idxReg] || '').replace(/[^\d]/g, '');
+            if (!regNo) continue;
+            const name = cols[idxName] || '';
+            const kana = cols[idxKana] || '';
+            const rawGender = cols[idxGender] || '';
+            const gender = rawGender === '2' || rawGender.includes('女')
+              ? '女子'
+              : rawGender === '1' || rawGender.includes('男')
+              ? '男子'
+              : rawGender;
+            map.set(regNo, { name, kana, gender });
+          }
+
+          if (map.size > 0) {
+            appState.racerMasterMap = map;
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+
+    function applyMasterToBoat(boatObj) {
+      if (!boatObj) return boatObj;
+      const key = String(boatObj.regNo || '').replace(/[^\d]/g, '');
+      const master = key ? appState.racerMasterMap.get(key) : null;
+      if (master) {
+        if (!boatObj.name && master.name) boatObj.name = master.name;
+        if (!boatObj.kana && master.kana) boatObj.kana = master.kana;
+        if (!boatObj.gender && master.gender) boatObj.gender = master.gender;
+      }
+      return boatObj;
+    }
+
+    /**
+     * ============================================================================
+     * 3. レース情報取得処理
+     * ============================================================================
+     */
+    function parseXmlFloat(val) {
+      if (val === null || val === undefined) return null;
+      const s = String(val)
+        .replace(/[０-９＋－．]/g, (c) => {
+          if (c === '＋') return '+';
+          if (c === '－') return '-';
+          if (c === '．') return '.';
+          return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+        })
+        .trim();
+      if (!s || s === '-' || s === '－') return null;
+      const fMatch = s.match(/^F\.?(\d{1,2})$/i);
+      if (fMatch) return -Number((parseInt(fMatch[1], 10) / 100).toFixed(2));
+      const num = parseFloat(s.replace(/[^\d.+\-]/g, ''));
+      return isNaN(num) ? null : num;
+    }
+
+    async function fetchRaceFromVercelApi(dateStr, raceNo) {
+      const hd = dateStr.replace(/-/g, '');
+      const url = `${VERCEL_RACE_API_URL}?date=${hd}&rno=${raceNo}&_t=${Date.now()}`;
+      const controller = new AbortController();
+      const timerId = setTimeout(() => controller.abort(), 14000);
+
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        if (!res.ok) {
+          const err = new Error(`HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        const json = await res.json();
+        if (!json || !Array.isArray(json.racers) || json.racers.length !== 6) {
+          throw new Error(json?.error || 'レースデータが見つかりません');
+        }
+
+        const boats = json.racers
+          .map((rc, idx) => applyMasterToBoat({
+            boat: Number(rc.boat || idx + 1),
+            regNo: String(rc.regNo || ''),
+            grade: rc.rank || 'B1',
+            name: rc.name || `選手${idx + 1}`,
+            kana: '',
+            gender: '',
+            fCount: rc.fCount || 'F0',
+            avgST: parseXmlFloat(rc.avgST) ?? 0.17,
+            winRate: Number(rc.natWinRate) || 5.0,
+            nat2Ren: Number(rc.nat2Rate) || 32.0,
+            localWinRate: Number(rc.locWinRate) || 0,
+            motorNo: String(rc.motorNo || '-'),
+            motor2Ren: Number(rc.motor2Rate) || 32.0,
+            boat2Ren: Number(rc.boat2Rate) || 32.0,
+            seriesRanks: Array.isArray(rc.seriesRanks) ? rc.seriesRanks : [],
+            seriesOuterTop3: Number(rc.seriesOuterTop3) || 0,
+            exhibitionTime: typeof rc.exhibitionTime === 'number' ? rc.exhibitionTime : null,
+            tilt: typeof rc.tilt === 'number' ? rc.tilt : null,
+            exhibitionST: typeof rc.exhibitionST === 'number' ? rc.exhibitionST : null,
+            partsChanged: Array.isArray(rc.partsChanged) ? rc.partsChanged : [],
+            oriIsshu: typeof rc.oriIsshu === 'number' ? rc.oriIsshu : null,
+            oriMawari: typeof rc.oriMawari === 'number' ? rc.oriMawari : null,
+            oriChokusen: typeof rc.oriChokusen === 'number' ? rc.oriChokusen : null
+          }))
+          .sort((a, b) => a.boat - b.boat);
+
+        const w = json.weather || {};
+        const odds3t = json.odds3t && Object.keys(json.odds3t).length > 0 ? json.odds3t : null;
+        const hasBefore = boats.some((b) => typeof b.exhibitionTime === 'number');
+        const hasOri = boats.some((b) => typeof b.oriChokusen === 'number' || typeof b.oriMawari === 'number');
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        const raceData = {
+          date: json.date || dateStr,
+          raceNo: Number(json.rno || raceNo),
+          updatedAt: `${timeStr} 更新`,
+          weather: {
+            condition: w.condition || '現地発表',
+            windDir: w.windDir || '無風',
+            windSpeed: parseXmlFloat(w.windSpeed) ?? 0,
+            waveHeight: parseXmlFloat(w.waveHeight) ?? 0,
+            stabilizer: Boolean(w.stabilizer)
+          },
+          boats,
+          result: json.result || null,
+          liveBeforeLoaded: hasBefore,
+          liveOriginalLoaded: hasOri,
+          odds: { isReal: Boolean(odds3t), trifecta: odds3t }
+        };
+
+        const parts = [];
+        if (hasBefore) parts.push('直前展示');
+        if (hasOri) parts.push('オリ展');
+        if (odds3t) parts.push('最新オッズ');
+        if (raceData.result && raceData.result.combo) {
+          parts.push(`確定結果(${raceData.result.combo})`);
+          saveFinishedRaceToCache(raceData);
+        }
+
+        return { raceData, parts };
+      } finally {
+        clearTimeout(timerId);
+      }
+    }
+
+    async function refreshRaceFromVercelApi(targetRaceData) {
+      const apiRes = await fetchRaceFromVercelApi(targetRaceData.date, targetRaceData.raceNo);
+      Object.assign(targetRaceData, apiRes.raceData);
+      return { updated: true, parts: apiRes.parts, skippedAll: false };
+    }
+
+    function appendCacheBuster(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      return `${url}${sep}_t=${Date.now()}`;
+    }
+
+    function isValidXmlText(txt) {
+      if (typeof txt !== 'string') return false;
+      const s = txt.replace(/^\uFEFF/, '').trim();
+      if (s.length < 20 || !s.startsWith('<')) return false;
+      if (/^<!doctype\s+html/i.test(s) || /^<html[\s>]/i.test(s)) return false;
+      return true;
+    }
+
+    async function fetchTextWithTimeout(url, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timerId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        if (!res.ok) {
+          const err = new Error(`HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        return await res.text();
+      } finally {
+        clearTimeout(timerId);
+      }
+    }
+
+    async function fetchViaCorsProxies(url, timeoutMs = 6000, validator = null) {
+      const targetUrl = appendCacheBuster(url);
+      const order = [
+        appState.preferredProxyIdx,
+        ...CORS_PROXIES.map((_, idx) => idx).filter((idx) => idx !== appState.preferredProxyIdx)
+      ];
+      let lastErr = null;
+      for (const idx of order) {
+        try {
+          const txt = await fetchTextWithTimeout(CORS_PROXIES[idx](targetUrl), timeoutMs);
+          const ok = validator ? validator(txt) : (txt && txt.trim().length > 20);
+          if (ok) {
+            appState.preferredProxyIdx = idx;
+            return txt;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('proxy failed');
+    }
+
+    async function fetchTodaXmlWithFallback(url) {
+      if (!appState.directXmlBlocked) {
+        try {
+          const raw = await fetchTextWithTimeout(appendCacheBuster(url), 2500);
+          if (isValidXmlText(raw)) return raw;
+        } catch (err) {
+          if (err && err.name === 'TypeError') {
+            appState.directXmlBlocked = true;
+          }
+        }
+      }
+      return fetchViaCorsProxies(url, 6000, isValidXmlText);
+    }
+
+    function parseWindDirFromXmlText(txt) {
+      const s = String(txt || '');
+      if (s.includes('向')) return '向かい風';
+      if (s.includes('追')) return '追い風';
+      if (s.includes('左')) return '左横風';
+      if (s.includes('右')) return '右横風';
+      return null;
+    }
+
+    async function refreshLiveRaceFromOfficialXmlFallback(raceData, includeOdds = true) {
+      const hd = raceData.date.replace(/-/g, '');
+      const rStr = String(raceData.raceNo).padStart(2, '0');
+      const base = `${TODA_OFFICIAL_XML_BASE}/${hd}`;
+
+      const [beforeRaw, originalRaw, oddsRaw] = await Promise.all([
+        fetchTodaXmlWithFallback(`${base}/race_table_before_${rStr}.xml`).catch(() => null),
+        fetchTodaXmlWithFallback(`${base}/race_table_original_${rStr}.xml`).catch(() => null),
+        includeOdds ? fetchTodaXmlWithFallback(`${base}/odds_${rStr}.xml`).catch(() => null) : Promise.resolve(null)
+      ]);
+      const parts = [];
+
+      if (beforeRaw) {
+        const xml = new DOMParser().parseFromString(beforeRaw, 'application/xml');
+        if (!xml.querySelector('parsererror')) {
+          let beforeFound = false;
+          xml.querySelectorAll('record').forEach((bn, idx) => {
+            const tb = parseInt(bn.getAttribute('teiban') || bn.querySelector('teiban, waku')?.textContent?.trim() || String(idx + 1), 10);
+            const target = raceData.boats.find((b) => b.boat === tb);
+            if (!target) return;
+            const tt = parseXmlFloat(bn.querySelector('ttime')?.textContent);
+            const sst = parseXmlFloat(bn.querySelector('sst')?.textContent);
+            const tl = parseXmlFloat(bn.querySelector('tiltc')?.textContent);
+            if (tt !== null && tt > 0) { target.exhibitionTime = tt; beforeFound = true; }
+            if (sst !== null) { target.exhibitionST = sst; beforeFound = true; }
+            if (tl !== null) { target.tilt = tl; beforeFound = true; }
+          });
+          const wCond = xml.querySelector('tenko, weather')?.textContent?.trim();
+          const wDir = parseWindDirFromXmlText(xml.querySelector('kazamuki, wind_dir')?.textContent);
+          const wSpd = parseXmlFloat(xml.querySelector('fusoku, wind_speed')?.textContent);
+          const wWave = parseXmlFloat(xml.querySelector('hako, wave')?.textContent);
+          if (wCond) raceData.weather.condition = wCond;
+          if (wDir) raceData.weather.windDir = wDir;
+          if (wSpd !== null) raceData.weather.windSpeed = wSpd;
+          if (wWave !== null) raceData.weather.waveHeight = wWave;
+          if (beforeFound) { raceData.liveBeforeLoaded = true; parts.push('直前展示'); }
+        }
+      }
+
+      if (originalRaw) {
+        const xml = new DOMParser().parseFromString(originalRaw, 'application/xml');
+        if (!xml.querySelector('parsererror')) {
+          let oriFound = false;
+          xml.querySelectorAll('record').forEach((on, idx) => {
+            const tb = parseInt(on.getAttribute('teiban') || on.querySelector('teiban, waku')?.textContent?.trim() || String(idx + 1), 10);
+            const target = raceData.boats.find((b) => b.boat === tb);
+            if (!target) return;
+            const pick = (tags, minV, maxV) => {
+              for (const tag of tags) {
+                const v = parseXmlFloat(on.querySelector(tag)?.textContent ?? on.getAttribute(tag));
+                if (v !== null && v >= minV && v <= maxV) return v;
+              }
+              return null;
+            };
+            const isshu = pick(['rnd', 'isshu', 'isshutime', 'otime1'], 30.0, 45.0);
+            const mawari = pick(['cnr', 'mawari', 'mawaritime', 'otime2'], 4.0, 7.5);
+            const chokusen = pick(['str', 'chokusen', 'chokusentime', 'otime3'], 5.8, 8.8);
+            if (isshu !== null) { target.oriIsshu = isshu; oriFound = true; }
+            if (mawari !== null) { target.oriMawari = mawari; oriFound = true; }
+            if (chokusen !== null) { target.oriChokusen = chokusen; oriFound = true; }
+          });
+          if (oriFound) { raceData.liveOriginalLoaded = true; parts.push('オリ展'); }
+        }
+      }
+
+      if (oddsRaw) {
+        const xml = new DOMParser().parseFromString(oddsRaw.replace(/^\uFEFF/, ''), 'application/xml');
+        if (!xml.querySelector('parsererror')) {
+          const map = {};
+          const table = xml.querySelector('odds_rt3');
+          const nodes = table ? Array.from(table.querySelectorAll('*')) : Array.from(xml.querySelectorAll('*'));
+          for (const node of nodes) {
+            const m = node.tagName.match(/^rt3_(\d)(\d)(\d)$/i);
+            const val = parseXmlFloat(node.textContent);
+            if (m && val !== null && val > 0) map[`${m[1]}-${m[2]}-${m[3]}`] = val;
+          }
+          if (Object.keys(map).length > 0) {
+            raceData.odds = { isReal: true, trifecta: map };
+            parts.push('最新オッズ');
+          }
+        }
+      }
+
+      if (parts.length > 0) {
+        const now = new Date();
+        raceData.updatedAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 更新`;
+      }
+      return { updated: parts.length > 0, parts, skippedAll: false };
+    }
+
+    async function refreshLiveRaceData(raceData, forceRefresh = false) {
+      if (!raceData || !raceData.date) return { updated: false, parts: [], skippedAll: false };
+      const isFinished = Boolean(raceData.result && raceData.result.combo);
+      if (!forceRefresh && isFinished) {
+        return { updated: false, parts: [], skippedAll: true };
+      }
+
+      try {
+        return await refreshRaceFromVercelApi(raceData);
+      } catch (apiErr) {
+        return await refreshLiveRaceFromOfficialXmlFallback(raceData, true);
+      }
+    }
+
+    function convertGitHubJsonToDayRaces(jsonObj) {
+      if (!jsonObj || !jsonObj.races) return null;
+      const rawDate = String(jsonObj.date || '');
+      const dateStr = rawDate.length === 8
+        ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+        : rawDate;
+
+      const updatedAt = jsonObj.updatedAt
+        ? new Date(jsonObj.updatedAt).toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        : '-';
+
+      const items = [];
+      Object.keys(jsonObj.races)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .forEach((rno) => {
+          const r = jsonObj.races[String(rno)];
+          if (!r || !Array.isArray(r.racers) || r.racers.length !== 6) return;
+
+          const boats = r.racers.map((rc, idx) => applyMasterToBoat({
+            boat: Number(rc.boat || idx + 1),
+            regNo: String(rc.regNo || ''),
+            grade: rc.rank || 'B1',
+            name: rc.name || `選手${idx + 1}`,
+            kana: '',
+            gender: '',
+            fCount: rc.fCount || 'F0',
+            avgST: parseXmlFloat(rc.avgST) ?? 0.17,
+            winRate: Number(rc.natWinRate) || 5.0,
+            nat2Ren: Number(rc.nat2Rate) || 32.0,
+            localWinRate: Number(rc.locWinRate) || 0,
+            motorNo: String(rc.motorNo || '-'),
+            motor2Ren: Number(rc.motor2Rate) || 32.0,
+            boat2Ren: Number(rc.boat2Rate) || 32.0,
+            seriesRanks: Array.isArray(rc.seriesRanks) ? rc.seriesRanks : [],
+            seriesOuterTop3: Number(rc.seriesOuterTop3) || 0,
+            exhibitionTime: typeof rc.exhibitionTime === 'number' ? rc.exhibitionTime : null,
+            tilt: typeof rc.tilt === 'number' ? rc.tilt : null,
+            exhibitionST: typeof rc.exhibitionST === 'number' ? rc.exhibitionST : null,
+            partsChanged: Array.isArray(rc.partsChanged) ? rc.partsChanged : [],
+            oriIsshu: typeof rc.oriIsshu === 'number' ? rc.oriIsshu : null,
+            oriMawari: typeof rc.oriMawari === 'number' ? rc.oriMawari : null,
+            oriChokusen: typeof rc.oriChokusen === 'number' ? rc.oriChokusen : null
+          }));
+
+          const w = r.weather || {};
+          const odds3t = r.odds3t && Object.keys(r.odds3t).length > 0 ? r.odds3t : null;
+          const raceData = {
+            date: dateStr,
+            raceNo: rno,
+            updatedAt,
+            weather: {
+              condition: w.condition || '現地発表',
+              windDir: w.windDir || '無風',
+              windSpeed: parseXmlFloat(w.windSpeed) ?? 0,
+              waveHeight: parseXmlFloat(w.waveHeight) ?? 0,
+              stabilizer: Boolean(w.stabilizer)
+            },
+            boats,
+            result: r.result || null,
+            liveBeforeLoaded: boats.some((b) => typeof b.exhibitionTime === 'number'),
+            liveOriginalLoaded: boats.some((b) => typeof b.oriChokusen === 'number'),
+            odds: { isReal: Boolean(odds3t), trifecta: odds3t }
+          };
+          items.push({ raceNo: rno, raceData, prediction: analyzeTodaAna(raceData) });
+        });
+
+      if (items.length === 0) return null;
+      return {
+        meta: {
+          date: dateStr,
+          updatedAt,
+          sourceNote: `${dateStr.replace(/-/g, '/')} の戸田全${items.length}Rを読み込みました。`
+        },
+        items
+      };
+    }
+
+    function generateDemoDayRaces(dateStr) {
+      const sampleNames = [
+        ['桐生 順平', 'A1', '男子'], ['浜田 亜理沙', 'A1', '女子'], ['中田 竜太', 'A2', '男子'],
+        ['清埜 翔子', 'A2', '女子'], ['佐藤 航', 'B1', '男子'], ['中田 夕貴', 'B1', '女子']
+      ];
+      const items = [];
+      for (let rno = 1; rno <= 12; rno++) {
+        const windDirs = ['向かい風', '追い風', '左横風', '向かい風'];
+        const windDir = windDirs[rno % windDirs.length];
+        const windSpeed = 2 + (rno % 5);
+        const boats = sampleNames.map((info, i) => {
+          const shift = (i + rno) % 6;
+          const baseWin = 4.6 + ((shift * 7 + rno) % 30) / 10;
+          return {
+            boat: i + 1,
+            regNo: String(4400 + rno * 10 + i),
+            grade: info[1],
+            name: info[0],
+            kana: '',
+            gender: info[2],
+            fCount: (i === 1 && rno % 3 === 0) ? 'F1' : 'F0',
+            avgST: Number((0.13 + ((i * 3 + rno) % 7) * 0.01).toFixed(2)),
+            winRate: Number(baseWin.toFixed(2)),
+            nat2Ren: Number((28 + ((i * 9 + rno * 3) % 28)).toFixed(1)),
+            localWinRate: Number((baseWin + 0.15).toFixed(2)),
+            motorNo: String(10 + ((rno * 5 + i * 7) % 50)),
+            motor2Ren: Number((29 + ((i * 11 + rno * 4) % 22)).toFixed(1)),
+            boat2Ren: 35.0,
+            seriesRanks: [1 + ((rno + i) % 5), 1 + ((rno + i * 2) % 6)],
+            seriesOuterTop3: i >= 3 && (rno + i) % 2 === 0 ? 1 : 0,
+            exhibitionTime: Number((6.68 + ((i * 2 + rno) % 9) * 0.02).toFixed(2)),
+            tilt: (i === 3 && rno % 2 === 0) ? 0.5 : -0.5,
+            exhibitionST: Number((0.07 + ((i + rno) % 8) * 0.02).toFixed(2)),
+            partsChanged: i === 2 && rno % 4 === 0 ? ['リング2'] : [],
+            oriIsshu: Number((36.2 + i * 0.12).toFixed(2)),
+            oriMawari: Number((5.22 + ((i + rno) % 5) * 0.05).toFixed(2)),
+            oriChokusen: Number((6.58 + ((i * 2 + rno) % 6) * 0.04).toFixed(2))
+          };
+        });
+        const raceData = {
+          date: dateStr,
+          raceNo: rno,
+          updatedAt: 'サンプル',
+          weather: { condition: '晴', windDir, windSpeed, waveHeight: windSpeed >= 4 ? 4 : 2, stabilizer: false },
+          boats,
+          result: null,
+          liveBeforeLoaded: true,
+          liveOriginalLoaded: true,
+          odds: { isReal: false, trifecta: null }
+        };
+        items.push({ raceNo: rno, raceData, prediction: analyzeTodaAna(raceData) });
+      }
+      return {
+        meta: {
+          date: dateStr,
+          updatedAt: 'サンプル',
+          sourceNote: 'サンプルデータ（全12R）を表示しています。'
+        },
+        items
+      };
+    }
+
+    async function syncAllLiveRacesBeforeDisplay(items, token) {
+      if (!Array.isArray(items) || items.length === 0) return { enrichedCount: 0, resultCount: 0 };
+
+      const targets = items.filter((it) => !(it.raceData.result && it.raceData.result.combo));
+      let doneCount = 0;
+      const chunkSize = 4;
+
+      for (let i = 0; i < targets.length; i += chunkSize) {
+        if (token !== appState.syncToken) return { enrichedCount: 0, resultCount: 0 };
+        const chunk = targets.slice(i, i + chunkSize);
+        el.loadingStepText.textContent = `最新レース情報を読み込み中... (${doneCount}/${targets.length}R)`;
+
+        await Promise.all(
+          chunk.map(async (item) => {
+            const res = await refreshLiveRaceData(item.raceData, false).catch(() => ({ updated: false }));
+            if (token !== appState.syncToken) return;
+            doneCount++;
+            if (res.updated) {
+              item.prediction = analyzeTodaAna(item.raceData);
+            }
+          })
+        );
+      }
+
+      const enrichedCount = items.filter((it) => it.raceData.liveBeforeLoaded || it.raceData.liveOriginalLoaded).length;
+      const resultCount = items.filter((it) => it.raceData.result && it.raceData.result.combo).length;
+      return { enrichedCount, resultCount };
+    }
+
+    async function fetchLiveDayFromVercelApi(dateStr, token) {
+      const items = [];
+      const raceNos = Array.from({ length: 12 }, (_, i) => i + 1);
+      let done = 0;
+
+      for (let i = 0; i < raceNos.length; i += 4) {
+        if (token !== appState.syncToken) return null;
+        const chunk = raceNos.slice(i, i + 4);
+        el.loadingStepText.textContent = `全12Rのレース情報を読み込み中... (${done}/12R)`;
+        const results = await Promise.all(
+          chunk.map((rno) => fetchRaceFromVercelApi(dateStr, rno).catch(() => null))
+        );
+        results.forEach((res) => {
+          done++;
+          if (res && res.raceData) {
+            items.push({
+              raceNo: res.raceData.raceNo,
+              raceData: res.raceData,
+              prediction: analyzeTodaAna(res.raceData)
+            });
+          }
+        });
+      }
+
+      if (items.length === 0) return null;
+      items.sort((a, b) => a.raceNo - b.raceNo);
+      const now = new Date();
+      const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 更新`;
+      return {
+        meta: {
+          date: dateStr,
+          updatedAt: timeLabel,
+          sourceNote: `${dateStr.replace(/-/g, '/')} の戸田全${items.length}Rを読み込みました。`
+        },
+        items
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 4. 「戸田の穴」解析エンジン（波乱度＋激走1艇選出＋戸田スジ20点舟券）
+     * ============================================================================
+     */
+    function analyzeTodaAna(raceData) {
+      const boats = raceData.boats;
+      const b1 = boats[0];
+      const b2 = boats[1];
+      const outerBoats = boats.slice(1);
+      const w = raceData.weather;
+
+      let inNigeBase = 45.0;
+
+      const avgOuterWin = outerBoats.reduce((s, b) => s + b.winRate, 0) / outerBoats.length;
+      const maxOuterWin = Math.max(...outerBoats.map((b) => b.winRate));
+      let inSkill = (b1.winRate - avgOuterWin) * 6.5 + (b1.winRate - maxOuterWin) * 3.0;
+      if (b1.fCount && b1.fCount !== 'F0') inSkill -= 8.0;
+      if (b1.avgST <= 0.14) inSkill += 3.5;
+      else if (b1.avgST >= 0.18) inSkill -= 4.5;
+      inSkill = Math.max(-20, Math.min(20, inSkill));
+
+      let inWall = 0;
+      if (b2.fCount && b2.fCount !== 'F0') inWall -= 7.5;
+      if (b2.avgST >= 0.18) inWall -= 5.0;
+      else if (b2.avgST <= 0.15) inWall += 4.0;
+      if (typeof b2.exhibitionTime === 'number' && typeof b1.exhibitionTime === 'number') {
+        if (b2.exhibitionTime - b1.exhibitionTime >= 0.07) inWall -= 3.0;
+      }
+      inWall = Math.max(-12, Math.min(12, inWall));
+
+      const attackers = boats.slice(2, 5);
+      let inThreat = 0;
+      attackers.forEach((b) => {
+        if (b.avgST <= 0.15) inThreat -= 2.5;
+        if (b.motor2Ren >= 40) inThreat -= 2.0;
+        if (typeof b.tilt === 'number' && b.tilt >= 0.5) inThreat -= 3.5;
+        if (b.winRate - b1.winRate >= 0.8) inThreat -= 2.5;
+      });
+      inThreat = Math.max(-16, Math.min(10, inThreat));
+
+      let inWater = 0;
+      if (w.windDir === '向かい風') {
+        if (w.windSpeed >= 5) inWater -= 11.0;
+        else if (w.windSpeed >= 3) inWater -= 6.0;
+        else if (w.windSpeed >= 1) inWater -= 2.0;
+      } else if (w.windDir === '追い風') {
+        if (w.windSpeed >= 5) inWater -= 2.0;
+        else if (w.windSpeed >= 2) inWater += 2.5;
+      } else if (w.windDir === '左横風' || w.windDir === '右横風') {
+        if (w.windSpeed >= 4) inWater -= 4.5;
+      }
+      if (w.waveHeight >= 5) inWater -= 3.0;
+      if (w.stabilizer) inWater += 5.5;
+      inWater = Math.max(-14, Math.min(12, inWater));
+
+      const avgOuterMotor = outerBoats.reduce((s, b) => s + b.motor2Ren, 0) / outerBoats.length;
+      let inMotor = (b1.motor2Ren - avgOuterMotor) * 0.35;
+      const validEx = boats.filter((b) => typeof b.exhibitionTime === 'number').map((b) => b.exhibitionTime);
+      const minEx = validEx.length > 0 ? Math.min(...validEx) : null;
+      const avgEx = validEx.length > 0 ? validEx.reduce((a, b) => a + b, 0) / validEx.length : null;
+      const validChokusen = boats.filter((b) => typeof b.oriChokusen === 'number').map((b) => b.oriChokusen);
+      const minChokusen = validChokusen.length > 0 ? Math.min(...validChokusen) : null;
+      const avgChokusen = validChokusen.length > 0 ? validChokusen.reduce((a, b) => a + b, 0) / validChokusen.length : null;
+      const validMawari = boats.filter((b) => typeof b.oriMawari === 'number').map((b) => b.oriMawari);
+      const minMawari = validMawari.length > 0 ? Math.min(...validMawari) : null;
+      if (typeof b1.exhibitionTime === 'number' && avgEx !== null) {
+        inMotor += (avgEx - b1.exhibitionTime) * 60;
+      }
+      inMotor = Math.max(-12, Math.min(12, inMotor));
+
+      const inNigeProb = Math.max(8, Math.min(88, inNigeBase + inSkill + inWall + inThreat + inWater + inMotor));
+      const upsetProb = Number((100 - inNigeProb).toFixed(1));
+
+      let verdict = { label: 'イン堅調（見送り推奨）', tone: 'cold' };
+      if (upsetProb >= 60) verdict = { label: '🔥 超穴勝負（イン崩壊濃厚）', tone: 'hot' };
+      else if (upsetProb >= 52) verdict = { label: '⚡ 穴勝負（波乱チャンス）', tone: 'warm' };
+      else if (upsetProb >= 42) verdict = { label: '👀 ヒモ穴警戒（中波乱）', tone: 'mid' };
+
+      const anaCandidates = outerBoats.map((b) => {
+        let score = 40;
+        const reasons = [];
+
+        if (b.boat === 3) {
+          score += 11;
+          reasons.push('戸田3コース攻め枠');
+        } else if (b.boat === 4) {
+          score += 12;
+          reasons.push('戸田4カド一撃枠');
+        } else if (b.boat === 5) {
+          score += 6;
+          reasons.push('5コースまくり差し');
+        } else if (b.boat === 2) {
+          score += 5;
+        } else if (b.boat === 6) {
+          score += 1;
+        }
+
+        const innerBoat = boats[b.boat - 2];
+        if (innerBoat) {
+          if (innerBoat.fCount && innerBoat.fCount !== 'F0') {
+            score += 9;
+            reasons.push(`内${innerBoat.boat}号艇F持ちで壁崩壊`);
+          } else if (innerBoat.avgST >= 0.18) {
+            score += 6;
+            reasons.push(`内${innerBoat.boat}号艇ST遅れ`);
+          }
+        }
+
+        if (b.avgST <= 0.15 && (!b.fCount || b.fCount === 'F0')) {
+          score += 7;
+          reasons.push(`好ST(${b.avgST.toFixed(2)})`);
+        }
+        if (b.fCount && b.fCount !== 'F0') {
+          score -= 6;
+        }
+        score += (b.winRate - avgOuterWin) * 3.5;
+
+        if (b.motor2Ren >= 40) {
+          score += 8;
+          reasons.push(`優良機(${b.motor2Ren.toFixed(1)}%)`);
+        } else if (b.motor2Ren >= 36) {
+          score += 3;
+        }
+
+        const ranks = Array.isArray(b.seriesRanks) ? b.seriesRanks : [];
+        let seriesAvg = null;
+        if (ranks.length >= 2) {
+          seriesAvg = ranks.reduce((sum, r) => sum + r, 0) / ranks.length;
+          if (seriesAvg <= 2.5) {
+            score += 9;
+            reasons.push(`📈 今節好調(平均${seriesAvg.toFixed(1)}着)`);
+          } else if (seriesAvg <= 3.0) {
+            score += 4;
+          }
+          if (b.motor2Ren < 33 && seriesAvg <= 3.0) {
+            score += 8;
+            reasons.push('🚀 モーター激変');
+          }
+        }
+        if (b.seriesOuterTop3 >= 1) {
+          score += 6;
+          reasons.push(`⚡ 外枠好走済(${b.seriesOuterTop3}回)`);
+        }
+
+        if (typeof b.tilt === 'number') {
+          if (b.tilt >= 1.0) {
+            score += 12;
+            reasons.push(`🚀 チルト跳ね(+${b.tilt.toFixed(1)})`);
+          } else if (b.tilt >= 0.5) {
+            score += 7;
+            reasons.push(`🚀 チルト+0.5伸び仕様`);
+          }
+        }
+
+        const hasInnerExAdvantage =
+          innerBoat &&
+          typeof b.exhibitionTime === 'number' &&
+          typeof innerBoat.exhibitionTime === 'number' &&
+          innerBoat.exhibitionTime - b.exhibitionTime >= 0.06;
+
+        if (typeof b.exhibitionTime === 'number' && minEx !== null) {
+          if (b.exhibitionTime <= minEx + 0.01) {
+            score += 7;
+            reasons.push(`展示トップ級(${b.exhibitionTime.toFixed(2)})`);
+          }
+          if (hasInnerExAdvantage) {
+            score += 7;
+            reasons.push(`💨 内艇より展示-${(innerBoat.exhibitionTime - b.exhibitionTime).toFixed(2)}s`);
+          }
+        }
+
+        if (
+          innerBoat &&
+          typeof b.exhibitionST === 'number' &&
+          typeof innerBoat.exhibitionST === 'number' &&
+          b.exhibitionST >= 0 &&
+          innerBoat.exhibitionST - b.exhibitionST >= 0.04
+        ) {
+          if (typeof b.exhibitionTime === 'number' && typeof innerBoat.exhibitionTime === 'number' && b.exhibitionTime < innerBoat.exhibitionTime) {
+            score += 8;
+            reasons.push('💥 スリット強襲コンボ');
+          } else if (b.exhibitionST <= 0.10) {
+            score += 4;
+            reasons.push(`好展示ST(${formatExStText(b.exhibitionST)})`);
+          }
+        }
+
+        if (Array.isArray(b.partsChanged) && b.partsChanged.length > 0) {
+          if (typeof b.exhibitionTime === 'number' && avgEx !== null && b.exhibitionTime <= avgEx - 0.02) {
+            score += 6;
+            reasons.push(`🔧 整備激変(${b.partsChanged[0]})`);
+          }
+        }
+
+        if (typeof b.oriChokusen === 'number' && minChokusen !== null) {
+          if (b.oriChokusen <= minChokusen + 0.01) {
+            score += 9;
+            reasons.push(`🚀 オリ展直線トップ(${b.oriChokusen.toFixed(2)})`);
+          } else if (avgChokusen !== null && avgChokusen - b.oriChokusen >= 0.06) {
+            score += 5;
+            reasons.push(`💨 オリ展直線良(${b.oriChokusen.toFixed(2)})`);
+          }
+        }
+        if (typeof b.oriMawari === 'number' && minMawari !== null && b.oriMawari <= minMawari + 0.01) {
+          score += 5;
+          reasons.push(`🌀 まわり足トップ(${b.oriMawari.toFixed(2)})`);
+        }
+
+        if (w.windDir === '向かい風' && w.windSpeed >= 3 && (b.boat === 4 || b.boat === 5)) {
+          score += 6;
+          reasons.push('向かい風ダッシュ有利');
+        }
+
+        if (reasons.length === 0) {
+          reasons.push('展開突き一発候補');
+        }
+
+        return {
+          ...b,
+          anaScore: Math.round(score),
+          reasons
+        };
+      }).sort((a, b) => b.anaScore - a.anaScore);
+
+      const pickAna = anaCandidates[0];
+      const subAna = anaCandidates[1];
+
+      const a = pickAna.boat;
+      const s = subAna.boat;
+
+      const sujiProfiles = {
+        2: {
+          title: '2コース差し・まくりスジ',
+          detail: '連動重視: 1・3号艇（差しならイン残り）／ 軽視: 6号艇',
+          boost: { 1: 16, 3: 8, 4: 4 },
+          fade: { 6: -8 }
+        },
+        3: {
+          title: '3コースまくり／まくり差しスジ',
+          detail: '連動重視: 4・5号艇（外連動）／ 軽視: 1・2号艇（叩かれ沈み）',
+          boost: { 4: 18, 5: 12 },
+          fade: { 1: inNigeProb >= 50 ? -2 : -7, 2: -7 }
+        },
+        4: {
+          title: '4カド一撃まくりスジ',
+          detail: '連動重視: 5・6号艇（カド外連動）／ 軽視: 1・2・3号艇（内崩壊）',
+          boost: { 5: 20, 6: 14 },
+          fade: { 1: -10, 2: -8, 3: -10 }
+        },
+        5: {
+          title: '5コースまくり差し・展開突きスジ',
+          detail: '連動重視: 1・3・4号艇（イン残し＆攻め役）／ 軽視: 2号艇',
+          boost: { 1: 12, 3: 10, 4: 12, 6: 6 },
+          fade: { 2: -6 }
+        },
+        6: {
+          title: '6コース大外展開突きスジ',
+          detail: '連動重視: 1・4・5号艇（イン残し＆外攻め）／ 軽視: 2号艇',
+          boost: { 1: 12, 4: 12, 5: 10 },
+          fade: { 2: -6 }
+        }
+      };
+      const suji = sujiProfiles[a] || sujiProfiles[3];
+
+      const partnerPool = boats
+        .filter((b) => b.boat !== a)
+        .map((b) => {
+          let pScore = b.winRate * 8.5 + b.motor2Ren * 0.35 - b.avgST * 65;
+          if (suji.boost[b.boat]) pScore += suji.boost[b.boat];
+          if (suji.fade[b.boat]) pScore += suji.fade[b.boat];
+          if (b.boat === s) pScore += 7;
+          if (Array.isArray(b.seriesRanks) && b.seriesRanks.length >= 2) {
+            const avgR = b.seriesRanks.reduce((sum, r) => sum + r, 0) / b.seriesRanks.length;
+            if (avgR <= 2.5) pScore += 6;
+          }
+          return { ...b, partnerScore: pScore };
+        })
+        .sort((aObj, bObj) => bObj.partnerScore - aObj.partnerScore);
+
+      const p1 = partnerPool[0].boat;
+      const p2 = partnerPool[1].boat;
+
+      const allBoats = [1, 2, 3, 4, 5, 6];
+
+      const mainTrifecta = [];
+      [p1, p2].forEach((second) => {
+        allBoats.forEach((third) => {
+          if (third !== a && third !== second) {
+            mainTrifecta.push(`${a}-${second}-${third}`);
+          }
+        });
+      });
+
+      const subTrifecta = [];
+      [p1, p2].forEach((first) => {
+        allBoats.forEach((third) => {
+          if (third !== first && third !== a) {
+            subTrifecta.push(`${first}-${a}-${third}`);
+          }
+        });
+      });
+
+      const inRemainTrifecta = [];
+      let inRemainFormLabel = '';
+      if (p1 !== 1 && p2 !== 1) {
+        [p1, p2].forEach((p) => inRemainTrifecta.push(`1-${a}-${p}`));
+        [p1, p2].forEach((p) => inRemainTrifecta.push(`1-${p}-${a}`));
+        inRemainFormLabel = `フォーメーション: 1 - ${a} - ${p1},${p2} / 1 - ${p1},${p2} - ${a}（4点）`;
+      } else {
+        allBoats.forEach((second) => {
+          if (second !== 1 && second !== a) {
+            inRemainTrifecta.push(`1-${second}-${a}`);
+          }
+        });
+        inRemainFormLabel = `フォーメーション: 1 - 全 - ${a}（4点・②の1-${a}-全と重複ゼロ）`;
+      }
+
+      const factors = [
+        { label: '1号艇の脆さ・Fリスク（波乱度寄与）', score: -inSkill, max: 20 },
+        { label: '2号艇の壁崩壊度（戸田最重要）', score: -inWall, max: 12 },
+        { label: '外枠まくり勢の攻撃力', score: -inThreat, max: 16 },
+        { label: '戸田水面・風向×風速の波乱後押し', score: -inWater, max: 14 },
+        { label: '機力・展示タイムの逆転余地', score: -inMotor, max: 12 }
+      ];
+
+      const comments = [];
+      if (upsetProb >= 52) {
+        comments.push(`波乱度${upsetProb.toFixed(1)}%でイン崩壊の匂いが強い番組です。`);
+      } else {
+        comments.push(`1号艇・${b1.name}のイン残りも警戒が必要ですが、波乱を狙うなら${a}号艇の一撃に注目。`);
+      }
+      comments.push(`激走候補は${a}号艇・${pickAna.name}（${pickAna.reasons.slice(0, 2).join('／')}）。`);
+      comments.push(`戸田の鉄則「${suji.title}」から展開相手は${p1}・${p2}号艇を選出。${a}-${p1},${p2}-全・${p1},${p2}-${a}-全（各8点）に加え、イン残り時の押さえ4点を含む計20点で高配当と的中率を両立します。`);
+
+      return {
+        upsetProb,
+        inNigeProb,
+        verdict,
+        pickAna,
+        subAna,
+        suji,
+        factors,
+        comment: comments.join(' '),
+        tickets: {
+          mainTrifecta,
+          subTrifecta,
+          inRemainTrifecta,
+          inRemainFormLabel,
+          partnerBoats: [p1, p2]
+        }
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 5. データ取得コントローラー＆画面描画
+     * ============================================================================
+     */
+    function showFetchBanner(mode, message, options = {}) {
+      el.fetchStatusBanner.classList.remove('hidden');
+      el.loadLatestJsonBtn.classList.toggle('hidden', !options.showLatestBtn);
+      el.loadDemoDataBtn.classList.toggle('hidden', !options.showDemoBtn);
+
+      if (mode === 'official') {
+        el.fetchStatusBanner.className = 'mt-4 rounded-xl px-4 py-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-yellow-950/35 border-yellow-500/35 text-yellow-200';
+        el.fetchStatusIcon.innerHTML = '<span class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-400"></span>';
+      } else if (mode === 'error') {
+        el.fetchStatusBanner.className = 'mt-4 rounded-xl px-4 py-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-red-950/50 border-red-500/45 text-red-200';
+        el.fetchStatusIcon.innerHTML = '<span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span>';
+      } else {
+        el.fetchStatusBanner.className = 'mt-4 rounded-xl px-4 py-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-zinc-900 border-zinc-700 text-zinc-200';
+        el.fetchStatusIcon.innerHTML = '<span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>';
+      }
+      el.fetchStatusMessage.textContent = message;
+    }
+
+    function hideFetchBanner() {
+      el.fetchStatusBanner.classList.add('hidden');
+    }
+
+    async function fetchDayJsonFromUrl(url) {
+      const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      const jsonObj = await res.json();
+      const dayBundle = convertGitHubJsonToDayRaces(jsonObj);
+      if (!dayBundle) throw new Error('有効なレースデータが含まれていません');
+      return dayBundle;
+    }
+
+    function setRacePickerDisabled(disabled) {
+      el.fetchRaceBtn.disabled = disabled;
+      el.quickLatestBtn.disabled = disabled;
+      el.raceNumberButtonsGrid.querySelectorAll('button').forEach((btn) => {
+        btn.disabled = disabled;
+      });
+    }
+
+    function renderRaceNumberButtons() {
+      el.raceNumberButtonsGrid.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+        const rno = idx + 1;
+        const matchedItem = appState.dayRaces.find((it) => it.raceNo === rno);
+        const isFinished = Boolean(matchedItem && matchedItem.raceData.result && matchedItem.raceData.result.combo);
+        const isActive = appState.activeRaceNo === rno && (appState.currentView === 'prediction' || appState.currentView === 'list');
+        const isLoaded = appState.loadedRaceNos.has(rno);
+
+        const btnCls = isActive
+          ? 'bg-gradient-to-r from-yellow-400 to-amber-400 text-navy-950 border-yellow-300 shadow-md shadow-yellow-500/25 font-black'
+          : isFinished
+          ? 'bg-red-950/45 text-yellow-200 border-yellow-500/45 hover:border-yellow-400 font-extrabold'
+          : isLoaded
+          ? 'bg-navy-800 text-yellow-200 border-zinc-600 hover:border-yellow-400 font-extrabold'
+          : 'bg-navy-950 text-zinc-300 border-zinc-800 hover:border-yellow-400/70 hover:text-white font-bold';
+
+        const statusBadgeHtml = isFinished
+          ? `<span class="block text-[9px] leading-none mt-0.5 font-extrabold ${isActive ? 'text-navy-950/80' : 'text-yellow-400'}">確定</span>`
+          : isLoaded && !isActive
+          ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-yellow-400"></span>'
+          : '';
+
+        const titleText = isFinished
+          ? `${rno}R（確定済み）`
+          : isLoaded
+          ? `${rno}R（読込済み）`
+          : `${rno}Rを見る`;
+
+        return `
+          <button
+            type="button"
+            data-quick-race="${rno}"
+            title="${titleText}"
+            class="relative py-2 px-1 rounded-xl border text-xs sm:text-sm transition active:scale-95 cursor-pointer disabled:opacity-50 ${btnCls}"
+          >
+            <span class="block leading-tight">${rno}R</span>
+            ${statusBadgeHtml}
+          </button>
+        `;
+      }).join('');
+
+      el.raceNumberButtonsGrid.querySelectorAll('button[data-quick-race]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rno = Number(btn.getAttribute('data-quick-race'));
+          handleFetchSingleRace(rno);
+        });
+      });
+    }
+
+    function updateBackToSummaryButtons() {
+      const label = appState.fullDayLoaded ? '12R一覧に戻る' : '全12R一覧を読み込む';
+      const iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>`;
+      el.backToSummaryFromListBtn.innerHTML = `${iconSvg}${label}`;
+      el.backToSummaryFromPredBtn.innerHTML = `${iconSvg}${label}`;
+    }
+
+    async function handleFetchSingleRace(raceNo) {
+      const dateStr = el.raceDateInput.value;
+      if (!dateStr) return;
+
+      if (appState.selectedDate !== dateStr) {
+        appState.selectedDate = dateStr;
+        appState.dayMeta = null;
+        appState.dayRaces = [];
+        appState.fullDayLoaded = false;
+        appState.loadedRaceNos = new Set();
+        appState.cachedDayJson = { date: '', bundle: null, tried: false };
+        restoreFinishedRacesFromCache(dateStr);
+      }
+
+      const myToken = ++appState.syncToken;
+      const hd = dateStr.replace(/-/g, '');
+      const targetUrl = `${TODA_DATA_BASE_URL}/toda_${hd}.json`;
+      const isTodayTarget = isTodayDate(dateStr);
+
+      const preExisting = appState.dayRaces.find((it) => it.raceNo === raceNo);
+      if (preExisting && preExisting.raceData.result && preExisting.raceData.result.combo) {
+        appState.raceData = preExisting.raceData;
+        appState.lastPrediction = preExisting.prediction || analyzeTodaAna(preExisting.raceData);
+        appState.activeRaceNo = raceNo;
+        hideFetchBanner();
+        renderRacerListView();
+        switchView('prediction');
+        renderPredictionView(appState.lastPrediction);
+        renderRaceNumberButtons();
+        updateBackToSummaryButtons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      setRacePickerDisabled(true);
+      hideFetchBanner();
+      el.loadingOverlay.classList.remove('hidden');
+      el.initialGuideSection.classList.add('hidden');
+      el.summaryListView.classList.add('hidden');
+      el.racerListView.classList.add('hidden');
+      el.predictionView.classList.add('hidden');
+      el.loadingStepText.textContent = `戸田 ${raceNo}R の最新情報を読み込み中...`;
+
+      try {
+        if (!isTodayTarget) {
+          if (!appState.fullDayLoaded || appState.dayRaces.length === 0) {
+            const bundle = await fetchDayJsonFromUrl(targetUrl).catch(() => null);
+            if (myToken !== appState.syncToken) return;
+            if (bundle) {
+              appState.dayMeta = bundle.meta;
+              appState.dayRaces = bundle.items;
+              appState.fullDayLoaded = true;
+              appState.loadedRaceNos = new Set(bundle.items.map((it) => it.raceNo));
+            }
+          }
+          const matched = appState.dayRaces.find((it) => it.raceNo === raceNo);
+          if (matched) {
+            const pred = analyzeTodaAna(matched.raceData);
+            matched.prediction = pred;
+            appState.raceData = matched.raceData;
+            appState.lastPrediction = pred;
+            appState.activeRaceNo = raceNo;
+
+            el.loadingOverlay.classList.add('hidden');
+            renderSummaryListView();
+            renderRacerListView();
+            switchView('prediction');
+            renderPredictionView(pred);
+            renderRaceNumberButtons();
+            updateBackToSummaryButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+        }
+
+        const apiRes = await fetchRaceFromVercelApi(dateStr, raceNo);
+        if (myToken !== appState.syncToken) return;
+
+        const raceData = apiRes.raceData;
+        const pred = analyzeTodaAna(raceData);
+
+        const existingItem = appState.dayRaces.find((it) => it.raceNo === raceNo);
+        if (existingItem) {
+          existingItem.raceData = raceData;
+          existingItem.prediction = pred;
+        } else {
+          appState.dayRaces.push({ raceNo, raceData, prediction: pred });
+          appState.dayRaces.sort((a, b) => a.raceNo - b.raceNo);
+        }
+
+        if (!appState.dayMeta) {
+          appState.dayMeta = {
+            date: dateStr,
+            updatedAt: raceData.updatedAt || '-',
+            sourceNote: `${dateStr.replace(/-/g, '/')} の戸田レース情報`
+          };
+        }
+
+        appState.loadedRaceNos.add(raceNo);
+        appState.raceData = raceData;
+        appState.lastPrediction = pred;
+        appState.activeRaceNo = raceNo;
+
+        el.loadingOverlay.classList.add('hidden');
+        renderRacerListView();
+        switchView('prediction');
+        renderPredictionView(pred);
+        renderRaceNumberButtons();
+        updateBackToSummaryButtons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        if (myToken !== appState.syncToken) return;
+        el.loadingOverlay.classList.add('hidden');
+        switchView(appState.raceData ? 'prediction' : (appState.fullDayLoaded ? 'summary' : 'initial'));
+        showFetchBanner(
+          'error',
+          `${dateStr.replace(/-/g, '/')} の戸田 ${raceNo}R のデータが見つかりません（非開催日または発表前です）。`,
+          { showLatestBtn: true, showDemoBtn: true }
+        );
+      } finally {
+        setRacePickerDisabled(false);
+        renderRaceNumberButtons();
+      }
+    }
+
+    async function handleFetchDay(useLatest = false) {
+      const dateStr = el.raceDateInput.value;
+      if (!dateStr && !useLatest) return;
+      if (dateStr) appState.selectedDate = dateStr;
+      const hd = (dateStr || '').replace(/-/g, '');
+
+      const myToken = ++appState.syncToken;
+
+      setRacePickerDisabled(true);
+      hideFetchBanner();
+      el.fetchBtnText.textContent = '読込中...';
+      el.loadingOverlay.classList.remove('hidden');
+      el.initialGuideSection.classList.add('hidden');
+      el.summaryListView.classList.add('hidden');
+      el.racerListView.classList.add('hidden');
+      el.predictionView.classList.add('hidden');
+
+      const targetFile = useLatest ? 'toda_latest.json' : `toda_${hd}.json`;
+      const targetUrl = `${TODA_DATA_BASE_URL}/${targetFile}`;
+      const isTodayTarget = !useLatest && isTodayDate(dateStr);
+      el.loadingStepText.textContent = useLatest
+        ? '最新の開催日（全12R）を読み込み中...'
+        : `${dateStr.replace(/-/g, '/')} の戸田全12Rを読み込み中...`;
+
+      try {
+        let dayBundle = null;
+
+        if (isTodayTarget) {
+          dayBundle = await fetchDayJsonFromUrl(targetUrl).catch(() => null);
+          appState.cachedDayJson = { date: dateStr, bundle: dayBundle, tried: true };
+          if (!dayBundle) {
+            dayBundle = await fetchLiveDayFromVercelApi(dateStr, myToken);
+          }
+          if (!dayBundle) {
+            const err = new Error('本日のレースデータがまだ公開されていません');
+            err.status = 404;
+            throw err;
+          }
+        } else {
+          dayBundle = await fetchDayJsonFromUrl(targetUrl);
+        }
+
+        if (isTodayDate(dayBundle.meta.date)) {
+          restoreFinishedRacesFromCache(dayBundle.meta.date);
+        }
+        if (appState.dayRaces.length > 0 && (!appState.dayMeta || appState.dayMeta.date === dayBundle.meta.date)) {
+          const prevMap = new Map(appState.dayRaces.map((it) => [it.raceNo, it]));
+          dayBundle.items = dayBundle.items.map((item) => {
+            const prev = prevMap.get(item.raceNo);
+            if (!prev || prev.raceData.date !== dayBundle.meta.date) return item;
+            const prevHasMore = Boolean(
+              (prev.raceData.result && prev.raceData.result.combo) ||
+              prev.raceData.liveBeforeLoaded ||
+              prev.raceData.liveOriginalLoaded ||
+              (prev.raceData.odds && prev.raceData.odds.isReal)
+            );
+            return prevHasMore ? prev : item;
+          });
+        }
+
+        appState.dayMeta = dayBundle.meta;
+        appState.dayRaces = dayBundle.items;
+        appState.raceData = null;
+        appState.lastPrediction = null;
+        appState.activeRaceNo = null;
+        appState.fullDayLoaded = true;
+        appState.loadedRaceNos = new Set(dayBundle.items.map((it) => it.raceNo));
+
+        if (dayBundle.meta.date) {
+          appState.selectedDate = dayBundle.meta.date;
+          el.raceDateInput.value = dayBundle.meta.date;
+        }
+
+        if (isTodayDate(dayBundle.meta.date)) {
+          await syncAllLiveRacesBeforeDisplay(dayBundle.items, myToken);
+          if (myToken !== appState.syncToken) return;
+        }
+
+        el.loadingOverlay.classList.add('hidden');
+        renderSummaryListView();
+        switchView('summary');
+        renderRaceNumberButtons();
+        updateBackToSummaryButtons();
+      } catch (err) {
+        if (myToken !== appState.syncToken) return;
+        el.loadingOverlay.classList.add('hidden');
+        switchView(appState.fullDayLoaded && appState.dayRaces.length > 0 ? 'summary' : 'initial');
+
+        const msg = err.status === 404
+          ? `${(dateStr || '').replace(/-/g, '/')} の開催データが見つかりません（非開催日または発表前です）。`
+          : 'レースデータの読み込みに失敗しました。時間をおいて再度お試しください。';
+
+        showFetchBanner('error', msg, { showLatestBtn: !useLatest, showDemoBtn: true });
+      } finally {
+        setRacePickerDisabled(false);
+        el.fetchBtnText.textContent = '全12Rまとめて見る';
+        renderRaceNumberButtons();
+      }
+    }
+
+    function switchView(viewName) {
+      appState.currentView = viewName;
+      el.initialGuideSection.classList.toggle('hidden', viewName !== 'initial');
+      el.summaryListView.classList.toggle('hidden', viewName !== 'summary');
+      el.racerListView.classList.toggle('hidden', viewName !== 'list');
+      el.predictionView.classList.toggle('hidden', viewName !== 'prediction');
+    }
+
+    function renderBoatBadge(boatNo, size = 'md') {
+      const sz = size === 'lg'
+        ? 'w-12 h-12 text-xl rounded-xl shadow-md'
+        : size === 'sm'
+        ? 'w-6 h-6 text-xs rounded-md'
+        : 'w-8 h-8 text-sm rounded-lg';
+      return `<span class="boat-${boatNo} ${sz} font-black inline-flex items-center justify-center shrink-0">${boatNo}</span>`;
+    }
+
+    function renderGenderBadge(gender) {
+      if (gender === '女子') {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-pink-500/20 text-pink-300 border border-pink-400/30">女子</span>`;
+      }
+      if (gender === '男子') {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">男子</span>`;
+      }
+      return '';
+    }
+
+    function renderGradeBadge(grade) {
+      const map = {
+        A1: 'bg-yellow-400/20 text-yellow-300 border-yellow-400/40',
+        A2: 'bg-amber-500/15 text-amber-300 border-amber-400/35',
+        B1: 'bg-zinc-700/60 text-zinc-200 border-zinc-600',
+        B2: 'bg-zinc-800 text-zinc-400 border-zinc-700'
+      };
+      return `<span class="px-2 py-0.5 rounded-md text-xs font-extrabold border ${map[grade] || map.B1}">${grade}</span>`;
+    }
+
+    function renderSeriesRanksHtml(ranks) {
+      if (!Array.isArray(ranks) || ranks.length === 0) {
+        return '<span class="text-zinc-500 text-xs">-</span>';
+      }
+      return ranks.map((r) => {
+        const cls = r === 1
+          ? 'bg-yellow-400/25 text-yellow-300 border-yellow-400/50 font-black'
+          : r <= 3
+          ? 'bg-amber-500/20 text-amber-200 border-amber-400/35 font-bold'
+          : 'bg-zinc-800 text-zinc-400 border-zinc-700';
+        return `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-mono border ${cls}">${r}</span>`;
+      }).join(' ');
+    }
+
+    function formatTiltText(tilt) {
+      if (typeof tilt !== 'number' || isNaN(tilt)) return '-';
+      const sign = tilt > 0 ? '+' : '';
+      return `${sign}${tilt.toFixed(1)}`;
+    }
+
+    function formatExStText(st) {
+      if (typeof st !== 'number' || isNaN(st)) return '-';
+      if (st < 0) return `F.${String(Math.round(Math.abs(st) * 100)).padStart(2, '0')}`;
+      return `.${String(Math.round(st * 100)).padStart(2, '0')}`;
+    }
+
+    function updateSortButtonsUI() {
+      const activeCls = 'bg-yellow-400 text-navy-950 font-black';
+      const inactiveCls = 'bg-navy-950 text-zinc-300 border border-zinc-700 hover:border-yellow-400/50';
+      el.sortByRaceBtn.className = `px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${appState.sortMode === 'race' ? activeCls : inactiveCls}`;
+      el.sortByUpsetBtn.className = `px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${appState.sortMode === 'upset' ? activeCls : inactiveCls}`;
+    }
+
+    function renderSummaryListView() {
+      const meta = appState.dayMeta;
+      const items = appState.dayRaces;
+      if (!meta || !items.length) return;
+
+      updateSortButtonsUI();
+      el.summaryDateLabel.textContent = meta.date.replace(/-/g, '/');
+      el.summaryRaceCountBadge.textContent = `全${items.length}R`;
+      el.summaryUpdatedAt.textContent = meta.updatedAt || '-';
+
+      const anaCount = items.filter((it) => it.prediction.upsetProb >= 52).length;
+      const finished = items.filter((it) => it.raceData.result && it.raceData.result.combo);
+      const upsetActual = finished.filter((it) => !it.raceData.result.inNige).length;
+      const anaTop3Actual = finished.filter((it) => {
+        const order = Array.isArray(it.raceData.result.order)
+          ? it.raceData.result.order
+          : it.raceData.result.combo.split('-').map(Number);
+        return order.includes(it.prediction.pickAna.boat);
+      }).length;
+
+      el.statAnaCount.textContent = `${anaCount}R`;
+      el.statAnaTop3Count.textContent = finished.length > 0 ? `${anaTop3Actual}/${finished.length}R` : '-';
+      el.statResultSummary.textContent = finished.length > 0 ? `${upsetActual}/${finished.length}R` : '未確定';
+
+      const sortedItems = [...items].sort((a, b) => {
+        if (appState.sortMode === 'upset') {
+          return b.prediction.upsetProb - a.prediction.upsetProb;
+        }
+        return a.raceNo - b.raceNo;
+      });
+
+      const isToday = isTodayDate(meta.date);
+
+      el.summaryCardsGrid.innerHTML = sortedItems.map((item) => {
+        const { raceNo, raceData, prediction } = item;
+        const ana = prediction.pickAna;
+        const prob = prediction.upsetProb;
+        const tone = prediction.verdict.tone;
+        const w = raceData.weather;
+        const res = raceData.result;
+        const hasExData = raceData.liveBeforeLoaded || raceData.boats.some((b) => typeof b.exhibitionTime === 'number' || typeof b.oriChokusen === 'number');
+
+        const probColor = tone === 'hot' ? 'text-red-400' : tone === 'warm' ? 'text-yellow-300' : tone === 'mid' ? 'text-amber-200' : 'text-zinc-400';
+        const barGrad = tone === 'hot' ? 'from-yellow-400 via-amber-500 to-red-600' : tone === 'warm' ? 'from-yellow-400 to-amber-500' : tone === 'mid' ? 'from-amber-300 to-yellow-500' : 'from-zinc-600 to-zinc-500';
+        const badgeCls = tone === 'hot'
+          ? 'bg-red-600/20 text-red-300 border-red-500/45'
+          : tone === 'warm'
+          ? 'bg-yellow-400/15 text-yellow-300 border-yellow-400/40'
+          : tone === 'mid'
+          ? 'bg-amber-500/15 text-amber-200 border-amber-400/35'
+          : 'bg-zinc-800 text-zinc-400 border-zinc-700';
+        const cardBorder = tone === 'hot'
+          ? 'border-red-500/45 hover:border-red-400'
+          : tone === 'warm'
+          ? 'border-yellow-500/35 hover:border-yellow-400'
+          : 'border-zinc-800 hover:border-zinc-600';
+
+        const liveStateTag = isToday
+          ? res && res.combo
+            ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-yellow-400/20 text-yellow-300 border border-yellow-400/35 text-[9px] font-extrabold">確定</span>'
+            : hasExData
+            ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-red-600/20 text-red-300 border border-red-500/35 text-[9px] font-extrabold">展示済</span>'
+            : '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 text-[9px] font-bold">展示前</span>'
+          : '';
+
+        let resultHtml = '';
+        if (res && res.combo) {
+          const order = Array.isArray(res.order) ? res.order : res.combo.split('-').map(Number);
+          const anaWin = order[0] === ana.boat;
+          const anaIn3 = order.includes(ana.boat);
+          const hitMain = prediction.tickets.mainTrifecta.includes(res.combo);
+          const hitSub = prediction.tickets.subTrifecta.includes(res.combo);
+          const hitInRemain = (prediction.tickets.inRemainTrifecta || []).includes(res.combo);
+          const payoutStr = res.payout3t ? `¥${Number(res.payout3t).toLocaleString()}` : '';
+
+          let hitLabel = '× イン逃げ';
+          let hitCls = 'text-zinc-400';
+          if (hitMain || hitSub || hitInRemain) {
+            hitLabel = hitMain
+              ? '🎯 ①1着流し的中！'
+              : hitSub
+              ? '🎯 ②2着流し的中！'
+              : '🎯 ③イン残り押さえ的中！';
+            hitCls = 'text-yellow-300';
+          } else if (anaWin) {
+            hitLabel = '🔥 穴艇1着激走！';
+            hitCls = 'text-red-300';
+          } else if (!res.inNige && anaIn3) {
+            hitLabel = '◎ 波乱＆穴艇絡み';
+            hitCls = 'text-yellow-300';
+          } else if (!res.inNige) {
+            hitLabel = '○ イン崩壊的中';
+            hitCls = 'text-amber-200';
+          } else if (anaIn3) {
+            hitLabel = '△ 穴艇ヒモ絡み';
+            hitCls = 'text-zinc-300';
+          }
+
+          resultHtml = `
+            <div class="mt-2.5 pt-2.5 border-t border-zinc-800/90 flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded border font-mono font-bold ${!res.inNige ? 'bg-red-600/20 text-red-200 border-red-500/40' : 'bg-zinc-800 text-zinc-300 border-zinc-700'}">結果 ${res.combo}</span>
+                <span class="text-yellow-300 font-mono font-bold">${payoutStr}</span>
+              </div>
+              <span class="font-extrabold shrink-0 ${hitCls}">${hitLabel}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div data-race-no="${raceNo}" class="summary-race-card group bg-navy-900/95 border ${cardBorder} rounded-2xl p-4 shadow-lg hover:bg-navy-800/80 transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-10 h-10 rounded-xl bg-navy-950 border border-yellow-500/35 text-yellow-300 font-black text-base flex items-center justify-center shrink-0">${raceNo}R</span>
+                  <div>
+                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeCls}">${prediction.verdict.label}</span>
+                    <div class="text-[11px] text-zinc-400 mt-0.5 flex items-center flex-wrap">
+                      <span>${w.windDir} ${w.windSpeed}m</span>
+                      ${w.stabilizer ? '<span class="text-yellow-300 font-bold ml-1">安定板</span>' : ''}
+                      ${liveStateTag}
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[10px] text-zinc-400 font-semibold">波乱度</div>
+                  <div class="text-2xl font-black font-mono leading-none mt-0.5 ${probColor}">${prob.toFixed(1)}<span class="text-xs ml-0.5">%</span></div>
+                </div>
+              </div>
+
+              <div class="w-full h-2 rounded-full bg-navy-950 border border-zinc-800 overflow-hidden mb-3">
+                <div class="h-full rounded-full bg-gradient-to-r ${barGrad}" style="width: ${prob}%"></div>
+              </div>
+
+              <div class="bg-navy-950/90 border border-yellow-500/25 rounded-xl px-3 py-2.5">
+                <div class="flex items-center justify-between text-[10px] text-yellow-300/95 font-extrabold mb-1.5">
+                  <span>🔥 激走ピックアップ穴艇</span>
+                  <span class="font-mono">指数 ${ana.anaScore}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${renderBoatBadge(ana.boat, 'sm')}
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-black text-white truncate flex items-center gap-1.5">
+                        <span>${ana.name}</span>
+                        ${renderGenderBadge(ana.gender)}
+                      </div>
+                      <div class="text-[10px] text-zinc-400 truncate mt-0.5">
+                        ${ana.reasons.slice(0, 2).join('・')}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-[10px] text-zinc-400">勝率 / M</div>
+                    <div class="text-[11px] font-mono font-bold text-zinc-200">${ana.winRate.toFixed(2)} / <span class="${ana.motor2Ren >= 40 ? 'text-yellow-300' : ''}">${ana.motor2Ren.toFixed(0)}%</span></div>
+                  </div>
+                </div>
+              </div>
+
+              ${resultHtml}
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between text-xs">
+              <button type="button" data-open-list="${raceNo}" class="open-list-btn px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-yellow-300 font-bold text-[11px] transition cursor-pointer">
+                出走表
+              </button>
+              <span class="font-bold text-yellow-300 group-hover:translate-x-0.5 transition flex items-center gap-1">
+                穴詳細・買い目を見る
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.summaryCardsGrid.querySelectorAll('.summary-race-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          const listBtn = e.target.closest('.open-list-btn');
+          if (listBtn) {
+            e.stopPropagation();
+            const rno = Number(listBtn.getAttribute('data-open-list'));
+            openRaceDetail(rno, 'list');
+            return;
+          }
+          const rno = Number(card.getAttribute('data-race-no'));
+          openRaceDetail(rno, 'prediction');
+        });
+      });
+    }
+
+    function openRaceDetail(raceNo, targetView = 'prediction') {
+      const found = appState.dayRaces.find((it) => it.raceNo === raceNo);
+      if (!found) return;
+      appState.raceData = found.raceData;
+      appState.lastPrediction = found.prediction;
+      appState.activeRaceNo = raceNo;
+      updateBackToSummaryButtons();
+
+      renderRacerListView();
+      if (targetView === 'prediction') {
+        runPredictionAndRender();
+      } else {
+        switchView('list');
+        renderRaceNumberButtons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    async function triggerManualLiveRefresh() {
+      const d = appState.raceData;
+      if (!d) return;
+
+      const btns = [el.refreshLiveXmlFromListBtn, el.refreshLiveXmlFromPredBtn];
+      btns.forEach((b) => {
+        if (b) {
+          b.disabled = true;
+          b.textContent = '⏳ 更新中...';
+        }
+      });
+
+      try {
+        const res = await refreshLiveRaceData(d, true);
+        if (res.updated) {
+          const updatedPred = analyzeTodaAna(d);
+          appState.lastPrediction = updatedPred;
+          const targetItem = appState.dayRaces.find((it) => it.raceNo === d.raceNo);
+          if (targetItem) targetItem.prediction = updatedPred;
+
+          renderSummaryListView();
+          renderRacerListView();
+          if (appState.currentView === 'prediction') {
+            renderPredictionView(updatedPred);
+          }
+          renderRaceNumberButtons();
+          showFetchBanner('official', `戸田 ${d.raceNo}R を最新情報に更新しました。`);
+        } else {
+          showFetchBanner('demo', `戸田 ${d.raceNo}R に新しい更新はありませんでした。`);
+        }
+      } catch (err) {
+        showFetchBanner('error', '最新情報の更新に失敗しました。時間をおいて再度お試しください。');
+      } finally {
+        btns.forEach((b) => {
+          if (b) {
+            b.disabled = false;
+            b.textContent = '🔄 最新情報に更新';
+          }
+        });
+      }
+    }
+
+    function renderRacerListView() {
+      const d = appState.raceData;
+      const pred = appState.lastPrediction;
+      if (!d) return;
+
+      const anaBoatNo = pred ? pred.pickAna.boat : null;
+
+      el.viewRaceTitle.textContent = `戸田 ${d.raceNo}R`;
+      el.viewRaceDate.textContent = d.date.replace(/-/g, '/');
+      el.viewUpdatedAt.textContent = d.updatedAt || '-';
+      el.weatherCondVal.textContent = d.weather.condition;
+      el.windDirVal.textContent = d.weather.windDir;
+      el.windSpeedVal.textContent = `${d.weather.windSpeed}m`;
+      el.waveHeightVal.textContent = `${d.weather.waveHeight}cm`;
+      el.viewStabilizerBadge.classList.toggle('hidden', !d.weather.stabilizer);
+
+      el.racerTableBody.innerHTML = d.boats.map((b) => {
+        const isAna = b.boat === anaBoatNo;
+        const rowHighlight = isAna ? 'bg-yellow-500/10 hover:bg-yellow-500/15' : 'hover:bg-navy-800/50';
+        const anaTag = isAna
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-yellow-400 text-navy-950">🔥穴艇</span>'
+          : '';
+
+        return `
+          <tr class="${rowHighlight} transition">
+            <td class="py-3 px-4 text-center">${renderBoatBadge(b.boat)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-white">${b.name}</span>
+                ${anaTag}
+                ${renderGenderBadge(b.gender)}
+                <span class="text-[11px] font-mono text-zinc-400">${b.regNo}</span>
+              </div>
+              ${b.kana ? `<div class="text-[11px] text-yellow-300/75 mt-0.5">${b.kana}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 text-center">${renderGradeBadge(b.grade)}</td>
+            <td class="py-3 px-3 text-center font-mono text-xs">
+              <span class="${b.fCount && b.fCount !== 'F0' ? 'text-red-400 font-bold' : 'text-zinc-400'}">${b.fCount || 'F0'}</span>
+              <span class="text-zinc-500 mx-1">/</span>
+              <span class="${b.avgST <= 0.15 ? 'text-yellow-300 font-bold' : 'text-zinc-200'}">${b.avgST.toFixed(2)}</span>
+            </td>
+            <td class="py-3 px-3 text-right font-mono">
+              <span class="font-bold text-white">${b.winRate.toFixed(2)}</span>
+              <span class="text-xs text-zinc-400 ml-1">(${b.nat2Ren.toFixed(1)}%)</span>
+            </td>
+            <td class="py-3 px-3 text-right font-mono text-zinc-300">${b.localWinRate > 0 ? b.localWinRate.toFixed(2) : '-'}</td>
+            <td class="py-3 px-3 text-right font-mono">
+              <span class="text-xs text-zinc-400 mr-1">#${b.motorNo}</span>
+              <span class="font-bold ${b.motor2Ren >= 40 ? 'text-yellow-300' : 'text-zinc-200'}">${b.motor2Ren.toFixed(1)}%</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <div class="flex items-center justify-center gap-1 flex-wrap">${renderSeriesRanksHtml(b.seriesRanks)}</div>
+            </td>
+            <td class="py-3 px-4 text-right font-mono">
+              <div class="font-bold text-yellow-300">${typeof b.exhibitionTime === 'number' ? b.exhibitionTime.toFixed(2) : '-'}</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">
+                <span class="${typeof b.tilt === 'number' && b.tilt >= 0.5 ? 'text-red-300 font-bold' : ''}">T${formatTiltText(b.tilt)}</span>
+                <span class="mx-1">/</span>
+                <span class="${typeof b.exhibitionST === 'number' && b.exhibitionST >= 0 && b.exhibitionST <= 0.10 ? 'text-yellow-300 font-bold' : ''}">ST${formatExStText(b.exhibitionST)}</span>
+              </div>
+              ${typeof b.oriChokusen === 'number' ? `<div class="text-[10px] text-amber-300 font-bold mt-0.5">直線 ${b.oriChokusen.toFixed(2)}${typeof b.oriMawari === 'number' ? ` / 周 ${b.oriMawari.toFixed(2)}` : ''}</div>` : ''}
+              ${Array.isArray(b.partsChanged) && b.partsChanged.length > 0 ? `<div class="text-[10px] text-red-300 font-sans font-bold mt-0.5">🔧 ${b.partsChanged.join(',')}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      el.racerMobileCards.innerHTML = d.boats.map((b) => {
+        const isAna = b.boat === anaBoatNo;
+        const cardCls = isAna ? 'bg-yellow-950/25 border-yellow-400/50' : 'bg-navy-900/90 border-zinc-800';
+        const anaTag = isAna ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-yellow-400 text-navy-950">🔥穴艇</span>' : '';
+        return `
+          <div class="${cardCls} border rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderBoatBadge(b.boat)}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-extrabold text-white text-sm">${b.name}</span>
+                    ${anaTag}
+                    ${renderGenderBadge(b.gender)}
+                  </div>
+                  <div class="text-[11px] text-zinc-400 font-mono">
+                    ${b.regNo} ${b.kana ? `・${b.kana}` : ''}
+                  </div>
+                </div>
+              </div>
+              ${renderGradeBadge(b.grade)}
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center bg-navy-950/80 rounded-lg p-2 text-xs font-mono">
+              <div><div class="text-[10px] text-zinc-400">勝率</div><div class="font-bold text-white">${b.winRate.toFixed(2)}</div></div>
+              <div><div class="text-[10px] text-zinc-400">F/ST</div><div class="font-bold ${b.fCount && b.fCount !== 'F0' ? 'text-red-400' : 'text-zinc-200'}">${b.fCount || 'F0'}/${b.avgST.toFixed(2)}</div></div>
+              <div><div class="text-[10px] text-zinc-400">モーター</div><div class="font-bold ${b.motor2Ren >= 40 ? 'text-yellow-300' : 'text-zinc-200'}">${b.motor2Ren.toFixed(1)}%</div></div>
+              <div><div class="text-[10px] text-zinc-400">展示</div><div class="font-bold text-yellow-300">${typeof b.exhibitionTime === 'number' ? b.exhibitionTime.toFixed(2) : '-'}</div></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] bg-navy-950/60 rounded-lg px-2.5 py-1.5">
+              <span class="text-zinc-400 font-semibold">今節着順</span>
+              <div class="flex items-center gap-1">${renderSeriesRanksHtml(b.seriesRanks)}</div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] bg-navy-950/60 rounded-lg px-2.5 py-1.5 font-mono">
+              <span class="text-zinc-400 font-sans font-semibold">チルト / 展示ST</span>
+              <div>
+                <span class="${typeof b.tilt === 'number' && b.tilt >= 0.5 ? 'text-red-300 font-bold' : 'text-zinc-200'}">チルト ${formatTiltText(b.tilt)}</span>
+                <span class="text-zinc-500 mx-1.5">/</span>
+                <span class="${typeof b.exhibitionST === 'number' && b.exhibitionST >= 0 && b.exhibitionST <= 0.10 ? 'text-yellow-300 font-bold' : 'text-zinc-200'}">展ST ${formatExStText(b.exhibitionST)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTicketsList(container, synthEl, combos, oddsMap, hitCombo = null) {
+      let invSum = 0;
+      let allHaveOdds = combos.length > 0;
+
+      container.innerHTML = combos.map((combo) => {
+        const val = oddsMap && oddsMap[combo] ? Number(oddsMap[combo]) : null;
+        if (val && val > 0) {
+          invSum += 1 / val;
+        } else {
+          allHaveOdds = false;
+        }
+        const oddsDisplay = val && val > 0 ? `${val.toFixed(1)}倍` : '－';
+        const oddsCls = !val
+          ? 'text-zinc-500'
+          : val >= 50
+          ? 'text-red-300'
+          : val >= 20
+          ? 'text-yellow-300'
+          : 'text-amber-200';
+
+        const isHit = Boolean(hitCombo && combo === hitCombo);
+        const cardCls = isHit
+          ? 'bg-yellow-400/20 border-yellow-400 ring-1 ring-yellow-400/70'
+          : 'bg-navy-900/90 border-zinc-800';
+
+        const parts = combo.split('-');
+        const badges = parts.map((n) => renderBoatBadge(Number(n), 'sm')).join('<span class="text-zinc-500 font-bold text-xs">-</span>');
+
+        return `
+          <div class="flex items-center justify-between border rounded-lg px-2.5 py-2 ${cardCls}">
+            <div class="flex items-center gap-1">${badges}</div>
+            <span class="font-mono text-[11px] font-extrabold ${isHit ? 'text-yellow-300' : oddsCls}">${isHit ? '🎯 ' : ''}${oddsDisplay}</span>
+          </div>
+        `;
+      }).join('');
+
+      if (synthEl) {
+        synthEl.textContent = allHaveOdds && invSum > 0
+          ? `合成: ${(1 / invSum).toFixed(2)}倍`
+          : '合成: －';
+      }
+    }
+
+    function renderPredictionView(pred) {
+      const data = appState.raceData;
+      if (!data || !pred) return;
+
+      const ana = pred.pickAna;
+      const subAna = pred.subAna;
+
+      el.predRaceBadge.textContent = `戸田 ${data.raceNo}R`;
+      el.predDateText.textContent = data.date.replace(/-/g, '/');
+
+      if (data.result && data.result.combo) {
+        const res = data.result;
+        const order = Array.isArray(res.order) ? res.order : res.combo.split('-').map(Number);
+        const anaWin = order[0] === ana.boat;
+        const anaIn3 = order.includes(ana.boat);
+        const hitMain = pred.tickets.mainTrifecta.includes(res.combo);
+        const hitSub = pred.tickets.subTrifecta.includes(res.combo);
+        const hitInRemain = (pred.tickets.inRemainTrifecta || []).includes(res.combo);
+
+        el.predResultBanner.classList.remove('hidden');
+        el.predResultBanner.className = (hitMain || hitSub || hitInRemain)
+          ? 'rounded-2xl px-4 py-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-yellow-950/55 border-yellow-400/65 text-yellow-100'
+          : !res.inNige
+          ? 'rounded-2xl px-4 py-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-red-950/45 border-red-500/50 text-red-200'
+          : 'rounded-2xl px-4 py-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-zinc-900/90 border-zinc-700 text-zinc-200';
+        el.predResultCombo.textContent = res.combo;
+        el.predResultKimarite.textContent = res.kimarite || (res.inNige ? '逃げ' : 'イン負け');
+        el.predResultKimarite.className = !res.inNige
+          ? 'px-2 py-0.5 rounded-md text-xs font-bold bg-red-600/25 text-red-200 border border-red-500/40'
+          : 'px-2 py-0.5 rounded-md text-xs font-bold bg-zinc-800 text-zinc-300 border border-zinc-700';
+        el.predResultPayout.textContent = res.payout3t ? `3連単 ¥${Number(res.payout3t).toLocaleString()}` : '';
+
+        if (hitMain) {
+          el.predResultVerdict.textContent = `🎯 ①1着流し3連単的中！（${res.combo}）`;
+          el.predResultVerdict.className = 'text-xs sm:text-sm font-black text-yellow-300';
+        } else if (hitSub) {
+          el.predResultVerdict.textContent = `🎯 ②2着流し3連単的中！（${res.combo}）`;
+          el.predResultVerdict.className = 'text-xs sm:text-sm font-black text-yellow-300';
+        } else if (hitInRemain) {
+          el.predResultVerdict.textContent = `🎯 ③イン残り押さえ3連単的中！（${res.combo}）`;
+          el.predResultVerdict.className = 'text-xs sm:text-sm font-black text-yellow-300';
+        } else if (anaWin) {
+          el.predResultVerdict.textContent = `🔥 激走ピックアップ穴艇（${ana.boat}号艇）が1着激走！`;
+          el.predResultVerdict.className = 'text-xs sm:text-sm font-black text-red-300';
+        } else if (!res.inNige && anaIn3) {
+          el.predResultVerdict.textContent = `◎ イン崩壊＆穴艇（${ana.boat}号艇）が3着内激走！`;
+          el.predResultVerdict.className = 'text-xs sm:text-sm font-extrabold text-yellow-300';
+        } else if (!res.inNige) {
+          el.predResultVerdict.textContent = '○ イン崩壊的中（別艇が激走）';
+          el.predResultVerdict.className = 'text-xs font-extrabold text-amber-200';
+        } else if (anaIn3) {
+          el.predResultVerdict.textContent = `△ イン逃げ決着（穴艇${ana.boat}号艇はヒモ絡み）`;
+          el.predResultVerdict.className = 'text-xs font-extrabold text-zinc-300';
+        } else {
+          el.predResultVerdict.textContent = '× イン逃げ決着';
+          el.predResultVerdict.className = 'text-xs font-extrabold text-zinc-400';
+        }
+      } else {
+        el.predResultBanner.classList.add('hidden');
+      }
+
+      const showManualBar = isTodayDate(data.date) && !(data.result && data.result.combo);
+      el.manualResultBar.classList.toggle('hidden', !showManualBar);
+      if (showManualBar) {
+        el.manualResultComboInput.value = '';
+        el.manualResultPayoutInput.value = '';
+      }
+
+      const circumference = 2 * Math.PI * 52;
+      const offset = circumference * (1 - pred.upsetProb / 100);
+      el.upsetGaugeArc.style.strokeDashoffset = offset;
+      el.upsetGaugeArc.style.stroke = pred.verdict.tone === 'hot'
+        ? '#ef4444'
+        : pred.verdict.tone === 'warm'
+        ? '#facc15'
+        : pred.verdict.tone === 'mid'
+        ? '#f59e0b'
+        : '#71717a';
+      el.upsetValueText.textContent = `${pred.upsetProb.toFixed(1)}%`;
+
+      el.verdictBadge.textContent = pred.verdict.label;
+      el.verdictBadge.className = pred.verdict.tone === 'hot'
+        ? 'mt-2 px-3 py-0.5 rounded-full text-xs font-extrabold border bg-red-600/20 text-red-300 border-red-500/45'
+        : pred.verdict.tone === 'warm'
+        ? 'mt-2 px-3 py-0.5 rounded-full text-xs font-extrabold border bg-yellow-400/20 text-yellow-300 border-yellow-400/45'
+        : pred.verdict.tone === 'mid'
+        ? 'mt-2 px-3 py-0.5 rounded-full text-xs font-extrabold border bg-amber-500/15 text-amber-200 border-amber-400/40'
+        : 'mt-2 px-3 py-0.5 rounded-full text-xs font-extrabold border bg-zinc-800 text-zinc-400 border-zinc-700';
+
+      el.refInNigeProb.textContent = `${pred.inNigeProb.toFixed(1)}%`;
+
+      const b1 = data.boats[0];
+      el.boat1SummaryName.innerHTML = `${b1.name} ${renderGenderBadge(b1.gender)}`;
+      el.boat1SummaryMeta.textContent = `${b1.grade} / 勝率${b1.winRate.toFixed(2)} / ${b1.fCount} / ST${b1.avgST.toFixed(2)} / M${b1.motor2Ren.toFixed(1)}%`;
+
+      el.anaScoreBadge.textContent = `穴激走指数 ${ana.anaScore}pt`;
+      el.anaBoatBadgeWrap.innerHTML = renderBoatBadge(ana.boat, 'lg');
+      el.anaBoatName.innerHTML = `<span>${ana.name}</span> ${renderGenderBadge(ana.gender)} ${renderGradeBadge(ana.grade)}`;
+      el.anaBoatKana.textContent = `${ana.regNo}${ana.kana ? ` / ${ana.kana}` : ''}`;
+      const seriesStr = Array.isArray(ana.seriesRanks) && ana.seriesRanks.length > 0 ? ana.seriesRanks.join('-') : '-';
+      el.anaBoatStats.textContent = `勝率 ${ana.winRate.toFixed(2)} / ST ${ana.avgST.toFixed(2)} / M ${ana.motor2Ren.toFixed(1)}% / 今節[${seriesStr}] / 展示 ${typeof ana.exhibitionTime === 'number' ? ana.exhibitionTime.toFixed(2) : '-'} (T${formatTiltText(ana.tilt)}・展ST${formatExStText(ana.exhibitionST)})`;
+
+      el.anaReasonTags.innerHTML = ana.reasons.map((r) => `
+        <span class="px-2.5 py-1 rounded-lg bg-yellow-400/15 border border-yellow-400/35 text-yellow-200 text-xs font-bold">
+          ✦ ${r}
+        </span>
+      `).join('');
+
+      el.subAnaBoatWrap.innerHTML = `
+        ${renderBoatBadge(subAna.boat, 'sm')}
+        <span>${subAna.name}</span>
+        <span class="text-zinc-400 font-mono text-[11px]">(指数${subAna.anaScore})</span>
+      `;
+
+      el.scoreBarsContainer.innerHTML = pred.factors.map((f) => {
+        const pct = Math.max(5, Math.min(100, 50 + (f.score / f.max) * 50));
+        const sign = f.score >= 0 ? '+' : '';
+        const colorCls = f.score >= 2 ? 'from-yellow-400 to-red-600' : f.score <= -2 ? 'from-zinc-600 to-zinc-500' : 'from-amber-400 to-yellow-500';
+        const textCls = f.score >= 2 ? 'text-red-300' : f.score <= -2 ? 'text-zinc-400' : 'text-yellow-300';
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-bold text-zinc-300">${f.label}</span>
+              <span class="font-mono font-bold ${textCls}">${sign}${f.score.toFixed(1)}pt</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-navy-950 border border-zinc-800 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r ${colorCls}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.analysisCommentText.textContent = pred.comment;
+
+      el.sujiRuleTitle.textContent = `${ana.boat}号艇軸・${pred.suji.title}`;
+      el.sujiRuleDetail.textContent = pred.suji.detail;
+      el.solidWarningBox.classList.toggle('hidden', pred.upsetProb >= 42);
+
+      const hasRealOdds = Boolean(data.odds && data.odds.isReal && data.odds.trifecta);
+      el.oddsSourceBadge.textContent = hasRealOdds ? 'オッズ反映済' : 'オッズ発表前';
+      el.oddsSourceBadge.className = hasRealOdds
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-yellow-400/15 text-yellow-300 border border-yellow-400/40'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700';
+
+      const [p1, p2] = pred.tickets.partnerBoats;
+      el.mainFormLabel.textContent = `フォーメーション: ${ana.boat} - ${p1},${p2} - 全（8点）`;
+      el.subFormLabel.textContent = `フォーメーション: ${p1},${p2} - ${ana.boat} - 全（8点）`;
+      el.inRemainFormLabel.textContent = pred.tickets.inRemainFormLabel;
+
+      const oddsMap = hasRealOdds ? data.odds.trifecta : null;
+      const hitCombo = data.result && data.result.combo ? data.result.combo : null;
+      renderTicketsList(el.mainTrifectaList, el.mainSyntheticOdds, pred.tickets.mainTrifecta, oddsMap, hitCombo);
+      renderTicketsList(el.subTrifectaList, el.subSyntheticOdds, pred.tickets.subTrifecta, oddsMap, hitCombo);
+      renderTicketsList(el.inRemainTrifectaList, el.inRemainSyntheticOdds, pred.tickets.inRemainTrifecta, oddsMap, hitCombo);
+    }
+
+    async function runPredictionAndRender() {
+      if (!appState.raceData) return;
+      const d = appState.raceData;
+      const isFinished = Boolean(d.result && d.result.combo);
+
+      if (isTodayDate(d.date) && !isFinished) {
+        el.summaryListView.classList.add('hidden');
+        el.racerListView.classList.add('hidden');
+        el.predictionView.classList.add('hidden');
+        el.loadingStepText.textContent = `戸田 ${d.raceNo}R の最新情報を読み込み中...`;
+        el.loadingOverlay.classList.remove('hidden');
+
+        try {
+          await refreshLiveRaceData(d, false);
+          const pred = analyzeTodaAna(d);
+          appState.lastPrediction = pred;
+          const targetItem = appState.dayRaces.find((it) => it.raceNo === d.raceNo);
+          if (targetItem) targetItem.prediction = pred;
+
+          el.loadingOverlay.classList.add('hidden');
+          renderSummaryListView();
+          renderRacerListView();
+          switchView('prediction');
+          renderPredictionView(pred);
+          renderRaceNumberButtons();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          el.loadingOverlay.classList.add('hidden');
+          const pred = analyzeTodaAna(d);
+          appState.lastPrediction = pred;
+          switchView('prediction');
+          renderPredictionView(pred);
+          renderRaceNumberButtons();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        const pred = analyzeTodaAna(d);
+        appState.lastPrediction = pred;
+        switchView('prediction');
+        renderPredictionView(pred);
+        renderRaceNumberButtons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. データ手動調整モーダル
+     * ============================================================================
+     */
+    function openEditModal() {
+      const d = appState.raceData;
+      if (!d) return;
+
+      el.editWeather.value = d.weather.condition || '晴';
+      el.editWindDir.value = d.weather.windDir || '無風';
+      el.editWindSpeed.value = d.weather.windSpeed ?? 0;
+      el.editWaveHeight.value = d.weather.waveHeight ?? 0;
+      el.editStabilizer.checked = Boolean(d.weather.stabilizer);
+
+      el.editBoatsContainer.innerHTML = d.boats.map((b, idx) => {
+        const seriesVal = Array.isArray(b.seriesRanks) ? b.seriesRanks.join(',') : '';
+        return `
+          <div class="bg-navy-950/85 border border-zinc-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-white">
+              ${renderBoatBadge(b.boat, 'sm')}
+              <span>${b.name}</span>
+              <span class="text-zinc-400 font-mono">(${b.grade})</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-0.5">F数</label>
+                <input data-boat-idx="${idx}" data-field="fCount" type="text" value="${b.fCount || 'F0'}" class="w-full px-2 py-1 rounded bg-navy-900 border border-zinc-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-0.5">平均ST</label>
+                <input data-boat-idx="${idx}" data-field="avgST" type="number" step="0.01" value="${b.avgST}" class="w-full px-2 py-1 rounded bg-navy-900 border border-zinc-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-0.5">展示T</label>
+                <input data-boat-idx="${idx}" data-field="exhibitionTime" type="number" step="0.01" value="${typeof b.exhibitionTime === 'number' ? b.exhibitionTime : ''}" placeholder="6.75" class="w-full px-2 py-1 rounded bg-navy-900 border border-zinc-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-0.5">チルト</label>
+                <input data-boat-idx="${idx}" data-field="tilt" type="number" step="0.5" value="${typeof b.tilt === 'number' ? b.tilt : ''}" placeholder="0.0" class="w-full px-2 py-1 rounded bg-navy-900 border border-zinc-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-0.5">展示ST</label>
+                <input data-boat-idx="${idx}" data-field="exhibitionST" type="number" step="0.01" value="${typeof b.exhibitionST === 'number' ? b.exhibitionST : ''}" placeholder="0.10" class="w-full px-2 py-1 rounded bg-navy-900 border border-zinc-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-0.5">今節着順</label>
+                <input data-boat-idx="${idx}" data-field="seriesRanks" type="text" value="${seriesVal}" placeholder="1,3,2" class="w-full px-2 py-1 rounded bg-navy-900 border border-zinc-700 text-white font-mono" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.editModal.classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      el.editModal.classList.add('hidden');
+    }
+
+    function applyEditModal() {
+      const d = appState.raceData;
+      if (!d) return;
+
+      d.weather.condition = el.editWeather.value.trim() || '晴';
+      d.weather.windDir = el.editWindDir.value || '無風';
+      d.weather.windSpeed = parseFloat(el.editWindSpeed.value) || 0;
+      d.weather.waveHeight = parseFloat(el.editWaveHeight.value) || 0;
+      d.weather.stabilizer = Boolean(el.editStabilizer.checked);
+
+      el.editBoatsContainer.querySelectorAll('input[data-boat-idx]').forEach((inp) => {
+        const idx = Number(inp.getAttribute('data-boat-idx'));
+        const field = inp.getAttribute('data-field');
+        const b = d.boats[idx];
+        if (!b) return;
+        const val = inp.value.trim();
+
+        if (field === 'fCount') {
+          b.fCount = val || 'F0';
+        } else if (field === 'avgST') {
+          const num = parseFloat(val);
+          if (!isNaN(num)) b.avgST = num;
+        } else if (field === 'exhibitionTime' || field === 'tilt' || field === 'exhibitionST') {
+          b[field] = val === '' ? null : (isNaN(parseFloat(val)) ? null : parseFloat(val));
+        } else if (field === 'seriesRanks') {
+          b.seriesRanks = val
+            ? val.split(/[,\s\-]+/).map(Number).filter((n) => n >= 1 && n <= 6)
+            : [];
+        }
+      });
+
+      const updatedPred = analyzeTodaAna(d);
+      appState.lastPrediction = updatedPred;
+      const targetItem = appState.dayRaces.find((it) => it.raceNo === d.raceNo);
+      if (targetItem) targetItem.prediction = updatedPred;
+
+      closeEditModal();
+      renderSummaryListView();
+      renderRacerListView();
+      if (appState.currentView === 'prediction') {
+        renderPredictionView(updatedPred);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. 初期化＆イベント登録
+     * ============================================================================
+     */
+    function initApp() {
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      el.raceDateInput.value = todayStr;
+      appState.selectedDate = todayStr;
+
+      restoreFinishedRacesFromCache(todayStr);
+
+      renderRaceNumberButtons();
+      loadRacerCsv();
+
+      el.raceDateInput.addEventListener('change', () => {
+        const nextDate = el.raceDateInput.value;
+        if (nextDate && nextDate !== appState.selectedDate) {
+          appState.selectedDate = nextDate;
+          appState.dayMeta = null;
+          appState.dayRaces = [];
+          appState.raceData = null;
+          appState.lastPrediction = null;
+          appState.activeRaceNo = null;
+          appState.fullDayLoaded = false;
+          appState.loadedRaceNos = new Set();
+          appState.cachedDayJson = { date: '', bundle: null, tried: false };
+          restoreFinishedRacesFromCache(nextDate);
+          renderRaceNumberButtons();
+          updateBackToSummaryButtons();
+        }
+      });
+
+      el.fetchRaceBtn.addEventListener('click', () => handleFetchDay(false));
+      el.quickLatestBtn.addEventListener('click', () => handleFetchDay(true));
+      el.loadLatestJsonBtn.addEventListener('click', () => handleFetchDay(true));
+      el.loadDemoDataBtn.addEventListener('click', () => {
+        appState.syncToken++;
+        const dateStr = el.raceDateInput.value || appState.selectedDate;
+        const demoBundle = generateDemoDayRaces(dateStr);
+        appState.dayMeta = demoBundle.meta;
+        appState.dayRaces = demoBundle.items;
+        appState.raceData = null;
+        appState.activeRaceNo = null;
+        appState.fullDayLoaded = true;
+        appState.loadedRaceNos = new Set(demoBundle.items.map((it) => it.raceNo));
+        showFetchBanner('demo', demoBundle.meta.sourceNote, { showLatestBtn: true, showDemoBtn: false });
+        renderSummaryListView();
+        switchView('summary');
+        renderRaceNumberButtons();
+        updateBackToSummaryButtons();
+      });
+
+      el.sortByRaceBtn.addEventListener('click', () => {
+        appState.sortMode = 'race';
+        renderSummaryListView();
+      });
+      el.sortByUpsetBtn.addEventListener('click', () => {
+        appState.sortMode = 'upset';
+        renderSummaryListView();
+      });
+
+      const handleBackToSummary = () => {
+        if (appState.fullDayLoaded && appState.dayRaces.length > 0) {
+          renderSummaryListView();
+          switchView('summary');
+          renderRaceNumberButtons();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          handleFetchDay(false);
+        }
+      };
+
+      el.backToSummaryFromListBtn.addEventListener('click', handleBackToSummary);
+      el.backToSummaryFromPredBtn.addEventListener('click', handleBackToSummary);
+      el.toPredFromListTopBtn.addEventListener('click', runPredictionAndRender);
+      el.predictAnaBtn.addEventListener('click', runPredictionAndRender);
+      el.backToListBtn.addEventListener('click', () => {
+        switchView('list');
+        renderRaceNumberButtons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      el.refreshLiveXmlFromListBtn.addEventListener('click', triggerManualLiveRefresh);
+      el.refreshLiveXmlFromPredBtn.addEventListener('click', triggerManualLiveRefresh);
+
+      el.applyManualResultBtn.addEventListener('click', () => {
+        const d = appState.raceData;
+        if (!d) return;
+        const raw = el.manualResultComboInput.value
+          .replace(/[０-９－]/g, (c) => (c === '－' ? '-' : String.fromCharCode(c.charCodeAt(0) - 0xfee0)))
+          .trim();
+        const m = raw.match(/^([1-6])\D*([1-6])\D*([1-6])$/);
+        if (!m || new Set([m[1], m[2], m[3]]).size !== 3) {
+          showFetchBanner('error', '着順は「2-3-5」のように1〜6の異なる3艇で入力してください。');
+          return;
+        }
+        const order = [Number(m[1]), Number(m[2]), Number(m[3])];
+        const payoutVal = parseInt(el.manualResultPayoutInput.value, 10);
+        d.result = {
+          order,
+          combo: `${order[0]}-${order[1]}-${order[2]}`,
+          inNige: order[0] === 1,
+          kimarite: '',
+          payout3t: !isNaN(payoutVal) && payoutVal >= 100 ? payoutVal : null
+        };
+        saveFinishedRaceToCache(d);
+        const pred = appState.lastPrediction || analyzeTodaAna(d);
+        renderPredictionView(pred);
+        renderSummaryListView();
+        renderRaceNumberButtons();
+        showFetchBanner('official', `戸田 ${d.raceNo}R の確定結果（${d.result.combo}）を反映して的中判定を行いました。`);
+      });
+
+      el.openEditModalBtn.addEventListener('click', openEditModal);
+      el.openEditFromPredBtn.addEventListener('click', openEditModal);
+      el.closeEditModalBtn.addEventListener('click', closeEditModal);
+      el.cancelEditBtn.addEventListener('click', closeEditModal);
+      el.saveEditBtn.addEventListener('click', applyEditModal);
+
+      el.editModal.addEventListener('click', (e) => {
+        if (e.target === el.editModal) closeEditModal();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

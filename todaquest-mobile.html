@@ -1,0 +1,2705 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#04060c">
+<title>TODAQUEST</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dq-bg: #04060c;
+    --dq-win-bg: linear-gradient(180deg, #07132c 0%, #020611 100%);
+    --dq-border: #f8fafc;
+    --dq-gold: #ffd447;
+    --dq-green: #4ade80;
+    --dq-red: #ff5c5c;
+    --dq-cyan: #38bdf8;
+    --dq-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    image-rendering: pixelated;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--dq-bg);
+    background-image:
+      radial-gradient(circle at 50% 0%, #0f2347 0%, transparent 55%),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 16px 16px, 16px 16px;
+    color: #ffffff;
+    font-family: 'DotGothic16', monospace;
+    letter-spacing: 0.04em;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .dq-window {
+    background: var(--dq-win-bg);
+    border: 3px solid var(--dq-border);
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 3px #000000,
+      inset 0 0 0 2px #1e3a8a,
+      0 10px 25px rgba(0, 0, 0, 0.85);
+    position: relative;
+  }
+
+  .dq-window-title {
+    position: absolute;
+    top: -14px;
+    left: 16px;
+    background: #04060c;
+    border: 2px solid var(--dq-border);
+    border-radius: 6px;
+    padding: 1px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--dq-gold);
+    letter-spacing: 0.08em;
+    box-shadow: 0 2px 0 #000;
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  .dq-btn {
+    background: #061126;
+    border: 2px solid #ffffff;
+    border-radius: 8px;
+    color: #ffffff;
+    padding: 10px 16px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 15px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 3px 0 #000, inset 0 0 0 1px #1e3a8a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .dq-btn:hover:not(:disabled) {
+    background: #122854;
+    border-color: var(--dq-gold);
+    color: var(--dq-gold);
+  }
+
+  .dq-btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+
+  .dq-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .dq-btn-primary {
+    background: linear-gradient(180deg, #163b7a 0%, #091a3a 100%);
+    border-color: var(--dq-gold);
+    color: var(--dq-gold);
+    font-weight: bold;
+  }
+
+  .dq-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2152a3 0%, #0f2959 100%);
+    color: #ffffff;
+  }
+
+  @keyframes blinkCursor {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .cursor-blink {
+    display: inline-block;
+    animation: blinkCursor 0.85s infinite;
+  }
+
+  @keyframes bossFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-7px) scale(1.015); }
+  }
+  .boss-float {
+    animation: bossFloat 2.8s ease-in-out infinite;
+  }
+
+  .boss-awakened {
+    animation: bossFloat 2.1s ease-in-out infinite, awakenPulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes awakenPulse {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.75)) hue-rotate(0deg); }
+    50% { filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.95)) hue-rotate(-18deg); }
+  }
+
+  .boss-final-form {
+    animation: bossFloat 1.5s ease-in-out infinite, finalFormPulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes finalFormPulse {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.95)) drop-shadow(0 0 36px rgba(56, 189, 248, 0.85)); }
+    50% { filter: drop-shadow(0 0 32px rgba(239, 68, 68, 1)) drop-shadow(0 0 48px rgba(250, 204, 21, 1)); }
+  }
+
+  /* 昔のドラクエ風 2コマ足踏み待機アニメーション */
+  @keyframes dqWalkFrame1 {
+    0%, 49.9% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  @keyframes dqWalkFrame2 {
+    0%, 49.9% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+  }
+  @keyframes dqSpriteBob {
+    0%, 49.9% { transform: translateY(0px); }
+    50%, 100% { transform: translateY(-1.5px); }
+  }
+  .dq-sprite-anim {
+    animation: dqSpriteBob 0.65s steps(1, end) infinite;
+  }
+  .dq-sprite-anim .dq-frame-1 {
+    animation: dqWalkFrame1 0.65s steps(1, end) infinite;
+  }
+  .dq-sprite-anim .dq-frame-2 {
+    animation: dqWalkFrame2 0.65s steps(1, end) infinite;
+  }
+  .dq-sprite-dead {
+    animation: none !important;
+    filter: grayscale(100%) brightness(0.6);
+  }
+  .dq-sprite-dead .dq-frame-1 {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .dq-sprite-dead .dq-frame-2 {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  /* 行動時の飛び出し＆被弾シェイク演出 */
+  @keyframes dqActLunge {
+    0% { transform: translateX(0) scale(1); }
+    35% { transform: translateX(10px) translateY(-3px) scale(1.12); }
+    70% { transform: translateX(-2px) scale(1.03); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  .dq-acting-card {
+    animation: dqActLunge 0.36s ease-out;
+    border-color: #ffd447 !important;
+    box-shadow: 0 0 14px rgba(255, 212, 71, 0.65);
+  }
+  @keyframes dqBossHitShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-6px, 2px); filter: brightness(2.2); }
+    40% { transform: translate(6px, -2px); filter: brightness(1.8); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .dq-hit-shake {
+    animation: dqBossHitShake 0.32s ease-in-out;
+  }
+
+  /* FF風 ダメージ＆回復数値ポップアップ演出 */
+  @keyframes ffDamageBounce {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.45);
+    }
+    22% {
+      opacity: 1;
+      transform: translate(-50%, -18px) scale(1.22);
+    }
+    42% {
+      transform: translate(-50%, -8px) scale(0.96);
+    }
+    62% {
+      opacity: 1;
+      transform: translate(-50%, -13px) scale(1.04);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -26px) scale(0.9);
+    }
+  }
+  .ff-dmg-popup {
+    position: absolute;
+    left: 50%;
+    top: 18%;
+    transform: translate(-50%, 0);
+    font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 45;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+    animation: ffDamageBounce 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    text-shadow:
+      2px 0 0 #000,
+      -2px 0 0 #000,
+      0 2px 0 #000,
+      0 -2px 0 #000,
+      2px 2px 0 #000,
+      -2px -2px 0 #000,
+      2px -2px 0 #000,
+      -2px 2px 0 #000,
+      0 4px 8px rgba(0, 0, 0, 0.9);
+  }
+  .ff-dmg-damage {
+    color: #ff5c5c;
+    font-size: 15px;
+  }
+  .ff-dmg-crit {
+    color: #ff5c5c;
+    font-size: 19px;
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.9));
+  }
+  .ff-dmg-heal {
+    color: #4ade80;
+    font-size: 15px;
+  }
+  @media (min-width: 640px) {
+    .ff-dmg-damage { font-size: 20px; }
+    .ff-dmg-crit { font-size: 25px; }
+    .ff-dmg-heal { font-size: 18px; }
+  }
+
+  .boat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 15px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 0 #000;
+    flex-shrink: 0;
+  }
+  .boat-1 { background: #f8fafc; color: #0f172a; }
+  .boat-2 { background: #1e293b; color: #ffffff; }
+  .boat-3 { background: #ef4444; color: #ffffff; }
+  .boat-4 { background: #2563eb; color: #ffffff; }
+  .boat-5 { background: #facc15; color: #0f172a; }
+  .boat-6 { background: #16a34a; color: #ffffff; }
+
+  .dq-input {
+    background: #030917;
+    border: 2px solid #94a3b8;
+    border-radius: 6px;
+    color: #ffffff;
+    padding: 8px 12px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 14px;
+  }
+  .dq-input:focus {
+    outline: none;
+    border-color: var(--dq-gold);
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #04060c; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; border: 1px solid #94a3b8; }
+</style>
+</head>
+<body class="p-2 sm:p-5 md:p-6">
+
+  <div id="appShell" class="max-w-6xl mx-auto space-y-3 sm:space-y-5">
+
+    <header class="dq-window p-2.5 sm:p-5 flex flex-row items-center justify-between gap-2 sm:gap-4">
+      <div class="w-auto flex items-center justify-start min-w-0 flex-1">
+        <!-- 公式DRAGON QUESTアーチロゴ完全再現カスタムベクターSVG（TODAQUEST単体版） -->
+        <svg viewBox="0 0 600 145" class="w-full max-w-[230px] sm:max-w-[490px] h-auto select-none overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.95)]" role="img" aria-label="TODAQUEST">
+          <defs>
+            <linearGradient id="dqOfficialRed" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff6b4a"/>
+              <stop offset="22%" stop-color="#ef2318"/>
+              <stop offset="68%" stop-color="#c80d07"/>
+              <stop offset="100%" stop-color="#7f0502"/>
+            </linearGradient>
+            <linearGradient id="dq3dBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#7a0905"/>
+              <stop offset="100%" stop-color="#2b0200"/>
+            </linearGradient>
+            <linearGradient id="dqBladeSilver" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="46%" stop-color="#e2e8f0"/>
+              <stop offset="52%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <linearGradient id="dqGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fffbeb"/>
+              <stop offset="38%" stop-color="#facc15"/>
+              <stop offset="78%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#fde047"/>
+            </linearGradient>
+            <linearGradient id="dqHiltBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="48%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#172554"/>
+            </linearGradient>
+
+            <g id="dqLetterShapes">
+              <path d="M 32,38 L 104,35 L 101,55 L 78,56 L 73,125 L 49,131 L 55,57 L 30,58 Z"/>
+              <path fill-rule="evenodd" d="M 126,35 C 149,33 166,48 165,75 C 164,101 146,113 123,116 C 101,118 88,103 89,77 C 90,50 105,37 126,35 Z M 126,51 C 115,52 110,61 110,76 C 109,91 114,99 124,99 C 135,98 143,89 144,75 C 144,60 137,50 126,51 Z"/>
+              <path fill-rule="evenodd" d="M 171,33 L 207,32 C 231,31 245,45 244,70 C 243,94 227,104 202,106 L 166,109 L 170,96 L 174,45 Z M 194,47 L 191,91 L 202,90 C 215,89 222,81 223,69 C 223,55 216,47 203,47 Z"/>
+              <path fill-rule="evenodd" d="M 275,30 L 296,30 L 318,98 L 323,101 L 294,101 L 291,87 L 266,87 L 261,102 L 237,103 L 243,98 Z M 279,50 L 270,73 L 287,73 Z"/>
+              <path fill-rule="evenodd" d="M 361,30 C 385,31 401,45 400,70 C 399,84 392,94 381,99 L 399,112 L 376,115 L 361,102 C 339,102 325,88 326,66 C 327,43 341,30 361,30 Z M 362,46 C 351,46 346,54 346,67 C 345,80 351,87 362,87 C 373,87 379,79 379,68 C 380,55 373,46 362,46 Z"/>
+              <path d="M 404,31 L 430,32 L 426,76 C 425,86 430,91 439,92 C 448,93 454,88 455,78 L 458,34 L 481,35 L 476,81 C 474,101 459,109 437,107 C 415,105 403,95 405,75 Z"/>
+              <path d="M 486,35 L 542,38 L 540,54 L 508,52 L 507,65 L 534,67 L 532,81 L 505,79 L 504,95 L 538,98 L 535,115 L 479,109 L 483,99 L 488,45 Z"/>
+              <path d="M 594,42 L 589,58 C 580,52 570,50 564,53 C 559,55 559,61 566,65 L 579,72 C 593,80 597,91 591,105 C 585,118 569,122 549,118 L 541,116 L 546,98 C 556,104 566,105 571,101 C 576,98 575,92 567,88 L 555,81 C 542,74 538,63 543,50 C 549,38 564,34 583,38 Z"/>
+              <path d="M 596,40 L 664,44 L 660,64 L 638,62 L 638,125 L 616,121 L 616,60 L 594,58 Z"/>
+            </g>
+          </defs>
+
+          <g transform="translate(-26, 2) scale(0.92)">
+            <use href="#dqLetterShapes" fill="#000000" stroke="#000000" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" transform="translate(0, 6)"/>
+            <use href="#dqLetterShapes" fill="#000000" stroke="#000000" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>
+            <use href="#dqLetterShapes" fill="url(#dq3dBevel)" stroke="#1a0000" stroke-width="4" stroke-linejoin="round" transform="translate(0, 5)"/>
+            <use href="#dqLetterShapes" fill="url(#dqOfficialRed)" stroke="#3b0200" stroke-width="2" stroke-linejoin="round"/>
+            <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.88">
+              <line x1="36" y1="42" x2="98" y2="39"/>
+              <path d="M 106,46 C 116,38 138,37 150,45"/>
+              <line x1="176" y1="37" x2="215" y2="36"/>
+              <line x1="277" y1="34" x2="293" y2="34"/>
+              <path d="M 342,41 C 354,33 374,34 385,42"/>
+              <line x1="408" y1="35" x2="426" y2="36"/>
+              <line x1="461" y1="38" x2="477" y2="39"/>
+              <line x1="491" y1="39" x2="537" y2="42"/>
+              <path d="M 552,44 C 563,39 578,40 589,45"/>
+              <line x1="600" y1="44" x2="658" y2="48"/>
+            </g>
+            <g transform="translate(627, 4)">
+              <polygon points="-8,24 8,24 10,124 0,145 -10,124" fill="#000000"/>
+              <polygon points="-5,26 5,26 6,122 0,139 -6,122" fill="url(#dqBladeSilver)" stroke="#000000" stroke-width="2.2"/>
+              <line x1="0" y1="28" x2="0" y2="134" stroke="#334155" stroke-width="1.6"/>
+              <rect x="-4.5" y="4" width="9" height="16" rx="2" fill="#dc2626" stroke="#000000" stroke-width="2.6"/>
+              <line x1="-4.5" y1="9" x2="4.5" y2="9" stroke="#facc15" stroke-width="2"/>
+              <line x1="-4.5" y1="14" x2="4.5" y2="14" stroke="#facc15" stroke-width="2"/>
+              <circle cx="0" cy="-1" r="6.5" fill="url(#dqGoldGrad)" stroke="#000000" stroke-width="2.6"/>
+              <path d="M -31,16 L -9,20 L 0,14 L 9,20 L 31,16 L 25,29 L 8,28 L 0,35 L -8,28 L -25,29 Z" fill="url(#dqHiltBlue)" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M -27,17 L -9,21 L 0,16 L 9,21 L 27,17" fill="none" stroke="url(#dqGoldGrad)" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="0" cy="24" r="5" fill="#ef4444" stroke="#fef08a" stroke-width="2"/>
+            </g>
+            <g transform="translate(627, 143)" fill="#ffffff">
+              <polygon points="0,-12 2.5,-2.5 12,0 2.5,2.5 0,12 -2.5,2.5 -12,0 -2.5,-2.5"/>
+              <circle cx="0" cy="0" r="3" fill="#fef08a"/>
+            </g>
+            <g transform="translate(36, 42)" fill="#ffffff">
+              <polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+        <button id="soundToggleBtn" class="dq-btn text-[11px] sm:text-sm py-1.5 px-2.5 sm:py-2 sm:px-3" title="8bitサウンド切替">
+          🔊 BGM/SE: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- PHASE 1 -->
+    <section id="phase1" class="phase-panel space-y-5">
+      <div class="dq-window p-5 sm:p-6 pt-7">
+        <div class="dq-window-title">ぼうけんのしょ</div>
+
+        <div class="space-y-4">
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+            開催日とレース番号を選択し、「公式データ取得」ボタンを押すとボートレース戸田の公式XMLおよび直前情報・オリジナル展示タイム（一周・まわり足・直線）を読み込みます。
+          </p>
+
+          <div class="p-4 rounded-lg border-2 border-slate-600 bg-slate-950/90 space-y-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input type="date" id="dateInput" class="dq-input">
+              <select id="raceSelect" class="dq-input" aria-label="レース番号"></select>
+              <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary">
+                <span class="cursor-blink">▶</span> 公式データ取得
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 pt-2 border-t border-slate-800">
+              <span id="weatherBadge" class="px-2.5 py-1 rounded border border-slate-600 bg-slate-900 text-cyan-300">
+                気象: 北 · 向かい風 (3m/s)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div id="rosterPreviewSection" class="mt-6 space-y-4 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-yellow-300">▼ 出走メンバー確認</h3>
+            </div>
+            <span id="raceTitleDisplay" class="text-xs sm:text-sm text-cyan-300 font-bold"></span>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border-2 border-slate-500 shadow-lg">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-yellow-300 border-b border-slate-700 text-[11px] sm:text-xs">
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-11">枠</th>
+                  <th rowspan="2" class="p-2.5 border-r border-slate-700 min-w-[165px]">選手名 / 職業</th>
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-12">性別</th>
+                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-12">級別</th>
+                  <th class="p-2 text-right bg-slate-900/95">全国勝率</th>
+                  <th class="p-2 text-right bg-slate-900/95">当地勝率</th>
+                  <th class="p-2 text-right bg-slate-900/95">モーター2連</th>
+                  <th class="p-2 text-right bg-slate-900/95">平均ST</th>
+                  <th class="p-2 text-right bg-slate-900/95">チルト</th>
+                </tr>
+                <tr class="bg-cyan-950/75 text-cyan-200 border-b-2 border-slate-500 text-[11px] sm:text-xs">
+                  <th class="p-2 text-right border-t border-slate-700">展示T / ST</th>
+                  <th class="p-2 text-right border-t border-slate-700">一周T</th>
+                  <th class="p-2 text-right border-t border-slate-700">まわり足T</th>
+                  <th colspan="2" class="p-2 text-right border-t border-slate-700">直線T</th>
+                </tr>
+              </thead>
+              <tbody id="phase1TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="noDataNotice" class="mt-6 p-6 rounded-lg border-2 border-dashed border-slate-600 bg-slate-950/70 text-center space-y-1.5">
+          <div class="text-yellow-300 font-bold text-sm sm:text-base">＊ 出走データがまだ読み込まれていません ＊</div>
+          <div class="text-xs sm:text-sm text-slate-400">上の「▶ 公式データ取得」ボタンを押すと出走メンバーが表示されます。</div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button id="toPhase2Btn" type="button" disabled class="dq-btn dq-btn-primary text-base sm:text-lg px-6 py-3">
+            <span class="cursor-blink">▶</span> つぎへ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section id="phase2" class="phase-panel hidden space-y-5">
+      <div class="dq-window p-5 sm:p-6 pt-7">
+        <div class="dq-window-title">つよさ</div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-5 text-[11px] sm:text-xs">
+          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-emerald-400 font-bold">HP</span><br>級別＋勝率＋一周T</div>
+          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-cyan-400 font-bold">MP</span><br>モーター＋オリ展</div>
+          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-rose-400 font-bold">ちから</span><br>一周T＋直線T＋勝率</div>
+          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-yellow-300 font-bold">すばやさ</span><br>直線T＋展示T＋ST</div>
+          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-orange-300 font-bold">きようさ</span><br>まわり足T＋一周T</div>
+          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-purple-300 font-bold">かしこさ</span><br>一周T＋まわり足T</div>
+          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-pink-300 font-bold">うんのよさ</span><br>枠妙味＋直線気配</div>
+        </div>
+
+        <div id="partySetupGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button id="backToPhase1Btn" type="button" class="dq-btn">
+            ◀ 最初に戻る
+          </button>
+          <button id="toPhase3Btn" type="button" class="dq-btn dq-btn-primary text-base sm:text-lg px-6 py-3">
+            <span class="cursor-blink">▶</span> 魔王にいどむ！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section id="phase3" class="phase-panel hidden space-y-3">
+      <div class="dq-window p-2.5 sm:p-5 pt-6">
+        <div class="dq-window-title" id="battleTurnTitle">第1ターン（ピット離れ・待機行動）</div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4 items-stretch">
+          <!-- パーティ状態（スマホではバトルログのすぐ上に密着配置） -->
+          <div class="lg:col-span-4 order-2 lg:order-1 flex flex-col">
+            <div class="text-[11px] text-yellow-300 font-bold mb-1 hidden lg:block">▼ パーティじょうたい</div>
+            <div id="battlePartyBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5 sm:gap-2 flex-1 content-between"></div>
+          </div>
+
+          <!-- ステージ＆魔王・魔女王＆コマンド・ログ -->
+          <div class="lg:col-span-8 order-1 lg:order-2 flex flex-col justify-between">
+            <div id="raceStageIndicator" class="w-full grid grid-cols-5 gap-1 mb-2 text-[9px] sm:text-xs text-center">
+              <div data-stage="1" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold truncate">T1-2 ピット</div>
+              <div data-stage="2" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T3-4 スリット</div>
+              <div data-stage="3" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T5-7 1M攻防</div>
+              <div data-stage="4" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T8-10 2M死闘</div>
+              <div data-stage="5" class="stage-pill px-1 py-0.5 sm:px-1.5 sm:py-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">T11-12 直線</div>
+            </div>
+
+            <div class="w-full flex items-center justify-center gap-3 sm:gap-8 relative py-1 min-h-[125px] sm:min-h-[220px]">
+              <!-- 魔王ウインビー -->
+              <div id="bossSpriteWrap" class="relative w-24 h-24 sm:w-48 sm:h-48 flex flex-col items-center justify-center boss-float shrink-0">
+                <svg id="maouWinbySvg" viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_0_16px_rgba(239,68,68,0.45)]" shape-rendering="crispEdges">
+                  <g id="bossFinalHalo" class="hidden">
+                    <rect x="16" y="0" width="32" height="2" fill="#fef08a"/>
+                    <rect x="10" y="2" width="6" height="2" fill="#38bdf8"/>
+                    <rect x="48" y="2" width="6" height="2" fill="#38bdf8"/>
+                    <rect x="2" y="6" width="4" height="36" fill="#facc15" opacity="0.75"/>
+                    <rect x="58" y="6" width="4" height="36" fill="#facc15" opacity="0.75"/>
+                    <rect x="0" y="22" width="4" height="14" fill="#38bdf8"/>
+                    <rect x="60" y="22" width="4" height="14" fill="#38bdf8"/>
+                    <rect x="29" y="1" width="6" height="3" fill="#ef4444"/>
+                  </g>
+                  <g id="bossAwakenedWings" class="hidden">
+                    <rect x="2" y="12" width="12" height="22" fill="#4c1d95"/>
+                    <rect x="0" y="10" width="6" height="14" fill="#7e22ce"/>
+                    <rect x="4" y="16" width="8" height="16" fill="#dc2626"/>
+                    <rect x="50" y="12" width="12" height="22" fill="#4c1d95"/>
+                    <rect x="58" y="10" width="6" height="14" fill="#7e22ce"/>
+                    <rect x="52" y="16" width="8" height="16" fill="#dc2626"/>
+                    <rect x="30" y="14" width="4" height="3" fill="#fef08a"/>
+                    <rect x="31" y="14" width="2" height="3" fill="#dc2626"/>
+                  </g>
+                  <rect x="14" y="10" width="36" height="40" fill="#3b0764" opacity="0.35"/>
+                  <rect x="10" y="16" width="44" height="30" fill="#7f1d1d" opacity="0.25"/>
+                  <rect id="bossCloakOuter" x="12" y="24" width="40" height="26" fill="#4c1d95"/>
+                  <rect x="10" y="28" width="44" height="22" fill="#581c87"/>
+                  <rect id="bossCloakInner" x="14" y="26" width="36" height="22" fill="#7f1d1d"/>
+                  <rect x="8" y="22" width="6" height="6" fill="#e2e8f0"/>
+                  <rect x="6" y="20" width="3" height="3" fill="#ffd447"/>
+                  <rect x="50" y="22" width="6" height="6" fill="#e2e8f0"/>
+                  <rect x="55" y="20" width="3" height="3" fill="#ffd447"/>
+                  <rect x="16" y="6" width="3" height="8" fill="#f8fafc"/>
+                  <rect x="14" y="4" width="3" height="4" fill="#cbd5e1"/>
+                  <rect x="45" y="6" width="3" height="8" fill="#f8fafc"/>
+                  <rect x="47" y="4" width="3" height="4" fill="#cbd5e1"/>
+                  <rect x="22" y="8" width="20" height="5" fill="#ffd447"/>
+                  <rect x="22" y="5" width="3" height="3" fill="#ffd447"/>
+                  <rect x="30" y="4" width="4" height="4" fill="#ffd447"/>
+                  <rect x="39" y="5" width="3" height="3" fill="#ffd447"/>
+                  <rect x="31" y="9" width="2" height="2" fill="#ef4444"/>
+                  <rect x="17" y="13" width="5" height="5" fill="#78350f"/>
+                  <rect x="42" y="13" width="5" height="5" fill="#78350f"/>
+                  <rect id="bossFaceBase" x="19" y="13" width="26" height="19" fill="#92400e"/>
+                  <rect id="bossFaceSide" x="17" y="17" width="30" height="13" fill="#92400e"/>
+                  <rect id="bossFaceInner" x="21" y="15" width="22" height="14" fill="#b45309"/>
+                  <rect x="21" y="17" width="8" height="2" fill="#1e1b4b"/>
+                  <rect x="23" y="19" width="6" height="1" fill="#1e1b4b"/>
+                  <rect x="35" y="17" width="8" height="2" fill="#1e1b4b"/>
+                  <rect x="35" y="19" width="6" height="1" fill="#1e1b4b"/>
+                  <rect x="22" y="20" width="6" height="4" fill="#ffffff"/>
+                  <rect x="24" y="20" width="3" height="4" fill="#ef4444"/>
+                  <rect x="25" y="21" width="1" height="2" fill="#fef08a"/>
+                  <rect x="36" y="20" width="6" height="4" fill="#ffffff"/>
+                  <rect x="37" y="20" width="3" height="4" fill="#ef4444"/>
+                  <rect x="38" y="21" width="1" height="2" fill="#fef08a"/>
+                  <rect x="24" y="25" width="16" height="7" fill="#fde68a"/>
+                  <rect x="29" y="24" width="6" height="3" fill="#1e1b4b"/>
+                  <rect x="26" y="28" width="12" height="2" fill="#450a0a"/>
+                  <rect x="28" y="29" width="3" height="4" fill="#ffffff"/>
+                  <rect x="33" y="29" width="3" height="4" fill="#ffffff"/>
+                  <rect x="20" y="33" width="24" height="15" fill="#1e293b"/>
+                  <rect x="23" y="35" width="18" height="11" fill="#334155"/>
+                  <rect x="29" y="37" width="6" height="6" fill="#ffd447"/>
+                  <rect x="31" y="39" width="2" height="2" fill="#ef4444"/>
+                  <rect x="44" y="38" width="11" height="10" fill="#451a03"/>
+                  <rect x="46" y="40" width="7" height="6" fill="#78350f"/>
+                  <rect x="48" y="41" width="1" height="4" fill="#451a03"/>
+                  <rect x="51" y="41" width="1" height="4" fill="#451a03"/>
+                  <rect x="8" y="8" width="2" height="46" fill="#ffd447"/>
+                  <rect x="5" y="6" width="2" height="7" fill="#38bdf8"/>
+                  <rect x="8" y="4" width="2" height="6" fill="#38bdf8"/>
+                  <rect x="11" y="6" width="2" height="7" fill="#38bdf8"/>
+                  <rect x="5" y="12" width="8" height="2" fill="#ffd447"/>
+                  <rect x="4" y="52" width="56" height="6" fill="#0369a1"/>
+                  <rect x="8" y="51" width="10" height="2" fill="#38bdf8"/>
+                  <rect x="26" y="51" width="12" height="2" fill="#7dd3fc"/>
+                  <rect x="44" y="51" width="12" height="2" fill="#38bdf8"/>
+                  <rect x="14" y="54" width="8" height="2" fill="#bae6fd"/>
+                  <rect x="34" y="54" width="10" height="2" fill="#bae6fd"/>
+                </svg>
+                <span id="bossNameLabel" class="text-[11px] sm:text-sm font-bold text-yellow-300 mt-0.5">魔王ウインビー</span>
+              </div>
+
+              <!-- 魔女王ウインク -->
+              <div id="queenSpriteWrap" class="relative w-24 h-24 sm:w-48 sm:h-48 flex flex-col items-center justify-center boss-float shrink-0" style="animation-delay: -1.4s;">
+                <svg id="majooWinkSvg" viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_0_16px_rgba(236,72,153,0.5)]" shape-rendering="crispEdges">
+                  <g id="queenAwakenedWings" class="hidden">
+                    <rect x="2" y="12" width="12" height="22" fill="#831843"/>
+                    <rect x="0" y="10" width="6" height="14" fill="#db2777"/>
+                    <rect x="4" y="16" width="8" height="16" fill="#f43f5e"/>
+                    <rect x="50" y="12" width="12" height="22" fill="#831843"/>
+                    <rect x="58" y="10" width="6" height="14" fill="#db2777"/>
+                    <rect x="52" y="16" width="8" height="16" fill="#f43f5e"/>
+                    <rect x="30" y="14" width="4" height="3" fill="#fef08a"/>
+                    <rect x="31" y="14" width="2" height="3" fill="#ec4899"/>
+                  </g>
+                  <rect x="14" y="10" width="36" height="40" fill="#701a75" opacity="0.35"/>
+                  <rect x="10" y="16" width="44" height="30" fill="#9d174d" opacity="0.25"/>
+                  <rect id="queenCloakOuter" x="12" y="24" width="40" height="26" fill="#831843"/>
+                  <rect x="10" y="28" width="44" height="22" fill="#9d174d"/>
+                  <rect id="queenCloakInner" x="14" y="26" width="36" height="22" fill="#be185d"/>
+                  <rect x="8" y="22" width="6" height="6" fill="#fbcfe8"/>
+                  <rect x="6" y="20" width="3" height="3" fill="#ffd447"/>
+                  <rect x="50" y="22" width="6" height="6" fill="#fbcfe8"/>
+                  <rect x="55" y="20" width="3" height="3" fill="#ffd447"/>
+                  <!-- ティアラ＆リボン -->
+                  <rect x="15" y="7" width="6" height="5" fill="#ec4899"/>
+                  <rect x="43" y="7" width="6" height="5" fill="#ec4899"/>
+                  <rect x="22" y="8" width="20" height="5" fill="#ffd447"/>
+                  <rect x="24" y="5" width="3" height="3" fill="#ffd447"/>
+                  <rect x="30" y="3" width="4" height="5" fill="#ffd447"/>
+                  <rect x="37" y="5" width="3" height="3" fill="#ffd447"/>
+                  <rect x="31" y="8" width="2" height="3" fill="#ec4899"/>
+                  <!-- 耳・顔 -->
+                  <rect x="17" y="13" width="5" height="5" fill="#9a3412"/>
+                  <rect x="42" y="13" width="5" height="5" fill="#9a3412"/>
+                  <rect x="19" y="13" width="26" height="19" fill="#b45309"/>
+                  <rect x="17" y="17" width="30" height="13" fill="#b45309"/>
+                  <rect x="21" y="15" width="22" height="14" fill="#d97706"/>
+                  <!-- まつ毛＆ウインク目 -->
+                  <rect x="20" y="17" width="9" height="2" fill="#1e1b4b"/>
+                  <rect x="22" y="20" width="6" height="4" fill="#ffffff"/>
+                  <rect x="24" y="20" width="3" height="4" fill="#db2777"/>
+                  <rect x="25" y="21" width="1" height="2" fill="#fef08a"/>
+                  <!-- 右目ウインク -->
+                  <rect x="35" y="18" width="8" height="2" fill="#1e1b4b"/>
+                  <rect x="36" y="21" width="6" height="2" fill="#1e1b4b"/>
+                  <rect x="41" y="19" width="2" height="2" fill="#1e1b4b"/>
+                  <!-- チーク＆口元 -->
+                  <rect x="20" y="24" width="4" height="2" fill="#f472b6"/>
+                  <rect x="40" y="24" width="4" height="2" fill="#f472b6"/>
+                  <rect x="24" y="25" width="16" height="7" fill="#fde68a"/>
+                  <rect x="29" y="24" width="6" height="3" fill="#1e1b4b"/>
+                  <rect x="27" y="28" width="10" height="2" fill="#be123c"/>
+                  <rect x="28" y="29" width="2" height="3" fill="#ffffff"/>
+                  <rect x="34" y="29" width="2" height="3" fill="#ffffff"/>
+                  <!-- ドレス＆ハート杖 -->
+                  <rect x="20" y="33" width="24" height="15" fill="#500724"/>
+                  <rect x="23" y="35" width="18" height="11" fill="#831843"/>
+                  <rect x="29" y="37" width="6" height="6" fill="#ffd447"/>
+                  <rect x="31" y="39" width="2" height="2" fill="#ec4899"/>
+                  <rect x="52" y="10" width="2" height="42" fill="#ffd447"/>
+                  <rect x="49" y="6" width="3" height="5" fill="#f472b6"/>
+                  <rect x="54" y="6" width="3" height="5" fill="#f472b6"/>
+                  <rect x="50" y="8" width="6" height="5" fill="#ec4899"/>
+                  <rect x="52" y="12" width="2" height="3" fill="#ec4899"/>
+                  <!-- 水面 -->
+                  <rect x="4" y="52" width="56" height="6" fill="#0369a1"/>
+                  <rect x="8" y="51" width="10" height="2" fill="#38bdf8"/>
+                  <rect x="26" y="51" width="12" height="2" fill="#f472b6"/>
+                  <rect x="44" y="51" width="12" height="2" fill="#38bdf8"/>
+                  <rect x="14" y="54" width="8" height="2" fill="#bae6fd"/>
+                  <rect x="34" y="54" width="10" height="2" fill="#fbcfe8"/>
+                </svg>
+                <span id="queenNameLabel" class="text-[11px] sm:text-sm font-bold text-pink-300 mt-0.5">魔女王ウインク</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- コマンド＆バトルログ（スマホではパーティ状態の直下に密着表示） -->
+          <div class="lg:col-span-8 lg:col-start-5 order-3 pt-2 border-t-2 border-slate-700 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-stretch">
+            <!-- コマンド枠（スマホでは横4列、PCでは縦4段） -->
+            <div class="sm:col-span-3 flex flex-col justify-between p-2 rounded-lg border-2 border-white bg-black/95 space-y-1.5">
+              <div class="text-[11px] text-yellow-300 font-bold border-b border-slate-700 pb-1 hidden sm:block">▼ コマンド</div>
+              <div class="grid grid-cols-4 sm:flex sm:flex-col gap-1.5 flex-1 justify-center">
+                <button id="autoBattleBtn" type="button" class="dq-btn dq-btn-primary w-full justify-center sm:justify-start text-[11px] sm:text-sm py-2 px-1.5 sm:px-2.5">
+                  <span class="cursor-blink">▶</span> オート
+                </button>
+                <button id="stepBattleBtn" type="button" class="dq-btn w-full justify-center sm:justify-start text-[11px] sm:text-sm py-2 px-1.5 sm:px-2.5">
+                  <span>▶</span> 1行動
+                </button>
+                <button id="turnStepBtn" type="button" class="dq-btn w-full justify-center sm:justify-start text-[11px] sm:text-sm py-2 px-1.5 sm:px-2.5">
+                  <span>⏩</span> 1ターン
+                </button>
+                <button id="toPhase4Btn" type="button" disabled class="dq-btn dq-btn-primary w-full justify-center sm:justify-start text-[11px] sm:text-sm py-2 px-1.5 sm:px-2.5">
+                  <span>★</span> けっか
+                </button>
+              </div>
+            </div>
+
+            <!-- せんとうログ -->
+            <div class="sm:col-span-9 flex flex-col">
+              <div id="battleLog" class="h-[15.5rem] sm:h-[18rem] overflow-hidden space-y-1 p-2.5 sm:p-3 rounded-lg border-2 border-white bg-black/95 text-xs sm:text-sm leading-snug flex flex-col justify-start break-words">
+                <div class="text-yellow-300">＊ 魔王ウインビーと 魔女王ウインクが あらわれた！</div>
+                <div>＊ 「オート」または「1行動」をおしてバトルをすすめてください。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 4 -->
+    <section id="phase4" class="phase-panel hidden space-y-5">
+      <div class="dq-window p-5 sm:p-6 pt-7">
+        <div class="dq-window-title">けっか</div>
+
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-yellow-300">
+              ▼ 獲得ゴールド比較ランキング（戦闘貢献度）
+            </h3>
+            <span id="battleOutcomeBadge" class="px-3 py-1 rounded border border-yellow-400 bg-yellow-950/60 text-xs sm:text-sm text-yellow-300">
+              ウインビー＆ウインク討伐完了！
+            </span>
+          </div>
+          <div id="goldRankingList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border-2 border-yellow-400 bg-slate-950/95 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-700">
+            <div>
+              <span class="text-xs text-cyan-300 font-bold">FINAL PREDICTION / 推奨買い目</span>
+              <h3 class="text-lg sm:text-xl font-bold text-white">
+                3連単フォーメーション：<span id="formationNotation" class="text-yellow-300 font-mono">1 - 23 - 23456</span>
+              </h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="formationStrategyTag" class="px-2.5 py-1 rounded bg-emerald-950 border border-emerald-400 text-emerald-300 text-xs">
+                本線重視型
+              </span>
+              <span id="ticketCountBadge" class="px-3 py-1.5 rounded-lg bg-yellow-400 text-slate-950 font-bold text-sm sm:text-base">
+                計 8点
+              </span>
+            </div>
+          </div>
+
+          <div id="formationMatrix" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+
+          <div class="text-xs text-slate-300 mb-2">▼ 買い目リスト（公式オッズ連携）</div>
+          <div id="ticketsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <button id="backToStartBtn" type="button" class="dq-btn">
+            ◀ 最初に戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+// ============================================================================
+// 1. 8bit Sound Engine (Web Audio API)
+// ============================================================================
+var SoundFX = (function() {
+  var ctx = null;
+  var enabled = true;
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    if (!ctx) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, duration, type, delay, vol) {
+    duration = duration || 0.08;
+    type = type || 'square';
+    delay = delay || 0;
+    vol = vol || 0.06;
+    try {
+      var ac = ensureCtx();
+      if (!ac) return;
+      var now = ac.currentTime + delay;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  return {
+    toggle: function() {
+      enabled = !enabled;
+      return enabled;
+    },
+    isEnabled: function() { return enabled; },
+    cursor: function() { playTone(880, 0.05, 'square', 0, 0.04); },
+    confirm: function() { playTone(587.33, 0.06, 'square', 0, 0.05); playTone(880, 0.12, 'square', 0.06, 0.05); },
+    attack: function() { playTone(220, 0.06, 'sawtooth', 0, 0.06); playTone(130, 0.11, 'square', 0.05, 0.06); },
+    spell: function() {
+      var notes = [523, 659, 784, 1046, 1318];
+      for (var i = 0; i < notes.length; i++) {
+        playTone(notes[i], 0.06, 'triangle', i * 0.035, 0.05);
+      }
+    },
+    crit: function() { playTone(987.77, 0.07, 'square', 0, 0.07); playTone(1318.51, 0.07, 'square', 0.06, 0.07); playTone(1567.98, 0.18, 'square', 0.12, 0.07); },
+    damageTaken: function() { playTone(150, 0.09, 'sawtooth', 0, 0.07); playTone(95, 0.16, 'sawtooth', 0.08, 0.07); },
+    victory: function() {
+      // TODAQUEST オリジナル勝利ファンファーレ（レトロRPG風＋ボートレースファンファーレ調の2声アレンジ）
+      var lead = [
+        [392.00, 0.09, 0.00], // G4
+        [523.25, 0.09, 0.10], // C5
+        [659.25, 0.09, 0.20], // E5
+        [783.99, 0.20, 0.30], // G5
+        [659.25, 0.10, 0.52], // E5
+        [880.00, 0.22, 0.64], // A5
+        [783.99, 0.12, 0.88], // G5
+        [698.46, 0.10, 1.02], // F5
+        [783.99, 0.10, 1.14], // G5
+        [880.00, 0.10, 1.26], // A5
+        [987.77, 0.14, 1.38], // B5
+        [1046.50, 0.55, 1.54] // C6
+      ];
+      var harmony = [
+        [261.63, 0.18, 0.30], // C4
+        [349.23, 0.20, 0.64], // F4
+        [392.00, 0.35, 1.02], // G4
+        [523.25, 0.55, 1.54]  // C5
+      ];
+      for (var i = 0; i < lead.length; i++) {
+        playTone(lead[i][0], lead[i][1], 'square', lead[i][2], 0.06);
+      }
+      for (var j = 0; j < harmony.length; j++) {
+        playTone(harmony[j][0], harmony[j][1], 'triangle', harmony[j][2], 0.05);
+      }
+    }
+  };
+})();
+
+// ============================================================================
+// 2. Gender Detection & 15 RPG Jobs + Pixel Art Sprites
+// ============================================================================
+function detectRacerGender(name, rawSex) {
+  rawSex = String(rawSex || '').trim();
+  if (rawSex === '2' || rawSex === '女' || rawSex === '女性' || /^F/i.test(rawSex)) return 'F';
+  if (rawSex === '1' || rawSex === '男' || rawSex === '男性' || /^M/i.test(rawSex)) return 'M';
+  var clean = String(name || '').replace(/[\s　]+/g, '');
+  var parts = String(name || '').trim().split(/[\s　]+/);
+  var given = parts[1] || clean.slice(-2);
+  var femaleExact = ['守屋美穂', '遠藤エミ', '平高奈菜', '大山千広', '浜田亜理沙', '田口節子', '長嶋万記', '細川裕子', '寺田千恵', '日高逸子', '三浦永理', '渡邉優美', '高田ひかる', '西橋奈未', '清埜翔子', '中田夕貴', '平山智加', '香川素子', '鎌倉涼', '宇野弥生', '落合直子', '實森美祐', '川井萌', '土屋南', '大瀧明日香'];
+  if (femaleExact.indexOf(clean) !== -1) return 'F';
+  if (/子$|美$|香$|奈$|菜$|花$|華$|恵$|絵$|江$|枝$|乃$|音$|愛$|舞$|衣$|里$|梨$|理$|彩$|沙$|紗$|織$|希$|姫$|凛$|桜$|楓$|葵$|茜$|杏$|実$|帆$|穂$|ミホ|リカ|ユカ|マキ|サヤ|カナ|ナナ|モモ|アイ|レイ|メイ/.test(given)) {
+    if (!/(樹|輔|介|太|郎|男|夫|雄|彦|宏|広|博|勝|正|光|幸|明|司|史|志|士|人|斗|翔|大|貴|也|浩|竜|翼|哲|之)/.test(given)) {
+      return 'F';
+    }
+  }
+  return 'M';
+}
+
+var PIXEL_PALETTE = {
+  '.': null, 'K': '#090d16', 'S': '#fed7aa', 's': '#fdba74', 'W': '#ffffff', 'G': '#ffd447', 'g': '#d97706', 'R': '#ef4444', 'r': '#991b1b', 'B': '#2563eb', 'b': '#1e3a8a', 'C': '#38bdf8', 'E': '#10b981', 'e': '#065f46', 'P': '#a855f7', 'p': '#581c87', 'Y': '#facc15', 'H': '#78350f', 'h': '#451a03', 'A': '#94a3b8', 'a': '#475569', 'M': '#f472b6', 'm': '#db2777'
+};
+
+var JOB_SPRITE_BASES = {
+  'atk_M': ['..WW..AAAA..WW..','.WWWAAAAAAAAWWW.', '..KKAAAAAAAAKK..','..KKAASSSSAAKK..','..KKASKKKSAAKK..','..KKSSSSSSSSKK..','...KKKKKKKKKK.AA','.AAKKRRRRRRKKAAA','AA.KKRGGGGGRKAAA','AA.KKRRRRRRKK.AA','...KKAAAAAAKK.hh','...KKKKKKKKKK.hh','....KKAAAAKK....','....KK....KK....','...aaaa..aaaa...', '................'],
+  'atk_F': ['.WW...GGGG...WW.','WWW..GGGGGG..WWW', '..KKRRRRRRRRKK..','..KRRRRRRRRRRK..','..KRSSSSSSSSRK..','..KRSKSKSKSKRK..','...KSSSSSSSSK...', '...KKKKKKKKKK.AA','.AAKKRRRRRRKKAAA','AA.KKRAAAARKKAA.','...KKAAAAAAKK.hh','...KKRRRRRRKK.hh','....KKKKKKKK....','....KKSSSSKK....','....KK....KK....','...aaaa..aaaa...'],
+  'spd_M': ['....KKKKKKKK....','...KKKKKKKKKK...', '..RRRRRRRRRRRR..','..KKSSSSSSSSKKRR','..KKSKSKSKSKKK..','..KKSSSSSSSSKK..','...KKKKKKKKKK...', '..KKYYYYYYYYKK..','.SSKKYKKKKYYKKSS','SS.KKYYYYYYKK.SS','...KKRRRRRRKK...', '...KKYYYYYYKK...', '...KKKKKKKKKK...', '....KKYYYYKK....','....KK....KK....','...KKKK..KKKK...'],
+  'spd_F': ['..KKK......KKK..','.KHHHK....KHHHK.', '..KKKKKKKKKKKK..','..KHHHHHHHHHHK..','..KHSSSSSSSSHK..','..KHSKSKSKSKHK..','...KSSSSSSSSK...', '...KKKKKKKKKK...', '..KKRRRRRRRRKK..','.SSKKRGGGGGRKKSS','SS.KKRRRRRRKK.SS','...KKGGGGGGKK...', '....KKRRRRKK....','....KKSSSSKK....','....KK....KK....','...RRRR..RRRR...'],
+  'dex_M': ['....EEEEEEEE....','...EEEEEEEEEE...', '..GGGGGGGGGGGGEE','..KKHHHHHHHHKK..','..KHSSSSSSSSHK..','..KHSKSKSKSKHK..','...KSSSSSSSSK...', '...KKKKKKKKKK...', '.AAKKeeeeeeKKAA.','AA.KKeGGGGGeKAA.','...KKeeeeeeKK...', '...KKhhhhhhKK...', '....KKKKKKKK....','....KKeeeeKK....','....KK....KK....','...hhhh..hhhh...'],
+  'dex_F': ['.....GGGGGG.....','....GGGRRGGG....','...KKYYYYYYKK...', '..KKYYYYYYYYKKYY','..KYSSSSSSSSYKYY','..KYSKSKSKSYKKY.','...KSSSSSSSSK...', '...KKKKKKKKKK...', '.EEKKBBBBBBKKAA.','EEEKKBGWWGBKKAA.','EE.KKWWWWWWKKAA.','...KKBBBBBBKKAA.','....KKKKKKKKGG..','....KKSSSSKK....','....KK....KK....','...EEEE..EEEE...'],
+  'int_M': ['.....BBBBBB..WW.','...BBBBBBBBBBWW.', '..GGGGGGGGGGGG..','..KKHHHHHHHHKK..','..KHSSSSSSSSHK..','..KHSKSKSKSKHK..','...KSSSSSSSSK...', '...KKKKKKKKKK.CC','.PPKKBBBBBBKKCC.','PP.KKBGGGGGBKCC.','...KKBBBBBBKKGG.','...KKPPPPPPKK...', '....KKKKKKKK....','....KKbbbbKK....','....KK....KK....','...hhhh..hhhh...'],
+  'int_F': ['......PPPP......','.....PPPPPP.....', '....PPPPPPPP....','..GGGGGGGGGGGG..','..KKYYYYYYYYKK..','..KYSSSSSSSSYK..','..KYSKSKSKSKYK..','...KSSSSSSSSK.CC','..YYKKKKKKKKYYCC','.YYKKBBBBBBKKCC.','YY.KKBGGGGGBKGG.','...KKBBBBBBKK...', '....KKPPPPKK....','....KKSSSSKK....','....KK....KK....','...bbbb..bbbb...'],
+  'luk_M': ['.....MMMMMM.....','....MMMMMMMM....', '..GGGGGGGGGGGG..','...KKSSSSSSKK...', '...KKSKSKSKKK...','...KKWWWWWWKK...', '..WWWWWWWWWWWW..','...WWWWWWWWWW.GG','..KKMMMMMMMMKKGG','.MMKKGGGGGGKK.hh','MM.KKMMMMMMKK.hh','...KKMMMMMMKK.hh','...KKMMMMMMKK...', '...KKKKKKKKKK...', '....WW....WW....','...hhhh..hhhh...'],
+  'luk_F': ['...WW......WW...','..WMMW....WMMW..', '..WMMW....WMMW..','...KKKKKKKKKK...', '..KKMMMMMMMMKK..','..KMSSSSSSSSMK..','..KMSKSKSKSKMK..','...KSSSSSSSSK...', '...KKKKKKKKKK...', '.SSKKmmmmmmKKSS.','SS.KKmWWWWmKK.SS','...KKmmmmmmKK...', '....KKKKKKKK....','....KKSSSSKK....','....KK....KK....','...mmmm..mmmm...']
+};
+
+var JOB_CATALOG = {
+  atk: {
+    statLabel: 'ちから型',
+    B:  { id: 'atk_B',  tierName: '基本職', nameM: 'せんし', nameF: 'おんなせんし', normal: 'こんしん斬り', spell: 'やいばくだき', ult: '全身全霊まくり斬り', mpCost: 24, role: 'phys_heavy' },
+    A2: { id: 'atk_A2', tierName: '上級職', nameM: 'バトルマスター', nameF: 'ヴァルキリー', normal: 'はやぶさパワー斬り', spell: '天下無双まくり', ult: '灼熱メガブレイク', mpCost: 28, role: 'phys_heavy' },
+    A1: { id: 'atk_A1', tierName: '伝説職', nameM: 'ゴッドハンド', nameF: 'いくさの女神', normal: '剛拳イン粉砕斬り', spell: 'アルテマソード', ult: '覇王のメガラッシュ', mpCost: 32, role: 'phys_heavy' }
+  },
+  spd: {
+    statLabel: 'すばやさ型',
+    B:  { id: 'spd_B',  tierName: '基本職', nameM: 'ぶとうか', nameF: 'ぶとうか娘', normal: 'スリット正拳突き', spell: 'せいけんづき', ult: '電光石火・連撃蹴り', mpCost: 22, role: 'speed_crit' },
+    A2: { id: 'spd_A2', tierName: '上級職', nameM: 'まっぷう拳士', nameF: 'バトルダンサー', normal: '旋風スタート脚', spell: 'ばくれつけん', ult: '超音速・閃光まくり', mpCost: 26, role: 'speed_crit' },
+    A1: { id: 'spd_A1', tierName: '伝説職', nameM: '拳聖（けんせい）', nameF: '天舞の拳姫', normal: '零秒スリット神拳', spell: '武神のばくれつけん', ult: '光速の龍神脚', mpCost: 30, role: 'speed_crit' }
+  },
+  dex: {
+    statLabel: 'きようさ型',
+    B:  { id: 'dex_B',  tierName: '基本職', nameM: 'とうぞく', nameF: 'レンジャー娘', normal: '鋭角サシの短剣', spell: 'デュアルカッター', ult: '引き波すり抜け斬り', mpCost: 24, role: 'tech_combo' },
+    A2: { id: 'dex_A2', tierName: '上級職', nameM: 'まものマスター', nameF: 'スナイパー', normal: '精密まくり差し矢', spell: 'フェンリルアタック', ult: '一点突破・極み差し', mpCost: 28, role: 'tech_combo' },
+    A1: { id: 'dex_A1', tierName: '伝説職', nameM: 'ファントムロード', nameF: '神技のトリックスター', normal: '幻影ターン二刀流', spell: 'シャドウステップ差し', ult: '次元斬・神業まくり差し', mpCost: 32, role: 'tech_combo' }
+  },
+  int: {
+    statLabel: 'かしこさ型',
+    B:  { id: 'int_B',  tierName: '基本職', nameM: 'まほうつかい', nameF: 'まじょっこ', normal: '魔力のプロペラ杖', spell: 'モラミ', ult: '覚醒モラゾーマ', mpCost: 26, role: 'magic_heal' },
+    A2: { id: 'int_A2', tierName: '上級職', nameM: 'けんじゃ', nameF: 'さとり姫', normal: '叡智のルーン杖', spell: 'イオナズー', ult: '神聖マダンナ・改', mpCost: 30, role: 'magic_heal' },
+    A1: { id: 'int_A1', tierName: '伝説職', nameM: '大魔道士', nameF: '大聖女（アークセイント）', normal: '星辰の王杖', spell: 'モラガイアー', ult: '天地崩壊・ギガバン', mpCost: 34, role: 'magic_heal' }
+  },
+  luk: {
+    statLabel: 'うんのよさ型',
+    B:  { id: 'luk_B',  tierName: '基本職', nameM: 'あそびにん', nameF: 'バニーガール', normal: '気まぐれダイス投げ', spell: 'ぽふぽふ・かくらん', ult: '奇跡のポルプンテ', mpCost: 22, role: 'gamble_wild' },
+    A2: { id: 'luk_A2', tierName: '上級職', nameM: 'スーパースター', nameF: 'トップアイドル', normal: 'ミリオンダラー投げ', spell: 'ゴールドシャワー', ult: '大波乱・フィーバータイム', mpCost: 26, role: 'gamble_wild' },
+    A1: { id: 'luk_A1', tierName: '伝説職', nameM: 'レジェンドスター', nameF: '幸運の女神', normal: '運命のジャックポット', spell: '一攫千金・大逆転', ult: '奇蹟のグランドクロス', mpCost: 30, role: 'gamble_wild' }
+  }
+};
+
+function determineJobByStats(stats, kyu, gender) {
+  var candidates = [
+    { type: 'atk', score: stats.atk * 1.03 },
+    { type: 'spd', score: stats.spd * 1.03 },
+    { type: 'dex', score: stats.dex * 1.04 },
+    { type: 'int', score: stats.int * 1.04 },
+    { type: 'luk', score: stats.luk * 0.92 }
+  ];
+  candidates.sort(function(a, b) { return b.score - a.score; });
+  var bestType = candidates[0].type;
+
+  var tier = kyu === 'A1' ? 'A1' : (kyu === 'A2' ? 'A2' : 'B');
+  var cat = JOB_CATALOG[bestType] || JOB_CATALOG.atk;
+  var jobDef = cat[tier];
+
+  return {
+    jobType: bestType,
+    jobTier: tier,
+    tierLabel: jobDef.tierName,
+    statLabel: cat.statLabel,
+    jobId: jobDef.id,
+    jobName: gender === 'F' ? jobDef.nameF : jobDef.nameM,
+    normalAttack: jobDef.normal,
+    spellName: jobDef.spell,
+    ultName: jobDef.ult,
+    mpCost: jobDef.mpCost,
+    role: jobDef.role
+  };
+}
+
+function renderRacerSpriteSvg(teibanOrRacer, genderArg, sizeClass, jobTypeOpt, jobTierOpt) {
+  sizeClass = sizeClass || 'w-14 h-14';
+  var gender = genderArg === 'F' ? 'F' : 'M';
+  var jobType = jobTypeOpt || 'atk';
+  var jobTier = jobTierOpt || 'B';
+  var teiban = typeof teibanOrRacer === 'number' ? teibanOrRacer : 1;
+  var isDead = false;
+
+  if (typeof teibanOrRacer === 'object' && teibanOrRacer !== null) {
+    var obj = teibanOrRacer;
+    gender = obj.gender === 'F' ? 'F' : 'M';
+    jobType = obj.jobType || 'atk';
+    jobTier = obj.jobTier || (obj.kyu === 'A1' ? 'A1' : (obj.kyu === 'A2' ? 'A2' : 'B'));
+    teiban = obj.teiban || 1;
+    isDead = obj.hp != null && obj.hp <= 0;
+  }
+
+  var baseKey = jobType + '_' + gender;
+  var rows = JOB_SPRITE_BASES[baseKey] || JOB_SPRITE_BASES['atk_M'];
+  var bgRects = '';
+  var frame1Rects = '';
+  var frame2Rects = '';
+  var crown1Rects = '';
+  var crown2Rects = '';
+
+  if (jobTier === 'A1') {
+    bgRects += '<rect x="1" y="2" width="14" height="12" fill="#ffd447" opacity="0.22"/>';
+    bgRects += '<rect x="0" y="5" width="2" height="6" fill="#fef08a"/>';
+    bgRects += '<rect x="14" y="5" width="2" height="6" fill="#fef08a"/>';
+  } else if (jobTier === 'A2') {
+    bgRects += '<rect x="2" y="3" width="12" height="10" fill="#38bdf8" opacity="0.16"/>';
+  }
+
+  for (var y = 0; y < 16; y++) {
+    var row = rows[y] || '';
+    for (var x = 0; x < 16; x++) {
+      var ch = row[x];
+      var color = PIXEL_PALETTE[ch];
+      if (color && jobTier === 'B') {
+        if (ch === 'G') color = '#cbd5e1';
+      } else if (color && jobTier === 'A1') {
+        if (ch === 'A') color = '#ffd447';
+      }
+      if (!color) continue;
+
+      // コマ1（通常立ち・右足前）
+      var y1 = y;
+      if (y >= 13 && x >= 8) y1 = Math.max(12, y - 1);
+      frame1Rects += '<rect x="' + x + '" y="' + y1 + '" width="1" height="1" fill="' + color + '"/>';
+
+      // コマ2（足踏み・左足上げ＆腕・武器スイング）
+      var y2 = y;
+      if (y >= 13) {
+        if (x < 8) y2 = Math.max(12, y - 1);
+      } else if (y >= 7 && y <= 12) {
+        if (x <= 3) y2 = y - 1;
+        else if (x >= 12) y2 = y + 1;
+      }
+      frame2Rects += '<rect x="' + x + '" y="' + y2 + '" width="1" height="1" fill="' + color + '"/>';
+    }
+  }
+
+  if (jobTier === 'A1') {
+    crown1Rects += '<rect x="6" y="0" width="4" height="1" fill="#ffd447"/>';
+    crown1Rects += '<rect x="5" y="0" width="1" height="2" fill="#fef08a"/>';
+    crown1Rects += '<rect x="10" y="0" width="1" height="2" fill="#fef08a"/>';
+    crown1Rects += '<rect x="7" y="0" width="2" height="1" fill="#ef4444"/>';
+    crown2Rects = crown1Rects;
+  } else if (jobTier === 'A2') {
+    crown1Rects += '<rect x="7" y="0" width="2" height="1" fill="#38bdf8"/>';
+    crown2Rects = crown1Rects;
+  }
+
+  var delaySec = ((teiban % 6) * -0.11).toFixed(2);
+  var animCls = isDead ? 'dq-sprite-dead' : 'dq-sprite-anim';
+
+  return '<svg viewBox="0 0 16 16" class="' + sizeClass + ' ' + animCls + ' shrink-0" style="animation-delay:' + delaySec + 's" shape-rendering="crispEdges">' +
+    bgRects +
+    '<g class="dq-frame-1" style="animation-delay:' + delaySec + 's">' + frame1Rects + crown1Rects + '</g>' +
+    '<g class="dq-frame-2" style="animation-delay:' + delaySec + 's">' + frame2Rects + crown2Rects + '</g>' +
+  '</svg>';
+}
+
+// ============================================================================
+// 3. Equipment Resolution
+// ============================================================================
+function resolveRacerEquipment(r, exStats) {
+  exStats = exStats || {};
+  var tilt = Number(r.tiltc);
+  if (isNaN(tilt)) tilt = -0.5;
+  var parts = String(r.parts || '').trim();
+  var ctaiju = Number(r.ctaiju) || 0;
+  var m2ren = Number(r.m2ren) || 30;
+
+  var isBestIsshu = exStats.minIsshu != null && r.isshu != null && r.isshu <= exStats.minIsshu + 0.01;
+  var isBestMawari = exStats.minMawari != null && r.mawari != null && r.mawari <= exStats.minMawari + 0.01;
+  var isBestChokusen = exStats.minChokusen != null && r.chokusen != null && r.chokusen <= exStats.minChokusen + 0.01;
+  var isBestTtime = exStats.avgTtime != null && r.ttime != null && r.ttime <= exStats.avgTtime - 0.04;
+
+  var item = null;
+
+  if (isBestIsshu && isBestMawari && isBestChokusen) {
+    item = {
+      name: 'オリ展三冠・ルトの聖剣',
+      reason: 'オリジナル展示 一周・まわり足・直線すべて1番時計',
+      mod: { atk: 16, dex: 16, spd: 14, mp: 15 }
+    };
+  } else if (isBestIsshu && isBestMawari) {
+    item = {
+      name: 'オリ展二冠・覇王の竜神剣',
+      reason: 'オリジナル展示 一周（' + Number(r.isshu).toFixed(2) + 's）＆まわり足（' + Number(r.mawari).toFixed(2) + 's）トップ時計',
+      mod: { atk: 14, dex: 14, spd: 8, mp: 12 }
+    };
+  } else if (isBestIsshu && isBestChokusen) {
+    item = {
+      name: 'オリ展二冠・疾風迅雷の槍',
+      reason: 'オリジナル展示 一周＆直線トップ時計',
+      mod: { atk: 14, spd: 14, int: 6, mp: 10 }
+    };
+  } else if (isBestMawari && isBestChokusen) {
+    item = {
+      name: 'オリ展二冠・幻影の双剣',
+      reason: 'オリジナル展示 まわり足＆直線トップ時計',
+      mod: { dex: 14, spd: 14, atk: 6 }
+    };
+  } else if (tilt >= 0.5) {
+    item = {
+      name: '戸田限界チルト+0.5の魔槍',
+      reason: 'チルト+0.5°（戸田最大角度・まくり一撃仕様）',
+      mod: { atk: 14, spd: 10, luk: 14, mp: 10 }
+    };
+  } else if (/リング|ピストン|シリンダ|クランク/.test(parts)) {
+    item = {
+      name: '機力覚醒・交換リングの鎧',
+      reason: '部品交換（' + parts + '）でパワー底上げ',
+      mod: { atk: 14, hp: 25, luk: 8 }
+    };
+  } else if (/ギヤ|キャリア|シャフト|電気|キャブ/.test(parts)) {
+    item = {
+      name: '整備巧者のミスリルメイル',
+      reason: '部品交換（' + parts + '）で回転・回り足調整',
+      mod: { dex: 12, int: 10, mp: 15 }
+    };
+  } else if (parts && parts !== '-' && parts !== 'なし') {
+    item = {
+      name: '直前整備のバトルギア',
+      reason: '部品交換（' + parts + '）',
+      mod: { atk: 10, dex: 10, hp: 15 }
+    };
+  } else if (isBestIsshu) {
+    item = {
+      name: '一周一番時計・疾風の聖剣',
+      reason: 'オリジナル展示 一周タイム1位（' + Number(r.isshu).toFixed(2) + '秒）',
+      mod: { atk: 12, dex: 8, int: 8, mp: 10 }
+    };
+  } else if (isBestMawari) {
+    item = {
+      name: '超抜まわり足・旋風の短剣',
+      reason: 'オリジナル展示 まわり足タイム1位（' + Number(r.mawari).toFixed(2) + '秒）',
+      mod: { dex: 15, atk: 6, int: 6 }
+    };
+  } else if (isBestChokusen) {
+    item = {
+      name: '直線一番時計・韋駄天のブーツ',
+      reason: 'オリジナル展示 直線タイム1位（' + Number(r.chokusen).toFixed(2) + '秒）',
+      mod: { spd: 15, atk: 8 }
+    };
+  } else if (m2ren >= 42) {
+    item = {
+      name: '超抜モーターの黄金鎧',
+      reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '% の超抜機',
+      mod: { hp: 25, mp: 15, atk: 12 }
+    };
+  } else if (isBestTtime) {
+    item = {
+      name: '一番時計のほしふるバングル',
+      reason: '展示好時計（' + Number(r.ttime).toFixed(2) + '秒）',
+      mod: { spd: 14, int: 6 }
+    };
+  } else if (ctaiju > 0) {
+    item = {
+      name: '重量調整のパワーベルト',
+      reason: '調整重量 +' + ctaiju.toFixed(1) + 'kg',
+      mod: { hp: 20, atk: 6 }
+    };
+  }
+
+  var totalMod = { hp: 0, mp: 0, atk: 0, spd: 0, dex: 0, int: 0, luk: 0 };
+  if (item && item.mod) {
+    for (var k in item.mod) {
+      if (Object.prototype.hasOwnProperty.call(item.mod, k)) {
+        totalMod[k] = item.mod[k];
+      }
+    }
+  }
+
+  return {
+    hasItem: !!item,
+    name: item ? item.name : 'そうびなし',
+    reason: item ? item.reason : '標準セッティング（部品交換なし）',
+    mod: totalMod
+  };
+}
+
+// ============================================================================
+// 4. Global State & Utility Helpers
+// ============================================================================
+var state = {
+  phase: 1,
+  dataLoaded: false,
+  raceTitle: 'データ未取得',
+  wind: { label: '北 · 向かい風', speed: 3 },
+  oddsMap: {},
+  racers: [],
+  party: [],
+  battle: {
+    turn: 1,
+    maxTurns: 12,
+    bossMaxHp: 2200,
+    bossHp: 2200,
+    queenMaxHp: 2000,
+    queenHp: 2000,
+    bossForm: 1,
+    bossAwakened: false,
+    bossFinalForm: false,
+    queenAwakened: false,
+    queue: [],
+    finished: false,
+    autoTimer: null,
+    speedMode: 2
+  }
+};
+
+function $(s) { return document.querySelector(s); }
+function $$(s) { return document.querySelectorAll(s); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function parseCleanFloat(raw) {
+  if (raw == null) return NaN;
+  var str = String(raw)
+    .replace(/[０-９．－]/g, function(ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    })
+    .replace(/[^0-9.-]+/g, '');
+  if (!str || str === '-' || str === '.') return NaN;
+  return parseFloat(str);
+}
+
+// 決定論的（シード固定）擬似乱数ジェネレータ：同じ出走データなら何度戦っても100%同じ戦闘経過・予想結果になる
+function computeBattleSeed() {
+  var str = String(state.raceTitle || '');
+  for (var i = 0; i < state.party.length; i++) {
+    var p = state.party[i];
+    str += '|' + p.teiban + ':' + p.name + ':' + p.maxHp + ':' + p.maxMp + ':' + p.atk + ':' + p.spd + ':' + p.dex + ':' + p.int + ':' + p.luk;
+  }
+  var h = 2166136261 >>> 0;
+  for (var j = 0; j < str.length; j++) {
+    h ^= str.charCodeAt(j);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h || 123456789;
+}
+
+function nextBattleRng() {
+  var t = (state.battle.rngState += 0x6D2B79F5) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+// タイムアウト付き非ブロッキングFetch（最大2.5秒で切り上げ、絶対にフリーズさせない）
+function fetchWithTimeout(url, timeoutMs) {
+  timeoutMs = timeoutMs || 2500;
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var timer = setTimeout(function() {
+      if (!done) {
+        done = true;
+        reject(new Error('Timeout'));
+      }
+    }, timeoutMs);
+
+    fetch(url, { cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(text) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(text);
+        }
+      })
+      .catch(function(err) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+  });
+}
+
+function fetchXmlWithFallback(url) {
+  return fetchWithTimeout(url, 2400).catch(function() {
+    var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    return fetchWithTimeout(proxyUrl, 2800);
+  });
+}
+
+// ============================================================================
+// 5. Initialization & Event Listeners
+// ============================================================================
+function init() {
+  var now = new Date();
+  var dateEl = $('#dateInput');
+  if (dateEl) {
+    dateEl.value = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  }
+
+  var raceSelectEl = $('#raceSelect');
+  if (raceSelectEl) {
+    var raceOpts = '';
+    for (var i = 1; i <= 12; i++) {
+      raceOpts += '<option value="' + i + '">' + i + 'R</option>';
+    }
+    raceSelectEl.innerHTML = raceOpts;
+  }
+
+  $('#soundToggleBtn').addEventListener('click', function() {
+    var on = SoundFX.toggle();
+    $('#soundToggleBtn').textContent = on ? '🔊 BGM/SE: ON' : '🔇 BGM/SE: OFF';
+    if (on) SoundFX.cursor();
+  });
+
+  $('#fetchOfficialBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    loadOfficialData();
+  });
+
+  $('#toPhase2Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    buildPartyStats();
+    goToPhase(2);
+  });
+
+  $('#backToPhase1Btn').addEventListener('click', function() {
+    SoundFX.cursor();
+    goToPhase(1);
+  });
+
+  $('#toPhase3Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    initBattle();
+    goToPhase(3);
+  });
+
+  $('#autoBattleBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    toggleAutoBattle();
+  });
+
+  $('#stepBattleBtn').addEventListener('click', function() {
+    SoundFX.cursor();
+    stopAutoBattle();
+    executeNextBattleAction();
+  });
+
+  $('#turnStepBtn').addEventListener('click', function() {
+    SoundFX.confirm();
+    stopAutoBattle();
+    executeOneFullTurn();
+  });
+
+  $('#toPhase4Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    renderPhase4();
+    goToPhase(4);
+  });
+
+  $('#backToStartBtn').addEventListener('click', function() {
+    SoundFX.cursor();
+    goToPhase(1);
+  });
+
+  state.dataLoaded = false;
+  state.racers = [];
+  renderPhase1Table();
+  goToPhase(1);
+}
+
+function goToPhase(p) {
+  state.phase = p;
+  for (var n = 1; n <= 4; n++) {
+    var el = $('#phase' + n);
+    if (el) el.classList.toggle('hidden', n !== p);
+  }
+
+  if (p === 2) renderPhase2();
+  if (p === 3 && state.party.length === 0) {
+    buildPartyStats();
+    initBattle();
+  }
+}
+
+// ============================================================================
+// 6. Phase 1: Data Loading, XML Parsing & Original Exhibition Time Extraction
+// ============================================================================
+function extractOritenFromXmlNode(bn) {
+  var out = { isshu: null, mawari: null, chokusen: null };
+  if (!bn) return out;
+
+  var pickTagVal = function(tags, minV, maxV) {
+    for (var i = 0; i < tags.length; i++) {
+      var nd = bn.querySelector(tags[i]);
+      if (nd && nd.textContent) {
+        var v = parseCleanFloat(nd.textContent);
+        if (!isNaN(v) && v >= minV && v <= maxV) return v;
+      }
+      if (bn.hasAttribute && bn.hasAttribute(tags[i])) {
+        var av = parseCleanFloat(bn.getAttribute(tags[i]));
+        if (!isNaN(av) && av >= minV && av <= maxV) return av;
+      }
+    }
+    return null;
+  };
+
+  // ボートレース戸田公式XMLタグ: <rnd>=一周タイム, <cnr>=まわり足タイム, <str>=直線タイム
+  out.isshu = pickTagVal(['rnd', 'isshu', 'isshutime', 'isshu_time', 'issyu', 'issyutime', 'issyu_time', 'laptime', 'around_time', 't_isshu', 'otime1'], 30.0, 45.0);
+  out.mawari = pickTagVal(['cnr', 'mawari', 'mawaritime', 'mawari_time', 'mawariashi', 'turn', 'turntime', 'turn_time', 't_mawari', 'otime2'], 4.0, 7.5);
+  out.chokusen = pickTagVal(['str', 'chokusen', 'chokusentime', 'chokusen_time', 'cyokusen', 'tyokusen', 'straight', 'straight_time', 't_chokusen', 'otime3'], 5.8, 8.8);
+
+  return out;
+}
+
+// 戸田公式 race_table_original_XX.xml 専用パーサー（未公開時は null のまま保持し推測値は一切入れない）
+function applyOriginalXmlString(oRaw) {
+  if (!oRaw || !state.racers || state.racers.length === 0) return false;
+  var oXml = new DOMParser().parseFromString(oRaw, 'application/xml');
+  if (oXml.querySelector('parsererror')) return false;
+
+  var oRecords = oXml.querySelectorAll('record');
+  var foundCount = 0;
+
+  for (var j = 0; j < oRecords.length; j++) {
+    var on = oRecords[j];
+    var tbNode = on.querySelector('teiban, waku');
+    var tbAttr = on.getAttribute('teiban') || on.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && oRecords.length === 6) tb = j + 1;
+
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+
+    var ttNode = on.querySelector('ttime');
+    var tlNode = on.querySelector('tiltc');
+    var ctNode = on.querySelector('ctaiju');
+
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    var ct = parseCleanFloat(ctNode ? ctNode.textContent : '');
+
+    if (!isNaN(tt) && tt > 0 && t.ttime == null) t.ttime = tt;
+    if (!isNaN(tl)) t.tiltc = tl;
+    if (!isNaN(ct)) t.ctaiju = ct;
+
+    var ori = extractOritenFromXmlNode(on);
+    var hasAny = false;
+    if (ori.isshu != null) { t.isshu = ori.isshu; hasAny = true; }
+    if (ori.mawari != null) { t.mawari = ori.mawari; hasAny = true; }
+    if (ori.chokusen != null) { t.chokusen = ori.chokusen; hasAny = true; }
+    if (hasAny) foundCount++;
+  }
+  return foundCount > 0;
+}
+
+function applyBeforeXmlString(bRaw) {
+  if (!bRaw || !state.racers || state.racers.length === 0) return false;
+  var bXml = new DOMParser().parseFromString(bRaw, 'application/xml');
+  if (bXml.querySelector('parsererror')) return false;
+
+  var bRecords = bXml.querySelectorAll('record');
+  var foundBefore = false;
+
+  for (var j = 0; j < bRecords.length; j++) {
+    var bn = bRecords[j];
+    var tbNode = bn.querySelector('teiban, waku');
+    var tbAttr = bn.getAttribute('teiban') || bn.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && bRecords.length === 6) tb = j + 1;
+
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+
+    var ttNode = bn.querySelector('ttime');
+    var stNode = bn.querySelector('sst');
+    var tlNode = bn.querySelector('tiltc');
+    var ctNode = bn.querySelector('ctaiju');
+
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var st = parseCleanFloat(stNode ? stNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    var ct = parseCleanFloat(ctNode ? ctNode.textContent : '');
+
+    if (!isNaN(tt) && tt > 0) { t.ttime = tt; foundBefore = true; }
+    if (!isNaN(st)) { t.sst = st; foundBefore = true; }
+    if (!isNaN(tl)) t.tiltc = tl;
+    if (!isNaN(ct)) t.ctaiju = ct;
+
+    var ori = extractOritenFromXmlNode(bn);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+
+    var partsNodes = bn.querySelectorAll('parts, buhin, koukan, parts_name');
+    var partsArr = [];
+    for (var pIdx = 0; pIdx < partsNodes.length; pIdx++) {
+      var pTxt = partsNodes[pIdx].textContent.trim();
+      if (pTxt && pTxt !== '-') partsArr.push(pTxt);
+    }
+    if (partsArr.length > 0) t.parts = partsArr.join('・');
+  }
+  return foundBefore;
+}
+
+function loadOfficialData() {
+  var date = $('#dateInput').value.replace(/-/g, '');
+  var race = pad2($('#raceSelect').value);
+  var fetchBtn = $('#fetchOfficialBtn');
+  if (fetchBtn) fetchBtn.disabled = true;
+
+  var baseUrl = 'https://www.boatrace-toda.jp/xml/kaisai/' + date + '/';
+
+  fetchXmlWithFallback(baseUrl + 'race_table_' + race + '.xml')
+    .then(function(raw) {
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('XMLパースエラー');
+
+      var recNodes = xml.querySelectorAll('record');
+      var records = [];
+      for (var i = 0; i < recNodes.length; i++) {
+        var n = recNodes[i];
+        var nameNode = n.querySelector('name');
+        var name = nameNode ? nameNode.textContent.trim() : '選手未定';
+        var sexNode = n.querySelector('seibetu');
+        var rawSex = sexNode ? sexNode.textContent.trim() : '';
+        var tbNode = n.querySelector('teiban');
+        var kyuNode = n.querySelector('kyu');
+        var zsyoNode = n.querySelector('zsyo');
+        var jsyoNode = n.querySelector('jsyo');
+        var m2renNode = n.querySelector('m2ren');
+        var pstNode = n.querySelector('p_st');
+
+        var tb = parseInt(tbNode ? tbNode.textContent.trim() : '', 10);
+        if (isNaN(tb) && recNodes.length === 6) tb = i + 1;
+
+        records.push({
+          teiban: tb || 0,
+          name: name,
+          gender: detectRacerGender(name, rawSex),
+          kyu: kyuNode ? kyuNode.textContent.trim() : 'B1',
+          zsyo: parseCleanFloat(zsyoNode ? zsyoNode.textContent : 4.5) || 4.5,
+          jsyo: parseCleanFloat(jsyoNode ? jsyoNode.textContent : 4.5) || 4.5,
+          m2ren: parseCleanFloat(m2renNode ? m2renNode.textContent : 30) || 30.0,
+          p_st: parseCleanFloat(pstNode ? pstNode.textContent : 0.17) || 0.17,
+          ttime: null,
+          sst: null,
+          isshu: null,
+          mawari: null,
+          chokusen: null,
+          tiltc: -0.5,
+          parts: '',
+          ctaiju: 0,
+          courseStats: null
+        });
+      }
+
+      records = records.filter(function(x) { return x.teiban >= 1 && x.teiban <= 6; });
+      records.sort(function(a, b) { return a.teiban - b.teiban; });
+
+      if (records.length !== 6) throw new Error('6艇分の出走表が未公開です');
+
+      state.dataLoaded = true;
+      state.racers = records;
+      state.raceTitle = '戸田 公式 ' + Number(race) + 'R';
+
+      var beforePromise = fetchXmlWithFallback(baseUrl + 'race_table_before_' + race + '.xml').catch(function() { return null; });
+      var originalPromise = fetchXmlWithFallback(baseUrl + 'race_table_original_' + race + '.xml').catch(function() { return null; });
+      var coursePromise = fetchXmlWithFallback(baseUrl + 'racer_course_in_result_' + race + '.xml').catch(function() { return null; });
+      loadOfficialOdds(date, race);
+
+      return Promise.all([beforePromise, originalPromise, coursePromise]).then(function(results) {
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (results[0]) applyBeforeXmlString(results[0]);
+        if (results[1]) applyOriginalXmlString(results[1]);
+        if (results[2]) applyCourseStatsXml(results[2]);
+
+        if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+
+        buildPartyStats();
+        renderPhase1Table();
+        if (state.phase === 2) renderPhase2();
+      });
+    })
+    .catch(function() {
+      if (fetchBtn) fetchBtn.disabled = false;
+    });
+}
+
+function applyCourseStatsXml(raw) {
+  var xml = new DOMParser().parseFromString(raw, 'application/xml');
+  if (xml.querySelector('parsererror')) return;
+  var byFrame = {};
+  var recs = xml.querySelectorAll('record');
+  for (var i = 0; i < recs.length; i++) {
+    var n = recs[i];
+    var frame = Number(n.getAttribute('waku') || (n.querySelector('waku') ? n.querySelector('waku').textContent : 0));
+    var course = Number(n.getAttribute('cose'));
+    if (!frame || !course) continue;
+    byFrame[frame] = byFrame[frame] || {};
+    byFrame[frame][course] = {
+      avgST: parseCleanFloat(n.querySelector('p_sttiming') ? n.querySelector('p_sttiming').textContent : 0) || 0,
+      first: parseCleanFloat(n.querySelector('chaku1') ? n.querySelector('chaku1').textContent : 0) || 0,
+      second: parseCleanFloat(n.querySelector('chaku2') ? n.querySelector('chaku2').textContent : 0) || 0,
+      third: parseCleanFloat(n.querySelector('chaku3') ? n.querySelector('chaku3').textContent : 0) || 0
+    };
+  }
+  for (var k = 0; k < state.racers.length; k++) {
+    var r = state.racers[k];
+    if (byFrame[r.teiban] && byFrame[r.teiban][r.teiban]) {
+      r.courseStats = byFrame[r.teiban][r.teiban];
+    }
+  }
+}
+
+function loadOfficialOdds(date, race) {
+  state.oddsMap = {};
+  fetchXmlWithFallback('https://www.boatrace-toda.jp/xml/kaisai/' + date + '/odds_' + race + '.xml')
+    .then(function(raw) {
+      if (!raw) return;
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      var table = xml.querySelector('odds_rt3');
+      if (!table) return;
+      var children = table.children;
+      for (var i = 0; i < children.length; i++) {
+        var node = children[i];
+        var m = node.tagName.match(/^rt3_(\d)(\d)(\d)$/);
+        var val = parseCleanFloat(node.textContent);
+        if (m && !isNaN(val) && val > 0) {
+          state.oddsMap[m[1] + m[2] + m[3]] = val.toFixed(1) + '倍';
+        }
+      }
+    }).catch(function() {});
+}
+
+function computeRankMap(list, key) {
+  var valid = [];
+  for (var i = 0; i < list.length; i++) {
+    var v = list[i][key];
+    if (v != null && !isNaN(v) && v > 0) valid.push(Number(v));
+  }
+  valid.sort(function(a, b) { return a - b; });
+  var map = {};
+  for (var j = 0; j < list.length; j++) {
+    var r = list[j];
+    var val = r[key];
+    if (val != null && !isNaN(val) && val > 0) {
+      var rank = 1;
+      for (var k = 0; k < valid.length; k++) {
+        if (valid[k] < val - 0.0001) rank++;
+      }
+      map[r.teiban] = rank;
+    } else {
+      map[r.teiban] = null;
+    }
+  }
+  return map;
+}
+
+function formatOritenBadge(val, rank) {
+  if (val == null || isNaN(val) || Number(val) <= 0) return '<span class="text-slate-500">-</span>';
+  var s = Number(val).toFixed(2);
+  if (rank === 1) {
+    return '<span class="text-yellow-300 font-bold">★' + s + '</span> <span class="px-1 py-0.5 rounded bg-yellow-400 text-slate-950 text-[10px] font-bold">1位</span>';
+  }
+  if (rank === 2) {
+    return '<span class="text-cyan-200 font-bold">' + s + '</span> <span class="px-1 py-0.5 rounded bg-cyan-950 border border-cyan-400 text-cyan-300 text-[10px]">2位</span>';
+  }
+  return '<span class="text-slate-200">' + s + '</span>' + (rank ? ' <span class="text-[10px] text-slate-500">' + rank + '位</span>' : '');
+}
+
+// 出走メンバー確認テーブル（2段表示・セル内の重複ラベルなし・未公開時は "-" 表示）
+function renderPhase1Table() {
+  var hasData = state.dataLoaded && state.racers && state.racers.length === 6;
+  var rosterSection = $('#rosterPreviewSection');
+  var noDataNotice = $('#noDataNotice');
+  var nextBtn = $('#toPhase2Btn');
+
+  if (rosterSection) rosterSection.classList.toggle('hidden', !hasData);
+  if (noDataNotice) noDataNotice.classList.toggle('hidden', hasData);
+  if (nextBtn) nextBtn.disabled = !hasData;
+
+  var tbody = $('#phase1TableBody');
+  if (!tbody) return;
+  if (!hasData) {
+    tbody.innerHTML = '';
+    return;
+  }
+
+  buildPartyStats();
+
+  var isshuRank = computeRankMap(state.party, 'isshu');
+  var mawariRank = computeRankMap(state.party, 'mawari');
+  var chokusenRank = computeRankMap(state.party, 'chokusen');
+
+  tbody.innerHTML = state.party.map(function(r) {
+    var g = r.gender || detectRacerGender(r.name);
+    var st = (r.courseStats && r.courseStats.avgST) || r.p_st;
+    var exTime = (r.ttime != null && !isNaN(r.ttime) && Number(r.ttime) > 0) ? Number(r.ttime).toFixed(2) : '-';
+    var exSt = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst).toFixed(2) : '-';
+    var genderBadge = g === 'F'
+      ? '<span class="px-1.5 py-0.5 rounded bg-pink-950 border border-pink-400 text-pink-300 text-xs">♀</span>'
+      : '<span class="px-1.5 py-0.5 rounded bg-sky-950 border border-sky-400 text-sky-300 text-xs">♂</span>';
+
+    return '<tr class="bg-slate-950/90 hover:bg-slate-900/90 border-t-2 border-slate-700">' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800"><span class="boat-badge boat-' + r.teiban + '">' + r.teiban + '</span></td>' +
+      '<td rowspan="2" class="p-2.5 align-middle border-r border-slate-800 font-bold text-white whitespace-nowrap">' +
+        '<div class="flex items-center gap-2">' +
+          renderRacerSpriteSvg(r, g, 'w-9 h-9') +
+          '<div><div>' + esc(r.name) + '</div><div class="text-[10px] text-cyan-300 font-normal">' + esc(r.job) + '</div></div>' +
+        '</div>' +
+      '</td>' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800 whitespace-nowrap">' + genderBadge + '</td>' +
+      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800 text-yellow-300 font-bold">' + esc(r.kyu) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + Number(r.zsyo).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + Number(r.jsyo).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono ' + (Number(r.m2ren) >= 40 ? 'text-yellow-300 font-bold' : '') + '">' + Number(r.m2ren).toFixed(1) + '%</td>' +
+      '<td class="p-2 text-right font-mono">' + Number(st).toFixed(2) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + (r.tiltc != null ? Number(r.tiltc).toFixed(1) + '°' : '-0.5°') + '</td>' +
+    '</tr>' +
+    '<tr class="bg-cyan-950/25 hover:bg-cyan-950/40 border-b border-slate-800 text-xs">' +
+      '<td class="p-2 text-right font-mono text-slate-200 whitespace-nowrap border-t border-slate-800/80">' + exTime + ' / ' + exSt + '</td>' +
+      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.isshu, isshuRank[r.teiban]) + '</td>' +
+      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.mawari, mawariRank[r.teiban]) + '</td>' +
+      '<td colspan="2" class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.chokusen, chokusenRank[r.teiban]) + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+// ============================================================================
+// 7. Phase 2: RPG Stats Calculation (Masking Oriten Modifiers) & Party Setup
+// ============================================================================
+function buildPartyStats() {
+  var calcMetricStats = function(key) {
+    var vals = [];
+    for (var idx = 0; idx < state.racers.length; idx++) {
+      var v = state.racers[idx][key];
+      if (v != null && !isNaN(v) && v > 0) vals.push(Number(v));
+    }
+    if (vals.length === 0) return { avg: null, min: null };
+    var sum = 0;
+    var minVal = vals[0];
+    for (var m = 0; m < vals.length; m++) {
+      sum += vals[m];
+      if (vals[m] < minVal) minVal = vals[m];
+    }
+    return { avg: sum / vals.length, min: minVal };
+  };
+
+  var ttimeStat = calcMetricStats('ttime');
+  var isshuStat = calcMetricStats('isshu');
+  var mawariStat = calcMetricStats('mawari');
+  var chokusenStat = calcMetricStats('chokusen');
+
+  var exStats = {
+    avgTtime: ttimeStat.avg, minTtime: ttimeStat.min,
+    avgIsshu: isshuStat.avg, minIsshu: isshuStat.min,
+    avgMawari: mawariStat.avg, minMawari: mawariStat.min,
+    avgChokusen: chokusenStat.avg, minChokusen: chokusenStat.min
+  };
+
+  var courseAtk = [0, 12, 6, 9, 10, 5, 4];
+  var courseDex = [0, 6, 12, 8, 10, 11, 7];
+  var courseLuk = [0, 2, 3, 5, 7, 9, 11];
+
+  state.party = state.racers.map(function(r) {
+    var gender = r.gender || detectRacerGender(r.name);
+    r.gender = gender;
+
+    var kyuBonus = r.kyu === 'A1' ? 9 : (r.kyu === 'A2' ? 5 : (r.kyu === 'B1' ? 2 : 0));
+    var zsyo = clamp(Number(r.zsyo) || 4.8, 3.2, 8.2);
+    var jsyo = clamp(Number(r.jsyo) || zsyo, 3.2, 8.2);
+    var m2ren = clamp(Number(r.m2ren) || 30, 15, 65);
+    var histST = Number(r.courseStats && r.courseStats.avgST) || Number(r.p_st) || 0.17;
+    var sst = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst) : histST;
+    var effST = histST * 0.6 + sst * 0.4;
+
+    var ttimeEdge = (exStats.avgTtime != null && r.ttime != null) ? clamp((exStats.avgTtime - r.ttime) * 190, -14, 18) : 0;
+    var isshuEdge = (exStats.avgIsshu != null && r.isshu != null) ? clamp((exStats.avgIsshu - r.isshu) * 48, -16, 22) : 0;
+    var mawariEdge = (exStats.avgMawari != null && r.mawari != null) ? clamp((exStats.avgMawari - r.mawari) * 155, -16, 24) : 0;
+    var chokusenEdge = (exStats.avgChokusen != null && r.chokusen != null) ? clamp((exStats.avgChokusen - r.chokusen) * 185, -16, 24) : 0;
+
+    // マスクデータとして内部のみで保持・合算するオリジナル展示タイム補正
+    var oriMod = {
+      hp: Math.round(isshuEdge * 0.9),
+      mp: Math.round((isshuEdge + mawariEdge) * 0.5),
+      atk: Math.round(isshuEdge * 0.7 + chokusenEdge * 0.5),
+      spd: Math.round(chokusenEdge * 0.9 + isshuEdge * 0.4),
+      dex: Math.round(mawariEdge * 1.0 + isshuEdge * 0.5),
+      int: Math.round((isshuEdge + mawariEdge) * 0.48),
+      luk: Math.round(Math.max(0, chokusenEdge) * 0.3)
+    };
+    oriMod.total = oriMod.hp + oriMod.mp + oriMod.atk + oriMod.spd + oriMod.dex + oriMod.int + oriMod.luk;
+
+    var tilt = Number(r.tiltc) || 0;
+    var c1 = (r.courseStats && r.courseStats.first != null) ? r.courseStats.first : (r.teiban === 1 ? 42 : 15);
+    var c23 = ((r.courseStats && r.courseStats.second != null) ? r.courseStats.second : 18) + ((r.courseStats && r.courseStats.third != null) ? r.courseStats.third : 18);
+
+    var maxHp = Math.round(310 + kyuBonus * 2.5 + zsyo * 14 + jsyo * 14 + oriMod.hp + (r.teiban <= 2 ? 18 : 0));
+    var maxMp = Math.round(62 + m2ren * 1.25 + ttimeEdge * 0.8 + oriMod.mp + Math.max(0, tilt) * 12 + kyuBonus * 1.2);
+    var atk = Math.round(48 + courseAtk[r.teiban] + jsyo * 3.8 + c1 * 0.35 + (m2ren - 30) * 0.55 + oriMod.atk + kyuBonus * 0.4);
+    var spd = Math.round(52 + clamp((0.20 - effST) * 480, -12, 48) + ttimeEdge * 0.75 + oriMod.spd + kyuBonus * 0.3);
+    var dex = Math.round(48 + courseDex[r.teiban] + c23 * 0.58 + Math.max(0, jsyo - zsyo) * 8 + (m2ren - 28) * 0.45 + oriMod.dex + kyuBonus * 0.4);
+    var intStat = Math.round(48 + zsyo * 4.5 + (m2ren - 25) * 0.52 + Math.abs(tilt) * 10 + ttimeEdge * 0.4 + oriMod.int + kyuBonus * 0.45);
+    var underdogBonus = (r.kyu === 'B1' || r.kyu === 'B2') ? 6 : (r.kyu === 'A2' ? 3 : 0);
+    var luk = Math.round(40 + courseLuk[r.teiban] + underdogBonus + (state.wind.speed >= 3 ? 6 : 2) + Math.max(0, tilt) * 10 + oriMod.luk + (40 - Math.min(40, c1)) * 0.22);
+
+    var gear = resolveRacerEquipment(r, exStats);
+    maxHp += gear.mod.hp || 0;
+    maxMp += gear.mod.mp || 0;
+    atk += gear.mod.atk || 0;
+    spd += gear.mod.spd || 0;
+    dex += gear.mod.dex || 0;
+    intStat += gear.mod.int || 0;
+    luk += gear.mod.luk || 0;
+
+    var jobInfo = determineJobByStats({ atk: atk, spd: spd, dex: dex, int: intStat, luk: luk }, r.kyu, gender);
+
+    var baseObj = {};
+    for (var key in r) {
+      if (Object.prototype.hasOwnProperty.call(r, key)) {
+        baseObj[key] = r[key];
+      }
+    }
+
+    baseObj.gender = gender;
+    baseObj.gear = gear;
+    baseObj.oriMod = oriMod;
+    baseObj.jobType = jobInfo.jobType;
+    baseObj.jobTier = jobInfo.jobTier;
+    baseObj.tierLabel = jobInfo.tierLabel;
+    baseObj.statLabel = jobInfo.statLabel;
+    baseObj.job = jobInfo.jobName;
+    baseObj.jobShort = jobInfo.jobName;
+    baseObj.role = jobInfo.role;
+    baseObj.normalAttack = jobInfo.normalAttack;
+    baseObj.spellName = jobInfo.spellName;
+    baseObj.ultName = jobInfo.ultName;
+    baseObj.mpCost = jobInfo.mpCost;
+    baseObj.maxHp = maxHp;
+    baseObj.hp = maxHp;
+    baseObj.maxMp = maxMp;
+    baseObj.mp = maxMp;
+    baseObj.atk = atk;
+    baseObj.spd = spd;
+    baseObj.dex = dex;
+    baseObj.int = intStat;
+    baseObj.luk = luk;
+    baseObj.totalPower = Math.round(maxHp * 0.18 + maxMp * 0.45 + atk + spd + dex + intStat + luk);
+    baseObj.damageDealt = 0;
+    baseObj.goldEarned = 0;
+    baseObj.critCount = 0;
+    baseObj.spellCount = 0;
+    baseObj.koPenaltyApplied = false;
+
+    return baseObj;
+  });
+}
+
+function renderPhase2() {
+  var grid = $('#partySetupGrid');
+  if (!grid) return;
+
+  grid.innerHTML = state.party.map(function(p) {
+    var isF = p.gender === 'F';
+    var g = p.gear;
+
+    return '<div class="p-4 rounded-xl border-2 border-slate-500 bg-slate-950/95 flex flex-col justify-between space-y-3">' +
+      '<div>' +
+        '<div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<div class="relative p-1 rounded-lg border border-slate-600 bg-slate-900 shrink-0">' +
+              renderRacerSpriteSvg(p, p.gender, 'w-12 h-12') +
+              '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<div class="font-bold text-base text-white truncate">' + esc(p.name) + ' <span class="text-xs text-yellow-300">[' + esc(p.kyu) + ']</span></div>' +
+              '<div class="flex flex-wrap items-center gap-1 mt-0.5">' +
+                '<span class="text-xs text-cyan-300 font-bold truncate">' + esc(p.jobShort) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" data-teiban="' + p.teiban + '" class="gender-toggle-btn dq-btn text-xs py-1 px-2 shrink-0 ' + (isF ? 'border-pink-400 text-pink-300' : 'border-sky-400 text-sky-300') + '">' +
+            (isF ? '♀' : '♂') +
+          '</button>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 gap-1.5 my-2.5 text-xs">' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold text-emerald-400"><span>HP</span><span class="font-mono text-sm">' + p.maxHp + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold text-cyan-400"><span>MP</span><span class="font-mono text-sm">' + p.maxMp + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobType === 'atk' ? '★ちから' : 'ちから') + '</span><span class="font-mono text-rose-300 font-bold text-sm">' + p.atk + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobType === 'spd' ? '★すばやさ' : 'すばやさ') + '</span><span class="font-mono text-yellow-300 font-bold text-sm">' + p.spd + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobType === 'dex' ? '★きようさ' : 'きようさ') + '</span><span class="font-mono text-orange-300 font-bold text-sm">' + p.dex + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobType === 'int' ? '★かしこさ' : 'かしこさ') + '</span><span class="font-mono text-purple-300 font-bold text-sm">' + p.int + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center col-span-2"><span class="text-slate-200">' + (p.jobType === 'luk' ? '★うんのよさ' : 'うんのよさ') + '</span><span class="font-mono text-pink-300 font-bold text-sm">' + p.luk + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pt-2 border-t border-slate-800 text-xs">' +
+        '<div class="px-2.5 py-1.5 rounded bg-slate-900/90 border ' + (g.hasItem ? 'border-yellow-500/80' : 'border-slate-800') + ' flex items-center justify-between gap-2" title="' + esc(g.reason) + '">' +
+          '<span class="' + (g.hasItem ? 'text-yellow-300' : 'text-slate-500') + ' font-bold shrink-0">E</span>' +
+          '<span class="' + (g.hasItem ? 'text-white font-bold' : 'text-slate-500') + ' truncate">' + esc(g.name) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var genderBtns = $$('.gender-toggle-btn');
+  for (var i = 0; i < genderBtns.length; i++) {
+    genderBtns[i].addEventListener('click', function(e) {
+      SoundFX.cursor();
+      var tb = Number(e.currentTarget.getAttribute('data-teiban'));
+      var r = state.racers.find(function(x) { return x.teiban === tb; });
+      if (r) r.gender = r.gender === 'F' ? 'M' : 'F';
+      buildPartyStats();
+      renderPhase2();
+      renderPhase1Table();
+    });
+  }
+}
+
+// ============================================================================
+// 8. Phase 3: Battle Simulation (12 Turns & Boss Awakening)
+// ============================================================================
+function initBattle() {
+  stopAutoBattle();
+  buildPartyStats();
+
+  var sumPower = 0;
+  for (var i = 0; i < state.party.length; i++) sumPower += state.party[i].totalPower;
+  var totalEnemyHp = Math.round(sumPower * 2.15);
+  var bossMaxHp = Math.round(totalEnemyHp * 0.53);
+  var queenMaxHp = Math.max(800, totalEnemyHp - bossMaxHp);
+
+  state.battle = {
+    turn: 1,
+    maxTurns: 12,
+    bossMaxHp: bossMaxHp,
+    bossHp: bossMaxHp,
+    queenMaxHp: queenMaxHp,
+    queenHp: queenMaxHp,
+    bossForm: 1,
+    bossAwakened: false,
+    bossFinalForm: false,
+    queenAwakened: false,
+    lastActorTeiban: null,
+    lastHitEnemy: null,
+    popups: [],
+    queue: [],
+    finished: false,
+    autoTimer: null,
+    speedMode: state.battle.speedMode || 2,
+    rngState: computeBattleSeed()
+  };
+
+  resetBossVisualForm();
+  $('#toPhase4Btn').disabled = true;
+  $('#toPhase4Btn').classList.remove('animate-pulse');
+  $('#autoBattleBtn').disabled = false;
+  $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">▶</span> オート';
+  $('#stepBattleBtn').disabled = false;
+  $('#turnStepBtn').disabled = false;
+
+  $('#battleLog').innerHTML = '';
+  addBattleLog('＊ 魔王ウインビーと 魔女王ウインクが 戸田水面にあらわれた！', 'text-red-400 font-bold');
+
+  var bestIsshuRacer = state.party.slice().filter(function(p) { return p.isshu != null; }).sort(function(a, b) { return a.isshu - b.isshu; })[0];
+  if (bestIsshuRacer) {
+    addBattleLog('＊ オリ展一番時計：' + bestIsshuRacer.name + 'が水面気配でリード！', 'text-cyan-300');
+  }
+  addBattleLog('＊ 「全12ターンの死闘を生き延び、われらの荒川水面を制してみよ！」', 'text-yellow-300');
+
+  prepareTurnQueue();
+  renderBattleUI();
+}
+
+function resetBossVisualForm() {
+  var bWrap = $('#bossSpriteWrap');
+  if (bWrap) {
+    bWrap.classList.remove('boss-awakened', 'boss-final-form', 'opacity-25', 'grayscale');
+    bWrap.classList.add('boss-float');
+  }
+  var qWrap = $('#queenSpriteWrap');
+  if (qWrap) {
+    qWrap.classList.remove('boss-awakened', 'opacity-25', 'grayscale');
+    qWrap.classList.add('boss-float');
+  }
+  if ($('#bossNameLabel')) {
+    $('#bossNameLabel').textContent = '魔王ウインビー';
+    $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-yellow-300 mt-0.5';
+  }
+  if ($('#queenNameLabel')) {
+    $('#queenNameLabel').textContent = '魔女王ウインク';
+    $('#queenNameLabel').className = 'text-[11px] sm:text-sm font-bold text-pink-300 mt-0.5';
+  }
+  var wings = $('#bossAwakenedWings');
+  if (wings) wings.classList.add('hidden');
+  var halo = $('#bossFinalHalo');
+  if (halo) halo.classList.add('hidden');
+  var qWings = $('#queenAwakenedWings');
+  if (qWings) qWings.classList.add('hidden');
+  var cloakOuter = $('#bossCloakOuter');
+  var cloakInner = $('#bossCloakInner');
+  if (cloakOuter) cloakOuter.setAttribute('fill', '#4c1d95');
+  if (cloakInner) cloakInner.setAttribute('fill', '#7f1d1d');
+  var faceBase = $('#bossFaceBase');
+  var faceSide = $('#bossFaceSide');
+  var faceInner = $('#bossFaceInner');
+  if (faceBase) faceBase.setAttribute('fill', '#92400e');
+  if (faceSide) faceSide.setAttribute('fill', '#92400e');
+  if (faceInner) faceInner.setAttribute('fill', '#b45309');
+  var qCloakOuter = $('#queenCloakOuter');
+  var qCloakInner = $('#queenCloakInner');
+  if (qCloakOuter) qCloakOuter.setAttribute('fill', '#831843');
+  if (qCloakInner) qCloakInner.setAttribute('fill', '#be185d');
+}
+
+function awakenBossForm() {
+  if (state.battle.bossAwakened || state.battle.bossHp <= 0) return;
+  state.battle.bossAwakened = true;
+  state.battle.bossForm = 2;
+  if ($('#bossSpriteWrap')) $('#bossSpriteWrap').classList.add('boss-awakened');
+  if ($('#bossNameLabel')) {
+    $('#bossNameLabel').textContent = 'しん・ウインビー';
+    $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-orange-400 mt-0.5';
+  }
+  var wings = $('#bossAwakenedWings');
+  if (wings) wings.classList.remove('hidden');
+  var cloakOuter = $('#bossCloakOuter');
+  var cloakInner = $('#bossCloakInner');
+  if (cloakOuter) cloakOuter.setAttribute('fill', '#991b1b');
+  if (cloakInner) cloakInner.setAttribute('fill', '#1e1b4b');
+
+  addBattleLog('━━ 魔王ウインビーが 第二形態「しん・ウインビー」へ覚醒！ ━━', 'text-yellow-300 font-bold');
+}
+
+function awakenBossFinalForm() {
+  if (state.battle.bossFinalForm || state.battle.bossHp <= 0) return;
+  if (!state.battle.bossAwakened) {
+    state.battle.bossAwakened = true;
+    var wings = $('#bossAwakenedWings');
+    if (wings) wings.classList.remove('hidden');
+  }
+  state.battle.bossFinalForm = true;
+  state.battle.bossForm = 3;
+
+  var bWrap = $('#bossSpriteWrap');
+  if (bWrap) {
+    bWrap.classList.remove('boss-awakened');
+    bWrap.classList.add('boss-final-form');
+  }
+  if ($('#bossNameLabel')) {
+    $('#bossNameLabel').textContent = '覇王・究極ウインビー';
+    $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-cyan-300 mt-0.5';
+  }
+  var halo = $('#bossFinalHalo');
+  if (halo) halo.classList.remove('hidden');
+  var cloakOuter = $('#bossCloakOuter');
+  var cloakInner = $('#bossCloakInner');
+  if (cloakOuter) cloakOuter.setAttribute('fill', '#eab308');
+  if (cloakInner) cloakInner.setAttribute('fill', '#0284c7');
+  var faceBase = $('#bossFaceBase');
+  var faceSide = $('#bossFaceSide');
+  var faceInner = $('#bossFaceInner');
+  if (faceBase) faceBase.setAttribute('fill', '#1e3a8a');
+  if (faceSide) faceSide.setAttribute('fill', '#1e3a8a');
+  if (faceInner) faceInner.setAttribute('fill', '#0284c7');
+
+  SoundFX.crit();
+  addBattleLog('━━ ウインビーが最終第三形態「覇王・究極ウインビー」へ超覚醒！！ ━━', 'text-cyan-300 font-bold');
+}
+
+function awakenQueenForm() {
+  if (state.battle.queenAwakened || state.battle.queenHp <= 0) return;
+  state.battle.queenAwakened = true;
+  if ($('#queenSpriteWrap')) $('#queenSpriteWrap').classList.add('boss-awakened');
+  if ($('#queenNameLabel')) {
+    $('#queenNameLabel').textContent = 'しん・ウインク';
+    $('#queenNameLabel').className = 'text-[11px] sm:text-sm font-bold text-rose-400 mt-0.5';
+  }
+  var qWings = $('#queenAwakenedWings');
+  if (qWings) qWings.classList.remove('hidden');
+  var qCloakOuter = $('#queenCloakOuter');
+  var qCloakInner = $('#queenCloakInner');
+  if (qCloakOuter) qCloakOuter.setAttribute('fill', '#701a75');
+  if (qCloakInner) qCloakInner.setAttribute('fill', '#3b0764');
+
+  addBattleLog('━━ 魔女王ウインクが 妖艶な魔力を解き放ち「しん・ウインク」へ覚醒！ ━━', 'text-pink-300 font-bold');
+}
+
+function markEnemyDefeated(which) {
+  if (which === 'boss') {
+    var bWrap = $('#bossSpriteWrap');
+    if (bWrap) {
+      bWrap.classList.remove('boss-float', 'boss-awakened', 'boss-final-form');
+      bWrap.classList.add('opacity-25', 'grayscale');
+    }
+    if ($('#bossNameLabel')) {
+      $('#bossNameLabel').textContent = '魔王ウインビー [撃破]';
+      $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-slate-500 mt-0.5 line-through';
+    }
+    addBattleLog('★ 魔王ウインビーを たおした！', 'text-yellow-300 font-bold');
+  } else {
+    var qWrap = $('#queenSpriteWrap');
+    if (qWrap) {
+      qWrap.classList.remove('boss-float', 'boss-awakened');
+      qWrap.classList.add('opacity-25', 'grayscale');
+    }
+    if ($('#queenNameLabel')) {
+      $('#queenNameLabel').textContent = '魔女王ウインク [撃破]';
+      $('#queenNameLabel').className = 'text-xs sm:text-sm font-bold text-slate-500 mt-1 line-through';
+    }
+    addBattleLog('★ 魔女王ウインクを たおした！', 'text-pink-300 font-bold');
+  }
+}
+
+function getRaceStageInfo(t) {
+  if (t <= 2) return { stage: 1, title: 'ピット離れ・コース取り' };
+  if (t <= 4) return { stage: 2, title: 'スリット全速スタート攻防' };
+  if (t <= 7) return { stage: 3, title: '第1ターンマーク旋回攻防' };
+  if (t <= 10) return { stage: 4, title: 'バックストレッチ〜2M死闘' };
+  return { stage: 5, title: '最終周回・ゴール前直線' };
+}
+
+function prepareTurnQueue() {
+  var t = state.battle.turn;
+  var stageInfo = getRaceStageInfo(t);
+  var turnTitleEl = $('#battleTurnTitle');
+  if (turnTitleEl) {
+    turnTitleEl.textContent = '第' + t + 'ターン（' + stageInfo.title + '）';
+  }
+
+  var pills = $$('.stage-pill');
+  for (var i = 0; i < pills.length; i++) {
+    var s = Number(pills[i].getAttribute('data-stage'));
+    if (s === stageInfo.stage) {
+      pills[i].className = 'stage-pill px-1.5 py-1 rounded border border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold';
+    } else {
+      pills[i].className = 'stage-pill px-1.5 py-1 rounded border border-slate-700 bg-slate-950 text-slate-400';
+    }
+  }
+
+  var aliveRacers = state.party.filter(function(p) { return p.hp > 0; });
+  aliveRacers.sort(function(a, b) {
+    var scoreA = a.spd + nextBattleRng() * 14;
+    var scoreB = b.spd + nextBattleRng() * 14;
+    return scoreB - scoreA;
+  });
+
+  var q = [];
+  for (var j = 0; j < aliveRacers.length; j++) {
+    q.push({ type: 'racer', teiban: aliveRacers[j].teiban });
+  }
+  q.push({ type: 'boss' });
+  state.battle.queue = q;
+}
+
+function toggleAutoBattle() {
+  if (state.battle.finished) return;
+  if (state.battle.autoTimer) {
+    stopAutoBattle();
+  } else {
+    $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">■</span> ていし';
+    state.battle.autoTimer = setInterval(function() {
+      executeNextBattleAction();
+    }, 520);
+  }
+}
+
+function stopAutoBattle() {
+  if (state.battle.autoTimer) {
+    clearInterval(state.battle.autoTimer);
+    state.battle.autoTimer = null;
+  }
+  var btn = $('#autoBattleBtn');
+  if (btn && !state.battle.finished) {
+    btn.innerHTML = '<span class="cursor-blink">▶</span> オート';
+  }
+}
+
+function executeOneFullTurn() {
+  if (state.battle.finished) return;
+  var currentTurn = state.battle.turn;
+  var guard = 0;
+  while (!state.battle.finished && state.battle.turn === currentTurn && guard < 20) {
+    executeNextBattleAction();
+    guard++;
+  }
+}
+
+function executeNextBattleAction() {
+  if (state.battle.finished) return;
+
+  if (!state.battle.queue || state.battle.queue.length === 0) {
+    if (state.battle.turn >= state.battle.maxTurns) {
+      finishBattle();
+      return;
+    }
+    state.battle.turn++;
+    prepareTurnQueue();
+  }
+
+  var act = state.battle.queue.shift();
+  if (!act) return;
+
+  state.battle.lastActorTeiban = null;
+  state.battle.lastHitEnemy = null;
+  state.battle.popups = [];
+
+  if (act.type === 'racer') {
+    var p = state.party.find(function(x) { return x.teiban === act.teiban; });
+    if (p && p.hp > 0) {
+      state.battle.lastActorTeiban = p.teiban;
+      performRacerAction(p);
+    }
+  } else if (act.type === 'boss') {
+    performBossAction();
+  }
+
+  if (!state.battle.bossAwakened && state.battle.bossHp > 0 && state.battle.bossHp <= state.battle.bossMaxHp * 0.6) {
+    awakenBossForm();
+  }
+  if (!state.battle.bossFinalForm && state.battle.bossHp > 0 && (state.battle.bossHp <= state.battle.bossMaxHp * 0.28 || state.battle.queenHp <= 0)) {
+    awakenBossFinalForm();
+  }
+  if (!state.battle.queenAwakened && state.battle.queenHp > 0 && state.battle.queenHp <= state.battle.queenMaxHp * 0.5) {
+    awakenQueenForm();
+  }
+
+  renderBattleUI();
+
+  var anyAlive = state.party.some(function(p) { return p.hp > 0; });
+  var allBossesDead = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
+  if (allBossesDead || !anyAlive || (state.battle.turn >= state.battle.maxTurns && state.battle.queue.length === 0)) {
+    finishBattle();
+  }
+}
+
+function performRacerAction(p) {
+  var stageInfo = getRaceStageInfo(state.battle.turn);
+  var tierScale = p.jobTier === 'A1' ? 1.08 : (p.jobTier === 'A2' ? 1.04 : 1.00);
+  var underdogBoost = p.jobTier === 'B' ? 1.06 : 1.00;
+  var ultCost = p.mpCost + 12;
+  var healCost = 28;
+
+  if (p.role === 'magic_heal' && p.mp >= healCost) {
+    var fallen = state.party.find(function(x) { return x.hp <= 0; });
+    var injured = state.party.filter(function(x) { return x.hp > 0 && x.hp < x.maxHp * 0.5; });
+    var reviveSpell = p.jobTier === 'A1' ? 'ゼオリク' : 'ゼオラル';
+    var healSpell = p.jobTier === 'B' ? 'ベホイマ陣' : 'ベホマロー';
+    if (fallen && nextBattleRng() < 0.55) {
+      p.mp = Math.max(0, p.mp - healCost);
+      p.spellCount++;
+      fallen.hp = Math.round(fallen.maxHp * (p.jobTier === 'A1' ? 0.85 : 0.55));
+      state.battle.popups.push({ targetType: 'racer', teiban: fallen.teiban, value: String(fallen.hp), style: 'heal' });
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'は「' + reviveSpell + '」をとなえた！ ' + fallen.name + 'が復活！', 'text-emerald-300 font-bold');
+      p.goldEarned += 175;
+      return;
+    } else if (injured.length >= 2 && nextBattleRng() < 0.45) {
+      p.mp = Math.max(0, p.mp - healCost);
+      p.spellCount++;
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'の「' + healSpell + '」！ パーティの体力が回復した！', 'text-emerald-300');
+      for (var i = 0; i < state.party.length; i++) {
+        if (state.party[i].hp > 0) {
+          var prevHp = state.party[i].hp;
+          state.party[i].hp = Math.min(state.party[i].maxHp, state.party[i].hp + 68);
+          var healed = state.party[i].hp - prevHp;
+          if (healed > 0) {
+            state.battle.popups.push({ targetType: 'racer', teiban: state.party[i].teiban, value: String(healed), style: 'heal' });
+          }
+        }
+      }
+      p.goldEarned += 145;
+      return;
+    }
+  }
+
+  var enemyTargets = [];
+  if (state.battle.bossHp > 0) enemyTargets.push({ id: 'boss', name: 'ウインビー' });
+  if (state.battle.queenHp > 0) enemyTargets.push({ id: 'queen', name: 'ウインク' });
+  if (enemyTargets.length === 0) return;
+  var targetEnemy = enemyTargets[Math.floor(nextBattleRng() * enemyTargets.length)];
+
+  var canUseSpell = p.mp >= p.mpCost;
+  var canUseUlt = p.mp >= ultCost;
+  var isUlt = canUseUlt && (stageInfo.stage === 5 || state.battle.bossAwakened || state.battle.queenAwakened) && nextBattleRng() < 0.48;
+  var useSpell = !isUlt && canUseSpell && (nextBattleRng() < 0.72);
+
+  var baseStatPower = p.atk;
+  var critChance = clamp(0.04 + p.luk / 750 + (p.jobTier === 'B' ? 0.02 : 0), 0.04, 0.22);
+
+  if (p.role === 'phys_heavy') {
+    baseStatPower = p.atk * 1.15 + p.dex * 0.35;
+  } else if (p.role === 'speed_crit') {
+    baseStatPower = p.spd * 1.12 + p.atk * 0.4;
+    critChance = clamp(critChance + 0.07, 0.09, 0.28);
+  } else if (p.role === 'tech_combo') {
+    baseStatPower = p.dex * 1.14 + p.spd * 0.42;
+  } else if (p.role === 'magic_heal') {
+    baseStatPower = p.int * 1.18 + p.dex * 0.35;
+  } else if (p.role === 'gamble_wild') {
+    baseStatPower = (p.luk * 1.05 + p.spd * 0.45) * (0.75 + nextBattleRng() * 0.65);
+    critChance = clamp(critChance + 0.06, 0.08, 0.26);
+  }
+
+  var isCrit = nextBattleRng() < critChance;
+  var dmg = 0;
+  var goldGain = 0;
+
+  if (isUlt) {
+    p.mp = Math.max(0, p.mp - ultCost);
+    p.spellCount++;
+    dmg = Math.round(baseStatPower * 1.52 * tierScale * underdogBoost * (0.92 + nextBattleRng() * 0.24));
+    if (isCrit) {
+      p.critCount++;
+      dmg = Math.round(dmg * 1.35);
+    }
+    SoundFX.crit();
+    addBattleLog('▶ ' + p.name + 'の奥義「' + p.ultName + '」が' + targetEnemy.name + 'に炸裂！！', 'text-yellow-300 font-bold');
+    goldGain = Math.round(dmg * 1.35);
+  } else if (useSpell) {
+    p.mp = Math.max(0, p.mp - p.mpCost);
+    p.spellCount++;
+    dmg = Math.round(baseStatPower * 1.24 * tierScale * underdogBoost * (0.90 + nextBattleRng() * 0.24));
+    if (isCrit) {
+      p.critCount++;
+      dmg = Math.round(dmg * 1.42);
+      SoundFX.crit();
+      addBattleLog('▶ ' + p.name + 'の「' + p.spellName + '」！ ' + targetEnemy.name + 'に会心の一撃！', 'text-yellow-300 font-bold');
+    } else {
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'は' + targetEnemy.name + 'へ「' + p.spellName + '」をくりだした！', 'text-cyan-300');
+    }
+    goldGain = Math.round(dmg * 1.18);
+  } else {
+    dmg = Math.round(baseStatPower * 0.92 * tierScale * underdogBoost * (0.88 + nextBattleRng() * 0.26));
+    if (isCrit) {
+      p.critCount++;
+      dmg = Math.round(dmg * 1.55);
+      SoundFX.crit();
+      addBattleLog('▶ ' + p.name + 'の会心の一撃！「' + p.normalAttack + '」が' + targetEnemy.name + 'に炸裂！', 'text-yellow-300 font-bold');
+      goldGain = Math.round(dmg * 1.25);
+    } else {
+      SoundFX.attack();
+      addBattleLog('▶ ' + p.name + 'の「' + p.normalAttack + '」が' + targetEnemy.name + 'をおそう！', 'text-white');
+      goldGain = Math.round(dmg * 1.0);
+    }
+  }
+
+  state.battle.lastHitEnemy = targetEnemy.id;
+  state.battle.popups.push({
+    targetType: 'enemy',
+    enemyId: targetEnemy.id,
+    value: String(dmg),
+    style: (isCrit || isUlt) ? 'crit' : 'damage'
+  });
+
+  if (targetEnemy.id === 'boss') {
+    var prevBossHp = state.battle.bossHp;
+    state.battle.bossHp = Math.max(0, state.battle.bossHp - dmg);
+    if (prevBossHp > 0 && state.battle.bossHp <= 0) {
+      markEnemyDefeated('boss');
+    }
+  } else {
+    var prevQueenHp = state.battle.queenHp;
+    state.battle.queenHp = Math.max(0, state.battle.queenHp - dmg);
+    if (prevQueenHp > 0 && state.battle.queenHp <= 0) {
+      markEnemyDefeated('queen');
+    }
+  }
+
+  p.damageDealt += dmg;
+  p.goldEarned += goldGain;
+}
+
+function applyKnockoutGoldPenalty(target) {
+  if (!target || target.hp > 0) return;
+  target.goldEarned = Math.floor(target.goldEarned * 0.5);
+  target.koPenaltyApplied = true;
+  addBattleLog('💀 ' + target.name + 'は チカラつきた！ 獲得ゴールドが 半分になった！', 'text-red-400 font-bold');
+}
+
+function performBossAction() {
+  if (state.battle.bossHp <= 0 && state.battle.queenHp <= 0) return;
+  var alive = state.party.filter(function(p) { return p.hp > 0; });
+  if (alive.length === 0) return;
+
+  // 魔女王ウインクが生存していて、どちらか傷ついている場合は回復技を使う判定
+  var bossNeedsHeal = state.battle.bossHp > 0 && state.battle.bossHp < state.battle.bossMaxHp * 0.82;
+  var queenNeedsHeal = state.battle.queenHp > 0 && state.battle.queenHp < state.battle.queenMaxHp * 0.82;
+  if (state.battle.queenHp > 0 && (bossNeedsHeal || queenNeedsHeal) && nextBattleRng() < 0.36) {
+    var healSpellName = state.battle.queenAwakened ? 'しん・愛のベホマズー' : '荒川湧水のベホマロー';
+    var baseHeal = state.battle.queenAwakened ? 210 : 140;
+    SoundFX.spell();
+    addBattleLog('◆ 魔女王ウインクは「' + healSpellName + '」をとなえた！', 'text-emerald-300 font-bold');
+
+    if (state.battle.bossHp > 0 && state.battle.bossHp < state.battle.bossMaxHp) {
+      var bHeal = Math.min(state.battle.bossMaxHp - state.battle.bossHp, Math.round(baseHeal * (0.9 + nextBattleRng() * 0.25)));
+      if (bHeal > 0) {
+        state.battle.bossHp += bHeal;
+        state.battle.popups.push({ targetType: 'enemy', enemyId: 'boss', value: String(bHeal), style: 'heal' });
+      }
+    }
+    if (state.battle.queenHp > 0 && state.battle.queenHp < state.battle.queenMaxHp) {
+      var qHeal = Math.min(state.battle.queenMaxHp - state.battle.queenHp, Math.round(baseHeal * (0.85 + nextBattleRng() * 0.25)));
+      if (qHeal > 0) {
+        state.battle.queenHp += qHeal;
+        state.battle.popups.push({ targetType: 'enemy', enemyId: 'queen', value: String(qHeal), style: 'heal' });
+      }
+    }
+    return;
+  }
+
+  var moves = [];
+  if (state.battle.bossHp > 0) {
+    if (state.battle.bossFinalForm) {
+      moves.push({ actor: '覇王・究極ウインビー', name: '荒川氾濫・覇王メイルストロム', type: 'all', base: 64 });
+      moves.push({ actor: '覇王・究極ウインビー', name: '戸田神拳・アルティメットまくり', type: 'single', base: 138 });
+    } else if (state.battle.bossAwakened) {
+      moves.push({ actor: 'しん・ウインビー', name: 'しん・荒川大激流', type: 'all', base: 48 });
+      moves.push({ actor: 'しん・ウインビー', name: '破壊神つうこんのいちげき', type: 'single', base: 110 });
+    } else {
+      moves.push({ actor: '魔王ウインビー', name: '戸田のせまい水面・荒川濁流', type: 'all', base: 32 });
+      moves.push({ actor: '魔王ウインビー', name: '引き波スマッシュ', type: 'single', base: 65 });
+    }
+  }
+  if (state.battle.queenHp > 0) {
+    var qActor = state.battle.queenAwakened ? 'しん・ウインク' : '魔女王ウインク';
+    if (state.battle.queenAwakened) {
+      moves.push({ actor: qActor, name: '魅惑の荒川ピンク鉄砲水', type: 'all', base: 48 });
+      moves.push({ actor: qActor, name: '冷酷ウインク・ハートブレイク', type: 'single', base: 110 });
+    } else {
+      moves.push({ actor: qActor, name: '小悪魔の川風・引き波トラップ', type: 'all', base: 32 });
+      moves.push({ actor: qActor, name: 'ラブリー・キャビテーション', type: 'single', base: 65 });
+    }
+  }
+
+  var m = moves[Math.floor(nextBattleRng() * moves.length)];
+  SoundFX.damageTaken();
+
+  if (m.type === 'all') {
+    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」！ 荒川の激流がパーティを襲う！', 'text-red-400 font-bold');
+    for (var i = 0; i < alive.length; i++) {
+      var taken = Math.max(8, Math.round(m.base * (0.8 + nextBattleRng() * 0.4)));
+      alive[i].hp = Math.max(0, alive[i].hp - taken);
+      state.battle.popups.push({ targetType: 'racer', teiban: alive[i].teiban, value: String(taken), style: 'damage' });
+      if (alive[i].hp <= 0) {
+        applyKnockoutGoldPenalty(alive[i]);
+      }
+    }
+  } else {
+    var target = alive[Math.floor(nextBattleRng() * alive.length)];
+    var taken = Math.max(14, Math.round(m.base * (0.85 + nextBattleRng() * 0.4)));
+    target.hp = Math.max(0, target.hp - taken);
+    state.battle.popups.push({ targetType: 'racer', teiban: target.teiban, value: String(taken), style: 'damage' });
+    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」が ' + target.name + 'をおそう！', 'text-red-300');
+    if (target.hp <= 0) {
+      applyKnockoutGoldPenalty(target);
+    }
+  }
+}
+
+function finishBattle() {
+  if (state.battle.finished) return;
+  stopAutoBattle();
+  state.battle.finished = true;
+
+  for (var i = 0; i < state.party.length; i++) {
+    var p = state.party[i];
+    if (p.hp > 0) {
+      p.goldEarned += Math.round(150 + (p.hp / p.maxHp) * 200);
+    } else if (!p.koPenaltyApplied) {
+      p.goldEarned = Math.floor(p.goldEarned * 0.5);
+      p.koPenaltyApplied = true;
+    }
+  }
+
+  var win = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
+  if (win) {
+    SoundFX.victory();
+    addBattleLog('★ 魔王ウインビーと 魔女王ウインクを すべて討伐しました！！', 'text-yellow-300 font-bold');
+  } else {
+    SoundFX.confirm();
+    addBattleLog('★ 全12ターン完走！ 獲得ゴールドを集計します。', 'text-cyan-300 font-bold');
+  }
+
+  if ($('#autoBattleBtn')) $('#autoBattleBtn').disabled = true;
+  if ($('#stepBattleBtn')) $('#stepBattleBtn').disabled = true;
+  if ($('#turnStepBtn')) $('#turnStepBtn').disabled = true;
+  if ($('#toPhase4Btn')) {
+    $('#toPhase4Btn').disabled = false;
+    $('#toPhase4Btn').classList.add('animate-pulse');
+  }
+  renderBattleUI();
+}
+
+function spawnFloatingPopup(container, text, styleType) {
+  if (!container) return;
+  var old = container.querySelectorAll('.ff-dmg-popup');
+  for (var i = 0; i < old.length; i++) {
+    old[i].remove();
+  }
+  var pop = document.createElement('div');
+  var cls = 'ff-dmg-damage';
+  if (styleType === 'crit') cls = 'ff-dmg-crit';
+  else if (styleType === 'heal') cls = 'ff-dmg-heal';
+  pop.className = 'ff-dmg-popup ' + cls;
+  pop.textContent = text;
+  container.appendChild(pop);
+  setTimeout(function() {
+    if (pop && pop.parentNode) pop.parentNode.removeChild(pop);
+  }, 900);
+}
+
+function renderBattleUI() {
+  var bar = $('#battlePartyBar');
+  if (!bar) return;
+
+  if (state.battle.lastHitEnemy) {
+    var hitEl = state.battle.lastHitEnemy === 'boss' ? $('#maouWinbySvg') : $('#majooWinkSvg');
+    if (hitEl) {
+      hitEl.classList.remove('dq-hit-shake');
+      void hitEl.offsetWidth;
+      hitEl.classList.add('dq-hit-shake');
+    }
+  }
+
+  bar.innerHTML = state.party.map(function(p) {
+    var r = p.hp / p.maxHp;
+    var dead = p.hp <= 0;
+    var mpOut = p.mp < p.mpCost;
+    var isActing = !dead && state.battle.lastActorTeiban === p.teiban;
+    var borderCls = dead ? 'border-red-500 bg-red-950/50 text-red-400' : (r < 0.35 ? 'border-yellow-400 bg-yellow-950/35 text-yellow-300' : 'border-white bg-slate-950 text-white');
+    var hpColor = dead ? 'text-red-400' : (r < 0.35 ? 'text-yellow-300' : 'text-emerald-400');
+    var mpColor = mpOut ? 'text-rose-400' : 'text-cyan-300';
+    return '<div id="racerCard-' + p.teiban + '" class="relative p-1.5 sm:p-2.5 rounded-lg border-2 ' + borderCls + (isActing ? ' dq-acting-card' : '') + ' text-xs flex items-center justify-between gap-1.5 sm:gap-2.5">' +
+      '<div class="flex items-center gap-1.5 sm:gap-2 font-bold min-w-0">' +
+        '<div class="relative shrink-0">' + renderRacerSpriteSvg(p, p.gender, 'w-7 h-7 sm:w-10 sm:h-10') + '<span class="boat-badge boat-' + p.teiban + ' !w-3.5 !h-3.5 !text-[9px] sm:!w-4 sm:!h-4 sm:!text-[10px] absolute -top-1 -left-1">' + p.teiban + '</span></div>' +
+        '<div class="min-w-0"><div class="truncate text-xs sm:text-base leading-tight">' + esc(p.name) + (dead ? ' <span class="text-[9px] text-red-400 font-bold">[不能]</span>' : '') + '</div><div class="text-[10px] sm:text-[11px] text-cyan-300 truncate leading-tight">' + (p.gender === 'F' ? '♀' : '♂') + ' ' + esc(p.jobShort) + (mpOut && !dead ? ' <span class="text-rose-400">[MP切]</span>' : '') + '</div></div>' +
+      '</div>' +
+      '<div class="shrink-0 text-right font-mono leading-tight space-y-0.5">' +
+        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">H</span><span class="text-xs sm:text-base font-bold ' + hpColor + '">' + p.hp + '</span><span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxHp + '</span></div>' +
+        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">M</span><span class="text-xs sm:text-base font-bold ' + mpColor + '">' + p.mp + '</span><span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxMp + '</span></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  if (state.battle.popups && state.battle.popups.length > 0) {
+    for (var i = 0; i < state.battle.popups.length; i++) {
+      var popInfo = state.battle.popups[i];
+      if (popInfo.targetType === 'enemy') {
+        var enemyWrap = popInfo.enemyId === 'boss' ? $('#bossSpriteWrap') : $('#queenSpriteWrap');
+        spawnFloatingPopup(enemyWrap, popInfo.value, popInfo.style);
+      } else if (popInfo.targetType === 'racer') {
+        var cardEl = $('#racerCard-' + popInfo.teiban);
+        spawnFloatingPopup(cardEl, popInfo.value, popInfo.style);
+      }
+    }
+    state.battle.popups = [];
+  }
+}
+
+function addBattleLog(msg, cls) {
+  cls = cls || 'text-slate-100';
+  var log = $('#battleLog');
+  if (!log) return;
+  var d = document.createElement('div');
+  d.className = cls + ' break-words whitespace-normal';
+  d.textContent = msg;
+  log.appendChild(d);
+  while (log.children.length > 7) {
+    log.removeChild(log.firstElementChild);
+  }
+}
+
+// ============================================================================
+// 9. Phase 4: Prediction & Trifecta Formation (8 - 16 Tickets)
+// ============================================================================
+function buildFormationTickets(ranked) {
+  var g1 = ranked[0].goldEarned;
+  var g2 = ranked[1].goldEarned;
+  var g3 = ranked[2].goldEarned;
+  var gap12 = g1 - g2;
+  var gap23 = g2 - g3;
+
+  var first = [], second = [], third = [], strat = '';
+  if (gap12 >= 300) {
+    first = [ranked[0].teiban];
+    if (gap23 >= 200) {
+      second = [ranked[1].teiban, ranked[2].teiban];
+      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+      strat = '1着鉄板・本線絞り型（8点）';
+    } else {
+      second = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
+      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+      strat = '1着軸・ヒモ手広型（12点）';
+    }
+  } else if (gap23 >= 180) {
+    first = [ranked[0].teiban, ranked[1].teiban];
+    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
+    strat = '2強折り返し・バランス型（12点）';
+  } else {
+    first = [ranked[0].teiban, ranked[1].teiban];
+    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+    strat = '混戦対応・高配当カバー型（16点）';
+  }
+
+  var combos = [];
+  for (var i = 0; i < first.length; i++) {
+    var a = first[i];
+    for (var j = 0; j < second.length; j++) {
+      var b = second[j];
+      if (a === b) continue;
+      for (var k = 0; k < third.length; k++) {
+        var c = third[k];
+        if (c === a || c === b) continue;
+        combos.push([a, b, c]);
+      }
+    }
+  }
+  return { firstBoats: first, secondBoats: second, thirdBoats: third, combos: combos.slice(0, 16), strategyName: strat };
+}
+
+function renderPhase4() {
+  var ranked = state.party.slice().sort(function(a, b) {
+    return (b.goldEarned - a.goldEarned) || (b.damageDealt - a.damageDealt);
+  });
+  var maxGold = Math.max(1, ranked[0].goldEarned);
+
+  if ($('#battleOutcomeBadge')) {
+    var bothDead = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
+    $('#battleOutcomeBadge').textContent = bothDead
+      ? '★ ' + state.battle.turn + 'ターンで完全討伐成功！'
+      : '★ ' + state.battle.turn + 'ターン完走！';
+  }
+
+  if ($('#goldRankingList')) {
+    $('#goldRankingList').innerHTML = ranked.map(function(p, idx) {
+      var pct = clamp(Math.round((p.goldEarned / maxGold) * 100), 10, 100);
+      var badge = idx === 0 ? '1着本命軸' : (idx === 1 ? '対抗・筆頭' : '連下・ヒモ穴');
+      return '<div class="p-3 rounded-lg border-2 ' + (idx === 0 ? 'border-yellow-400 bg-yellow-950/20' : 'border-slate-700 bg-slate-950/90') + '">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">' +
+          '<div class="flex items-center gap-2.5">' +
+            '<span class="font-mono font-bold text-sm ' + (idx === 0 ? 'text-yellow-300' : 'text-slate-400') + '">' + (idx + 1) + '位</span>' +
+            renderRacerSpriteSvg(p, p.gender, 'w-8 h-8') +
+            '<span class="boat-badge boat-' + p.teiban + '">' + p.teiban + '</span>' +
+            '<span class="font-bold text-white">' + esc(p.name) + '</span>' +
+            '<span class="text-xs text-cyan-300 font-bold">[' + esc(p.jobShort) + ']</span>' +
+            '<span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">' + badge + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-3 text-xs sm:text-sm font-mono">' +
+            '<span class="text-slate-400">与ダメ:' + p.damageDealt + ' / 会心:' + p.critCount + '</span>' +
+            '<span class="text-yellow-300 font-bold text-base">' + p.goldEarned.toLocaleString() + ' G</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-full h-2.5 bg-slate-900 rounded overflow-hidden border border-slate-700"><div class="h-full ' + (idx === 0 ? 'bg-yellow-400' : 'bg-emerald-400') + '" style="width:' + pct + '%"></div></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var form = buildFormationTickets(ranked);
+  var notation = form.firstBoats.join('') + ' - ' + form.secondBoats.join('') + ' - ' + form.thirdBoats.join('');
+
+  if ($('#formationNotation')) $('#formationNotation').textContent = notation;
+  if ($('#formationStrategyTag')) $('#formationStrategyTag').textContent = form.strategyName;
+  if ($('#ticketCountBadge')) $('#ticketCountBadge').textContent = '計 ' + form.combos.length + '点';
+
+  if ($('#formationMatrix')) {
+    $('#formationMatrix').innerHTML = [
+      { label: '1着（アタマ）', boats: form.firstBoats },
+      { label: '2着（相手）', boats: form.secondBoats },
+      { label: '3着（ヒモ）', boats: form.thirdBoats }
+    ].map(function(s) {
+      return '<div class="p-3 rounded-lg border border-slate-600 bg-slate-900/90 flex items-center justify-between gap-2">' +
+        '<span class="text-xs font-bold text-slate-300">' + s.label + '</span>' +
+        '<div class="flex items-center gap-1.5">' + s.boats.map(function(b) { return '<span class="boat-badge boat-' + b + '">' + b + '</span>'; }).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  if ($('#ticketsGrid')) {
+    $('#ticketsGrid').innerHTML = form.combos.map(function(combo, i) {
+      var key = combo.join('');
+      var odd = state.oddsMap[key] || ((12.5 + i * 4.2).toFixed(1) + '倍');
+      var main = i < 2;
+      return '<div class="p-2.5 rounded-lg border-2 ' + (main ? 'border-yellow-400 bg-yellow-950/25' : 'border-slate-600 bg-slate-900/90') + ' flex items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-1">' +
+          '<span class="boat-badge boat-' + combo[0] + ' !w-6 !h-6 !text-xs">' + combo[0] + '</span>' +
+          '<span class="text-slate-400 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[1] + ' !w-6 !h-6 !text-xs">' + combo[1] + '</span>' +
+          '<span class="text-slate-400 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[2] + ' !w-6 !h-6 !text-xs">' + combo[2] + '</span>' +
+        '</div>' +
+        '<div class="text-right">' +
+          '<div class="text-[10px] ' + (main ? 'text-yellow-300 font-bold' : 'text-slate-400') + '">' + (main ? '★本線' : '押さえ') + '</div>' +
+          '<div class="text-xs font-mono text-cyan-200">' + odd + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+  <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

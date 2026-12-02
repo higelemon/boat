@@ -1,0 +1,3946 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1600分の1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       Design Tokens (Dark default inspired by 1 in 8 Billion)
+       ========================================================= */
+    :root {
+      --bg-page: #0c1015;
+      --bg-card: #131921;
+      --bg-subtle: #18202b;
+      --bg-hover: #1f2a38;
+      --border-color: #243040;
+      --border-strong: #334358;
+      --text-primary: #e8eef5;
+      --text-secondary: #9aa8ba;
+      --text-muted: #6c7c90;
+      --accent-pink: #e55381;
+      --accent-pink-soft: rgba(229, 83, 129, 0.14);
+      --accent-teal: #38bdf8;
+      --accent-teal-soft: rgba(56, 189, 248, 0.14);
+      --accent-green: #34d399;
+      --accent-green-soft: rgba(52, 211, 153, 0.14);
+      --accent-gold: #f5b942;
+      --accent-gold-soft: rgba(245, 185, 66, 0.14);
+      --accent-red: #f87171;
+      --accent-red-soft: rgba(248, 113, 113, 0.14);
+      --accent-purple: #a78bfa;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f1f4f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f5f7fa;
+      --bg-hover: #eaeff5;
+      --border-color: #dce3ec;
+      --border-strong: #c2cedc;
+      --text-primary: #141c26;
+      --text-secondary: #4a5a6e;
+      --text-muted: #76879c;
+      --accent-pink: #d6336c;
+      --accent-pink-soft: rgba(214, 51, 108, 0.1);
+      --accent-teal: #0284c7;
+      --accent-teal-soft: rgba(2, 132, 199, 0.1);
+      --accent-green: #059669;
+      --accent-green-soft: rgba(5, 150, 105, 0.1);
+      --accent-gold: #c9820a;
+      --accent-gold-soft: rgba(201, 130, 10, 0.12);
+      --accent-red: #dc2626;
+      --accent-red-soft: rgba(220, 38, 38, 0.1);
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* =========================================================
+       App Shell & Screens
+       ========================================================= */
+    .app-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       Top Global Header (Landing / Draw / Retire / Hall)
+       ========================================================= */
+    .global-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title .brand-num {
+      color: var(--accent-pink);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .primary-btn {
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      background: var(--accent-pink);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 14px rgba(229, 83, 129, 0.35);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:active {
+      transform: translateY(0);
+    }
+
+    .secondary-btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.14s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    /* =========================================================
+       Landing Screen
+       ========================================================= */
+    .landing-card {
+      max-width: 680px;
+      margin: 24px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 30px 26px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .landing-title {
+      font-family: var(--font-serif);
+      font-size: clamp(3.2rem, 9.5vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.06;
+      margin: 6px 0 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .landing-title .title-line-top {
+      display: block;
+      color: var(--text-primary);
+      letter-spacing: 0.06em;
+    }
+
+    .landing-title .title-line-bottom {
+      display: block;
+      color: var(--text-primary);
+      font-size: 0.92em;
+    }
+
+    .landing-title .title-accent {
+      color: var(--accent-pink);
+    }
+
+    .landing-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      max-width: 520px;
+      margin: 0 auto 22px;
+      line-height: 1.75;
+    }
+
+    .landing-cta {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       Branch Draw Screen (Minimal 1 in 8 Billion homage)
+       ========================================================= */
+    .draw-stage-wrap {
+      min-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .draw-shuffle-branch {
+      font-family: var(--font-serif);
+      font-size: clamp(2.6rem, 7vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      line-height: 1.2;
+      transition: transform 0.28s ease, color 0.28s ease;
+    }
+
+    .draw-shuffle-branch.locked {
+      color: var(--accent-pink);
+      transform: scale(1.04);
+    }
+
+    .draw-shuffle-venue {
+      margin-top: 10px;
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      min-height: 1.4em;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .draw-shuffle-venue.visible {
+      opacity: 1;
+    }
+
+    .draw-reveal-panel {
+      display: none;
+      margin-top: 34px;
+      max-width: 520px;
+      width: 100%;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+      animation: fadeIn 0.45s ease;
+    }
+
+    .draw-reveal-panel.visible {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .draw-reveal-profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .draw-portrait-canvas {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #10161e;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       Main Simulation Top Strip (Compact 1 in 8 Billion Style)
+       ========================================================= */
+    .sim-top-strip {
+      margin-bottom: 10px;
+    }
+
+    .sim-headline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .sim-headline-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sim-brand-mini {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.02em;
+    }
+
+    .sim-brand-mini span {
+      color: var(--accent-pink);
+    }
+
+    .sim-age-big {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .sim-age-big small {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-left: 2px;
+      color: var(--text-secondary);
+    }
+
+    .sim-headline-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .sim-progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .sim-progress-fill {
+      height: 100%;
+      width: 8%;
+      background: linear-gradient(90deg, var(--accent-pink), #f472b6);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .ctrl-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-page);
+      border-color: var(--text-primary);
+    }
+
+    .ctrl-btn.warn-btn:hover {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    /* =========================================================
+       3-Column Compact Simulation Grid (680px+ = 3 columns!)
+       ========================================================= */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    @media (min-width: 680px) {
+      .sim-grid {
+        grid-template-columns: minmax(215px, 0.92fr) minmax(290px, 1.5fr) minmax(215px, 0.96fr);
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-serif);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .panel-title small {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Grade & Status Badges */
+    .grade-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .grade-A1 { background: var(--accent-gold-soft); color: var(--accent-gold); border: 1px solid rgba(245, 185, 66, 0.45); }
+    .grade-A2 { background: var(--accent-teal-soft); color: var(--accent-teal); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .grade-B1 { background: var(--accent-green-soft); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .grade-B2 { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-strong); }
+
+    .status-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+    }
+    .status-pill.paused { background: var(--accent-gold-soft); color: var(--accent-gold); }
+    .status-pill.decision { background: var(--accent-pink-soft); color: var(--accent-pink); }
+    .status-pill.suspended { background: var(--accent-red-soft); color: var(--accent-red); }
+
+    /* Left Column: Passport License Card */
+    .passport-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .passport-banner {
+      background: var(--accent-pink);
+      color: #ffffff;
+      padding: 5px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+    }
+
+    .passport-body {
+      padding: 10px 11px;
+    }
+
+    .passport-top {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    #portrait-canvas {
+      width: 60px;
+      height: 60px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #10161e;
+      image-rendering: pixelated;
+    }
+
+    .passport-name {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .passport-kv {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      row-gap: 2px;
+      column-gap: 4px;
+      font-size: 0.71rem;
+    }
+
+    .passport-kv dt {
+      color: var(--text-muted);
+    }
+
+    .passport-kv dd {
+      color: var(--text-primary);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .passport-kv dd.wrap-val {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.35;
+    }
+
+    .passport-mrz {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-color);
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      line-height: 1.35;
+      word-break: break-all;
+    }
+
+    /* Left Column: Status Bars */
+    .stat-bar-row {
+      display: grid;
+      grid-template-columns: 48px 1fr 24px;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 6px;
+      font-size: 0.73rem;
+    }
+
+    .stat-bar-label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .stat-bar-track {
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .stat-bar-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    .money-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .money-box span {
+      display: block;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+
+    .money-box strong {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+    }
+
+    /* Center Column: Pixel Art Scene View */
+    .scene-panel {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .scene-canvas-wrap {
+      position: relative;
+      background: #090e16;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 160 / 64;
+      image-rendering: pixelated;
+    }
+
+    .scene-tag {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(12, 16, 21, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #dbeafe;
+      letter-spacing: 0.05em;
+    }
+
+    .scene-caption {
+      padding: 7px 11px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    /* Center Column: Focus & Decision Card */
+    .decision-panel.highlight {
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 1px var(--accent-pink-soft), var(--shadow-card);
+    }
+
+    .decision-heading {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .decision-desc {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      line-height: 1.55;
+    }
+
+    .choices-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      transition: all 0.14s ease;
+    }
+
+    .choice-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-pink);
+      transform: translateX(2px);
+    }
+
+    .choice-title {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .choice-sub {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Center Column: Compact Timeline Log */
+    .timeline-feed {
+      max-height: 235px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid transparent;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      background: var(--bg-subtle);
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .log-entry.type-good { border-left-color: var(--accent-green); }
+    .log-entry.type-sg { border-left-color: var(--accent-gold); background: var(--accent-gold-soft); }
+    .log-entry.type-bad { border-left-color: var(--accent-red); background: var(--accent-red-soft); }
+    .log-entry.type-info { border-left-color: var(--accent-teal); }
+    .log-entry.type-daily { border-left-color: var(--border-strong); }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+      white-space: nowrap;
+    }
+
+    .log-body {
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .log-source {
+      margin-top: 4px;
+      padding-top: 3px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .log-source-tag {
+      display: inline-block;
+      color: var(--accent-teal);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* Right Column: Stats Table, Peers & Career Map */
+    .record-table {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.73rem;
+    }
+
+    .record-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      border-bottom: 1px dashed rgba(120, 140, 165, 0.14);
+    }
+
+    .record-row:last-child {
+      border-bottom: none;
+    }
+
+    .record-row span {
+      color: var(--text-muted);
+    }
+
+    .record-row strong {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .val-danger { color: var(--accent-red) !important; }
+    .val-warn { color: var(--accent-gold) !important; }
+    .val-good { color: var(--accent-green) !important; }
+
+    .peer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .peer-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: 0.73rem;
+    }
+
+    .peer-item.retired {
+      opacity: 0.58;
+    }
+
+    .peer-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .peer-meta {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .career-map {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+    }
+
+    .map-cell {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .map-cell.c-B2 { background: #475569; border-color: #64748b; }
+    .map-cell.c-B1 { background: #10b981; border-color: #34d399; }
+    .map-cell.c-A2 { background: #0ea5e9; border-color: #38bdf8; }
+    .map-cell.c-A1 { background: #f59e0b; border-color: #fbbf24; }
+    .map-cell.c-SG { background: #e55381; border-color: #f9a8d4; box-shadow: 0 0 6px rgba(229, 83, 129, 0.5); }
+    .map-cell.current { outline: 1.5px solid var(--accent-pink); outline-offset: 1px; }
+
+    .map-legend {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .map-legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+
+    /* =========================================================
+       Retire Summary Screen
+       ========================================================= */
+    .retire-card {
+      max-width: 780px;
+      margin: 12px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .retire-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .retire-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .retire-reason {
+      font-size: 0.84rem;
+      color: var(--accent-pink);
+      font-weight: 600;
+    }
+
+    .retire-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .retire-stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .retire-stat-box span {
+      display: block;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .retire-stat-box strong {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--text-primary);
+    }
+
+    .retire-comment-box {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .retire-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    /* =========================================================
+       Hall of Fame Screen
+       ========================================================= */
+    .hall-card {
+      max-width: 960px;
+      margin: 10px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hall-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .hall-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .hall-entry {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hall-entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hall-entry-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .hall-entry-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .hall-entry-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .hall-entry-comment {
+      font-size: 0.76rem;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      padding: 6px 8px;
+      border-radius: 5px;
+      border-left: 2px solid var(--accent-pink);
+    }
+
+    .hall-mini-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    .hall-mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+    }
+
+    .clap-btn {
+      align-self: flex-start;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+
+    .clap-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Global Navigation (shown outside active sim or compactly) -->
+    <header class="global-nav" id="global-nav">
+      <div class="brand-title">
+        <span>1600分の<span class="brand-num">1</span></span>
+        <span class="brand-sub">BOAT RACER LIFE SIMULATOR</span>
+      </div>
+      <div class="nav-actions">
+        <button id="btn-nav-hall" class="pill-btn" type="button">🏆 みんなの殿堂</button>
+        <button id="btn-sound-global" class="pill-btn" type="button">🔊 効果音: ON</button>
+        <button id="btn-theme-global" class="pill-btn" type="button">☀ ライト</button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         SCREEN 1: LANDING
+         ========================================================= -->
+    <section id="screen-landing" class="screen active">
+      <div class="landing-card">
+        <h1 class="landing-title">
+          <span class="title-line-top">1600</span>
+          <span class="title-line-bottom">分の<span class="title-accent">1</span></span>
+        </h1>
+        <p class="landing-desc">
+          日本全国に約1,600人しかいないボートレーサー。<br />
+          養成所を卒業し、たった一つの登録番号を与えられた日から、<br />
+          水面を去るその日まで——<br />
+          栄光も、フライングの絶望も、代謝の足音も、すべてが一度きりの航跡になる。
+        </p>
+        <div class="landing-cta">
+          <button id="btn-start-draw" class="primary-btn" type="button">養成所を卒業する</button>
+          <button id="btn-open-hall" class="secondary-btn" type="button">🏆 みんなの殿堂</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: BRANCH DRAW (Minimal Center Shuffle)
+         ========================================================= -->
+    <section id="screen-draw" class="screen">
+      <div class="draw-stage-wrap">
+        <div class="draw-shuffle-branch" id="draw-shuffle-branch"></div>
+        <div class="draw-shuffle-venue" id="draw-shuffle-venue"></div>
+
+        <div class="draw-reveal-panel" id="draw-reveal-panel">
+          <div class="draw-reveal-profile">
+            <canvas id="draw-portrait-canvas" class="draw-portrait-canvas" width="24" height="24"></canvas>
+            <div>
+              <div style="font-size:0.72rem; color:var(--accent-pink); font-weight:700; font-family:var(--font-mono);" id="draw-reveal-meta">第138期 · 登録----</div>
+              <div style="font-size:1.15rem; font-weight:700; font-family:var(--font-serif); margin:2px 0;" id="draw-reveal-name">---</div>
+              <div style="font-size:0.78rem; color:var(--text-secondary);" id="draw-reveal-desc">---</div>
+            </div>
+          </div>
+          <div class="draw-reveal-actions">
+            <button id="btn-enter-water" class="primary-btn" type="button">水面へ出る →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: MAIN SIMULATION (Compact 3-Column Layout)
+         ========================================================= -->
+    <section id="screen-sim" class="screen">
+      <!-- Top Age & Control Strip -->
+      <div class="sim-top-strip">
+        <div class="sim-headline">
+          <div class="sim-headline-left">
+            <div class="sim-brand-mini">1600分の<span>1</span></div>
+            <div class="sim-age-big"><span id="sim-age">20</span><small>歳</small></div>
+            <div class="sim-headline-meta">
+              <span id="sim-date-text">2026年 5月</span>
+              <span>·</span>
+              <span id="sim-name-inline">---</span>
+              <span>·</span>
+              <span id="sim-pace-text" style="color:var(--text-muted)">1年 ≈ 36秒</span>
+              <span id="sim-grade-inline" class="grade-badge grade-B2">B2</span>
+              <span id="sim-state-pill" class="status-pill">進行中</span>
+            </div>
+          </div>
+        </div>
+        <div class="sim-progress-track">
+          <div id="sim-progress-fill" class="sim-progress-fill"></div>
+        </div>
+        <div class="controls-bar">
+          <button id="btn-pause" class="ctrl-btn" type="button">⏸ 一時停止</button>
+          <button class="ctrl-btn speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="ctrl-btn speed-btn" data-speed="2" type="button">2×</button>
+          <button class="ctrl-btn speed-btn" data-speed="4" type="button">4×</button>
+          <button class="ctrl-btn speed-btn" data-speed="8" type="button">8×</button>
+          <button class="ctrl-btn speed-btn" data-speed="16" type="button">16×</button>
+          <button id="btn-next-decision" class="ctrl-btn" type="button">次の決断まで »</button>
+          <button id="btn-auto-toggle" class="ctrl-btn" type="button">おまかせ: OFF</button>
+          <button id="btn-theme-sim" class="ctrl-btn" type="button">☀</button>
+          <button id="btn-abort" class="ctrl-btn warn-btn" type="button" style="margin-left:auto">中断して引退</button>
+        </div>
+      </div>
+
+      <!-- 3-Column Compact Body -->
+      <div class="sim-grid">
+        <!-- LEFT COLUMN: Passport License & Status -->
+        <div class="col-stack">
+          <div class="panel passport-card">
+            <div class="passport-banner">
+              <span>選手登録証 · JPN</span>
+              <span id="pass-term">第138期</span>
+            </div>
+            <div class="passport-body">
+              <div class="passport-top">
+                <canvas id="portrait-canvas" width="24" height="24"></canvas>
+                <div style="min-width:0;">
+                  <div class="passport-name" id="pass-name">---</div>
+                  <dl class="passport-kv">
+                    <dt>登録</dt><dd id="pass-reg">----</dd>
+                    <dt>支部</dt><dd id="pass-branch">---</dd>
+                    <dt>性別</dt><dd id="pass-gender">---</dd>
+                    <dt>戦法</dt><dd id="pass-style">---</dd>
+                    <dt>素質</dt><dd id="pass-talent">---</dd>
+                    <dt>家族</dt><dd id="pass-family" class="wrap-val">独身</dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="passport-mrz" id="pass-mrz">
+                BR&lt;JPN5400&lt;&lt;RACER&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br />
+                138M202605&lt;&lt;&lt;BOATRACE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;00
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>状態</span>
+              <small>0-100</small>
+            </div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">旋回力</span>
+              <div class="stat-bar-track"><div id="bar-turn" class="stat-bar-fill" style="width:40%; background:#38bdf8;"></div></div>
+              <span id="val-turn" class="stat-bar-val">40</span>
+            </div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">スタート</span>
+              <div class="stat-bar-track"><div id="bar-st" class="stat-bar-fill" style="width:40%; background:#f5b942;"></div></div>
+              <span id="val-st" class="stat-bar-val">40</span>
+            </div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">整備力</span>
+              <div class="stat-bar-track"><div id="bar-mech" class="stat-bar-fill" style="width:40%; background:#34d399;"></div></div>
+              <span id="val-mech" class="stat-bar-val">40</span>
+            </div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">メンタル</span>
+              <div class="stat-bar-track"><div id="bar-mental" class="stat-bar-fill" style="width:50%; background:#e55381;"></div></div>
+              <span id="val-mental" class="stat-bar-val">50</span>
+            </div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">体力</span>
+              <div class="stat-bar-track"><div id="bar-stamina" class="stat-bar-fill" style="width:80%; background:#a78bfa;"></div></div>
+              <span id="val-stamina" class="stat-bar-val">80</span>
+            </div>
+
+            <div class="money-grid">
+              <div class="money-box">
+                <span>生涯獲得賞金</span>
+                <strong id="val-total-prize">0万円</strong>
+              </div>
+              <div class="money-box">
+                <span>今期賞金</span>
+                <strong id="val-term-prize">0万円</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER COLUMN: Pixel Art Scene, Focus/Decision, Timeline -->
+        <div class="col-stack">
+          <div class="panel scene-panel">
+            <div class="scene-canvas-wrap">
+              <canvas id="scene-canvas" width="160" height="64"></canvas>
+              <span class="scene-tag" id="scene-tag">DEBUT</span>
+            </div>
+            <div class="scene-caption" id="scene-caption">養成所を卒業し、プロボートレーサーとしての第一歩を踏み出した。</div>
+          </div>
+
+          <div class="panel decision-panel" id="decision-panel">
+            <div class="panel-title">
+              <span id="decision-kicker">今期の重点</span>
+              <small id="decision-sub-label">見守り中</small>
+            </div>
+            <div class="decision-heading" id="decision-heading">日々の水面を走る</div>
+            <div class="decision-desc" id="decision-desc">
+              1か月ずつ季節が巡ります。3年ごとの節目や転機には、ここで進路や重点方針を選べます。
+            </div>
+            <div class="choices-list" id="choices-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>航跡の記録</span>
+              <small>新しい順 · 資料付き</small>
+            </div>
+            <div class="timeline-feed" id="timeline-feed"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Records, Peers, Career Map -->
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-title">
+              <span>成績・審査状況</span>
+              <small id="rec-career-year">1年目</small>
+            </div>
+            <div class="record-table">
+              <div class="record-row"><span>今期勝率 / 4期通算</span><strong id="rec-winrate">--- / ---</strong></div>
+              <div class="record-row"><span>事故率（今期 / 4期）</span><strong id="rec-accrate">0.00 / ---</strong></div>
+              <div class="record-row"><span>平均ST / 今期F</span><strong id="rec-st-f">0.22 / F0</strong></div>
+              <div class="record-row"><span>F休み / 選出除外</span><strong id="rec-frest">なし</strong></div>
+              <div class="record-row"><span>通算1着数</span><strong id="rec-wins">0勝</strong></div>
+              <div class="record-row"><span>優勝 / G1 / SG</span><strong id="rec-titles">0 / 0 / 0</strong></div>
+              <div class="record-row"><span>審査特記事項</span><strong id="rec-rule-note">新人緩和中（6期まで）</strong></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>同じ期に卒業した同期</span>
+              <small>第138期</small>
+            </div>
+            <div class="peer-list" id="peer-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>キャリア地図</span>
+              <small>1マス = 1年</small>
+            </div>
+            <div class="career-map" id="career-map"></div>
+            <div class="map-legend">
+              <span><i style="background:#475569;"></i>B2</span>
+              <span><i style="background:#10b981;"></i>B1</span>
+              <span><i style="background:#0ea5e9;"></i>A2</span>
+              <span><i style="background:#f59e0b;"></i>A1</span>
+              <span><i style="background:#e55381;"></i>SG</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: RETIRE SUMMARY
+         ========================================================= -->
+    <section id="screen-retire" class="screen">
+      <div class="retire-card">
+        <div class="retire-top">
+          <canvas id="retire-portrait-canvas" class="draw-portrait-canvas" width="24" height="24"></canvas>
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);" id="retire-meta">---</div>
+            <h2 class="retire-title" id="retire-name">---</h2>
+            <div class="retire-reason" id="retire-reason">---</div>
+          </div>
+        </div>
+
+        <div class="retire-stats-grid" id="retire-stats-grid"></div>
+
+        <div style="margin-bottom:12px;">
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:5px;">歩んだキャリア地図（1マス＝1年）</div>
+          <div class="career-map" id="retire-career-map" style="grid-template-columns:repeat(auto-fill, minmax(16px, 1fr));"></div>
+        </div>
+
+        <div class="retire-comment-box">
+          <input id="retire-comment-input" class="text-input" type="text" maxlength="80" placeholder="引退のひとこと（例：F2の壁を越えられなかったが悔いなし！）" />
+          <button id="btn-post-hall" class="primary-btn" type="button" style="padding:9px 16px; font-size:0.84rem;">殿堂に記録を残す</button>
+        </div>
+
+        <div class="retire-actions">
+          <button id="btn-download-png" class="secondary-btn" type="button">🖼 戦績カードをPNG保存</button>
+          <button id="btn-copy-result" class="secondary-btn" type="button">📋 結果をテキストコピー</button>
+          <button id="btn-view-hall-from-retire" class="secondary-btn" type="button">🏆 みんなの殿堂を見る</button>
+          <button id="btn-play-again" class="primary-btn" type="button" style="margin-left:auto;">もう一度、養成所を卒業する</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 5: HALL OF FAME
+         ========================================================= -->
+    <section id="screen-hall" class="screen">
+      <div class="hall-card">
+        <div class="hall-toolbar">
+          <div>
+            <h2 style="font-size:1.15rem; font-weight:800;">みんなの1600分の1（殿堂）</h2>
+            <div style="font-size:0.74rem; color:var(--text-muted);">あなたの歴代レーサーと名選手の軌跡</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <select id="hall-filter" class="ctrl-btn">
+              <option value="all">すべて</option>
+              <option value="A1">A1到達者</option>
+              <option value="SG">SG覇者</option>
+              <option value="female">女子レーサー</option>
+            </select>
+            <select id="hall-sort" class="ctrl-btn">
+              <option value="newest">新着順</option>
+              <option value="prize">生涯賞金順</option>
+              <option value="sg">SG回数順</option>
+              <option value="claps">拍手順</option>
+            </select>
+            <button id="btn-hall-back" class="secondary-btn" type="button" style="padding:6px 12px; font-size:0.78rem;">← 戻る</button>
+          </div>
+        </div>
+        <div class="hall-list" id="hall-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden Canvas for PNG Share Card Generation -->
+  <canvas id="share-card-canvas" width="1200" height="630" style="display:none;"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         1. Master Data & Helpers
+         ========================================================= */
+      const BRANCHES = [
+        { name: "福岡", venue: "福岡・芦屋・若松", weight: 190 },
+        { name: "愛知", venue: "蒲郡・常滑", weight: 120 },
+        { name: "大阪", venue: "住之江", weight: 115 },
+        { name: "東京", venue: "平和島・多摩川・江戸川", weight: 115 },
+        { name: "静岡", venue: "浜名湖", weight: 95 },
+        { name: "岡山", venue: "児島", weight: 95 },
+        { name: "埼玉", venue: "戸田", weight: 88 },
+        { name: "兵庫", venue: "尼崎", weight: 82 },
+        { name: "広島", venue: "宮島", weight: 78 },
+        { name: "長崎", venue: "大村", weight: 74 },
+        { name: "佐賀", venue: "唐津", weight: 72 },
+        { name: "山口", venue: "徳山・下関", weight: 70 },
+        { name: "滋賀", venue: "びわこ", weight: 66 },
+        { name: "三重", venue: "津", weight: 64 },
+        { name: "群馬", venue: "桐生", weight: 62 },
+        { name: "香川", venue: "丸亀", weight: 60 },
+        { name: "徳島", venue: "鳴門", weight: 56 },
+        { name: "福井", venue: "三国", weight: 52 }
+      ];
+
+      const LAST_NAMES = [
+        "佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤",
+        "吉田", "山田", "佐々木", "山口", "松本", "井上", "木村", "林", "清水", "山崎",
+        "池田", "橋本", "阿部", "森", "石川", "前田", "藤田", "小川", "岡田", "後藤",
+        "長谷川", "村上", "近藤", "石井", "斉藤", "坂本", "遠藤", "青木", "藤井", "西村",
+        "福田", "太田", "三浦", "藤原", "岡本", "松田", "中川", "中野", "原田", "小野",
+        "田村", "竹内", "金子", "和田", "中山", "石田", "上田", "森田", "原", "柴田"
+      ];
+
+      const MALE_FIRST = [
+        "翔太", "大輔", "蓮", "陸", "陽翔", "健太", "拓海", "翼", "悠真", "直樹",
+        "駿", "涼介", "優斗", "颯太", "航", "亮", "誠", "雄太", "海斗", "大和",
+        "龍之介", "啓介", "智也", "浩司", "慎吾", "恭平", "達也", "哲也", "祐介", "圭佑"
+      ];
+
+      const FEMALE_FIRST = [
+        "美咲", "陽菜", "結衣", "さくら", "葵", "凛", "真央", "彩花", "莉子", "優奈",
+        "愛美", "千尋", "七海", "遥", "明日香", "芽衣", "詩織", "舞", "沙織", "美穂",
+        "柚希", "花音", "玲奈", "菜々子", "杏奈", "梨花", "琴音", "楓", "ひかり", "由衣"
+      ];
+
+      const SPOUSE_JOBS = [
+        "会社員", "看護師", "公務員", "美容師", "教員",
+        "管理栄養士", "保育士", "理学療法士", "飲食店経営", "デザイナー"
+      ];
+
+      const STYLES = [
+        { name: "まくり屋", turn: 6, st: 10, mech: 2 },
+        { name: "差し巧者", turn: 10, st: 4, mech: 4 },
+        { name: "イン逃げ堅実", turn: 7, st: 6, mech: 5 },
+        { name: "整備職人気質", turn: 4, st: 4, mech: 10 },
+        { name: "自在派", turn: 7, st: 6, mech: 6 }
+      ];
+
+      const SUIT_COLORS = ["#f1f5f9", "#334155", "#ef4444", "#3b82f6", "#facc15", "#22c55e"];
+
+      const SG_BY_MONTH = {
+        3: "ボートレースクラシック",
+        5: "ボートレースオールスター",
+        6: "グランドチャンピオン",
+        7: "オーシャンカップ",
+        8: "ボートレースメモリアル",
+        10: "ボートレースダービー",
+        11: "チャレンジカップ",
+        12: "グランプリ"
+      };
+
+      const GRADE_ORDER = { B2: 0, B1: 1, A2: 2, A1: 3 };
+
+      const HALL_STORAGE_KEY = "boatracer_1600_hall_v2";
+
+      const SAMPLE_HALL_ENTRIES = [
+        {
+          id: "sample-1",
+          name: "原田 龍之介",
+          branch: "福岡",
+          gender: "男",
+          regNo: 5412,
+          careerYears: 29,
+          maxGrade: "A1",
+          wins: 1420,
+          championships: 48,
+          g1: 6,
+          sg: 2,
+          prize: 148500,
+          retireReason: "49歳、長きにわたる水面人生を全うし惜しまれつつ引退",
+          comment: "12月の住之江で黄金ヘルメットを被れた日が一生の宝物。",
+          history: Array.from({ length: 29 }, (_, i) => ({ grade: i < 2 ? "B2" : i < 5 ? "B1" : i < 8 ? "A2" : i < 24 ? "A1" : "A2", sg: i === 13 || i === 18 })),
+          claps: 24,
+          createdAt: Date.now() - 86400000 * 3
+        },
+        {
+          id: "sample-2",
+          name: "清水 凛",
+          branch: "静岡",
+          gender: "女",
+          regNo: 5438,
+          careerYears: 18,
+          maxGrade: "A2",
+          wins: 486,
+          championships: 7,
+          g1: 0,
+          sg: 0,
+          prize: 34200,
+          retireReason: "38歳、体力面や私生活との区切りをつけ自主引退",
+          comment: "出産特例で復帰できたときは本当に嬉しかった！",
+          history: Array.from({ length: 18 }, (_, i) => ({ grade: i < 3 ? "B2" : i < 10 ? "B1" : i < 15 ? "A2" : "B1", sg: false })),
+          claps: 17,
+          createdAt: Date.now() - 86400000 * 2
+        },
+        {
+          id: "sample-3",
+          name: "高橋 駿",
+          branch: "東京",
+          gender: "男",
+          regNo: 5451,
+          careerYears: 7,
+          maxGrade: "B1",
+          wins: 92,
+          championships: 0,
+          g1: 0,
+          sg: 0,
+          prize: 7600,
+          retireReason: "4期通算事故率0.74（0.70以上の退会勧告基準）により引退",
+          comment: "スタート勝負にこだわりすぎた。F2の壁は厚かった…",
+          history: Array.from({ length: 7 }, (_, i) => ({ grade: i < 3 ? "B2" : "B1", sg: false })),
+          claps: 11,
+          createdAt: Date.now() - 86400000
+        }
+      ];
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function weightedPick(items) {
+        const total = items.reduce((sum, it) => sum + it.weight, 0);
+        let r = Math.random() * total;
+        for (const it of items) {
+          r -= it.weight;
+          if (r <= 0) return it;
+        }
+        return items[items.length - 1];
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatYenMan(man) {
+        if (man >= 10000) {
+          const oku = Math.floor(man / 10000);
+          const rem = Math.round(man % 10000);
+          return `${oku}億${rem > 0 ? rem.toLocaleString() + "万" : ""}円`;
+        }
+        return `${Math.round(man).toLocaleString()}万円`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      /* =========================================================
+         2. Lightweight Web Audio SFX (No external files)
+         ========================================================= */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playBeep(freq = 520, dur = 0.05, type = "sine", vol = 0.05) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (_) {
+          // Ignore audio restrictions
+        }
+      }
+
+      /* =========================================================
+         3. Global Game State
+         ========================================================= */
+      let player = null;
+      let peers = [];
+      let simTimer = null;
+      let paused = false;
+      let waitingDecision = false;
+      let skipToDecision = false;
+      let autoChoice = false;
+      let speed = 1;
+      let currentDecisionChoices = [];
+      let recentChoiceIds = [];
+      let termsSinceDecision = 0;
+      let postedCurrentRun = false;
+      let lastScreenBeforeHall = "screen-landing";
+
+      let monthStartTime = 0;
+      let currentMonthDuration = 3000;
+      const BASE_MONTH_MS = 3000; // 1×: 1か月=3秒（1年 ≈ 36秒）
+
+      let currentSceneKey = "school";
+      let sceneAnimFrame = 0;
+
+      // Branch Draw Animation State
+      let drawTimer = null;
+      let drawCandidates = [];
+      let drawStep = 0;
+      let drawTargetBranch = null;
+
+      /* =========================================================
+         4. Pixel Art Portrait Renderer (24x24)
+         ========================================================= */
+      function drawPortrait(canvasEl, p) {
+        if (!canvasEl || !p) return;
+        const ctx = canvasEl.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, 24, 24);
+
+        // Background gradient-like pixel bands
+        const bgTop = p.grade === "A1" ? "#261f10" : "#131c29";
+        const bgBot = p.grade === "A1" ? "#3b2c12" : "#1c2838";
+        ctx.fillStyle = bgTop;
+        ctx.fillRect(0, 0, 24, 14);
+        ctx.fillStyle = bgBot;
+        ctx.fillRect(0, 14, 24, 10);
+
+        // SG gold aura pixels
+        if (p.sgTitles > 0) {
+          ctx.fillStyle = "#f5b942";
+          ctx.fillRect(2, 2, 1, 1);
+          ctx.fillRect(21, 3, 1, 1);
+          ctx.fillRect(3, 8, 1, 1);
+          ctx.fillRect(20, 9, 1, 1);
+        }
+
+        // Racing kapok / shoulders (suit color)
+        ctx.fillStyle = p.suitColor || "#3b82f6";
+        ctx.fillRect(5, 17, 14, 7);
+        ctx.fillRect(4, 19, 16, 5);
+        // Kapok inner vest stripes
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        ctx.fillRect(9, 17, 1, 7);
+        ctx.fillRect(14, 17, 1, 7);
+        // White collar
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(10, 16, 4, 2);
+
+        // Neck & Face
+        const skin = "#f2c6a0";
+        const skinShade = "#dba77e";
+        ctx.fillStyle = skinShade;
+        ctx.fillRect(10, 14, 4, 2);
+        ctx.fillStyle = skin;
+        ctx.fillRect(8, 7, 8, 8);
+        ctx.fillRect(9, 6, 6, 9);
+
+        // Hair (turns silvery after age 48)
+        let hair = p.hairColor || "#1f2430";
+        if (p.age >= 54) hair = "#cbd5e1";
+        else if (p.age >= 46) hair = "#7c8899";
+
+        ctx.fillStyle = hair;
+        ctx.fillRect(7, 5, 10, 3);
+        ctx.fillRect(8, 4, 8, 2);
+        ctx.fillRect(7, 7, 1, p.isFemale ? 8 : 3);
+        ctx.fillRect(16, 7, 1, p.isFemale ? 8 : 3);
+        if (p.isFemale) {
+          ctx.fillRect(6, 9, 1, 6);
+          ctx.fillRect(17, 9, 1, 6);
+        }
+
+        // Eyes
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(9, 10, 2, 1);
+        ctx.fillRect(13, 10, 2, 1);
+
+        // Expression (smile / tense / stressed)
+        ctx.fillStyle = "#7c3f2c";
+        if (p.termF >= 1 || p.suspendedTerms > 0 || p.mental < 35) {
+          ctx.fillRect(10, 13, 4, 1); // serious/tense
+        } else if (p.grade === "A1" || p.mental >= 68) {
+          ctx.fillRect(10, 12, 1, 1);
+          ctx.fillRect(11, 13, 2, 1);
+          ctx.fillRect(13, 12, 1, 1); // smiling
+        } else {
+          ctx.fillRect(11, 13, 2, 1);
+        }
+
+        // A1 Gold headband / emblem
+        if (p.grade === "A1") {
+          ctx.fillStyle = "#f5b942";
+          ctx.fillRect(8, 5, 8, 1);
+        }
+      }
+
+      /* =========================================================
+         5. Pixel Art Animated Scene Renderer (160x64)
+         ========================================================= */
+      function drawPixelPerson(ctx, x, y, suitColor, hairColor, isFemale, hasUmbrella = false) {
+        const px = Math.round(x);
+        const py = Math.round(y);
+        // Legs
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(px + 1, py + 9, 1, 3);
+        ctx.fillRect(px + 3, py + 9, 1, 3);
+        // Body
+        ctx.fillStyle = suitColor;
+        ctx.fillRect(px, py + 5, 5, 4);
+        // Head
+        ctx.fillStyle = "#f2c6a0";
+        ctx.fillRect(px + 1, py + 2, 3, 3);
+        // Hair
+        ctx.fillStyle = hairColor;
+        ctx.fillRect(px + 1, py + 1, 3, 1);
+        if (isFemale) {
+          ctx.fillRect(px, py + 2, 1, 3);
+          ctx.fillRect(px + 4, py + 2, 1, 3);
+        }
+        if (hasUmbrella) {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(px + 2, py - 4, 1, 6);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(px - 2, py - 5, 9, 2);
+          ctx.fillRect(px - 1, py - 6, 7, 1);
+        }
+      }
+
+      function drawPixelBoat(ctx, x, y, color) {
+        const bx = Math.round(x);
+        const by = Math.round(y);
+        // Wake
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fillRect(bx - 12, by + 2, 11, 1);
+        ctx.fillRect(bx - 7, by + 3, 6, 1);
+        // Hull
+        ctx.fillStyle = color;
+        ctx.fillRect(bx, by + 1, 9, 2);
+        ctx.fillRect(bx + 2, by, 5, 1);
+        // Helmet
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(bx + 3, by - 1, 2, 1);
+      }
+
+      function renderSceneFrame() {
+        const canvas = document.getElementById("scene-canvas");
+        if (!canvas || !document.getElementById("screen-sim").classList.contains("active")) return;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        const W = 160, H = 64;
+        const t = sceneAnimFrame * 0.04;
+        const suit = player ? player.suitColor : "#3b82f6";
+        const hair = player ? player.hairColor : "#1f2430";
+        const fem = player ? player.isFemale : false;
+
+        // Sky & Water palette by scene
+        let sky1 = "#111b2b", sky2 = "#1e324a", water1 = "#0f2740", water2 = "#153657";
+        if (currentSceneKey === "school") {
+          sky1 = "#2a2038"; sky2 = "#4c3556"; water1 = "#1b334f"; water2 = "#234366";
+        } else if (currentSceneKey === "debut") {
+          sky1 = "#1f2d47"; sky2 = "#5b3b4e"; water1 = "#173352"; water2 = "#21476e";
+        } else if (currentSceneKey === "nighter") {
+          sky1 = "#080d18"; sky2 = "#111c33"; water1 = "#091628"; water2 = "#0e223d";
+        } else if (currentSceneKey === "gp") {
+          sky1 = "#0d111d"; sky2 = "#261d14"; water1 = "#141d2e"; water2 = "#212e45";
+        } else if (currentSceneKey === "rain") {
+          sky1 = "#161d26"; sky2 = "#263140"; water1 = "#15212e"; water2 = "#1c2c3d";
+        } else if (currentSceneKey === "pit") {
+          sky1 = "#171c24"; sky2 = "#222936"; water1 = "#1a2029"; water2 = "#1f2733";
+        } else if (currentSceneKey === "ace") {
+          sky1 = "#0f3554"; sky2 = "#23628a"; water1 = "#0d4a70"; water2 = "#136494";
+        } else if (currentSceneKey === "retire") {
+          sky1 = "#1e1b2e"; sky2 = "#6e3c3c"; water1 = "#292238"; water2 = "#3b2c3d";
+        }
+
+        // Draw Sky
+        ctx.fillStyle = sky1;
+        ctx.fillRect(0, 0, W, 20);
+        ctx.fillStyle = sky2;
+        ctx.fillRect(0, 20, W, 18);
+
+        // Sun / Moon
+        if (currentSceneKey === "nighter" || currentSceneKey === "gp") {
+          ctx.fillStyle = currentSceneKey === "gp" ? "#f5b942" : "#e2e8f0";
+          ctx.fillRect(22, 7, 7, 7);
+          ctx.fillRect(21, 8, 9, 5);
+        } else if (currentSceneKey === "debut" || currentSceneKey === "retire") {
+          ctx.fillStyle = "#f59e0b";
+          ctx.fillRect(124, 24, 12, 8);
+          ctx.fillStyle = "#fb7185";
+          ctx.fillRect(122, 27, 16, 5);
+        } else if (currentSceneKey === "ace") {
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(130, 8, 8, 8);
+        }
+
+        // Distant Stadium / Grandstand silhouette
+        ctx.fillStyle = "#0e1520";
+        ctx.fillRect(0, 29, W, 9);
+        ctx.fillStyle = "#1c2838";
+        ctx.fillRect(12, 24, 34, 14);
+        ctx.fillRect(102, 26, 42, 12);
+        // Stadium windows
+        ctx.fillStyle = currentSceneKey === "nighter" || currentSceneKey === "gp" ? "#fde047" : "#475569";
+        for (let i = 0; i < 6; i++) {
+          ctx.fillRect(15 + i * 5, 27, 3, 2);
+          ctx.fillRect(105 + i * 6, 29, 4, 2);
+        }
+
+        // Water
+        ctx.fillStyle = water1;
+        ctx.fillRect(0, 38, W, 13);
+        ctx.fillStyle = water2;
+        ctx.fillRect(0, 51, W, 13);
+
+        // Water shimmer pixels
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        for (let i = 0; i < 16; i++) {
+          const sx = Math.floor((i * 19 + t * 14) % W);
+          const sy = 41 + (i % 5) * 4;
+          ctx.fillRect(sx, sy, 6, 1);
+        }
+
+        // Scene-specific foreground
+        if (currentSceneKey === "school") {
+          // Pier & graduates
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(0, 35, W, 5);
+          drawPixelPerson(ctx, 60, 24, suit, hair, fem);
+          drawPixelPerson(ctx, 74, 24, "#ef4444", "#1b1d24", false);
+          drawPixelPerson(ctx, 88, 24, "#facc15", "#3d281c", true);
+          drawPixelPerson(ctx, 102, 24, "#22c55e", "#1b1d24", false);
+          // Cherry blossom petals
+          ctx.fillStyle = "#f9a8d4";
+          for (let i = 0; i < 14; i++) {
+            const px = (i * 17 + Math.floor(t * 12)) % W;
+            const py = (i * 11 + Math.floor(t * 7)) % 56;
+            ctx.fillRect(px, py, 2, 1);
+          }
+        } else if (currentSceneKey === "pit") {
+          // Pit garage floor & workbench
+          ctx.fillStyle = "#26303d";
+          ctx.fillRect(0, 36, W, 28);
+          ctx.fillStyle = "#3b4758";
+          ctx.fillRect(58, 42, 42, 8);
+          // Hanging bare bulb glow
+          ctx.fillStyle = "rgba(253, 224, 71, 0.14)";
+          ctx.fillRect(62, 14, 34, 34);
+          ctx.fillStyle = "#fde047";
+          ctx.fillRect(78, 12, 3, 3);
+          // Player & Mentor inspecting motor
+          drawPixelPerson(ctx, 64, 34, suit, hair, fem);
+          drawPixelPerson(ctx, 86, 34, "#94a3b8", "#cbd5e1", false);
+        } else if (currentSceneKey === "rain") {
+          ctx.fillStyle = "#263241";
+          ctx.fillRect(0, 36, W, 6);
+          drawPixelPerson(ctx, 76, 25, suit, hair, fem, true);
+          // Rain streaks
+          ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+          for (let i = 0; i < 24; i++) {
+            const rx = (i * 13 + Math.floor(t * 8)) % W;
+            const ry = (i * 9 + Math.floor(t * 40)) % H;
+            ctx.fillRect(rx, ry, 1, 4);
+          }
+        } else if (currentSceneKey === "nighter" || currentSceneKey === "gp") {
+          // 6-color lighting reflections
+          const cols = ["#f8fafc", "#64748b", "#ef4444", "#3b82f6", "#facc15", "#22c55e"];
+          cols.forEach((c, idx) => {
+            ctx.fillStyle = c;
+            ctx.fillRect(18 + idx * 24, 21, 4, 2);
+            ctx.globalAlpha = 0.28;
+            ctx.fillRect(16 + idx * 24, 39, 8, 22);
+            ctx.globalAlpha = 1;
+          });
+          // Racing boats
+          const bx1 = ((t * 28) % (W + 30)) - 15;
+          const bx2 = ((t * 26 + 40) % (W + 30)) - 15;
+          const bx3 = ((t * 25 + 85) % (W + 30)) - 15;
+          drawPixelBoat(ctx, bx1, 44, suit);
+          drawPixelBoat(ctx, bx2, 50, "#ef4444");
+          drawPixelBoat(ctx, bx3, 56, "#facc15");
+          if (currentSceneKey === "gp") {
+            // Snowflakes
+            ctx.fillStyle = "#fef9c3";
+            for (let i = 0; i < 16; i++) {
+              ctx.fillRect((i * 19 + Math.floor(t * 6)) % W, (i * 13 + Math.floor(t * 9)) % H, 1, 1);
+            }
+          }
+        } else if (currentSceneKey === "ace") {
+          const bx = ((t * 46) % (W + 40)) - 20;
+          drawPixelBoat(ctx, bx, 47, suit);
+          // Extra bright V-wake
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(Math.round(bx) - 18, 49, 16, 1);
+          ctx.fillRect(Math.round(bx) - 14, 51, 12, 1);
+        } else if (currentSceneKey === "retire") {
+          ctx.fillStyle = "#2b2433";
+          ctx.fillRect(0, 36, 94, 5);
+          drawPixelPerson(ctx, 78, 25, suit, hair, fem);
+        } else {
+          // debut / normal race
+          const bx1 = ((t * 24) % (W + 30)) - 15;
+          const bx2 = ((t * 22 + 55) % (W + 30)) - 15;
+          drawPixelBoat(ctx, bx1, 45, suit);
+          drawPixelBoat(ctx, bx2, 53, "#3b82f6");
+        }
+      }
+
+      function setScene(key, caption, tag) {
+        currentSceneKey = key;
+        const capEl = document.getElementById("scene-caption");
+        const tagEl = document.getElementById("scene-tag");
+        if (capEl && caption) capEl.textContent = caption;
+        if (tagEl && tag) tagEl.textContent = tag;
+      }
+
+      /* =========================================================
+         6. Branch Draw Screen (Center Shuffle)
+         ========================================================= */
+      function generateNewRacer(forcedBranch = null) {
+        const branch = forcedBranch || weightedPick(BRANCHES);
+        const isFemale = Math.random() < 0.16; // 女子比率 約16%
+        const name = `${pick(LAST_NAMES)} ${pick(isFemale ? FEMALE_FIRST : MALE_FIRST)}`;
+        const startAge = randInt(17, 23);
+        const style = pick(STYLES);
+
+        const talentRoll = Math.random();
+        let talentLabel = "平均的";
+        let talentBonus = 0;
+        let schoolWinRate = Number(rand(4.5, 5.8).toFixed(2));
+        if (talentRoll < 0.10) {
+          talentLabel = "養成所チャンプ級";
+          talentBonus = 10;
+          schoolWinRate = Number(rand(7.1, 8.2).toFixed(2));
+        } else if (talentRoll < 0.32) {
+          talentLabel = "好素質";
+          talentBonus = 5;
+          schoolWinRate = Number(rand(6.0, 7.0).toFixed(2));
+        } else if (talentRoll > 0.82) {
+          talentLabel = "大器晩成・苦労人";
+          talentBonus = -4;
+          schoolWinRate = Number(rand(3.6, 4.5).toFixed(2));
+        }
+
+        const suitIdx = randInt(0, 5);
+        return {
+          name,
+          isFemale,
+          genderLabel: isFemale ? "女性" : "男性",
+          branch,
+          startYear: 2026,
+          year: 2026,
+          month: 5,
+          termMonths: 0,
+          termNumber: 138,
+          regNo: randInt(5400, 5460),
+          age: startAge,
+          careerTerms: 0,
+          careerMonths: 0,
+          grade: "B2",
+          maxGrade: "B2",
+          style,
+          talentLabel,
+          talentBonus,
+          schoolWinRate,
+          suitColor: SUIT_COLORS[suitIdx],
+          hairColor: isFemale ? pick(["#2b1e16", "#3d281c", "#1b1d24"]) : pick(["#1b1d24", "#2a231e", "#20242c"]),
+          turn: clamp(Math.round(30 + style.turn * 0.8 + talentBonus + rand(-4, 4)), 18, 56),
+          st: clamp(Math.round(29 + style.st * 0.8 + talentBonus + rand(-4, 4)), 18, 56),
+          mech: clamp(Math.round(28 + style.mech * 0.8 + talentBonus + rand(-4, 4)), 18, 56),
+          mental: clamp(Math.round(44 + talentBonus * 0.5 + rand(-6, 7)), 26, 72),
+          stamina: clamp(Math.round(80 + rand(-6, 8)), 64, 94),
+          winRate: 0,
+          avgSt: 0.22,
+          termF: 0,
+          termAccPoints: 0,
+          termRuns: 0,
+          termRacePoints: 0,
+          termPrizeAcc: 0,
+          termWonSg: false,
+          fPendingDays: 0,
+          fWaitMonths: 0,
+          fRestDays: 0,
+          gradeBanMonths: 0,
+          married: false,
+          spouse: null,
+          childrenCount: 0,
+          totalF: 0,
+          totalWins: 0,
+          totalChampionships: 0,
+          g1Titles: 0,
+          sgTitles: 0,
+          totalPrize: 0,
+          recentWinRates: [],
+          termAccidentRate: 0,
+          recentAccidentRates: [],
+          suspendedTerms: 0,
+          maternityTerms: 0,
+          warned380: false,
+          warnedRookieAcc: false,
+          yearlyHistory: [],
+          firstWinDone: false,
+          superMotorTerm: false,
+          slumpTerms: 0,
+          retireReason: "",
+          retired: false
+        };
+      }
+
+      function generatePeers() {
+        const list = [];
+        for (let i = 0; i < 4; i++) {
+          const isFemale = Math.random() < 0.18;
+          const b = weightedPick(BRANCHES);
+          list.push({
+            name: `${pick(LAST_NAMES)} ${pick(isFemale ? FEMALE_FIRST : MALE_FIRST)}`,
+            isFemale,
+            branch: b.name,
+            grade: "B2",
+            skill: randInt(32, 56),
+            sg: 0,
+            retired: false,
+            retireAge: 0
+          });
+        }
+        return list;
+      }
+
+      function startBranchDraw() {
+        clearTimeout(drawTimer);
+        showScreen("screen-draw");
+        drawTargetBranch = weightedPick(BRANCHES);
+        player = generateNewRacer(drawTargetBranch);
+        peers = generatePeers();
+
+        const branchEl = document.getElementById("draw-shuffle-branch");
+        const venueEl = document.getElementById("draw-shuffle-venue");
+        branchEl.classList.remove("locked");
+        branchEl.textContent = "";
+        venueEl.classList.remove("visible");
+        venueEl.textContent = "";
+
+        document.getElementById("draw-reveal-panel").classList.remove("visible");
+
+        drawCandidates = [];
+        for (let i = 0; i < 24; i++) {
+          drawCandidates.push(pick(BRANCHES));
+        }
+        drawCandidates.push(drawTargetBranch);
+        drawStep = 0;
+        runDrawTick();
+      }
+
+      function runDrawTick() {
+        const b = drawCandidates[drawStep];
+        const isLast = drawStep === drawCandidates.length - 1;
+        const branchEl = document.getElementById("draw-shuffle-branch");
+
+        branchEl.textContent = `${b.name}支部`;
+
+        if (!isLast) {
+          playBeep(360 + drawStep * 12, 0.032, "square", 0.022);
+          drawStep++;
+          const delay = 45 + Math.pow(drawStep, 1.55) * 3.6;
+          drawTimer = setTimeout(runDrawTick, delay);
+        } else {
+          finishBranchDraw();
+        }
+      }
+
+      function finishBranchDraw() {
+        clearTimeout(drawTimer);
+        const branchEl = document.getElementById("draw-shuffle-branch");
+        const venueEl = document.getElementById("draw-shuffle-venue");
+        branchEl.textContent = `${drawTargetBranch.name}支部`;
+        branchEl.classList.add("locked");
+        venueEl.textContent = drawTargetBranch.venue;
+        venueEl.classList.add("visible");
+
+        playBeep(660, 0.09, "triangle", 0.05);
+        setTimeout(() => playBeep(880, 0.14, "triangle", 0.05), 90);
+
+        document.getElementById("draw-reveal-meta").textContent = `2026年5月デビュー · 第138期 · 登録${player.regNo}`;
+        document.getElementById("draw-reveal-name").textContent = `${player.name}（${player.age}歳・${player.genderLabel}）`;
+        document.getElementById("draw-reveal-desc").textContent =
+          `${player.branch.name}支部所属 / 戦法：${player.style.name} / 養成所勝率 ${player.schoolWinRate.toFixed(2)}（${player.talentLabel}）`;
+
+        drawPortrait(document.getElementById("draw-portrait-canvas"), player);
+        document.getElementById("draw-reveal-panel").classList.add("visible");
+      }
+
+      /* =========================================================
+         7. Skill Growth (Diminishing Returns) & Log Helper
+         ========================================================= */
+      function gainSkill(p, key, amount) {
+        if (amount <= 0) {
+          p[key] = clamp(p[key] + amount, 15, 98);
+          return;
+        }
+        let mult = 1;
+        if (p[key] >= 82) mult = 0.35;
+        else if (p[key] >= 72) mult = 0.55;
+        else if (p[key] >= 60) mult = 0.78;
+        const actual = Math.max(1, Math.round(amount * mult));
+        p[key] = clamp(p[key] + actual, 15, 98);
+      }
+
+      function appendLog(text, type = "normal", sourceNote = "") {
+        const feed = document.getElementById("timeline-feed");
+        const entry = document.createElement("div");
+        entry.className = `log-entry type-${type}`;
+        const timeStr = `${player.year}年${player.month}月`;
+        const srcHtml = sourceNote
+          ? `<div class="log-source"><span class="log-source-tag">資料</span>${escapeHtml(sourceNote)}</div>`
+          : "";
+        entry.innerHTML = `<div class="log-time">${timeStr}</div><div class="log-body">${escapeHtml(text)}${srcHtml}</div>`;
+        feed.prepend(entry);
+        while (feed.children.length > 90) {
+          feed.removeChild(feed.lastChild);
+        }
+      }
+
+      /* =========================================================
+         7.5. Realistic Race Finish & Win-Rate Point Simulator
+         (1着10点・2着8点・3着6点・4着4点・5着2点・6着1点)
+         ========================================================= */
+      const FINISH_POINTS = [10, 8, 6, 4, 2, 1];
+
+      function buildFinishProbs(targetWinRate) {
+        // 二分探索で期待着順点が targetWinRate に一致する温度パラメータ alpha を求める
+        let lo = -2.2, hi = 1.6;
+        for (let iter = 0; iter < 12; iter++) {
+          const mid = (lo + hi) * 0.5;
+          let sumW = 0, sumPts = 0;
+          for (let k = 0; k < 6; k++) {
+            const w = Math.exp(mid * (2.5 - k));
+            sumW += w;
+            sumPts += w * FINISH_POINTS[k];
+          }
+          if (sumPts / sumW < targetWinRate) lo = mid;
+          else hi = mid;
+        }
+        const alpha = (lo + hi) * 0.5;
+        const weights = [];
+        let total = 0;
+        for (let k = 0; k < 6; k++) {
+          const w = Math.exp(alpha * (2.5 - k));
+          weights.push(w);
+          total += w;
+        }
+        return weights.map((w) => w / total);
+      }
+
+      function simulateMonthlyRaces(expectedWr, runs) {
+        const probs = buildFinishProbs(clamp(expectedWr, 1.25, 8.65));
+        let wins = 0;
+        let points = 0;
+        for (let i = 0; i < runs; i++) {
+          const r = Math.random();
+          let acc = 0;
+          let finishIdx = 5;
+          for (let k = 0; k < 6; k++) {
+            acc += probs[k];
+            if (r <= acc) {
+              finishIdx = k;
+              break;
+            }
+          }
+          if (finishIdx === 0) wins++;
+          points += FINISH_POINTS[finishIdx];
+        }
+        return { wins, points };
+      }
+
+      /* =========================================================
+         8. Rich Daily, Seasonal, Dynamic Choices & Special Events
+         ========================================================= */
+      const DAILY_FLAVOR_EVENTS = [
+        {
+          text: () => "レース開催中の宿舎生活。スマートフォンを預け、同期とペラの調整法について静かに語り合った。",
+          source: "ボートレースでは公正確保のため、前検日から最終日まで宿舎に缶詰となり外部との通信が禁止される。",
+          scene: "pit", tag: "DORM LIFE",
+          effect: (p) => { p.mental = clamp(p.mental + 1, 10, 100); }
+        },
+        {
+          text: () => "前検日のモーター抽選で中堅機を引き当てた。試運転を重ね、ペラを出足寄りに微調整した。",
+          source: "モーター・ボート・プロペラは各レース場の所有物で、抽選で引き当てた一式を規定内で調整して戦う。",
+          scene: "pit", tag: "INSPECTION",
+          effect: (p) => { if (Math.random() < 0.35) gainSkill(p, "mech", 1); }
+        },
+        {
+          text: (p) => `早朝のホーム水面（${p.branch.venue}）で支部訓練に参加。先輩のターンマークの回り方を目に焼き付けた。`,
+          source: "選手たちは非開催日にも所属支部の水面などで自主練習やスタート特訓を行っている。",
+          scene: "debut", tag: "TRAINING",
+          effect: (p) => { if (Math.random() < 0.35) gainSkill(p, "turn", 1); }
+        },
+        {
+          text: () => "計量に備えて食事を節制した。最低体重に近づけることで艇の加速がわずかに軽くなる。",
+          source: "男子は52kg、女子は47kgが最低体重基準。下回る場合はオレンジ色の重り（調整重量）を装着する。",
+          scene: "pit", tag: "WEIGHT",
+          effect: (p) => { p.stamina = clamp(p.stamina - 1, 10, 100); }
+        },
+        {
+          text: () => "オフの数日間、家族や友人とゆっくり食卓を囲んだ。水面の緊張から少しだけ解放される時間。",
+          source: "トップレーサーは年間150〜200日ほどをレース場と宿舎で過ごし、全国24場を転戦する。",
+          scene: "debut", tag: "OFF DAY",
+          effect: (p) => { p.stamina = clamp(p.stamina + 3, 10, 100); p.mental = clamp(p.mental + 2, 10, 100); }
+        },
+        {
+          text: () => "展示航走で向かい風が強まり、急きょチルト角度を見直した。自然を読む力もレーサーの武器だ。",
+          source: "風速や潮の満ち引き（海水面・汽水面・淡水面）によって、同じモーターでも乗り味は大きく変わる。",
+          scene: "debut", tag: "WIND & TIDE",
+          effect: (p) => { if (Math.random() < 0.3) gainSkill(p, "st", 1); }
+        },
+        {
+          text: () => "ピットの待機時間、他のレーサーのスタート展示を凝視してスリットの勘を研ぎ澄ませた。",
+          source: "ボートレースのスタートは「フライングスタート方式」。大時計の針が0を指す瞬間から1秒以内に通過する。",
+          scene: "pit", tag: "START WATCH",
+          effect: (p) => { if (Math.random() < 0.3) gainSkill(p, "st", 1); }
+        },
+        {
+          text: () => "観客席から自分の名前を呼ぶ声援が聞こえた。舟券を握りしめるファンの期待が背中を押す。",
+          source: "6艇の色（1号艇白・2黒・3赤・4青・5黄・6緑）は全レース場共通で、カポックとヘルメットで識別される。",
+          scene: "nighter", tag: "CHEERS",
+          effect: (p) => { p.mental = clamp(p.mental + 3, 10, 100); }
+        },
+        {
+          text: () => "連戦の疲労が肩と腰に溜まってきた。トレーナーのケアを受け、次の節に備えた。",
+          source: "時速約80kmの水面上で激しい水しぶきと衝撃を受けるため、体幹と腰のケアは選手生命に直結する。",
+          scene: "pit", tag: "BODY CARE",
+          effect: (p) => { p.stamina = clamp(p.stamina + 2, 10, 100); }
+        },
+        {
+          text: () => "他支部の遠征先でナイター開催に出走。気温が下がる後半レースに合わせてキャブレターを点検した。",
+          source: "ナイターレースでは日没後に気温が下がり空気が締まるため、モーターの回転が上がりやすくなる。",
+          scene: "nighter", tag: "NIGHTER",
+          effect: (p) => { if (Math.random() < 0.3) gainSkill(p, "mech", 1); }
+        },
+        {
+          text: (p) => `地元・${p.branch.venue}でのペアボート試乗会に協力した。子どもたちの笑顔に初心を思い出した。`,
+          source: "各地のボートレース場では地域交流イベントやファン向けのペアボート試乗会が定期的に開かれている。",
+          scene: "debut", tag: "LOCAL EVENT",
+          effect: (p) => { p.mental = clamp(p.mental + 2, 10, 100); }
+        },
+        {
+          text: () => "雨脚が強まる水面。ヘルメットのシールド越しに1マークを見据え、慎重にハンドルを切った。",
+          source: "悪天候や強風時は安全確保のため、周回短縮（2周戦）や安定板の装着が行われることがある。",
+          scene: "rain", tag: "RAINY RACE",
+          effect: (p) => { if (Math.random() < 0.25) gainSkill(p, "turn", 1); }
+        },
+        {
+          text: (p) => p.married && p.spouse
+            ? (p.childrenCount > 0
+              ? `レース場から帰宅すると、${p.spouse.name}と子どもが笑顔で迎えてくれた。家族の存在が次の節への活力になる。`
+              : `オフの日に${p.spouse.name}（${p.spouse.isRacer ? `ボートレーサー・${p.spouse.grade}` : p.spouse.job}）とゆっくり過ごした。厳しい勝負の世界を支えてくれる存在がありがたい。`)
+            : "オフの日に同期と食事へ。お互いの結婚観や将来の夢を語り合い、リフレッシュした。",
+          source: "ボートレーサーは遠征と宿舎生活が多いため、家族の支えやレーサー同士の結婚（レーサー婚）も珍しくない。",
+          scene: "debut", tag: "FAMILY & LIFE",
+          effect: (p) => { p.mental = clamp(p.mental + 3, 10, 100); p.stamina = clamp(p.stamina + 2, 10, 100); }
+        }
+      ];
+
+      const SEASONAL_MONTH_NOTES = {
+        1: (p) => ({
+          text: `${p.year}年の幕開け。地元・${p.branch.venue}の正月シリーズに出走し、新年の水面を駆けた。`,
+          source: "年末年始は各レース場で地元支部の選手が集う「正月開催」が恒例となっている。",
+          scene: "debut", tag: "NEW YEAR"
+        }),
+        3: (p) => ({
+          text: p.grade === "A1"
+            ? "春の訪れとともにSG開幕戦「ボートレースクラシック」の季節。全国の強豪が集う大舞台が熱を帯びる。"
+            : "春の風が水面を撫でる。新年度を前に、来期の級別ボーダーを意識しながら一走一走を積み上げる。",
+          source: "SGボートレースクラシックは前年の優勝者たちが集う春の伝統戦（旧・総理大臣杯）。",
+          scene: p.grade === "A1" ? "nighter" : "debut", tag: "SPRING"
+        }),
+        4: () => ({
+          text: "4月末の前期審査締切が迫る勝負駆けの月。勝率コンマ01の差が来期の級別を分ける。",
+          source: "前期（11月〜4月集計）と後期（5月〜10月集計）の年2回、勝率・出走回数・事故率で級別が決まる。",
+          scene: "pit", tag: "DEADLINE"
+        }),
+        7: () => ({
+          text: "真夏の照りつける日差しと高い水温。エンジン出力が落ちやすい季節に合わせ、緻密な調整を続けた。",
+          source: "夏場は気温・水温の上昇でモーターの回転が落ちやすく、整備巧者の腕が問われる。",
+          scene: "ace", tag: "SUMMER"
+        }),
+        8: (p) => ({
+          text: `お盆開催の地元・${p.branch.venue}は帰省客や家族連れで満員。声援を浴びながら連日出走した。`,
+          source: "お盆シリーズは正月開催と並び、各支部のスター選手から若手まで地元勢が顔を揃える人気開催。",
+          scene: "nighter", tag: "OBON RACE"
+        }),
+        10: () => ({
+          text: "秋風が冷たくなり、10月末の後期審査締切が目前に迫る。悔いのないよう全力を出し切った。",
+          source: "10月末までの成績で翌年1月〜6月の級別が決定。A1級は全選手の上位約20%のみに許される。",
+          scene: "pit", tag: "AUTUMN"
+        }),
+        12: (p) => ({
+          text: p.grade === "A1"
+            ? "師走の寒風。賞金王を決めるグランプリ（女子はクイーンズクライマックス）の季節が巡ってきた。"
+            : "一年を締めくくる師走の水面。来年の飛躍を胸に誓い、静かに一年の航跡を振り返った。",
+          source: "12月のグランプリは年間獲得賞金上位18名のみが出場でき、優勝賞金は1億1,000万円にのぼる。",
+          scene: p.grade === "A1" ? "gp" : "retire", tag: "DECEMBER"
+        })
+      };
+
+      const CHOICE_POOL = [
+        {
+          id: "turn_drill", cond: () => true,
+          title: "全速モンキーターンを極める",
+          desc: "旋回力+5・体力-3。1マークのスピード勝負で上位を狙う。",
+          effect: (p) => { gainSkill(p, "turn", 5); p.stamina = clamp(p.stamina - 3, 10, 100); appendLog("向こう3年間、全速モンキーターンの精度向上に注力した。", "good"); }
+        },
+        {
+          id: "start_training", cond: () => true,
+          title: "コンマ0台のスタート特訓",
+          desc: "スタート+6・メンタル-2。スリットから主導権を握る。",
+          effect: (p) => { gainSkill(p, "st", 6); p.mental = clamp(p.mental - 2, 10, 100); appendLog("大時計との呼吸を徹底的に叩き込み、スタート力を磨いた。", "good"); }
+        },
+        {
+          id: "propeller_craft", cond: () => true,
+          title: "モーター整備とペラ調整を極める",
+          desc: "整備力+6・体力-2。どんな中堅機も仕上げる職人技を養う。",
+          effect: (p) => { gainSkill(p, "mech", 6); p.stamina = clamp(p.stamina - 2, 10, 100); appendLog("ピットの整備室でモーター整備とペラ調整を研究し、整備の引き出しを増やした。", "good"); }
+        },
+        {
+          id: "body_conditioning", cond: () => true,
+          title: "体幹トレーニングと徹底休養",
+          desc: "体力+12・メンタル+4。長く戦い抜くための土台を作る。",
+          effect: (p) => { p.stamina = clamp(p.stamina + 12, 10, 100); p.mental = clamp(p.mental + 4, 10, 100); appendLog("トレーナーと二人三脚で体幹を鍛え直し、コンディションを整えた。", "info"); }
+        },
+        {
+          id: "rookie_outer", cond: (p) => p.careerTerms <= 6,
+          title: "大外6コースから道中戦を学ぶ",
+          desc: "旋回+4・メンタル+5。新人期ならではの展開力を磨く。",
+          effect: (p) => { gainSkill(p, "turn", 4); p.mental = clamp(p.mental + 5, 10, 100); appendLog("6コースからの展開突きを徹底研究し、着実に連対率を上げた。", "good"); }
+        },
+        {
+          id: "mentor_group", cond: (p) => p.careerTerms <= 10,
+          title: "支部のトップレーサーに弟子入り",
+          desc: "旋回+3・整備+4・メンタル+2。プロの世界の厳しさを教わる。",
+          effect: (p) => { gainSkill(p, "turn", 3); gainSkill(p, "mech", 4); p.mental = clamp(p.mental + 2, 10, 100); appendLog("支部のA1先輩に師事し、水面での旋回技術やペラの調整理論を教わって大きな刺激を受けた。", "good"); }
+        },
+        {
+          id: "safe_start_rehab", cond: (p) => p.totalF >= 2,
+          title: "無事故・堅実スタートを徹底",
+          desc: "メンタル+8・スタート+2。事故率を抑え、着実に勝率を積み上げる。",
+          effect: (p) => { p.mental = clamp(p.mental + 8, 10, 100); gainSkill(p, "st", 2); appendLog("無理な踏み込みを封印し、確実なスタートと堅実な捌きを心がけた。", "info"); }
+        },
+        {
+          id: "tilt_challenge", cond: (p) => p.grade !== "B2",
+          title: "チルト跳ね・伸び特化セッティング",
+          desc: "スタート+4・整備+4・体力-3。一撃のまくりで穴党を沸かせる。",
+          effect: (p) => { gainSkill(p, "st", 4); gainSkill(p, "mech", 4); p.stamina = clamp(p.stamina - 3, 10, 100); appendLog("伸び型セッティングに挑戦し、豪快なまくりでファンの注目を集めた。", "good"); }
+        },
+        {
+          id: "sg_focus", cond: (p) => p.grade === "A1",
+          title: "SG制覇へ向けた大一番モード",
+          desc: "旋回+4・スタート+4・メンタル+5・体力-5。頂点だけを見据える。",
+          effect: (p) => { gainSkill(p, "turn", 4); gainSkill(p, "st", 4); p.mental = clamp(p.mental + 5, 10, 100); p.stamina = clamp(p.stamina - 5, 10, 100); appendLog("記念・SG戦線に照準を絞り、全国トップクラスとの勝負に挑んだ。", "sg"); }
+        },
+        {
+          id: "female_series_focus", cond: (p) => p.isFemale,
+          title: "ヴィーナス・クイーンズ戦線に照準",
+          desc: "旋回+4・メンタル+6。女子戦の頂点を目指す。",
+          effect: (p) => { gainSkill(p, "turn", 4); p.mental = clamp(p.mental + 6, 10, 100); appendLog("女子戦シリーズで積極的に主導権を握り、ファン投票でも順位を上げた。", "good"); }
+        },
+        {
+          id: "veteran_in_course", cond: (p) => p.age >= 36,
+          title: "イン屋・進入勝負の老獪な戦術",
+          desc: "整備+5・メンタル+5。経験値で若手のスピードに対抗する。",
+          effect: (p) => { gainSkill(p, "mech", 5); p.mental = clamp(p.mental + 5, 10, 100); appendLog("深い進入と熟練のモーター整備で、しぶといレース運びを確立した。", "info"); }
+        },
+        {
+          id: "mental_reset", cond: (p) => p.slumpTerms > 0 || p.mental < 45,
+          title: "原点回帰とメンタルトレーニング",
+          desc: "メンタル+14・スランプ脱出。焦りを手放し基本に戻る。",
+          effect: (p) => { p.mental = clamp(p.mental + 14, 10, 100); p.slumpTerms = 0; appendLog("一度肩の力を抜き、基本のターンを見直したことで迷いが晴れた。", "good"); }
+        }
+      ];
+
+      function pickDynamicTermChoices() {
+        const eligible = CHOICE_POOL.filter((c) => c.cond(player) && !recentChoiceIds.includes(c.id));
+        const pool = eligible.length >= 3 ? eligible : CHOICE_POOL.filter((c) => c.cond(player));
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const picked = shuffled.slice(0, 3);
+        recentChoiceIds = picked.map((c) => c.id);
+        return picked;
+      }
+
+      function triggerSpecialEventIfAny() {
+        if (termsSinceDecision < 2 || player.careerTerms < 1) return false;
+        const r = Math.random();
+
+        // 0. 結婚イベント（22歳〜44歳・未婚）
+        if (!player.married && player.age >= 22 && player.age <= 44 && Math.random() < 0.035) {
+          termsSinceDecision = 0;
+          const isRacerMatch = Math.random() < 0.35;
+          const spouseName = `${pick(LAST_NAMES)} ${pick(player.isFemale ? MALE_FIRST : FEMALE_FIRST)}`;
+          const spouseGrade = isRacerMatch
+            ? weightedPick([
+                { name: "A1", weight: 20 },
+                { name: "A2", weight: 25 },
+                { name: "B1", weight: 40 },
+                { name: "B2", weight: 15 }
+              ]).name
+            : "";
+          const spouseJob = isRacerMatch ? "ボートレーサー" : pick(SPOUSE_JOBS);
+          const spouseTitle = isRacerMatch ? `${spouseJob}・${spouseGrade}級` : spouseJob;
+
+          setScene("school", "春風のように温かい出会い。人生の大きな節目が訪れた。", "MARRIAGE");
+          presentDecision(
+            `${player.year}年${player.month}月 · 人生の転機`,
+            `${spouseName}（${spouseTitle}）との結婚の話が持ち上がった`,
+            "全国を飛び回る不規則な生活を理解し、そばで支えてくれる大切な存在。ここで家庭を持つか、それとも今は競技に専念するか。",
+            [
+              {
+                id: "marry_yes",
+                title: isRacerMatch
+                  ? `${spouseName}（${spouseGrade}級レーサー）とレーサー婚する`
+                  : `${spouseName}（${spouseJob}）と結婚して家庭を築く`,
+                desc: "メンタル+10・体力+4。守るべき存在ができ、水面での粘り強さが増す。",
+                effect: (p) => {
+                  p.married = true;
+                  p.spouse = {
+                    name: spouseName,
+                    job: spouseJob,
+                    isRacer: isRacerMatch,
+                    grade: spouseGrade
+                  };
+                  p.mental = clamp(p.mental + 10, 10, 100);
+                  p.stamina = clamp(p.stamina + 4, 10, 100);
+                  appendLog(
+                    `💍 ${spouseName}（${spouseTitle}）と${isRacerMatch ? "レーサー婚" : "結婚"}した！新たな人生の伴走者を得た。`,
+                    "good",
+                    "ボートレース界は宿舎や訓練での接点が多く、選手同士の「レーサー婚」や夫婦でA1級として活躍する例も多い。"
+                  );
+                }
+              },
+              {
+                id: "marry_wait",
+                title: "今は水面での勝負にすべてを捧げる",
+                desc: "旋回力+2・スタート+2。ストイックに競技へ打ち込む。",
+                effect: (p) => {
+                  gainSkill(p, "turn", 2);
+                  gainSkill(p, "st", 2);
+                  appendLog("迷った末、今はまだ競技一本に集中する道を選んだ。", "info");
+                }
+              }
+            ]
+          );
+          return true;
+        }
+
+        // 0.5. 男性レーサーの子ども誕生イベント（既婚・45歳まで）
+        if (!player.isFemale && player.married && player.age <= 45 && player.childrenCount < 3 && Math.random() < 0.032) {
+          termsSinceDecision = 0;
+          player.childrenCount++;
+          player.mental = clamp(player.mental + 10, 10, 100);
+          setScene("debut", `第${player.childrenCount}子が誕生！小さな命を抱き、大黒柱としての決意を新たにした。`, "NEW FAMILY");
+          appendLog(
+            `👶 第${player.childrenCount}子が誕生した！「かっこいい背中を見せたい」と胸が熱くなる。`,
+            "good"
+          );
+          return false;
+        }
+
+        // 1. 超抜モーター（エース機）抽選
+        if (r < 0.025) {
+          termsSinceDecision = 0;
+          setScene("ace", "前検抽選で勝率50%超えの超抜エース機を引き当てた！", "ACE MOTOR");
+          presentDecision(
+            `${player.year}年${player.month}月 · 突発イベント`,
+            "勝率50%超え「超抜エース機」を引き当てた！",
+            "前検のモーター抽選で場内トップの怪物エンジンが転がり込んだ。この節、どう攻める？",
+            [
+              {
+                id: "ace_push",
+                title: "全速勝負で優勝だけを狙う",
+                desc: "今期の勝率大幅アップ＆優勝チャンス増（ただしFリスク微増）",
+                effect: (p) => {
+                  p.superMotorTerm = true;
+                  p.mental = clamp(p.mental + 5, 10, 100);
+                  appendLog("超抜エース機のパワーを信じ、全速ターンでシリーズを席巻した！", "good");
+                }
+              },
+              {
+                id: "ace_study",
+                title: "好エンジンの感触を整備データに刻む",
+                desc: "整備力+4・今期勝率アップ。今後の糧にする。",
+                effect: (p) => {
+                  p.superMotorTerm = true;
+                  gainSkill(p, "mech", 4);
+                  appendLog("超抜モーターの特性を徹底的にメモし、整備の感覚を一段引き上げた。", "good");
+                }
+              }
+            ]
+          );
+          return true;
+        }
+
+        // 2. 同期ライバルとの優勝戦直接対決
+        if (r >= 0.025 && r < 0.045 && player.careerTerms >= 2 && peers.some((x) => !x.retired)) {
+          termsSinceDecision = 0;
+          const rival = pick(peers.filter((x) => !x.retired));
+          setScene("nighter", `ナイター優勝戦で同期の${rival.name}と直接対決！`, "RIVAL FINAL");
+          presentDecision(
+            `${player.year}年${player.month}月 · 突発イベント`,
+            `同期・${rival.name}（${rival.branch}）との優勝戦直接対決！`,
+            "養成所で切磋琢磨した同期と、ついに優勝戦の1マークで火花を散らす時が来た。",
+            [
+              {
+                id: "rival_attack",
+                title: "握って外から豪快にまくり切る",
+                desc: "成功すれば優勝＆メンタル大幅アップ（失敗すると体力消耗）",
+                effect: (p) => {
+                  if (Math.random() < 0.55) {
+                    p.totalChampionships++;
+                    p.totalPrize += 180;
+                    p.mental = clamp(p.mental + 8, 10, 100);
+                    appendLog(`同期・${rival.name}との名勝負を制し、豪快なまくりで優勝を飾った！`, "good");
+                  } else {
+                    p.stamina = clamp(p.stamina - 4, 10, 100);
+                    appendLog(`同期・${rival.name}に惜しくも先着を許したが、熱い戦いに胸が高鳴った。`, "info");
+                  }
+                }
+              },
+              {
+                id: "rival_inside",
+                title: "冷静に展開を見極めて鋭く差す",
+                desc: "旋回力+3・メンタル+3。堅実に上位入線を狙う。",
+                effect: (p) => {
+                  gainSkill(p, "turn", 3);
+                  p.mental = clamp(p.mental + 3, 10, 100);
+                  appendLog(`同期・${rival.name}との優勝戦で冷静な差しを決め、確かな手応えを得た。`, "good");
+                }
+              }
+            ]
+          );
+          return true;
+        }
+
+        return false;
+      }
+
+      /* =========================================================
+         9. Decision UI Flow
+         ========================================================= */
+      function presentDecision(kicker, heading, desc, choices) {
+        waitingDecision = true;
+        skipToDecision = false;
+        clearTimeout(simTimer);
+        currentDecisionChoices = choices;
+
+        if (autoChoice) {
+          const picked = pick(choices);
+          resolveDecision(picked);
+          return;
+        }
+
+        playBeep(540, 0.08, "triangle", 0.045);
+
+        const panel = document.getElementById("decision-panel");
+        panel.classList.add("highlight");
+        document.getElementById("decision-kicker").textContent = kicker;
+        document.getElementById("decision-sub-label").textContent = "選択待ち";
+        document.getElementById("decision-heading").textContent = heading;
+        document.getElementById("decision-desc").textContent = desc;
+
+        const list = document.getElementById("choices-list");
+        list.innerHTML = "";
+        choices.forEach((ch) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.innerHTML = `<span class="choice-title">${escapeHtml(ch.title)}</span><span class="choice-sub">${escapeHtml(ch.desc)}</span>`;
+          btn.addEventListener("click", () => resolveDecision(ch));
+          list.appendChild(btn);
+        });
+
+        updateSimUI();
+      }
+
+      function resolveDecision(choice) {
+        waitingDecision = false;
+        currentDecisionChoices = [];
+        playBeep(700, 0.06, "sine", 0.04);
+
+        const panel = document.getElementById("decision-panel");
+        panel.classList.remove("highlight");
+        document.getElementById("decision-kicker").textContent = "今期の重点";
+        document.getElementById("decision-sub-label").textContent = "見守り中";
+        document.getElementById("decision-heading").textContent = choice.title;
+        document.getElementById("decision-desc").textContent = "この方針を胸に、日々の水面を走り続ける。";
+        document.getElementById("choices-list").innerHTML = "";
+
+        if (choice.effect) choice.effect(player);
+
+        if (!player.retired) {
+          updateSimUI();
+          scheduleNextTick();
+        }
+      }
+
+      /* =========================================================
+         10. Monthly Simulation Loop & Current Boat Race Rules
+         ========================================================= */
+      function stepCalendarMonth() {
+        player.month++;
+        if (player.month > 12) {
+          player.month = 1;
+          player.year++;
+        }
+      }
+
+      function advanceOneMonth() {
+        if (!player || player.retired) return;
+
+        player.careerMonths++;
+        player.termMonths++;
+        const m = player.month;
+
+        // 5月（デビュー記念月）に1歳年をとる
+        if (m === 5 && player.careerMonths > 1) {
+          player.age++;
+        }
+
+        // SG・G1選出除外の月数カウントダウン
+        if (player.gradeBanMonths > 0) {
+          player.gradeBanMonths--;
+          if (player.gradeBanMonths === 0) {
+            appendLog("SG・G1の選出除外期間が明けた。再び大舞台への挑戦権を取り戻した！", "info");
+          }
+        }
+
+        // 斡旋消化待ちのF休みを、所定のタイミングで休場消化へ移行
+        if (player.fWaitMonths > 0) {
+          player.fWaitMonths--;
+          if (player.fWaitMonths === 0 && player.fPendingDays > 0) {
+            player.fRestDays += player.fPendingDays;
+            const added = player.fPendingDays;
+            player.fPendingDays = 0;
+            appendLog(
+              `すでに入っていた斡旋レースを走り終え、翌日からフライング休み（${added}日間・計${player.fRestDays}日）の消化に入った。`,
+              "bad",
+              "フライングを切っても即休場ではなく、決定済みの斡旋をすべて消化した翌日から休場期間に入る。"
+            );
+          }
+        }
+
+        // 女子レーサーの出産時特例（計2期間＝12か月間は審査除外）
+        if (player.maternityTerms > 0) {
+          if (player.termMonths === 1 && player.maternityTerms === 2) {
+            setScene("debut", "出産特例（2期間除外）の適用期間。新しい家族と穏やかな日々を過ごす。", "MATERNITY");
+            appendLog(
+              "【出産特例】産休・育休期間に入った。出走回数や勝率・事故率の審査から計2期間が除外される。",
+              "info",
+              "女子レーサーの出産特例：出産があった期と前後いずれかの期の合計2期間が、出走回数などの計算から除外される。"
+            );
+          } else if (player.termMonths === 3) {
+            appendLog("育児に励みながら、少しずつ体力づくりとイメージトレーニングを進めた。", "daily");
+          } else if (player.termMonths === 6) {
+            player.maternityTerms--;
+            player.termMonths = 0;
+            player.careerTerms++;
+            player.termF = 0;
+            player.termAccPoints = 0;
+            player.termRuns = 0;
+            player.termRacePoints = 0;
+            player.termPrizeAcc = 0;
+            player.stamina = clamp(player.stamina + 6, 10, 100);
+            player.mental = clamp(player.mental + 4, 10, 100);
+            if (player.maternityTerms === 0) {
+              appendLog("【出産特例】2期間の特例期間を終え、ママさんレーサーとして次期からの水面復帰が決まった！", "good");
+            } else {
+              appendLog("【出産特例】1期目が終了。残り1期間、育児と復帰への準備を続ける。", "info");
+            }
+          }
+          if (m === 12) {
+            player.yearlyHistory.push({ year: player.year, grade: player.grade, sg: false });
+          }
+          stepCalendarMonth();
+          updateSimUI();
+          scheduleNextTick();
+          return;
+        }
+
+        // 「魔の8項（選手出場あっせん保留基準第8号）」による6か月間の保留中
+        if (player.suspendedTerms > 0) {
+          if (player.termMonths === 1) {
+            setScene("rain", "選手出場あっせん保留基準第8号（魔の8項）により6か月間のあっせん保留中。", "魔の8項 保留中");
+            appendLog("【魔の8項】あっせん保留期間に入り、静かに体幹トレーニングと陸上の研究を続ける。", "bad");
+          } else if (player.termMonths === 3) {
+            appendLog("水面に立てないもどかしさを抱えながらも、復帰戦に向けて地道に準備を重ねた。", "daily");
+          } else if (player.termMonths === 6) {
+            player.suspendedTerms--;
+            player.termMonths = 0;
+            player.careerTerms++;
+            player.termF = 0;
+            player.termRacePoints = 0;
+            player.termPrizeAcc = 0;
+            player.stamina = clamp(player.stamina + 8, 10, 100);
+            player.mental = clamp(player.mental - 4, 10, 100);
+            player.grade = "B2";
+            appendLog("【魔の8項】6か月間のあっせん保留期間を耐え抜き、次期からの水面復帰が決まった。", "info");
+          }
+          if (m === 12) {
+            player.yearlyHistory.push({ year: player.year, grade: player.grade, sg: false });
+          }
+          stepCalendarMonth();
+          updateSimUI();
+          scheduleNextTick();
+          return;
+        }
+
+        // フライング休み消化中（休場：出走不可・賞金0）
+        // ※ただし12月のグランプリ／クイーンズクライマックス特例出場を除く
+        if (player.fRestDays > 0) {
+          const isGpException = (m === 12 && player.grade === "A1" && player.winRate >= 6.80 && player.gradeBanMonths === 0);
+          if (isGpException) {
+            setScene("gp", "F休み期間を一時中断し、年末最高峰の舞台へ特例出場！", "GP SPECIAL");
+            appendLog(
+              `✨ 賞金上位の特例によりF休み（残${player.fRestDays}日）を一時中断し、12月の${player.isFemale ? "クイーンズクライマックス" : "SGグランプリ"}へ参戦！`,
+              "sg",
+              "SGグランプリやクイーンズクライマックス等の最高峰レースでは、選考条件を満たすことでF休みを一時中断して出場できる特例がある。"
+            );
+            // 12月大一番のみの特別出走
+            player.termRuns += 6;
+            const gpSim = simulateMonthlyRaces(Math.max(6.8, player.winRate), 6);
+            player.termRacePoints += gpSim.points;
+            player.totalWins += gpSim.wins;
+            const gpWin = Math.random() < (player.winRate - 6.60) * 0.14;
+            if (gpWin) {
+              player.sgTitles++;
+              player.termWonSg = true;
+              const gpPrize = player.isFemale ? 1700 : 11000;
+              player.termPrizeAcc += gpPrize;
+              player.totalPrize += gpPrize;
+              appendLog(`🏆 特例出場から奇跡の頂点！${player.isFemale ? "クイーンズクライマックス" : "SGグランプリ"}制覇！（賞金+${formatYenMan(gpPrize)}）`, "sg");
+            } else {
+              const runPrize = player.isFemale ? 350 : 1200;
+              player.termPrizeAcc += runPrize;
+              player.totalPrize += runPrize;
+              appendLog(`年末最高峰の激戦を走り抜いた（獲得賞金+${formatYenMan(runPrize)}）。終了後、再びF休みの残りを消化する。`, "info");
+            }
+          } else {
+            const consumed = Math.min(30, player.fRestDays);
+            player.fRestDays = Math.max(0, player.fRestDays - consumed);
+            player.stamina = clamp(player.stamina + 3, 10, 100);
+            player.mental = clamp(player.mental - 1, 10, 100);
+            setScene("rain", `フライング休み消化中（残り${player.fRestDays}日）。レースに出場できず収入は途絶える。`, `F休み 残${player.fRestDays}日`);
+            if (player.fRestDays === 0) {
+              appendLog("長いフライング休みの消化を終えた。来月から再び水面へ復帰する。", "info");
+            } else if (player.termMonths % 2 === 1) {
+              appendLog(`【F休み消化中】レース出場不可（残${player.fRestDays}日）。陸上でスタート動画を見返し反省の日々を送る。`, "daily");
+            }
+          }
+
+          if (m === 12) {
+            player.yearlyHistory.push({ year: player.year, grade: player.grade, sg: player.termWonSg });
+          }
+
+          let pausedForDecision = false;
+          if (player.termMonths >= 6) {
+            pausedForDecision = evaluateHalfYearTerm();
+            if (player.retired) return;
+          }
+          stepCalendarMonth();
+          updateSimUI();
+          if (!pausedForDecision) {
+            scheduleNextTick();
+          }
+          return;
+        }
+
+        // 月次の出走実績（級別ごとのリアルな月間出走数）
+        const gradeRunRange = {
+          B2: [11, 15],
+          B1: [14, 18],
+          A2: [16, 20],
+          A1: [17, 22]
+        };
+        const [minR, maxR] = gradeRunRange[player.grade] || [12, 16];
+        const fRunPenalty = player.termF >= 2 ? 4 : (player.termF === 1 ? 2 : 0);
+        const monthRuns = Math.max(6, randInt(minR, maxR) - fRunPenalty);
+        player.termRuns += monthRuns;
+
+        const baseSkill = (player.turn * 0.44 + player.st * 0.30 + player.mech * 0.26);
+        const mentalMod = (player.mental - 50) * 0.014;
+        const staminaMod = player.stamina < 38 ? -0.55 : (player.stamina < 52 ? -0.20 : 0);
+        const slumpMod = player.slumpTerms > 0 ? -0.75 : 0;
+        const rookieMod = player.careerTerms <= 2 ? -1.55 : (player.careerTerms <= 4 ? -0.75 : (player.careerTerms <= 6 ? -0.25 : 0));
+        const motorMod = player.superMotorTerm ? 0.55 : 0;
+        const expectedWr = clamp(1.50 + (baseSkill / 100) * 5.95 + mentalMod + staminaMod + slumpMod + rookieMod + motorMod, 1.25, 8.65);
+
+        // 1走ごとに1〜6着を抽選し、着順点（10/8/6/4/2/1）と1着数を完全に整合させる
+        const raceRes = simulateMonthlyRaces(expectedWr, monthRuns);
+        const monthWins = raceRes.wins;
+        player.termRacePoints += raceRes.points;
+        player.totalWins += monthWins;
+        player.winRate = Number((player.termRacePoints / Math.max(1, player.termRuns)).toFixed(2));
+
+        const gradePrizeMult = player.grade === "A1" ? 2.4 : (player.grade === "A2" ? 1.5 : (player.grade === "B1" ? 1.0 : 0.72));
+        const monthPrize = Math.round((monthRuns * 4.5 + monthWins * 14) * gradePrizeMult * rand(0.85, 1.2));
+        player.termPrizeAcc += monthPrize;
+        player.totalPrize += monthPrize;
+
+        let majorHappenedThisMonth = false;
+
+        if (!player.firstWinDone && monthWins > 0) {
+          player.firstWinDone = true;
+          majorHappenedThisMonth = true;
+          player.mental = clamp(player.mental + 8, 10, 100);
+          setScene("debut", "待望のデビュー初1着！先輩たちに祝福され、水神祭で水面へ飛び込んだ。", "水神祭");
+          appendLog(
+            `🎉 待望のデビュー初1着を達成！ピットで仲間たちから祝福の「水神祭」を受けた！`,
+            "good",
+            "水神祭（すいじんさい）は、初1着や初優勝・SG初制覇などの節目に仲間が選手を水面へ投げ入れて祝うボートレースの伝統行事。"
+          );
+        }
+
+        // フライング＆事故点判定（F1:30日 / F2:+60日 / F3:+90日 / F4:+180日、非常識F:+5日、即日帰郷、優勝戦F事故点30＆選出除外）
+        const fCautionMult = player.termF === 0 ? 1.0 : (player.termF === 1 ? 0.55 : (player.termF === 2 ? 0.30 : 0.18));
+        const monthlyFProb = clamp(((0.13 + (player.st > 68 ? 0.05 : 0) - (player.mental / 550)) / 6) * fCautionMult, 0.004, 0.045);
+        if (Math.random() < monthlyFProb && player.termF < 4) {
+          player.termF++;
+          player.totalF++;
+          const fPenaltyTable = { 1: 30, 2: 60, 3: 90, 4: 180 };
+          let addDays = fPenaltyTable[player.termF] || 180;
+          const isUnreasonable = Math.random() < 0.16; // +0.05秒以上の非常識なフライング
+          if (isUnreasonable) addDays += 5;
+
+          const isFinalOrSemiF = player.grade !== "B2" && Math.random() < 0.20;
+          const accPts = isFinalOrSemiF ? 30 : 20;
+          player.termAccPoints += accPts;
+          player.mental = clamp(player.mental - (6 + player.termF * 2), 10, 100);
+
+          // 同一節での2回フライング（即日帰郷）判定
+          const isSameSeriesDoubleF = (player.termF >= 2 && Math.random() < 0.16);
+          if (isSameSeriesDoubleF) {
+            player.fRestDays += player.fPendingDays + addDays;
+            player.fPendingDays = 0;
+            player.fWaitMonths = 0;
+          } else {
+            player.fPendingDays += addDays;
+            if (player.fWaitMonths === 0) player.fWaitMonths = 1; // 決定済みの斡旋消化後に休場入り
+          }
+
+          let banNote = "";
+          if (isFinalOrSemiF && (player.grade === "A1" || player.grade === "A2")) {
+            const banM = player.grade === "A1" ? randInt(6, 12) : randInt(3, 6);
+            player.gradeBanMonths = Math.max(player.gradeBanMonths, banM);
+            banNote = `さらに準優・優勝戦Fの罰則で事故点30＆SG/G1選出除外（${banM}か月）！`;
+          }
+
+          majorHappenedThisMonth = true;
+          const fTags = [];
+          if (isUnreasonable) fTags.push("非常識F(+5日)");
+          if (isSameSeriesDoubleF) fTags.push("同一節2回F・即日帰郷");
+          const tagSuffix = fTags.length > 0 ? `【${fTags.join(" / ")}】` : "";
+
+          setScene("rain", `痛恨のフライング（今期F${player.termF} / 休場+${addDays}日）。${isSameSeriesDoubleF ? "即日帰郷を命じられた。" : "斡旋消化後に休場へ入る。"}`, `F${player.termF} (+${addDays}日)`);
+          appendLog(
+            `痛恨のフライング（今期F${player.termF}・休場+${addDays}日・事故点+${accPts}）${tagSuffix}。${isSameSeriesDoubleF ? "同一節2回Fのため即日帰郷となり即休場入り。" : "決定済みの斡旋消化後に休場へ入る。"}${banNote}${player.termF >= 4 ? " F4（計360日超）は事実上の引退勧告レベルだ…" : ""}`,
+            "bad",
+            isUnreasonable
+              ? "非常識なフライング（+0.05秒以上）は通常の休場日数に5日間が加算される。"
+              : "F休みはF1で30日、F2で+60日（計90日）、F3で+90日（計180日）、F4で+180日（計360日）。優勝戦Fは事故点30点＋グレード戦選出除外となる。"
+          );
+        } else {
+          const crashProb = clamp((0.18 + (55 - player.turn) * 0.004 + (player.stamina < 40 ? 0.12 : 0)) / 6, 0.01, 0.07);
+          if (Math.random() < crashProb) {
+            const pts = Math.random() < 0.4 ? 15 : 10;
+            player.termAccPoints += pts;
+            if (!majorHappenedThisMonth && Math.random() < 0.55) {
+              majorHappenedThisMonth = true;
+              setScene("rain", "1マークの混戦で接触・転覆。幸い大きな怪我はなかったが事故点が響く。", "ACCIDENT");
+              appendLog(`レース中の接触で選手責任の事故（事故点+${pts}）を喫した。気を引き締め直す。`, "bad");
+            }
+          }
+        }
+
+        // 優勝・G1・SG判定（F持ちなし＆選出除外なし）
+        if (!majorHappenedThisMonth && player.termF === 0) {
+          if (player.gradeBanMonths === 0 && player.grade === "A1" && expectedWr >= 6.95 && SG_BY_MONTH[m] && Math.random() < (expectedWr - 6.75) * 0.032) {
+            const sgName = SG_BY_MONTH[m];
+            player.sgTitles++;
+            player.termWonSg = true;
+            const sgBonus = sgName === "グランプリ" ? 11000 : randInt(3500, 4200);
+            player.termPrizeAcc += sgBonus;
+            player.totalPrize += sgBonus;
+            majorHappenedThisMonth = true;
+            setScene("gp", `夢の頂点・SG「${sgName}」を制覇！黄金の輝きが水面を照らす。`, "SG CHAMPION");
+            appendLog(`🏆 SG「${sgName}」優勝！！全国1,600人の頂点に立った！（賞金+${formatYenMan(sgBonus)}）`, "sg");
+          } else if (player.gradeBanMonths === 0 && player.grade === "A1" && expectedWr >= 6.35 && Math.random() < (expectedWr - 6.20) * 0.025) {
+            player.g1Titles++;
+            const g1Bonus = randInt(900, 1300);
+            player.termPrizeAcc += g1Bonus;
+            player.totalPrize += g1Bonus;
+            majorHappenedThisMonth = true;
+            setScene("nighter", "大歓声のナイターG1制覇！水面が6色の光に染まった。", "G1 WINNER");
+            appendLog(`✨ 記念レース（G1）を制覇！通算G1タイトル ${player.g1Titles}勝目。`, "good");
+          } else if (expectedWr >= 5.70 && Math.random() < (expectedWr - 5.30) * 0.042) {
+            player.totalChampionships++;
+            const vBonus = randInt(110, 260);
+            player.termPrizeAcc += vBonus;
+            player.totalPrize += vBonus;
+            majorHappenedThisMonth = true;
+            appendLog(`一般戦の優勝戦を制し、通算${player.totalChampionships}回目の優勝を飾った！`, "good");
+          }
+        }
+
+        // 季節・日常イベント
+        if (!majorHappenedThisMonth) {
+          if (SEASONAL_MONTH_NOTES[m] && Math.random() < 0.72) {
+            const ev = SEASONAL_MONTH_NOTES[m](player);
+            setScene(ev.scene, ev.text, ev.tag);
+            appendLog(ev.text, "daily", Math.random() < 0.55 ? ev.source : "");
+          } else {
+            const ev = pick(DAILY_FLAVOR_EVENTS);
+            if (ev.effect) ev.effect(player);
+            const txt = ev.text(player);
+            setScene(ev.scene, txt, ev.tag);
+            appendLog(txt, "daily", Math.random() < 0.5 ? ev.source : "");
+          }
+        }
+
+        if (m === 12) {
+          player.yearlyHistory.push({ year: player.year, grade: player.grade, sg: player.termWonSg });
+        }
+
+        // 6か月ごとに期別審査
+        let pausedForDecision = false;
+        if (player.termMonths >= 6) {
+          pausedForDecision = evaluateHalfYearTerm();
+          if (player.retired) return;
+        } else {
+          if (triggerSpecialEventIfAny()) {
+            pausedForDecision = true;
+          }
+        }
+
+        stepCalendarMonth();
+        updateSimUI();
+
+        if (!pausedForDecision) {
+          scheduleNextTick();
+        }
+      }
+
+      function evaluateHalfYearTerm() {
+        player.termMonths = 0;
+        player.careerTerms++;
+        termsSinceDecision++;
+        player.superMotorTerm = false;
+
+        // 実戦による緩やかな成長
+        if (player.careerTerms <= 12) {
+          if (Math.random() < 0.55) gainSkill(player, pick(["turn", "st", "mech"]), 2);
+        } else if (player.age < 38) {
+          if (Math.random() < 0.28) gainSkill(player, pick(["turn", "st", "mech"]), 1);
+        }
+
+        // 加齢による衰え
+        if (player.age >= 38) player.stamina = clamp(player.stamina - randInt(1, 2), 14, 100);
+        if (player.age >= 44) {
+          if (Math.random() < 0.45) player.st = clamp(player.st - 1, 18, 96);
+          if (Math.random() < 0.30) player.turn = clamp(player.turn - 1, 18, 96);
+        }
+        if (player.age >= 52) {
+          player.stamina = clamp(player.stamina - randInt(1, 2), 12, 100);
+          player.st = clamp(player.st - randInt(0, 2), 16, 96);
+        }
+
+        // 期別勝率・平均ST・事故率確定（今期に積み上げた着順点÷出走数で算出）
+        const actualRuns = player.termRuns;
+        if (actualRuns > 0) {
+          player.winRate = Number(clamp(player.termRacePoints / actualRuns, 1.00, 9.50).toFixed(2));
+        } else {
+          player.winRate = 0.00;
+        }
+        player.recentWinRates.push(player.winRate);
+        if (player.recentWinRates.length > 4) player.recentWinRates.shift();
+
+        const avgSt = clamp(0.24 - (player.st / 100) * 0.105 + rand(-0.015, 0.018), 0.11, 0.28);
+        player.avgSt = Number(avgSt.toFixed(2));
+
+        const termAcc = actualRuns > 0
+          ? Number(clamp(player.termAccPoints / Math.max(30, actualRuns), 0, 2.20).toFixed(2))
+          : 0.00;
+        player.termAccidentRate = termAcc;
+        player.recentAccidentRates.push(termAcc);
+        if (player.recentAccidentRates.length > 4) player.recentAccidentRates.shift();
+
+        // 配偶者がボートレーサーの場合、期別審査に合わせて等級がゆるやかに変動
+        if (player.married && player.spouse && player.spouse.isRacer) {
+          const grades = ["B2", "B1", "A2", "A1"];
+          const idx = grades.indexOf(player.spouse.grade);
+          const roll = Math.random();
+          if (roll < 0.14 && idx < grades.length - 1) {
+            player.spouse.grade = grades[idx + 1];
+            appendLog(`配偶者の ${player.spouse.name} が【${player.spouse.grade}級】へ昇格した！`, "info");
+          } else if (roll > 0.88 && idx > 0) {
+            player.spouse.grade = grades[idx - 1];
+          }
+        }
+
+        // 級別審査（出走回数不足やF休み長期化でもB2へ降格）
+        const prevGrade = player.grade;
+        if (player.careerTerms <= 1 || actualRuns < 50 || player.termF >= 2 || player.termAccidentRate >= 0.70) {
+          player.grade = "B2";
+        } else if (player.winRate >= 6.25 && actualRuns >= 90 && (player.termF === 0 || Math.random() < 0.65)) {
+          player.grade = "A1";
+        } else if (player.winRate >= 5.45 && actualRuns >= 70) {
+          player.grade = "A2";
+        } else if (player.winRate >= 4.20 && actualRuns >= 50) {
+          player.grade = "B1";
+        } else {
+          player.grade = "B2";
+        }
+
+        if (GRADE_ORDER[player.grade] > GRADE_ORDER[player.maxGrade]) {
+          player.maxGrade = player.grade;
+        }
+
+        if (player.grade !== prevGrade) {
+          const up = GRADE_ORDER[player.grade] > GRADE_ORDER[prevGrade];
+          appendLog(
+            up ? `【期別審査】勝率${player.winRate.toFixed(2)}（事故率${termAcc.toFixed(2)}）で ${prevGrade}から【${player.grade}級】へ昇格した！`
+               : `【期別審査】勝率${player.winRate.toFixed(2)}（事故率${termAcc.toFixed(2)}）により ${prevGrade}から${player.grade}級へ降格となった。`,
+            up ? "good" : "bad"
+          );
+        } else {
+          appendLog(`【期別審査】今期勝率 ${player.winRate.toFixed(2)} / 事故率 ${termAcc.toFixed(2)} — ${player.grade}級を維持。`, "info");
+        }
+
+        // スランプ更新
+        if (player.slumpTerms > 0) player.slumpTerms--;
+        else if (player.careerTerms > 4 && Math.random() < 0.10) {
+          player.slumpTerms = 2;
+          setScene("pit", "モーターが全く合わず長いトンネルに入った。ピットで試行錯誤が続く。", "SLUMP");
+          appendLog("ペラ調整と旋回感覚が噛み合わず、スランプに陥った…", "bad");
+        }
+
+        // 同期4人の更新
+        peers.forEach((pr) => {
+          if (pr.retired) return;
+          pr.skill = clamp(pr.skill + rand(-2.8, 2.9), 18, 92);
+          if (pr.skill >= 78) pr.grade = "A1";
+          else if (pr.skill >= 63) pr.grade = "A2";
+          else if (pr.skill >= 45) pr.grade = "B1";
+          else pr.grade = "B2";
+
+          if (pr.grade === "A1" && Math.random() < 0.03) {
+            pr.sg++;
+            appendLog(`同期の ${pr.name}（${pr.branch}）がSGを制覇したというニュースが届いた。`, "info");
+          }
+          if ((player.careerTerms >= 6 && pr.skill < 34 && Math.random() < 0.25) || (player.age >= 50 && Math.random() < 0.14)) {
+            pr.retired = true;
+            pr.retireAge = player.age;
+            const reasonTxt = (pr.isFemale && player.age <= 40 && Math.random() < 0.5)
+              ? `同期の ${pr.name}（${pr.branch}）が結婚・出産と新たな人生を機に自主引退を発表した。`
+              : `同期の ${pr.name}（${pr.branch}）が現役引退を発表した。`;
+            appendLog(reasonTxt, "info");
+          }
+        });
+
+        // 現行規定チェック（新人緩和・事故率0.70/1.00・登録33年4.80・勝率3.80一時停止・魔の8項）
+        const avg4 = player.recentWinRates.length === 4
+          ? player.recentWinRates.reduce((a, b) => a + b, 0) / 4
+          : null;
+        const avgAcc4 = player.recentAccidentRates.length === 4
+          ? player.recentAccidentRates.reduce((a, b) => a + b, 0) / 4
+          : null;
+
+        const isRookie = player.careerTerms <= 6; // デビューから3年以内（登録6期目まで）
+        const accLimit = isRookie ? 1.00 : 0.70;
+
+        if (avgAcc4 !== null && avgAcc4 >= accLimit) {
+          const accLabel = isRookie
+            ? `新人緩和基準の4期通算事故率${avgAcc4.toFixed(2)}（1.00以上）により引退`
+            : `4期通算事故率${avgAcc4.toFixed(2)}（0.70以上の退会勧告基準）により引退`;
+          retirePlayer(accLabel);
+          return true;
+        } else if (isRookie && avgAcc4 !== null && avgAcc4 >= 0.70 && !player.warnedRookieAcc) {
+          player.warnedRookieAcc = true;
+          appendLog(
+            `4期通算事故率が${avgAcc4.toFixed(2)}と通常基準（0.70）を超えたが、新人緩和（6期目まで1.00未満）により現役続行となった。`,
+            "info",
+            "登録6期目（デビュー3年以内）までの新人レーサーは、事故率の退会勧告基準が通常の0.70以上から1.00以上に緩和されている。"
+          );
+        }
+
+        if (player.careerTerms >= 66 && avg4 !== null && avg4 < 4.80) {
+          retirePlayer("選手登録33年経過後・4期通算勝率4.80未満（退会勧告基準）により引退");
+          return true;
+        }
+
+        if (avg4 !== null && avg4 < 3.80) {
+          if (isRookie) {
+            if (!player.warned380) {
+              player.warned380 = true;
+              appendLog(
+                "4期通算勝率が3.80未満だが、デビュー6期目までの新人適用除外により現役続行となった。",
+                "info",
+                "デビューから3年以内（登録6期目まで）の新人レーサーには、4期通算勝率3.80未満の退会勧告基準は適用されない。"
+              );
+            }
+          } else if (!player.warned380) {
+            player.warned380 = true;
+            appendLog(
+              "4期通算勝率が3.80を下回ったが、2025年以降のルール緩和（引退勧告の一時停止）により現役続行となった。",
+              "info",
+              "2025年4月末以降、選手数確保のため4期通算勝率3.80未満を理由とする引退勧告は一時停止されている。"
+            );
+          }
+        } else {
+          player.warned380 = false;
+        }
+
+        if (player.age >= 68 || (player.age >= 56 && player.stamina <= 20)) {
+          retirePlayer(`${player.age}歳、長きにわたる水面人生を全うし惜しまれつつ引退`);
+          return true;
+        }
+
+        // 選手出場あっせん保留基準第8号（魔の8項）：1期勝率3.00未満 または 事故率1.00以上
+        if (!isRookie && (player.winRate < 3.00 || player.termAccidentRate >= 1.00)) {
+          player.suspendedTerms = 1;
+          player.grade = "B2";
+          appendLog(
+            `【魔の8項発動】今期勝率${player.winRate.toFixed(2)}・事故率${player.termAccidentRate.toFixed(2)}により、次期6か月間の出場あっせん保留となった。`,
+            "bad",
+            "選手出場あっせん保留基準第8号（通称：魔の8項）により、1期の勝率3.00未満または事故率1.00以上で6か月間のあっせん保留が科される。"
+          );
+        }
+
+        // 半期カウンタリセット（F本数は5/1・11/1でリセットされるが、未消化のF休み自体は持ち越される）
+        const carriedRest = player.fRestDays + player.fPendingDays;
+        player.termF = 0;
+        player.termAccPoints = 0;
+        player.termRuns = 0;
+        player.termRacePoints = 0;
+        player.termPrizeAcc = 0;
+        player.termWonSg = false;
+
+        if (carriedRest > 0) {
+          appendLog(
+            `期が替わりF本数カウントは0にリセットされたが、確定済みのフライング休み（計${carriedRest}日）の消化義務は引き続き残る。`,
+            "info",
+            "フライング本数の集計は毎年5月1日・11月1日にリセットされるが、確定した休場日数の消化義務は期をまたいでも消えない。"
+          );
+        }
+
+        // 女子レーサーの出産特例・自主引退イベント（既婚時は発生率アップ）
+        const maternityProb = player.married ? 0.24 : 0.06;
+        if (player.isFemale && player.childrenCount < 2 && player.age >= 23 && player.age <= 38 && player.careerTerms >= 4 && Math.random() < maternityProb) {
+          presentDecision(
+            `${player.year}年 · 人生の転機`,
+            "新しい命の誕生と、これからの水面",
+            "妊娠が判明した。女子レーサーには出産期と前後いずれかの計2期間が審査から除外される特例がある。あるいは、これを機に現役を退く道もある。",
+            [
+              {
+                id: "female_maternity_return",
+                title: "出産特例（2期間除外）を使い、復帰を目指す",
+                desc: "12か月間の産休・育休を経て、ママさんレーサーとして再び水面へ立つ。",
+                effect: (p) => {
+                  p.childrenCount++;
+                  p.maternityTerms = 2;
+                  p.mental = clamp(p.mental + 8, 10, 100);
+                  appendLog(`👶 第${p.childrenCount}子の出産特例（2期間除外）を利用し、ママさんレーサーとして復帰する決意を固めた。`, "good");
+                }
+              },
+              {
+                id: "female_maternity_retire",
+                title: "出産・育児を機に自主引退する",
+                desc: "これまでの水面人生に感謝し、家族との新しい歩みを選ぶ。",
+                effect: (p) => {
+                  p.childrenCount++;
+                  retirePlayer("出産・育児を機に、笑顔で現役を自主引退");
+                }
+              }
+            ]
+          );
+          return true;
+        }
+
+        if (player.isFemale && player.age >= 36 && player.stamina <= 52 && Math.random() < 0.14) {
+          presentDecision(
+            `${player.year}年 · 進退の岐路`,
+            "体力の変化と、これからの生き方",
+            `現在 ${player.age}歳・${player.grade}級。長年の転戦による疲労や家庭との両立を考え、静かに引退も頭をよぎる時期になった。`,
+            [
+              {
+                id: "female_keep_racing",
+                title: "まだ水面を走り続ける",
+                desc: "ペース配分を工夫しながら、現役レーサーとして戦い抜く。",
+                effect: (p) => {
+                  p.mental = clamp(p.mental + 5, 10, 100);
+                  appendLog("迷いを振り切り、もう少しだけ水面で戦い続けることを決めた。", "info");
+                }
+              },
+              {
+                id: "female_voluntary_retire",
+                title: "ここで自主引退を選ぶ",
+                desc: "規定による勧告を待たず、自らの意思でヘルメットを置く。",
+                effect: () => {
+                  retirePlayer(`${player.age}歳、体力面や私生活との区切りをつけ自主引退`);
+                }
+              }
+            ]
+          );
+          return true;
+        }
+
+        // 節目（デビュー1期後＆3年＝6期ごと）の重点選択
+        if (player.careerTerms === 1 || player.careerTerms % 6 === 0) {
+          const choices = pickDynamicTermChoices();
+          presentDecision(
+            `${player.year}年（節目）`,
+            "向こう3年間の重点方針を選ぶ",
+            `現在 ${player.age}歳・${player.grade}級。厳しい水面で生き残るため、どこに力を注ぐ？`,
+            choices
+          );
+          return true;
+        }
+
+        return false;
+      }
+
+      function scheduleNextTick() {
+        clearTimeout(simTimer);
+        if (paused || waitingDecision || !player || player.retired) return;
+        currentMonthDuration = skipToDecision ? 35 : Math.round(BASE_MONTH_MS / speed);
+        monthStartTime = performance.now();
+        simTimer = setTimeout(advanceOneMonth, currentMonthDuration);
+      }
+
+      /* =========================================================
+         11. UI Update & Rendering
+         ========================================================= */
+      function setBar(key, val) {
+        const clamped = clamp(Math.round(val), 0, 100);
+        const barEl = document.getElementById(`bar-${key}`);
+        const valEl = document.getElementById(`val-${key}`);
+        if (barEl) barEl.style.width = `${clamped}%`;
+        if (valEl) valEl.textContent = clamped;
+      }
+
+      function renderCareerMap(containerEl, history, isActiveSim = false) {
+        containerEl.innerHTML = "";
+        const totalSlots = isActiveSim ? Math.max(30, history.length + 1) : Math.max(1, history.length);
+        for (let i = 0; i < totalSlots; i++) {
+          const cell = document.createElement("div");
+          cell.className = "map-cell";
+          if (i < history.length) {
+            const h = history[i];
+            cell.classList.add(h.sg ? "c-SG" : `c-${h.grade}`);
+            cell.title = `${h.year}年: ${h.grade}${h.sg ? "（SG制覇）" : ""}`;
+          } else if (isActiveSim && i === history.length) {
+            cell.classList.add("current");
+            cell.title = "進行中";
+          }
+          containerEl.appendChild(cell);
+        }
+      }
+
+      function updateSimUI() {
+        if (!player) return;
+        document.getElementById("sim-age").textContent = player.age;
+        document.getElementById("sim-date-text").textContent = `${player.year}年 ${player.month}月`;
+        document.getElementById("sim-name-inline").textContent = player.name;
+
+        const secPerYear = Math.max(1, Math.round((BASE_MONTH_MS * 12) / speed / 1000));
+        document.getElementById("sim-pace-text").textContent = `1年 ≈ ${secPerYear}秒`;
+
+        const gInline = document.getElementById("sim-grade-inline");
+        gInline.textContent = player.grade;
+        gInline.className = `grade-badge grade-${player.grade}`;
+
+        const statePill = document.getElementById("sim-state-pill");
+        if (player.maternityTerms > 0) {
+          statePill.textContent = "出産特例中";
+          statePill.className = "status-pill paused";
+        } else if (player.suspendedTerms > 0) {
+          statePill.textContent = "魔の8項 保留中";
+          statePill.className = "status-pill suspended";
+        } else if (player.fRestDays > 0) {
+          statePill.textContent = `F休み中(残${player.fRestDays}日)`;
+          statePill.className = "status-pill suspended";
+        } else if (player.fPendingDays > 0) {
+          statePill.textContent = `斡旋消化後F休み`;
+          statePill.className = "status-pill paused";
+        } else if (waitingDecision) {
+          statePill.textContent = "決断待ち";
+          statePill.className = "status-pill decision";
+        } else if (paused) {
+          statePill.textContent = "一時停止";
+          statePill.className = "status-pill paused";
+        } else {
+          statePill.textContent = "進行中";
+          statePill.className = "status-pill";
+        }
+
+        // Passport
+        drawPortrait(document.getElementById("portrait-canvas"), player);
+        document.getElementById("pass-term").textContent = `第${player.termNumber}期`;
+        document.getElementById("pass-name").textContent = player.name;
+        document.getElementById("pass-reg").textContent = player.regNo;
+        document.getElementById("pass-branch").textContent = player.branch.name;
+        document.getElementById("pass-gender").textContent = player.genderLabel;
+        document.getElementById("pass-style").textContent = player.style.name;
+        document.getElementById("pass-talent").textContent = player.talentLabel;
+        let famTxt = "独身";
+        if (player.married && player.spouse) {
+          const jobPart = player.spouse.isRacer
+            ? `${player.spouse.job}・${player.spouse.grade}`
+            : player.spouse.job;
+          famTxt = `${player.spouse.name}（${jobPart}）`;
+          if (player.childrenCount > 0) famTxt += `・子${player.childrenCount}人`;
+        } else if (player.childrenCount > 0) {
+          famTxt = `子${player.childrenCount}人`;
+        }
+        document.getElementById("pass-family").textContent = famTxt;
+        const gCode = player.isFemale ? "F" : "M";
+        document.getElementById("pass-mrz").innerHTML =
+          `BR&lt;JPN${player.regNo}&lt;&lt;RACER&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br />` +
+          `${player.termNumber}${gCode}${player.startYear}05&lt;&lt;&lt;BOATRACE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;${String(player.age).padStart(2, "0")}`;
+        setBar("turn", player.turn);
+        setBar("st", player.st);
+        setBar("mech", player.mech);
+        setBar("mental", player.mental);
+        setBar("stamina", player.stamina);
+
+        document.getElementById("val-total-prize").textContent = formatYenMan(player.totalPrize);
+        document.getElementById("val-term-prize").textContent = formatYenMan(player.termPrizeAcc);
+
+        // Right Column: Records
+        const yrCount = Math.max(1, Math.floor(player.careerMonths / 12) + 1);
+        document.getElementById("rec-career-year").textContent = `${yrCount}年目`;
+
+        const avg4 = player.recentWinRates.length > 0
+          ? (player.recentWinRates.reduce((a, b) => a + b, 0) / player.recentWinRates.length).toFixed(2)
+          : "---";
+        const avgAcc4 = player.recentAccidentRates.length > 0
+          ? (player.recentAccidentRates.reduce((a, b) => a + b, 0) / player.recentAccidentRates.length).toFixed(2)
+          : "---";
+
+        document.getElementById("rec-winrate").textContent = `${player.winRate > 0 ? player.winRate.toFixed(2) : "---"} / ${avg4}`;
+
+        const accEl = document.getElementById("rec-accrate");
+        accEl.textContent = `${player.termAccidentRate.toFixed(2)} / ${avgAcc4}`;
+        accEl.className = "";
+        const accLimit = player.careerTerms <= 6 ? 1.00 : 0.70;
+        if (avgAcc4 !== "---" && Number(avgAcc4) >= accLimit - 0.12) accEl.classList.add("val-danger");
+        else if (player.termAccidentRate >= 0.60) accEl.classList.add("val-warn");
+
+        const stfEl = document.getElementById("rec-st-f");
+        stfEl.textContent = `${player.avgSt.toFixed(2)} / F${player.termF}`;
+        stfEl.className = player.termF >= 2 ? "val-danger" : (player.termF === 1 ? "val-warn" : "");
+
+        const frestEl = document.getElementById("rec-frest");
+        const fParts = [];
+        if (player.fRestDays > 0) fParts.push(`休場残${player.fRestDays}日`);
+        if (player.fPendingDays > 0) fParts.push(`待機${player.fPendingDays}日`);
+        if (player.gradeBanMonths > 0) fParts.push(`SG/G1除外${player.gradeBanMonths}M`);
+        frestEl.textContent = fParts.length > 0 ? fParts.join(" / ") : "なし";
+        frestEl.className = (player.fRestDays > 0 || player.gradeBanMonths > 0) ? "val-danger" : (player.fPendingDays > 0 ? "val-warn" : "");
+
+        document.getElementById("rec-wins").textContent = `${player.totalWins.toLocaleString()}勝`;
+        document.getElementById("rec-titles").textContent = `${player.totalChampionships} / ${player.g1Titles} / ${player.sgTitles}`;
+
+        const ruleNote = document.getElementById("rec-rule-note");
+        if (player.maternityTerms > 0) {
+          ruleNote.textContent = `出産特例（残${player.maternityTerms}期）`;
+          ruleNote.className = "val-good";
+        } else if (player.suspendedTerms > 0) {
+          ruleNote.textContent = "魔の8項（保留中）";
+          ruleNote.className = "val-danger";
+        } else if (player.careerTerms <= 6) {
+          ruleNote.textContent = "新人緩和（事故率1.00）";
+          ruleNote.className = "val-good";
+        } else if (player.careerTerms >= 66) {
+          ruleNote.textContent = "33年超（勝率4.80基準）";
+          ruleNote.className = "val-warn";
+        } else {
+          ruleNote.textContent = "勝率3.80緩和中 / 事故0.70";
+          ruleNote.className = "";
+        }
+
+        // Peers
+        const peerList = document.getElementById("peer-list");
+        peerList.innerHTML = "";
+        peers.forEach((pr) => {
+          const item = document.createElement("div");
+          item.className = `peer-item${pr.retired ? " retired" : ""}`;
+          item.innerHTML = `
+            <div>
+              <div class="peer-name">${escapeHtml(pr.name)}</div>
+              <div class="peer-meta">${escapeHtml(pr.branch)} · ${pr.isFemale ? "女" : "男"}${pr.sg > 0 ? ` · SG×${pr.sg}` : ""}</div>
+            </div>
+            <div>
+              ${pr.retired
+                ? `<span style="font-size:0.68rem; color:var(--text-muted);">引退(${pr.retireAge}歳)</span>`
+                : `<span class="grade-badge grade-${pr.grade}">${pr.grade}</span>`
+              }
+            </div>
+          `;
+          peerList.appendChild(item);
+        });
+
+        // Career Map
+        renderCareerMap(document.getElementById("career-map"), player.yearlyHistory, true);
+      }
+
+      /* =========================================================
+         12. Retire, Hall of Fame & PNG Share Card
+         ========================================================= */
+      function retirePlayer(reason) {
+        clearTimeout(simTimer);
+        player.retired = true;
+        player.retireReason = reason;
+        waitingDecision = false;
+        postedCurrentRun = false;
+
+        if (player.yearlyHistory.length === 0 || player.yearlyHistory[player.yearlyHistory.length - 1].year !== player.year) {
+          player.yearlyHistory.push({ year: player.year, grade: player.grade, sg: player.termWonSg });
+        }
+
+        setScene("retire", "静かな夕暮れの桟橋。長い水面人生に幕を下ろした。", "RETIRED");
+        playBeep(440, 0.14, "sine", 0.05);
+        setTimeout(() => playBeep(330, 0.22, "sine", 0.045), 140);
+
+        const careerYears = Math.max(1, Math.round(player.careerMonths / 12));
+        document.getElementById("retire-meta").textContent =
+          `第${player.termNumber}期 · 登録${player.regNo} · ${player.branch.name}支部 · 現役${careerYears}年`;
+        document.getElementById("retire-name").textContent = `${player.name}（${player.age}歳で引退）`;
+        document.getElementById("retire-reason").textContent = reason;
+        drawPortrait(document.getElementById("retire-portrait-canvas"), player);
+
+        const statsGrid = document.getElementById("retire-stats-grid");
+        const boxes = [
+          ["最高級別", player.maxGrade],
+          ["生涯獲得賞金", formatYenMan(player.totalPrize)],
+          ["通算1着数", `${player.totalWins.toLocaleString()}勝`],
+          ["優勝 / G1 / SG", `${player.totalChampionships} / ${player.g1Titles} / ${player.sgTitles}`],
+          ["通算フライング", `F${player.totalF}`],
+          ["現役期間", `${careerYears}年（${player.careerTerms}期）`]
+        ];
+        statsGrid.innerHTML = boxes.map(([k, v]) => `
+          <div class="retire-stat-box"><span>${k}</span><strong>${escapeHtml(v)}</strong></div>
+        `).join("");
+
+        renderCareerMap(document.getElementById("retire-career-map"), player.yearlyHistory, false);
+        document.getElementById("retire-comment-input").value = "";
+        document.getElementById("btn-post-hall").disabled = false;
+        document.getElementById("btn-post-hall").textContent = "殿堂に記録を残す";
+
+        showScreen("screen-retire");
+      }
+
+      function loadHallEntries() {
+        try {
+          const raw = localStorage.getItem(HALL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (_) {}
+        return [...SAMPLE_HALL_ENTRIES];
+      }
+
+      function saveHallEntries(entries) {
+        try {
+          localStorage.setItem(HALL_STORAGE_KEY, JSON.stringify(entries.slice(0, 120)));
+        } catch (_) {}
+      }
+
+      function renderHall() {
+        const listEl = document.getElementById("hall-list");
+        const filterVal = document.getElementById("hall-filter").value;
+        const sortVal = document.getElementById("hall-sort").value;
+
+        let entries = loadHallEntries();
+        if (filterVal === "A1") entries = entries.filter((e) => e.maxGrade === "A1");
+        else if (filterVal === "SG") entries = entries.filter((e) => e.sg > 0);
+        else if (filterVal === "female") entries = entries.filter((e) => e.gender === "女");
+
+        if (sortVal === "prize") entries.sort((a, b) => b.prize - a.prize);
+        else if (sortVal === "sg") entries.sort((a, b) => b.sg - a.sg || b.prize - a.prize);
+        else if (sortVal === "claps") entries.sort((a, b) => (b.claps || 0) - (a.claps || 0));
+        else entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (entries.length === 0) {
+          listEl.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem; padding:20px;">条件に一致する記録はまだありません。</div>`;
+          return;
+        }
+
+        const colorMap = { B2: "#475569", B1: "#10b981", A2: "#0ea5e9", A1: "#f59e0b" };
+        listEl.innerHTML = "";
+        entries.forEach((e) => {
+          const card = document.createElement("div");
+          card.className = "hall-entry";
+          const dotsHtml = (e.history || []).slice(0, 40).map((h) =>
+            `<span class="hall-mini-dot" style="background:${h.sg ? "#e55381" : (colorMap[h.grade] || "#475569")};"></span>`
+          ).join("");
+
+          card.innerHTML = `
+            <div class="hall-entry-head">
+              <div>
+                <div class="hall-entry-name">${escapeHtml(e.name)}</div>
+                <div class="hall-entry-sub">${escapeHtml(e.branch)}支部 · ${escapeHtml(e.gender)} · 登録${e.regNo} · 現役${e.careerYears}年</div>
+              </div>
+              <span class="grade-badge grade-${e.maxGrade}">${e.maxGrade}</span>
+            </div>
+            <div class="hall-entry-stats">
+              <span>賞金 ${formatYenMan(e.prize)}</span>
+              <span>${e.wins}勝</span>
+              <span>G1:${e.g1} SG:${e.sg}</span>
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(e.retireReason)}</div>
+            ${e.comment ? `<div class="hall-entry-comment">${escapeHtml(e.comment)}</div>` : ""}
+            <div class="hall-mini-map">${dotsHtml}</div>
+            <button type="button" class="clap-btn" data-id="${escapeHtml(e.id)}">👏 拍手 (${e.claps || 0})</button>
+          `;
+
+          card.querySelector(".clap-btn").addEventListener("click", () => {
+            const all = loadHallEntries();
+            const target = all.find((x) => x.id === e.id);
+            if (target) {
+              target.claps = (target.claps || 0) + 1;
+              saveHallEntries(all);
+              renderHall();
+              playBeep(760, 0.04, "sine", 0.03);
+            }
+          });
+          listEl.appendChild(card);
+        });
+      }
+
+      function generateShareCardPNG() {
+        if (!player) return;
+        const canvas = document.getElementById("share-card-canvas");
+        const ctx = canvas.getContext("2d");
+        const W = 1200, H = 630;
+
+        // Background
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#0c1015");
+        grad.addColorStop(1, "#1a2433");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Pink Accent Bar
+        ctx.fillStyle = "#e55381";
+        ctx.fillRect(0, 0, W, 14);
+
+        // Header
+        ctx.fillStyle = "#9aa8ba";
+        ctx.font = "700 26px Inter, sans-serif";
+        ctx.fillText("1600分の1 · ボートレーサー人生シミュレーション", 56, 76);
+
+        // Name & Meta
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 58px Inter, sans-serif";
+        ctx.fillText(player.name, 56, 165);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "600 28px Inter, sans-serif";
+        ctx.fillText(`第${player.termNumber}期 · 登録${player.regNo} · ${player.branch.name}支部 · 最高級別 ${player.maxGrade}`, 56, 215);
+
+        ctx.fillStyle = "#e55381";
+        ctx.font = "600 24px Inter, sans-serif";
+        ctx.fillText(player.retireReason, 56, 260);
+
+        // Stats Cards
+        const careerYears = Math.max(1, Math.round(player.careerMonths / 12));
+        const items = [
+          ["生涯獲得賞金", formatYenMan(player.totalPrize)],
+          ["通算1着数", `${player.totalWins.toLocaleString()}勝`],
+          ["優勝 / G1 / SG", `${player.totalChampionships} / ${player.g1Titles} / ${player.sgTitles}`],
+          ["現役期間", `${careerYears}年（${player.age}歳引退）`]
+        ];
+        items.forEach(([k, v], idx) => {
+          const x = 56 + idx * 276;
+          ctx.fillStyle = "#141c26";
+          ctx.fillRect(x, 305, 256, 130);
+          ctx.strokeStyle = "#2b3b4e";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, 305, 256, 130);
+          ctx.fillStyle = "#9aa8ba";
+          ctx.font = "600 20px Inter, sans-serif";
+          ctx.fillText(k, x + 20, 348);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 32px Inter, sans-serif";
+          ctx.fillText(v, x + 20, 402);
+        });
+
+        // Career Map Row
+        ctx.fillStyle = "#9aa8ba";
+        ctx.font = "600 20px Inter, sans-serif";
+        ctx.fillText("キャリア地図（1マス＝1年）", 56, 488);
+        const colorMap = { B2: "#475569", B1: "#10b981", A2: "#0ea5e9", A1: "#f59e0b" };
+        player.yearlyHistory.slice(0, 42).forEach((h, i) => {
+          ctx.fillStyle = h.sg ? "#e55381" : (colorMap[h.grade] || "#475569");
+          ctx.fillRect(56 + i * 25, 506, 20, 20);
+        });
+
+        // Footer
+        ctx.fillStyle = "#6c7c90";
+        ctx.font = "500 20px Inter, sans-serif";
+        ctx.fillText("#1600分の1 #ボートレーサー人生シミュレーション", 56, 588);
+
+        const link = document.createElement("a");
+        link.download = `1600bunno1_${player.regNo}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("戦績カードをPNG保存しました！");
+      }
+
+      /* =========================================================
+         13. Screen Navigation & Animation Loops
+         ========================================================= */
+      function showScreen(id) {
+        document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+        const target = document.getElementById(id);
+        if (target) target.classList.add("active");
+        // Hide global nav during branch draw and active sim
+        document.getElementById("global-nav").style.display = (id === "screen-sim" || id === "screen-draw") ? "none" : "flex";
+      }
+
+      function mainAnimLoop() {
+        sceneAnimFrame++;
+        if (sceneAnimFrame % 3 === 0) {
+          renderSceneFrame();
+        }
+        if (player && !player.retired && document.getElementById("screen-sim").classList.contains("active")) {
+          const baseMonths = player.month - 1;
+          let frac = 0;
+          if (!paused && !waitingDecision && currentMonthDuration > 0) {
+            frac = clamp((performance.now() - monthStartTime) / currentMonthDuration, 0, 1);
+          }
+          const yearPct = clamp(((baseMonths + frac) / 12) * 100, 1, 100);
+          document.getElementById("sim-progress-fill").style.width = `${yearPct}%`;
+        }
+        requestAnimationFrame(mainAnimLoop);
+      }
+
+      /* =========================================================
+         14. Event Listeners & Init
+         ========================================================= */
+      function toggleTheme() {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        document.getElementById("btn-theme-global").textContent = next === "dark" ? "☀ ライト" : "🌙 ダーク";
+        document.getElementById("btn-theme-sim").textContent = next === "dark" ? "☀" : "🌙";
+      }
+
+      function init() {
+        document.getElementById("btn-start-draw").addEventListener("click", startBranchDraw);
+
+        document.getElementById("btn-enter-water").addEventListener("click", () => {
+          paused = false;
+          waitingDecision = false;
+          skipToDecision = false;
+          recentChoiceIds = [];
+          termsSinceDecision = 0;
+          document.getElementById("timeline-feed").innerHTML = "";
+          document.getElementById("btn-pause").textContent = "⏸ 一時停止";
+          document.getElementById("decision-panel").classList.remove("highlight");
+          document.getElementById("choices-list").innerHTML = "";
+          document.getElementById("decision-kicker").textContent = "今期の重点";
+          document.getElementById("decision-sub-label").textContent = "見守り中";
+          document.getElementById("decision-heading").textContent = "デビュー期の水面へ";
+          document.getElementById("decision-desc").textContent = "まずは水神祭（初1着）と無事故完走を目指し、1か月ずつ経験を積む。";
+
+          showScreen("screen-sim");
+          setScene("school", `${player.branch.name}支部の新人として養成所を卒業。同期4人と水面へ踏み出した。`, "DEBUT");
+          appendLog(
+            `${player.startYear}年5月、${player.branch.name}支部（登録${player.regNo}）としてデビューした。`,
+            "info",
+            "ボートレーサー養成所は1年間の全寮制。春・秋に卒業し、5月または11月に全国の競艇場でデビューを迎える。"
+          );
+          updateSimUI();
+          scheduleNextTick();
+        });
+
+        document.getElementById("btn-pause").addEventListener("click", () => {
+          paused = !paused;
+          document.getElementById("btn-pause").textContent = paused ? "▶ 再開" : "⏸ 一時停止";
+          if (paused) clearTimeout(simTimer);
+          else scheduleNextTick();
+          updateSimUI();
+        });
+
+        document.querySelectorAll(".speed-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            speed = Number(btn.dataset.speed);
+            document.querySelectorAll(".speed-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            updateSimUI();
+            if (!paused && !waitingDecision) scheduleNextTick();
+          });
+        });
+
+        document.getElementById("btn-next-decision").addEventListener("click", () => {
+          if (waitingDecision || !player || player.retired) return;
+          paused = false;
+          document.getElementById("btn-pause").textContent = "⏸ 一時停止";
+          skipToDecision = true;
+          scheduleNextTick();
+        });
+
+        document.getElementById("btn-auto-toggle").addEventListener("click", (e) => {
+          autoChoice = !autoChoice;
+          e.currentTarget.textContent = `おまかせ: ${autoChoice ? "ON" : "OFF"}`;
+          e.currentTarget.classList.toggle("active", autoChoice);
+          if (autoChoice && waitingDecision && currentDecisionChoices.length > 0) {
+            resolveDecision(pick(currentDecisionChoices));
+          }
+        });
+
+        document.getElementById("btn-abort").addEventListener("click", () => {
+          if (player && !player.retired) {
+            retirePlayer(`${player.age}歳、自らの意思でヘルメットを置き現役を引退`);
+          }
+        });
+
+        document.getElementById("btn-theme-global").addEventListener("click", toggleTheme);
+        document.getElementById("btn-theme-sim").addEventListener("click", toggleTheme);
+
+        document.getElementById("btn-sound-global").addEventListener("click", (e) => {
+          soundEnabled = !soundEnabled;
+          e.currentTarget.textContent = `🔊 効果音: ${soundEnabled ? "ON" : "OFF"}`;
+        });
+
+        // Retire Screen Actions
+        document.getElementById("btn-post-hall").addEventListener("click", () => {
+          if (!player || postedCurrentRun) return;
+          postedCurrentRun = true;
+          const comment = document.getElementById("retire-comment-input").value.trim();
+          const entries = loadHallEntries();
+          entries.unshift({
+            id: `run-${Date.now()}`,
+            name: player.name,
+            branch: player.branch.name,
+            gender: player.isFemale ? "女" : "男",
+            regNo: player.regNo,
+            careerYears: Math.max(1, Math.round(player.careerMonths / 12)),
+            maxGrade: player.maxGrade,
+            wins: player.totalWins,
+            championships: player.totalChampionships,
+            g1: player.g1Titles,
+            sg: player.sgTitles,
+            prize: player.totalPrize,
+            retireReason: player.retireReason,
+            comment,
+            history: player.yearlyHistory,
+            claps: 0,
+            createdAt: Date.now()
+          });
+          saveHallEntries(entries);
+          const btn = document.getElementById("btn-post-hall");
+          btn.disabled = true;
+          btn.textContent = "✓ 殿堂に登録済み";
+          showToast("殿堂に記録を保存しました！");
+        });
+
+        document.getElementById("btn-download-png").addEventListener("click", generateShareCardPNG);
+
+        document.getElementById("btn-copy-result").addEventListener("click", () => {
+          if (!player) return;
+          const yrs = Math.max(1, Math.round(player.careerMonths / 12));
+          const txt = `【1600分の1】${player.name}（${player.branch.name}支部・第${player.termNumber}期）\n現役${yrs}年 / 最高${player.maxGrade} / 通算${player.totalWins}勝 / G1:${player.g1Titles} SG:${player.sgTitles}\n生涯獲得賞金：${formatYenMan(player.totalPrize)}\n${player.retireReason}\n#1600分の1`;
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast("戦績テキストをコピーしました！");
+          } catch (_) {
+            showToast("コピーに失敗しました");
+          }
+          document.body.removeChild(ta);
+        });
+
+        document.getElementById("btn-play-again").addEventListener("click", startBranchDraw);
+
+        // Hall of Fame Navigation
+        const openHall = (fromId) => {
+          lastScreenBeforeHall = fromId;
+          renderHall();
+          showScreen("screen-hall");
+        };
+        document.getElementById("btn-open-hall").addEventListener("click", () => openHall("screen-landing"));
+        document.getElementById("btn-nav-hall").addEventListener("click", () => {
+          const active = document.querySelector(".screen.active");
+          openHall(active ? active.id : "screen-landing");
+        });
+        document.getElementById("btn-view-hall-from-retire").addEventListener("click", () => openHall("screen-retire"));
+        document.getElementById("btn-hall-back").addEventListener("click", () => showScreen(lastScreenBeforeHall));
+        document.getElementById("hall-filter").addEventListener("change", renderHall);
+        document.getElementById("hall-sort").addEventListener("change", renderHall);
+
+        requestAnimationFrame(mainAnimLoop);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

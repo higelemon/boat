@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071a26"><title>戸田競艇シミュレーター</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap');
+:root{
+  --bg:#06141f;
+  --panel:#0b2230;
+  --panel2:#103041;
+  --line:#365563;
+  --ink:#f4f8fa;
+  --muted:#b4c7cf;
+  --mint:#73f0c8;
+  --gold:#ffd580;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 15% -10%,#1a4b5e 0,transparent 36%),var(--bg);
+  color:var(--ink);
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:15px;
+  overflow-x:hidden;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
+
+.shell{
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  padding:14px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+/* Header & Controls */
+.hero{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  padding:10px 0 16px;
+}
+.hero-heading{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex:0 0 auto;
+}
+.mascot{
+  width:56px;
+  height:56px;
+  object-fit:contain;
+  filter:drop-shadow(0 5px 5px #0008);
+  flex:0 0 56px;
+}
+.mascot-wink{transform:translateX(-8px)}
+.hero h2{
+  position:relative;
+  display:inline-block;
+  margin:2px 0 6px;
+  padding:0 2px 8px;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:clamp(22px,3.2vw,34px);
+  font-weight:700;
+  line-height:1.15;
+  letter-spacing:.04em;
+  color:#fff0cc;
+  -webkit-text-stroke:.25px #d9aa61;
+  text-shadow:1px 2px 0 #412a20,0 5px 16px #0009;
+  white-space:nowrap;
+}
+.hero h2:after{
+  content:"";
+  position:absolute;
+  left:2%;
+  bottom:0;
+  width:82%;
+  height:3px;
+  background:linear-gradient(90deg,#e9bd72,#b9783b 72%,transparent);
+  transform:rotate(-.7deg);
+  box-shadow:0 2px 8px #e9bd7240;
+}
+
+.controls{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.controls input,.controls select{
+  background:#0b2634;
+  color:var(--ink);
+  border:1px solid #496674;
+  padding:9px 12px;
+  border-radius:9px;
+  min-height:44px;
+  font-size:14px;
+}
+.btn{
+  background:var(--mint);
+  border:0;
+  border-radius:9px;
+  color:#06251e;
+  padding:9px 15px;
+  min-height:44px;
+  font-weight:800;
+  font-size:14px;
+  transition:background .15s ease;
+}
+.btn:hover{background:#9af5da}
+.btn.secondary{
+  background:#102b39;
+  border:1px solid #66808b;
+  color:var(--ink);
+}
+.btn.secondary:hover{background:#1b4050}
+
+.wind-controls{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 12px;
+  min-height:44px;
+  border:1px solid #496674;
+  border-radius:9px;
+  background:#0b2634;
+}
+.wind-mode{
+  font-size:11px;
+  color:var(--muted);
+  white-space:nowrap;
+  padding-right:4px;
+  border-right:1px solid #365563;
+}
+.wind-controls>span:not(.wind-mode){
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink);
+  white-space:nowrap;
+}
+
+/* Main 2-Column Layout: Left Simulation / Right Tall Entry Table */
+.grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(320px,0.95fr);
+  gap:14px;
+  align-items:stretch;
+}
+.card{
+  background:linear-gradient(150deg,#123141,#0b202c);
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.cardhead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:12px 16px;
+  border-bottom:1px solid var(--line);
+  flex-wrap:wrap;
+}
+.cardhead h3{
+  font-size:13px;
+  margin:0;
+  letter-spacing:.04em;
+}
+.cardhead small,.hint{
+  font-size:11px;
+  color:var(--muted);
+}
+.actions{
+  display:flex;
+  gap:8px;
+}
+.actions .btn{
+  min-height:38px;
+  padding:7px 14px;
+  font-size:13px;
+}
+
+/* Track & In-Image Overlay for 3連単 Picks */
+.track-wrap{
+  position:relative;
+  flex:1;
+  display:flex;
+  align-items:center;
+  background:#0a3548;
+  padding:0;
+  overflow:hidden;
+  min-height:310px;
+}
+.track{
+  width:100%;
+  height:100%;
+  min-height:310px;
+  display:block;
+}
+.water{fill:#0a3548}
+.bank{fill:#31584f}
+.gate{stroke:#ffe6a9;stroke-width:2;stroke-dasharray:3 4}
+
+/* 3連単 Overlay inside right of simulation image (No top/bottom margin, 4 rows only) */
+.recommend{
+  position:absolute;
+  top:0;
+  bottom:0;
+  right:0;
+  width:215px;
+  background:rgba(6,20,31,.92);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  border-left:1px solid #3b626b;
+  z-index:10;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+}
+.recommend.simulation-hidden{display:none!important}
+.tickets{
+  display:grid;
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  gap:0;
+}
+.ticket{
+  display:grid;
+  grid-template-columns:44px 1fr auto;
+  align-items:center;
+  gap:6px;
+  padding:0 10px;
+  margin:0;
+  border-bottom:1px solid rgba(59,98,107,.65);
+  background:transparent;
+}
+.ticket:last-child{border-bottom:0}
+.ticket-label{
+  font-size:12px;
+  font-weight:700;
+  color:#c5d5db;
+  white-space:nowrap;
+}
+.ticket strong{
+  font:700 16px 'IBM Plex Mono';
+  letter-spacing:0;
+  justify-self:center;
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:3px;
+}
+.num{
+  display:inline-grid;
+  place-items:center;
+  width:23px;
+  height:23px;
+  border-radius:50%;
+  color:#071a26;
+  font:700 13px 'IBM Plex Mono';
+  box-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+.ticket-odds{
+  text-align:right;
+  white-space:nowrap;
+  font:700 13px 'IBM Plex Mono';
+  color:var(--gold);
+}
+.odds-unit{
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:11px;
+  font-weight:600;
+  margin-left:1px;
+  color:var(--muted);
+}
+
+/* Right Column: Tall Vertical Entry Table */
+.entry-card{
+  height:100%;
+}
+.pilot{
+  padding:6px 14px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.lane{
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  padding:9px 0;
+  border-bottom:1px solid #34505d;
+  flex:1;
+}
+.lane:last-child{border-bottom:0}
+.frame{
+  width:28px;
+  height:28px;
+  border-radius:7px;
+  display:grid;
+  place-items:center;
+  color:#071a26;
+  font:700 13px 'IBM Plex Mono';
+}
+.ln{
+  font-weight:700;
+  font-size:14px;
+  line-height:1.25;
+}
+.meta{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:3px;
+  line-height:1.4;
+}
+.stat{
+  text-align:right;
+  font:600 12px 'IBM Plex Mono';
+  color:#e0ebef;
+  white-space:nowrap;
+  align-self:center;
+}
+.entry-empty{
+  flex:1;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  padding:32px 16px;
+  margin:8px 0;
+  border:1px dashed #365563;
+  border-radius:9px;
+  background:rgba(10,31,43,.35);
+}
+.entry-empty.error{
+  color:#ffc0a8;
+  border-color:#8a4f44;
+}
+
+/* SVG Boat & Turn Mark Styles */
+.boat circle{
+  stroke:#071a26;
+  stroke-width:1px;
+  r:3.8px;
+}
+.boat text{
+  font:bold 5px 'IBM Plex Mono';
+  text-anchor:middle;
+  dominant-baseline:central;
+}
+.boat{
+  transition:transform .3s ease;
+  filter:drop-shadow(0 2px 2px #031017aa);
+}
+.tm-shadow{fill:#03131c;opacity:.45}
+.tm-cone{fill:#f7f3e7;stroke:#b9c8c8;stroke-width:1}
+.tm-red{fill:#e7433a;stroke:#ba302c;stroke-width:.45}
+.tm-float-white{fill:#f5f1e5;stroke:#aebfc1;stroke-width:1.2}
+.tm-float-red{fill:#e7433a;stroke:#ba302c;stroke-width:.7}
+.tm-cap{fill:#fff8e8;stroke:#aebfc1;stroke-width:1}
+
+:focus-visible{outline:3px solid #ffd580;outline-offset:2px}
+
+@media(max-width:860px){
+  .grid{
+    grid-template-columns:1fr;
+  }
+  .hero{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .controls{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    width:100%;
+  }
+  .controls>#loadBtn{
+    grid-column:1/-1;
+  }
+  .wind-controls{
+    grid-column:1/-1;
+    justify-content:space-between;
+  }
+  .track-wrap,.track{
+    min-height:255px;
+  }
+  .recommend{
+    width:190px;
+  }
+  .ticket{
+    grid-template-columns:38px 1fr auto;
+    padding:0 8px;
+    gap:4px;
+  }
+  .ticket-label{font-size:11px}
+  .num{width:21px;height:21px;font-size:12px}
+  .ticket-odds{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <section class="hero">
+    <div class="hero-heading">
+      <img src="mascots/winby-face.png" alt="ウインビー" class="mascot mascot-winby" onerror="this.style.display='none'">
+      <h2>戸田競艇シミュレーター</h2>
+      <img src="mascots/wink-face.png" alt="ウインク" class="mascot mascot-wink" onerror="this.style.display='none'">
+    </div>
+    <div class="controls">
+      <input type="date" id="date">
+      <select id="raceSelect" aria-label="レース番号"></select>
+      <button class="btn" id="loadBtn">公式データ取得</button>
+      <div class="wind-controls">
+        <span class="wind-mode">戸田公式</span>
+        <span id="windDirectionValue">風向 —</span>
+        <span id="windSpeedValue">風速 —</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- 左カラム: コースシミュレーション（画像内右側に3連単オーバーレイ） -->
+    <section class="card sim-card">
+      <div class="cardhead">
+        <h3>COURSE SIMULATION <span id="raceTitle" class="hint"></span></h3>
+        <div class="actions">
+          <button class="btn secondary" id="resetBtn">リセット</button>
+          <button class="btn" id="playBtn" disabled title="公式データ取得後に有効になります">▶　レース開始</button>
+        </div>
+      </div>
+      <div class="track-wrap">
+        <svg class="track" viewBox="117.931 72 524.138 204" role="img" aria-label="待機行動から第1マークを回り第2マーク手前までのレースアニメーション">
+          <defs>
+            <clipPath id="tmConeClip" clipPathUnits="userSpaceOnUse">
+              <path d="M0 -29C2 -22 10 -9 13 -5Q0 1 -13 -5C-10 -9 -2 -22 0 -29Z"/>
+            </clipPath>
+          </defs>
+          <rect x="0" y="0" width="760" height="360" rx="10" class="water"/>
+          <path class="bank" d="M0 0H760V95H0Z"/>
+          <path class="bank" d="M0 250H760V360H0Z"/>
+          <line x1="350" y1="195" x2="350" y2="250" class="gate"/>
+          <g transform="translate(500 197) scale(.5)">
+            <ellipse class="tm-shadow" cx="1" cy="9" rx="19" ry="5.5"/>
+            <path class="tm-float-red" d="M-15 -5Q0 -12 15 -5L19 0Q18 5 0 10Q-18 5 -19 0Z"/>
+            <path class="tm-float-white" d="M-18 -1Q0 5 18 -1L18 2Q0 8 -18 2Z"/>
+            <path class="tm-float-red" d="M-18 2Q0 8 18 2L16 6Q0 12 -16 6Z"/>
+            <ellipse class="tm-cap" cx="0" cy="-5" rx="15" ry="6"/>
+            <path class="tm-cone" d="M0 -29C2 -22 10 -9 13 -5Q0 1 -13 -5C-10 -9 -2 -22 0 -29Z"/>
+            <g clip-path="url(#tmConeClip)">
+              <path class="tm-red" d="M-5 -31L-1 -31L-3 -4L-10 -4Z"/>
+              <path class="tm-red" d="M1 -31L5 -31L9 -4L2 -4Z"/>
+              <path class="tm-red" d="M9 -20L14 -9L15 -4L10 -4Z"/>
+            </g>
+            <path d="M-3 -24Q-1 -27 0 -29" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+          </g>
+          <g transform="translate(200 165) scale(.5)">
+            <ellipse class="tm-shadow" cx="1" cy="9" rx="19" ry="5.5"/>
+            <path class="tm-float-red" d="M-15 -5Q0 -12 15 -5L19 0Q18 5 0 10Q-18 5 -19 0Z"/>
+            <path class="tm-float-white" d="M-18 -1Q0 5 18 -1L18 2Q0 8 -18 2Z"/>
+            <path class="tm-float-red" d="M-18 2Q0 8 18 2L16 6Q0 12 -16 6Z"/>
+            <ellipse class="tm-cap" cx="0" cy="-5" rx="15" ry="6"/>
+            <path class="tm-cone" d="M0 -29C2 -22 10 -9 13 -5Q0 1 -13 -5C-10 -9 -2 -22 0 -29Z"/>
+            <g clip-path="url(#tmConeClip)">
+              <path class="tm-red" d="M-5 -31L-1 -31L-3 -4L-10 -4Z"/>
+              <path class="tm-red" d="M1 -31L5 -31L9 -4L2 -4Z"/>
+              <path class="tm-red" d="M9 -20L14 -9L15 -4L10 -4Z"/>
+            </g>
+            <path d="M-3 -24Q-1 -27 0 -29" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+          </g>
+          <g id="boats"></g>
+        </svg>
+
+        <!-- シミュレーション画像内右側: 本線・対抗・逆転・4番手のみ（上下余白なし） -->
+        <div class="recommend simulation-hidden" aria-label="3連単予想">
+          <div class="tickets" id="tickets"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右カラム: 縦長出走表 -->
+    <aside class="card entry-card">
+      <div class="cardhead">
+        <h3>ENTRY / 出走表</h3>
+        <span class="hint" id="entrySource">公式データ未取得</span>
+      </div>
+      <div class="pilot" id="entries"></div>
+    </aside>
+  </div>
+</main>
+
+<script>
+const colors=['#f5f3e7','#20272d','#ed554c','#3286db','#f0d132','#36aa70'];
+let windState={available:false,x:0,y:0,speed:0,label:'—'};
+let entries=Array.from({length:6},(_,i)=>({teiban:i+1})),timer=null,official=false,oddsMap={},oddsRequest=0,windRequest=0,tipOrderOverride=null;
+const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
+
+function init(){
+  const now=new Date();
+  $('#date').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  let opts='';
+  for(let n=1;n<=12;n++)opts+=`<option value="${n}">${n}R</option>`;
+  $('#raceSelect').innerHTML=opts;
+  $('#raceSelect').onchange=()=>{invalidateOfficial();loadOfficialOdds()};
+  $('#date').onchange=()=>{invalidateOfficial();loadOfficialOdds()};
+  $('#loadBtn').onclick=loadOfficial;
+  $('#playBtn').onclick=play;
+  $('#playBtn').disabled=true;
+  $('#resetBtn').onclick=reset;
+  updateWindDisplay();
+  loadOfficialWeather();
+  loadOfficialOdds();
+  setInterval(loadOfficialWeather,60000);
+  setInterval(loadOfficialOdds,60000);
+  render();
+}
+
+function updateWindDisplay(){
+  if(!windState.available){
+    $('#windDirectionValue').textContent='風向 —';
+    $('#windSpeedValue').textContent='風速 —';
+    return;
+  }
+  const speed=Number.isInteger(windState.speed)?windState.speed:windState.speed.toFixed(1);
+  $('#windDirectionValue').textContent=`風向 ${windState.label}`;
+  $('#windSpeedValue').textContent=`風速 ${speed}m/s`;
+}
+
+async function loadOfficialWeather(){
+  const request=++windRequest;
+  windState={available:false,x:0,y:0,speed:0,label:'—'};
+  updateWindDisplay();
+  try{
+    const res=await fetch('https://www.boatrace-toda.jp/xml/weather.xml',{cache:'no-store'});
+    if(!res.ok)throw Error('weather unavailable');
+    const xml=new DOMParser().parseFromString(await res.text(),'application/xml');
+    if(request!==windRequest)return;
+    if(xml.querySelector('parsererror'))throw Error('weather xml invalid');
+    const record=xml.querySelector('record'),
+          raw1=record?.querySelector('fuko1')?.textContent.trim(),
+          raw2=record?.querySelector('fuko2')?.textContent.trim(),
+          speed=parseFloat(record?.querySelector('fusoku')?.textContent),
+          degree={'北':0,'北北東':22.5,'北東':45,'東北東':67.5,'東':90,'東南東':112.5,'南東':135,'南南東':157.5,'南':180,'南南西':202.5,'南西':225,'西南西':247.5,'西':270,'西北西':292.5,'北西':315,'北北西':337.5};
+    let x=0,y=0;
+    if(raw1&&raw1!=='-'&&degree[raw1]!==undefined){
+      const rad=degree[raw1]*Math.PI/180;
+      x=-Math.sin(rad);
+      y=Math.cos(rad);
+    }else if(raw2&&/向い風|向かい風/.test(raw2)){
+      x=-1;
+    }else if(raw2&&/追い風/.test(raw2)){
+      x=1;
+    }else if(raw2&&/横風/.test(raw2)){
+      y=1;
+    }else throw Error('wind direction not published');
+    if(!Number.isFinite(speed)||speed<0)throw Error('wind speed not published');
+    const singleLabel=(raw1&&raw1!=='-')?raw1:((raw2&&raw2!=='-')?raw2:'—');
+    windState={available:true,x,y,speed,label:singleLabel};
+  }catch{
+    if(request!==windRequest)return;
+    windState={available:false,x:0,y:0,speed:0,label:'—'};
+  }
+  updateWindDisplay();
+}
+
+async function loadOfficialOdds(){
+  const request=++oddsRequest;
+  oddsMap={};
+  renderTips();
+  try{
+    const date=$('#date').value.replaceAll('-',''),
+          race=pad($('#raceSelect').value),
+          res=await fetch(`https://www.boatrace-toda.jp/xml/kaisai/${date}/odds_${race}.xml`,{cache:'no-store'});
+    if(!res.ok)throw Error('odds unavailable');
+    const xml=new DOMParser().parseFromString(await res.text(),'application/xml');
+    if(request!==oddsRequest)return;
+    if(xml.querySelector('parsererror'))throw Error('odds xml invalid');
+    const table=xml.querySelector('odds_rt3');
+    if(!table)throw Error('trifecta odds missing');
+    [...table.children].forEach(node=>{
+      const match=node.tagName.match(/^rt3_(\d)(\d)(\d)$/),
+            value=parseFloat(node.textContent);
+      if(match&&Number.isFinite(value)&&value>0)oddsMap[match[1]+match[2]+match[3]]=value.toFixed(1);
+    });
+  }catch{}
+  if(request===oddsRequest)renderTips();
+}
+
+function render(){
+  renderEntries();
+  renderTips();
+  drawBoats();
+}
+
+function tacticFor(e){
+  return ['逃げ','差し','まくり','まくり差し','まくり差し','ツケマイ'][e.teiban-1]||'旋回';
+}
+
+function startFrameFactor(teiban){
+  return [1.0,0.95,0.9,0.9,0.85,0.85][teiban-1]||1.0;
+}
+
+function courseSkill(e){
+  const s=e.courseStats;
+  if(!s)return 0;
+  const value=(s.first||0)*.6+(s.second||0)*.25+(s.third||0)*.15;
+  return Math.max(-.5,Math.min(.5,(value-25)/40));
+}
+
+function renderEntries(errorMsg=''){
+  if(!official){
+    $('#entries').innerHTML=`<div class="entry-empty${errorMsg?' error':''}">${esc(errorMsg||'「公式データ取得」を押すと出走表が表示されます')}</div>`;
+    return;
+  }
+  $('#entries').innerHTML=entries.map(e=>`
+    <div class="lane">
+      <div class="frame" style="background:${colors[e.teiban-1]};color:${e.teiban===2?'#fff':'#071a26'}">${e.teiban}</div>
+      <div>
+        <div class="ln">${esc(e.name||'選手情報なし')}</div>
+        <div class="meta">${e.kyu||'—'} · 全国 ${num(e.zsyo)} / 戸田 ${num(e.jsyo)} · M ${num(e.m2ren)}%${e.courseStats?` · コース1着 ${num(e.courseStats.first)}%`:''}${e.ttime!==null&&e.ttime!==undefined?` · 展示 ${num(e.ttime,2)}秒`:''}${e.sst!==null&&e.sst!==undefined?` · 展示ST ${num(e.sst,2)}`:''}${e.tiltc!==null&&e.tiltc!==undefined?` · チルト ${num(e.tiltc,1)}°`:''}</div>
+      </div>
+      <div class="stat">ST ${num(e.courseStats?.avgST||e.p_st,2)}</div>
+    </div>
+  `).join('');
+}
+
+function stEstimate(e){
+  const historical=Number(e.courseStats?.avgST)||Number(e.p_st)||.18,
+        exhibition=Number(e.sst);
+  return e.sst!==null&&e.sst!==undefined&&e.sst!==''&&Number.isFinite(exhibition)?historical*.7+exhibition*.3:historical;
+}
+
+function exhibitionEdge(e){
+  const tilt=Number(e.tiltc)||0,
+        t=Number(e.ttime),
+        times=entries.map(x=>x.ttime).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);
+  if(e.ttime===null||e.ttime===undefined||!Number.isFinite(t)||!times.length)return tilt*.12;
+  const avg=times.reduce((a,b)=>a+b,0)/times.length;
+  return Math.max(-.6,Math.min(.6,(avg-t)*1.2))+tilt*.12;
+}
+
+function renderTips(order=tipOrderOverride||projectedOrder()){
+  const [first,second,third,fourth]=order,
+        picks=[[first,second,third],[first,third,second],[second,first,third],[first,second,fourth]];
+  $('#tickets').innerHTML=picks.map((p,i)=>{
+    const key=p.map(x=>x.teiban).join(''),
+          odd=oddsMap[key]||'-',
+          label=['本線','対抗','逆転','4番手'][i];
+    return `<div class="ticket"><small class="ticket-label">${label}</small><strong>${p.map(x=>`<span class="num" style="background:${colors[x.teiban-1]};color:${x.teiban===2?'#fff':'#071a26'}">${x.teiban}</span>`).join('')}</strong><small class="ticket-odds">${odd}<span class="odds-unit">倍</span></small></div>`;
+  }).join('');
+}
+
+function drawBoats(){
+  const g=$('#boats'),baseY=219,dx=30,dy=2,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI,offsets=[-27,-18,-9,9,18,27];
+  g.innerHTML=entries.map((e,i)=>{
+    const x=e.teiban<=3?230:150,
+          offset=offsets[e.teiban-1],
+          bx=x-dy/len*offset,
+          by=baseY+dx/len*offset,
+          textColor=e.teiban===1||e.teiban===5?'#071a26':'#fff';
+    return `<g class="boat" id="boat${i+1}" transform="translate(${bx} ${by}) rotate(${angle})"><circle fill="${colors[e.teiban-1]}"/><text y=".2" style="fill:${textColor}">${e.teiban}</text></g>`;
+  }).join('');
+}
+
+function projectedOrder(){
+  const bonus={'逃げ':.22,'差し':.4,'まくり':.55,'まくり差し':.46,'ツケマイ':.36},
+        pressure=e=>{
+          const st=stEstimate(e),motor=Number(e.m2ren)||25,startMul=startFrameFactor(e.teiban);
+          const rawPressure=(motor-30)*.05+(.18-st)*7*startMul+courseSkill(e)*1.5+((Number(e.zsyo)||5)-5)*.14+(bonus[tacticFor(e)]||0)+(e.teiban===1?.25:0);
+          return rawPressure+(startMul-1)*3.2;
+        };
+  let order=[...entries].sort((a,b)=>a.teiban-b.teiban);
+  for(let pass=0;pass<5;pass++){
+    for(let i=1;i<order.length;i++){
+      const challenger=order[i],ahead=order[i-1],threshold=challenger.teiban===2?.28:.38;
+      if(challenger.teiban!==1&&pressure(challenger)>pressure(ahead)+threshold){
+        order[i-1]=challenger;
+        order[i]=ahead;
+      }
+    }
+  }
+  return order;
+}
+
+let cameraBox=null;
+function updateChaseCamera(){
+  const svg=$('.track'),nodes=[...document.querySelectorAll('#boats .boat')];
+  if(!nodes.length)return;
+  const points=nodes.map(node=>{
+    const m=node.getAttribute('transform')?.match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);
+    return m?{x:Number(m[1]),y:Number(m[2])}:null;
+  }).filter(Boolean);
+  if(!points.length)return;
+  const minX=Math.min(...points.map(p=>p.x)),
+        maxX=Math.max(...points.map(p=>p.x)),
+        minY=Math.min(...points.map(p=>p.y)),
+        maxY=Math.max(...points.map(p=>p.y)),
+        aspect=(svg.clientWidth||350)/(svg.clientHeight||230);
+  let width=Math.min(460,Math.max(250,maxX-minX+105,(maxY-minY+80)*aspect)),
+      height=width/aspect,
+      cx=Math.max(width/2+4,Math.min(756-width/2,(minX+maxX)/2)),
+      cy=Math.max(height/2+4,Math.min(356-height/2,(minY+maxY)/2));
+  const target={x:cx-width/2,y:cy-height/2,w:width,h:height};
+  if(!cameraBox)cameraBox=target;
+  else cameraBox={
+    x:cameraBox.x+(target.x-cameraBox.x)*.16,
+    y:cameraBox.y+(target.y-cameraBox.y)*.16,
+    w:cameraBox.w+(target.w-cameraBox.w)*.16,
+    h:cameraBox.h+(target.h-cameraBox.h)*.16
+  };
+  svg.setAttribute('viewBox',`${cameraBox.x.toFixed(1)} ${cameraBox.y.toFixed(1)} ${cameraBox.w.toFixed(1)} ${cameraBox.h.toFixed(1)}`);
+}
+
+async function play(){
+  if(!official)return;
+  tipOrderOverride=null;
+  $('.recommend').classList.add('simulation-hidden');
+  if(timer)cancelAnimationFrame(timer);
+  await loadOfficialWeather();
+  $('#playBtn').textContent='↻　再生';
+  const base=[230,219,350,221,410,223,470,220,520,207,560,188,550,162,500,140,410,136,320,141,250,150],
+        windSpeed=windState.available?windState.speed:0,
+        windX=windState.available?windState.x:0,
+        windY=windState.available?windState.y:0,
+        start=performance.now(),
+        dur=9500,
+        offsets=[-27,-18,-9,9,18,27],
+        order=projectedOrder(),
+        radiusBias={逃げ:-2,差し:-7,まくり:5,'まくり差し':1,ツケマイ:4},
+        wakeDebt={},
+        lastBaseV={},
+        closingOffsets={};
+
+  function frame(t){
+    const p=Math.min(1,(t-start)/dur);
+    const moving=entries.map(e=>{
+      const st=stEstimate(e),
+            motor=Number(e.m2ren)||25,
+            skill=courseSkill(e),
+            tactic=tacticFor(e),
+            startMul=startFrameFactor(e.teiban),
+            easeBase={逃げ:.28,差し:.62,まくり:.08,'まくり差し':.36,ツケマイ:.1}[tactic]||.25,
+            ease=Math.max(.03,Math.min(.78,easeBase+(.1-skill)*.3)),
+            delay=Math.max(0,Math.min(.06,(st-.14)*.75)),
+            launchAt=.2+delay,
+            activeP=Math.max(0,Math.min(1,(p-launchAt)/.8)),
+            motorFactor=1+(motor-30)*.006+exhibitionEdge(e)*.008+(Number(e.tiltc)||0)*.006,
+            unscaledRaw=10*Math.pow(activeP,1/motorFactor),
+            startPhaseWeight=Math.max(0,Math.min(1,(4.5-unscaledRaw)/2.5)),
+            effectiveStartMul=startMul*startPhaseWeight+(1-startPhaseWeight)*(0.65+0.35*startMul),
+            baseRaw=unscaledRaw*effectiveStartMul,
+            windSeg=Math.min(9,Math.floor(baseRaw)),
+            windDx=base[(windSeg+1)*2]-base[windSeg*2],
+            windDy=base[(windSeg+1)*2+1]-base[windSeg*2+1],
+            windLen=Math.hypot(windDx,windDy)||1,
+            windAlong=windX*windDx/windLen+windY*windDy/windLen,
+            windCross=windX*(-windDy/windLen)+windY*(windDx/windLen),
+            windFactor=Math.max(.82,Math.min(1.18,1+windAlong*windSpeed*.012*(1-activeP))),
+            baseV=Math.max(0,Math.min(10,baseRaw*windFactor)),
+            deltaBase=Math.max(0,baseV-(lastBaseV[e.teiban]||0));
+      lastBaseV[e.teiban]=baseV;
+      let rawV=Math.max(0,baseV-(wakeDebt[e.teiban]||0)),
+          rank=order.findIndex(x=>x.teiban===e.teiban),
+          blend=Math.max(0,Math.min(1,(rawV-3.8)/1.6)),
+          offset=offsets[e.teiban-1]*(1-blend)+offsets[rank]*blend;
+      blend=blend*blend*(3-2*blend);
+      return {e,skill,tactic,ease,motorFactor,rawV,baseV,deltaBase,rank,blend,offset,windCross};
+    });
+
+    let closingGate=Math.max(0,Math.min(1,(p-.32)/.06));
+    closingGate*=closingGate*(3-2*closingGate);
+    moving.forEach(m=>{
+      const inner=m.e.teiban>=3?moving.filter(q=>q.e.teiban<m.e.teiban&&m.rawV>q.rawV+.12).sort((a,b)=>b.e.teiban-a.e.teiban)[0]:null,
+            target=inner?Math.max(-14,Math.min(0,inner.offset+8-m.offset)):0,
+            turnGate=Math.max(0,Math.min(1,(4.6-m.rawV)/.7)),
+            wanted=target*closingGate*turnGate,
+            old=closingOffsets[m.e.teiban]||0,
+            next=old+(wanted-old)*.14;
+      closingOffsets[m.e.teiban]=next;
+      m.offset+=next;
+    });
+
+    const leaders=[];
+    [...moving].sort((a,b)=>b.rawV-a.rawV).forEach(m=>{
+      let exposure=0;
+      for(const lead of leaders){
+        const gap=lead.v-m.rawV,lateral=Math.abs(lead.offset-m.offset);
+        if(gap>.05&&gap<.95&&lateral<18)exposure=Math.max(exposure,(1-gap/.95)*(1-lateral/18));
+      }
+      wakeDebt[m.e.teiban]=Math.min(1.2,(wakeDebt[m.e.teiban]||0)+m.deltaBase*exposure*.18);
+      m.rawV=m.v=Math.max(0,m.baseV-wakeDebt[m.e.teiban]);
+      leaders.push(m);
+    });
+
+    entries.forEach((e,i)=>{
+      const m=moving.find(x=>x.e===e),
+            id=$(`#boat${i+1}`),
+            route=base.slice();
+      if(e.teiban>=4)route[0]=150;
+      const {skill,tactic,ease,motorFactor,rawV,rank,blend,v}=m,
+            radius=Math.max(29,Math.min(54,41+(motorFactor-ease*.18-1)*88-skill*7+(radiusBias[tactic]||0)+(Number(e.tiltc)||0)*7));
+      route[7]=225;
+      route[8]=530+radius*.2;
+      route[9]=220+(tactic==='ツケマイ'?2:0);
+      route[10]=500+radius;
+      route[11]=188+(tactic==='差し'?4:tactic==='逃げ'?2:tactic==='まくり'?-2:0);
+      route[12]=500+radius*(tactic==='まくり差し'?.58:.82);
+      route[13]=162+(tactic==='差し'?6:0);
+      const seg=Math.min(9,Math.floor(v)),
+            f=v-seg,
+            dx=route[(seg+1)*2]-route[seg*2],
+            dy=route[(seg+1)*2+1]-route[seg*2+1],
+            len=Math.hypot(dx,dy),
+            nx=-dy/len,
+            ny=dx/len,
+            cx=route[seg*2]*(1-f)+route[(seg+1)*2]*f,
+            cy=route[seg*2+1]*(1-f)+route[(seg+1)*2+1]*f;
+      let approachBlend=Math.max(0,Math.min(1,(v-7)/3));
+      approachBlend*=approachBlend*(3-2*approachBlend);
+      const outsideSlots=[-2,8,18,28,38,48],
+            turnBlend=Math.pow(Math.sin(Math.PI*Math.max(0,Math.min(1,(rawV-3.1)/3.6))),2);
+      let courseOffset=m.offset*(1-approachBlend)+outsideSlots[rank]*approachBlend;
+      courseOffset=courseOffset*(1-turnBlend)+(-6+rank*3)*turnBlend+m.windCross*windSpeed*.55;
+      const alongShift=(2.5-rank)*6*blend,
+            alongX=dx/len*alongShift,
+            alongY=dy/len*alongShift;
+      let x=cx+nx*courseOffset+alongX,
+          y=cy+ny*courseOffset+alongY;
+      if(y<103||y>242){
+        const safeY=Math.max(103,Math.min(242,y));
+        if(Math.abs(ny)>.12)courseOffset+=(safeY-y)/ny;
+        x=cx+nx*courseOffset+alongX;
+        y=cy+ny*courseOffset+alongY;
+      }
+      if(x<8||x>752){
+        const safeX=Math.max(8,Math.min(752,x));
+        if(Math.abs(nx)>.12)courseOffset+=(safeX-x)/nx;
+        x=cx+nx*courseOffset+alongX;
+        y=cy+ny*courseOffset+alongY;
+      }
+      const angle=Math.atan2(dy,dx)*180/Math.PI;
+      m.standing=v+alongShift/70;
+      id.setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`);
+    });
+    updateChaseCamera();
+    if(p<1)timer=requestAnimationFrame(frame);
+    else{
+      timer=null;
+      tipOrderOverride=[...moving].sort((a,b)=>b.standing-a.standing).map(m=>m.e);
+      renderTips(tipOrderOverride);
+      $('.recommend').classList.remove('simulation-hidden');
+    }
+  }
+  timer=requestAnimationFrame(frame);
+}
+
+function reset(){
+  tipOrderOverride=null;
+  $('.recommend').classList.add('simulation-hidden');
+  renderTips();
+  cameraBox=null;
+  $('.track').setAttribute('viewBox','117.931 72 524.138 204');
+  if(timer)cancelAnimationFrame(timer);
+  timer=null;
+  $('#playBtn').textContent='▶　レース開始';
+  drawBoats();
+}
+
+async function loadOfficial(){
+  official=false;
+  $('#playBtn').disabled=true;
+  reset();
+  renderEntries('戸田公式の出走表・直前情報を取得中…');
+  loadOfficialWeather();
+  loadOfficialOdds();
+  const date=$('#date').value.replaceAll('-',''),race=pad($('#raceSelect').value);
+  $('#raceTitle').textContent='';
+  $('#entrySource').textContent='取得中…';
+  try{
+    const base=`https://www.boatrace-toda.jp/xml/kaisai/${date}/race_table_${race}.xml`,
+          res=await fetch(base,{cache:'no-store'});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    await parseOfficial(await res.text(),base);
+    try{
+      const br=await fetch(`https://www.boatrace-toda.jp/xml/kaisai/${date}/race_table_before_${race}.xml`,{cache:'no-store'});
+      if(br.ok)applyPreRace(await br.text());
+    }catch{}
+    try{
+      const cr=await fetch(`https://www.boatrace-toda.jp/xml/kaisai/${date}/racer_course_in_result_${race}.xml`,{cache:'no-store'});
+      if(cr.ok)applyCourseStats(await cr.text());
+    }catch{}
+    official=true;
+    $('#playBtn').disabled=false;
+    render();
+  }catch(err){
+    official=false;
+    $('#playBtn').disabled=true;
+    $('#entrySource').textContent='公式データ未取得';
+    renderEntries('公式データを取得できませんでした。開催日とレース番号を確認してください。 ('+err.message+')');
+  }
+}
+
+function applyPreRace(raw){
+  const xml=new DOMParser().parseFromString(raw,'application/xml');
+  if(xml.querySelector('parsererror'))return;
+  const updates=[...xml.querySelectorAll('record')].map(n=>{
+    const teiban=Number(n.querySelector('teiban')?.textContent),row={};
+    for(const key of ['ttime','sst','tiltc']){
+      const value=n.querySelector(key)?.textContent?.trim(),parsed=parseFloat(value);
+      row[key]=value&&value!=='-'&&Number.isFinite(parsed)?parsed:null;
+    }
+    return{teiban,...row};
+  }).filter(x=>x.teiban>=1&&x.teiban<=6);
+  if(!updates.some(x=>x.ttime!==null||x.sst!==null||x.tiltc!==null))return;
+  const byFrame=new Map(updates.map(x=>[x.teiban,x]));
+  entries=entries.map(e=>({...e,...(byFrame.get(e.teiban)||{})}));
+}
+
+function invalidateOfficial(){
+  official=false;
+  $('#playBtn').disabled=true;
+  $('#entrySource').textContent='公式データ未取得';
+  renderEntries();
+  reset();
+}
+
+async function parseOfficial(raw,label){
+  const xml=new DOMParser().parseFromString(raw,'application/xml');
+  if(xml.querySelector('parsererror'))throw Error('XMLを読み取れません');
+  const records=[...xml.querySelectorAll('record')].map(n=>{
+    const o={};
+    for(const k of ['teiban','name','kyu','zsyo','jsyo','m2ren','p_st'])o[k]=n.querySelector(k)?.textContent?.trim();
+    o.teiban=Number(o.teiban);
+    for(const k of ['zsyo','jsyo','m2ren','p_st'])o[k]=parseFloat(o[k])||0;
+    return o;
+  }).filter(x=>x.teiban>=1&&x.teiban<=6).sort((a,b)=>a.teiban-b.teiban);
+  if(records.length!==6)throw Error('出走表が未公開か、6艇分のデータがありません');
+  entries=records;
+  official=true;
+  const date=xml.querySelector('hdate')?.textContent||label;
+  $('#raceTitle').textContent='· '+(xml.querySelector('rmei')?.textContent.trim()||'')+' '+(xml.querySelector('ktitl')?.textContent.trim()||'');
+  $('#entrySource').textContent='戸田公式XML · '+date;
+}
+
+function applyCourseStats(raw){
+  const xml=new DOMParser().parseFromString(raw,'application/xml');
+  if(xml.querySelector('parsererror'))return;
+  const byFrame={};
+  [...xml.querySelectorAll('record')].forEach(n=>{
+    const frame=Number(n.getAttribute('waku')||n.querySelector('waku')?.textContent),
+          course=Number(n.getAttribute('cose'));
+    if(!frame||!course)return;
+    byFrame[frame]??={};
+    byFrame[frame][course]={
+      avgST:parseFloat(n.querySelector('p_sttiming')?.textContent)||0,
+      first:parseFloat(n.querySelector('chaku1')?.textContent)||0,
+      second:parseFloat(n.querySelector('chaku2')?.textContent)||0,
+      third:parseFloat(n.querySelector('chaku3')?.textContent)||0
+    };
+  });
+  entries=entries.map(e=>({...e,courseStats:byFrame[e.teiban]?.[e.teiban]||null}));
+}
+
+function num(v,d=1){
+  return Number.isFinite(Number(v))?Number(v).toFixed(d):'—';
+}
+
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+init();
+</script>
+    <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

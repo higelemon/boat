@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スーパー戸田</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --chirashi-red: #e60012;
+      --chirashi-yellow: #fff100;
+      --chirashi-orange: #ff6b00;
+      --chirashi-cream: #fffdf5;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+      background-color: var(--chirashi-cream);
+      background-image:
+        radial-gradient(#ffe680 1.5px, transparent 1.5px),
+        radial-gradient(#ffcccc 1.5px, #fffdf5 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #1f2937;
+      overflow-x: hidden;
+    }
+
+    .chirashi-border {
+      border: 4px solid #e60012;
+      box-shadow: 0 6px 0 #b3000e, 0 10px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .pop-badge {
+      background: linear-gradient(135deg, #fff100 0%, #ffcc00 100%);
+      border: 3px solid #e60012;
+      color: #e60012;
+      text-shadow: 1px 1px 0 #fff;
+      box-shadow: 2px 3px 0 #b3000e;
+    }
+
+    .price-font {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    /* ボートレース6艇カラー */
+    .boat-1 { background-color: #ffffff; color: #111827; border-color: #9ca3af; }
+    .boat-2 { background-color: #1f2937; color: #ffffff; border-color: #111827; }
+    .boat-3 { background-color: #dc2626; color: #ffffff; border-color: #991b1b; }
+    .boat-4 { background-color: #2563eb; color: #ffffff; border-color: #1e40af; }
+    .boat-5 { background-color: #facc15; color: #111827; border-color: #ca8a04; }
+    .boat-6 { background-color: #16a34a; color: #ffffff; border-color: #15803d; }
+
+    .boat-ring-1 { border-top: 8px solid #d1d5db; }
+    .boat-ring-2 { border-top: 8px solid #1f2937; }
+    .boat-ring-3 { border-top: 8px solid #dc2626; }
+    .boat-ring-4 { border-top: 8px solid #2563eb; }
+    .boat-ring-5 { border-top: 8px solid #facc15; }
+    .boat-ring-6 { border-top: 8px solid #16a34a; }
+
+    /* スーパー陳列棚デザイン */
+    .supermarket-shelf-unit {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 88%, #94a3b8 92%, #475569 100%);
+      border-bottom: 10px solid #334155;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .shelf-rail {
+      background: linear-gradient(90deg, #dc2626 0%, #ef4444 50%, #dc2626 100%);
+      border-top: 2px solid #fca5a5;
+      border-bottom: 2px solid #7f1d1d;
+    }
+
+    /* スーパーのタイル床通路 */
+    .aisle-floor {
+      background-color: #fef3c7;
+      background-image:
+        linear-gradient(90deg, rgba(217, 119, 6, 0.16) 2px, transparent 2px),
+        linear-gradient(180deg, rgba(217, 119, 6, 0.16) 2px, transparent 2px);
+      background-size: 36px 28px;
+      border-top: 4px solid #d97706;
+      box-shadow: inset 0 8px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    /* アニメーション */
+    @keyframes bouncePop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+    .animate-pop {
+      animation: bouncePop 0.35s ease-in-out;
+    }
+
+    @keyframes dropToBasket {
+      0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+      65% { opacity: 1; transform: translateY(75px) scale(0.85) rotate(18deg); }
+      100% { opacity: 0; transform: translateY(105px) scale(0.4) rotate(35deg); }
+    }
+    .fly-to-basket {
+      animation: dropToBasket 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(6px) scale(0.85); }
+      20% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+      80% { opacity: 1; transform: translateY(-12px) scale(1); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+    }
+    .reaction-bubble {
+      animation: floatUp 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pulseDiscount {
+      0%, 100% { transform: rotate(-10deg) scale(1); }
+      50% { transform: rotate(-5deg) scale(1.12); }
+    }
+    .half-price-sticker {
+      animation: pulseDiscount 0.8s infinite ease-in-out;
+    }
+
+    /* お客さんのトコトコ歩行ステップ演出 */
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
+    }
+    .walking-step {
+      animation: walkBob 0.26s infinite ease-in-out;
+    }
+
+    /* 棚の前で商品を吟味するうなずき演出 */
+    @keyframes lookAtShelf {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.1) translateY(-3px); }
+    }
+    .browsing-item {
+      animation: lookAtShelf 0.32s infinite ease-in-out;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #fef3c7; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー（スーパーチラシ風バナー） -->
+  <header class="bg-gradient-to-r from-red-600 via-red-500 to-orange-500 text-white shadow-md border-b-4 border-yellow-300 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="bg-yellow-300 text-red-700 font-black px-2 py-0.5 rounded-lg text-[11px] border border-red-800 shrink-0">
+          戸田02
+        </span>
+        <h1 class="text-base sm:text-xl font-black tracking-tight truncate">
+          🛒 スーパー戸田
+        </h1>
+      </div>
+
+      <!-- ステップ表示 & サウンドボタン -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-1 bg-red-800/60 px-2.5 py-1 rounded-full text-[11px] font-extrabold">
+          <span id="nav-step-1" class="px-2 py-0.5 rounded-full bg-yellow-300 text-red-800">①読込</span>
+          <span>▶</span>
+          <span id="nav-step-2" class="px-2 py-0.5 rounded-full text-red-100">②商品</span>
+          <span>▶</span>
+          <span id="nav-step-3" class="px-2 py-0.5 rounded-full text-red-100">③販売</span>
+          <span>▶</span>
+          <span id="nav-step-4" class="px-2 py-0.5 rounded-full text-red-100">④結果</span>
+        </div>
+
+        <button id="btn-sound-toggle" type="button"
+          class="bg-yellow-300 hover:bg-yellow-200 active:scale-95 text-red-800 font-black px-2.5 py-1 rounded-xl text-xs border-2 border-red-800 shadow transition flex items-center gap-1">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- モバイル用コンパクトステップバー -->
+    <div class="sm:hidden bg-red-800 text-white text-[11px] font-extrabold py-1 px-3 flex justify-between">
+      <span id="m-step-1" class="text-yellow-300">①読込</span>
+      <span>›</span>
+      <span id="m-step-2" class="opacity-60">②商品</span>
+      <span>›</span>
+      <span id="m-step-3" class="opacity-60">③販売</span>
+      <span>›</span>
+      <span id="m-step-4" class="opacity-60">④結果</span>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toast-box" class="fixed bottom-3 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-5 py-3 sm:py-5">
+
+    <!-- =========================================================
+         フェーズ1：【読み込み】開催日・レース番号を選んで全自動取得
+    ========================================================== -->
+    <section id="phase-loading" class="space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-7 chirashi-border max-w-md mx-auto">
+        <div class="text-center border-b-2 border-dashed border-red-200 pb-3 mb-4">
+          <span class="pop-badge text-[11px] font-black px-2.5 py-0.5 rounded-full inline-block mb-1">STEP 1</span>
+          <h2 class="text-lg sm:text-xl font-black text-red-600">戸田競艇 レース選択</h2>
+        </div>
+
+        <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-400 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="select-date" class="text-xs font-black text-amber-950">📅 開催日</label>
+              <div class="flex gap-1.5">
+                <button type="button" id="btn-date-today"
+                  class="text-xs bg-white hover:bg-amber-100 active:scale-95 text-amber-900 font-black px-2.5 py-1 rounded-lg border border-amber-400 transition">
+                  今日
+                </button>
+                <button type="button" id="btn-date-yesterday"
+                  class="text-xs bg-white hover:bg-amber-100 active:scale-95 text-amber-900 font-black px-2.5 py-1 rounded-lg border border-amber-400 transition">
+                  昨日
+                </button>
+              </div>
+            </div>
+            <input id="select-date" type="date"
+              class="w-full bg-white border-2 border-amber-400 rounded-xl px-3 py-2.5 font-black text-gray-800 text-base focus:outline-none focus:border-red-500" />
+          </div>
+
+          <div>
+            <label for="select-race" class="block text-xs font-black text-amber-950 mb-1">🚤 レース番号</label>
+            <select id="select-race"
+              class="w-full bg-white border-2 border-amber-400 rounded-xl px-3 py-2.5 font-black text-gray-800 text-base focus:outline-none focus:border-red-500">
+              <option value="1">1R</option>
+              <option value="2">2R</option>
+              <option value="3">3R</option>
+              <option value="4">4R</option>
+              <option value="5">5R</option>
+              <option value="6">6R</option>
+              <option value="7">7R</option>
+              <option value="8">8R</option>
+              <option value="9">9R</option>
+              <option value="10">10R</option>
+              <option value="11" selected>11R</option>
+              <option value="12">12R</option>
+            </select>
+          </div>
+
+          <button id="btn-fetch-remote" type="button"
+            class="w-full bg-gradient-to-b from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 active:scale-[0.99] text-white font-black text-base py-3.5 px-4 rounded-2xl shadow-lg border-b-4 border-red-900 transition flex items-center justify-center gap-2">
+            <span>🛒 データ取得＆開店準備</span>
+          </button>
+
+          <button id="btn-quick-demo" type="button"
+            class="w-full bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 active:scale-[0.99] text-red-950 font-black text-xs sm:text-sm py-2.5 px-3 rounded-xl border-2 border-red-600 shadow transition flex items-center justify-center gap-1.5">
+            <span>⚡ すぐ試す（戸田特選番組データで即開店）</span>
+          </button>
+
+          <!-- シンプルな自動取得ステータス表示 -->
+          <div id="loading-status-box" class="hidden rounded-xl p-3 border-2 text-center transition-all">
+            <div id="loading-status-text" class="text-xs font-black"></div>
+            <div id="loading-progress-wrap" class="w-full bg-amber-200 rounded-full h-2 mt-2 overflow-hidden">
+              <div id="loading-progress-bar" class="bg-red-600 h-full w-0 transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         フェーズ2：【商品説明】コンパクト特売チラシ（値段・消費期限のみ表示）
+    ========================================================== -->
+    <section id="phase-showcase" class="hidden space-y-3">
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 chirashi-border">
+        <div class="flex items-center justify-between gap-2 border-b-2 border-dashed border-red-200 pb-2.5 mb-3">
+          <div>
+            <span class="pop-badge text-[10px] font-black px-2 py-0.5 rounded-full inline-block">STEP 2 特売チラシ</span>
+            <h2 id="showcase-race-title" class="text-base sm:text-xl font-black text-red-600 mt-0.5">
+              戸田11R 特売ラインナップ
+            </h2>
+          </div>
+          <span class="text-[11px] font-bold text-gray-500 shrink-0">値段と期限で予想！</span>
+        </div>
+
+        <!-- スマホ2列・PC3列のコンパクトカードグリッド -->
+        <div id="showcase-cards-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+          <!-- JSで6枚生成 -->
+        </div>
+
+        <!-- 下部アクションバー -->
+        <div class="mt-4 pt-3 border-t-2 border-red-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5">
+          <button id="btn-back-to-load" type="button"
+            class="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-700 font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">
+            ◀ レース選択へ戻る
+          </button>
+
+          <button id="btn-start-sales" type="button"
+            class="w-full sm:w-auto bg-gradient-to-b from-yellow-300 via-yellow-400 to-amber-500 active:scale-95 text-red-900 font-black text-base sm:text-lg px-7 py-3.5 rounded-2xl border-4 border-red-600 shadow-lg transition flex items-center justify-center gap-1.5">
+            <span>🔔 開店＆販売スタート！</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         フェーズ3：【販売】スマホ横幅収束・横一列スーパー販売棚＋歩行通路
+    ========================================================== -->
+    <section id="phase-sales" class="hidden space-y-2.5">
+      <!-- 店頭ステータスバー -->
+      <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white rounded-2xl p-3 shadow border-2 border-yellow-300">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="bg-yellow-300 text-red-800 font-black px-2 py-0.5 rounded-full text-[10px] animate-pulse shrink-0">
+                営業中
+              </span>
+              <h2 id="sales-header-title" class="font-black text-xs sm:text-base truncate">スーパー戸田 特売棚</h2>
+            </div>
+            <div id="timesale-banner" class="hidden text-yellow-200 font-black text-[11px] mt-0.5 animate-bounce">
+              ⚡ タイムセール半額シール発動中！来店ラッシュ！
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="bg-black/30 px-2.5 py-1 rounded-xl text-right">
+              <div class="text-[9px] text-yellow-200 font-bold leading-none">残り</div>
+              <div id="sales-timer" class="text-base sm:text-xl font-black font-mono text-yellow-300 leading-tight">20.0s</div>
+            </div>
+
+            <button id="btn-speed-toggle" type="button"
+              class="bg-white/25 active:bg-white/40 text-white font-black text-xs px-2.5 py-2 rounded-xl border border-white/50">
+              ⏩ 2倍速
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full bg-red-900/60 h-2 rounded-full mt-2 overflow-hidden">
+          <div id="sales-progress-bar" class="bg-yellow-300 h-full w-0 transition-all duration-100"></div>
+        </div>
+      </div>
+
+      <!-- ★横一列6商品のスーパー販売棚＋手前の買い物通路（お客さんが左右から歩いて移動）★ -->
+      <div class="bg-white rounded-2xl p-1.5 sm:p-3 chirashi-border">
+        <div id="supermarket-aisle-wrapper" class="w-full rounded-xl overflow-hidden border-2 sm:border-4 border-gray-800 bg-slate-100">
+          <!-- 棚上部看板 -->
+          <div class="bg-red-700 text-yellow-300 text-center py-1 font-black text-[10px] sm:text-xs tracking-wider border-b border-yellow-400">
+            ★ 本日の大特売コーナー（1〜6号艇） ★
+          </div>
+
+          <!-- 横一列6スロットの販売棚グリッド（スクロール不要で6列全表示） -->
+          <div id="sales-shelf-row" class="grid grid-cols-6 divide-x divide-slate-400 supermarket-shelf-unit">
+            <!-- JSで1号艇〜6号艇を横一列に描画 -->
+          </div>
+
+          <!-- 棚手前のお客さん歩行通路レイヤー -->
+          <div class="relative">
+            <!-- 通路入口・出口サイン -->
+            <div class="pointer-events-none absolute inset-x-1 top-1 flex justify-between text-[9px] font-black text-amber-800/75 z-10 px-1">
+              <span>◀ 入口・青果側</span>
+              <span>レジ・精肉側 ▶</span>
+            </div>
+            <div id="customer-walkway" class="relative h-28 sm:h-32 aisle-floor overflow-hidden select-none">
+              <!-- JSでお客さんが通路の端から歩いて来店・立ち止まり・退店アニメーション -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 店内アナウンス実況ティッカー -->
+      <div class="bg-white rounded-xl px-3 py-2 border-2 border-red-300 shadow-sm flex items-center gap-2">
+        <span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded shrink-0">実況</span>
+        <div id="sales-live-ticker" class="text-xs font-bold text-gray-800 truncate">
+          いらっしゃいませ！特売棚にお客さんが次々と歩いてやってきました！
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         フェーズ4：【結果】シンプル利益ランキング＆3連単買い目・オッズ
+    ========================================================== -->
+    <section id="phase-results" class="hidden space-y-4">
+      <!-- 確定順位リスト（スマホで見やすいカードリスト形式・マスク非表示） -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 chirashi-border">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-red-200 pb-3 mb-3">
+          <div>
+            <span class="pop-badge text-[10px] font-black px-2.5 py-0.5 rounded-full inline-block">STEP 4 閉店結果</span>
+            <h2 id="results-race-title" class="text-base sm:text-xl font-black text-red-600 mt-0.5">
+              最終利益ランキング
+            </h2>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="btn-replay-same" type="button"
+              class="bg-amber-400 active:bg-amber-300 text-red-950 font-black text-xs px-3 py-2 rounded-xl border border-amber-600">
+              🔄 再販売
+            </button>
+            <button id="btn-new-race" type="button"
+              class="bg-red-600 active:bg-red-700 text-white font-black text-xs px-3 py-2 rounded-xl">
+              🚤 別レース
+            </button>
+          </div>
+        </div>
+
+        <!-- 6艇の順位リスト（スマホ縦画面でも横スクロール不要） -->
+        <div id="results-ranking-list" class="space-y-2">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+
+      <!-- 3連単買い目（8〜16点）＆想定オッズ発表カード -->
+      <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-3xl p-3.5 sm:p-5 border-4 border-red-600 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-red-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">
+              <span>🎯 3連単推奨</span>
+              <span id="bet-count-pill" class="bg-yellow-300 text-red-900 px-1.5 rounded-full">12点</span>
+            </div>
+            <h3 class="text-base sm:text-xl font-black text-gray-900 mt-1">
+              買い目＆想定オッズ
+            </h3>
+          </div>
+
+          <button id="btn-copy-bets" type="button"
+            class="bg-gray-900 active:scale-95 text-yellow-300 font-black text-xs px-3 py-2.5 rounded-xl shadow flex items-center gap-1 shrink-0">
+            <span>📋 コピー</span>
+          </button>
+        </div>
+
+        <!-- 合成オッズ＆一言分析 -->
+        <div class="bg-white p-3 rounded-2xl border-2 border-amber-300 mb-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span class="text-red-600">合成オッズ：<span id="summary-composite-odds" class="text-base">4.8</span>倍（<span id="summary-bet-points">12</span>点）</span>
+            <span id="user-mark-hit-badge" class="text-[11px] bg-yellow-100 text-amber-900 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p id="bet-strategy-comment" class="text-xs font-bold text-gray-700 leading-snug"></p>
+        </div>
+
+        <!-- 買い目一覧グリッド（スマホ2列・PC4列） -->
+        <div id="trifecta-bets-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          <!-- JSで8〜16点の買い目カードを生成 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-red-900 text-red-200 text-center text-[11px] py-3 px-3 mt-6 border-t-4 border-yellow-400">
+    <p class="font-bold">🛒 スーパー戸田｜ボートレース戸田（02）実データ連動</p>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * スーパー戸田 - メインアプリケーションロジック
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. 効果音エンジン（Web Audio API - 外部音声URL不要）
+    // -------------------------------------------------------------------------
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) this.init();
+        return this.enabled;
+      }
+
+      playTone(freq, duration = 0.12, type = 'sine', volume = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      playScanBeep() {
+        this.playTone(1046.5, 0.08, 'sine', 0.12);
+      }
+
+      playCashRegister() {
+        this.playTone(987.77, 0.09, 'triangle', 0.15, 0);
+        this.playTone(1318.51, 0.25, 'triangle', 0.18, 0.08);
+      }
+
+      playOpenChime() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.playTone(f, 0.18, 'triangle', 0.14, idx * 0.08);
+        });
+      }
+
+      playTimeSale() {
+        [880, 1174.66, 880, 1174.66].forEach((f, idx) => {
+          this.playTone(f, 0.11, 'square', 0.10, idx * 0.09);
+        });
+      }
+
+      playFanfare() {
+        const notes = [
+          { f: 523.25, d: 0.12, t: 0 },
+          { f: 659.25, d: 0.12, t: 0.13 },
+          { f: 783.99, d: 0.12, t: 0.26 },
+          { f: 1046.5, d: 0.45, t: 0.39 }
+        ];
+        notes.forEach(n => this.playTone(n.f, n.d, 'triangle', 0.18, n.t));
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    // -------------------------------------------------------------------------
+    // 2. 570種類以上のスーパーマーケット商品マスタ生成
+    // -------------------------------------------------------------------------
+    const PRODUCT_CATALOG = (() => {
+      const categories = [
+        {
+          cat: '精肉',
+          icon: '🥩',
+          basePrice: 398,
+          defaultExpiry: 2,
+          items: [
+            '国産豚ひき肉', '黒毛和牛切り落とし', '若鶏もも肉ジャンボパック', '豚バラ薄切り肉', '国産鶏むね肉',
+            '牛肩ロースステーキ用', '豚ロース生姜焼き用', '合挽き肉特盛パック', '国産豚こま切れ肉', '鶏ささみ筋なし',
+            '味付け牛カルビ焼肉用', '豚トロ塩ダレ漬け', '鶏手羽元お徳用', '厚切りベーコンブロック', '粗挽きウインナー大袋',
+            'ロースハム切り落とし', '生ハンバーグ種', '国産牛すね肉カレー用', '豚スペアリブ', '鶏砂肝スライス'
+          ],
+          prefixes: ['特選', '朝挽き', '産地直送', '大容量', '九州産', '北海道産', '特売', '赤字覚悟', '週末限定', '国産']
+        },
+        {
+          cat: '青果',
+          icon: '🥬',
+          basePrice: 158,
+          defaultExpiry: 4,
+          items: [
+            '三浦産青首大根', '高原キャベツ1玉', '北海道産男爵いも袋', '淡路島産たまねぎ3個', '徳島県産にんじん',
+            '福岡県産あまおう苺', '青森県産サンふじりんご', '長野県産シャインマスカット', '宮崎県産完熟マンゴー', '熊本県産トマト大玉',
+            '高知県産ピーマン袋', '茨城県産れんこん', '群馬県産ほうれん草', '長野県産ぶなしめじWパック', '新潟県産まいたけ',
+            '深谷ねぎ3本束', '千葉県産さつまいも', 'フィリピン産完熟バナナ', '和歌山県産有田みかん', '北海道産とうもろこし'
+          ],
+          prefixes: ['朝採れ', '泥付き', '有機栽培', '完熟', '大玉', '訳あり特盛', '新鮮', '減農薬', '旬の', '産地厳選']
+        },
+        {
+          cat: '鮮魚',
+          icon: '🐟',
+          basePrice: 498,
+          defaultExpiry: 1,
+          items: [
+            '本まぐろ中トロ刺身柵', 'ノルウェー産生サーモン刺身', '北海道産特大ほたて貝柱', '宮城県産生牡蠣加熱用', '兵庫県産釜揚げしらす',
+            '千葉県産真あじ開き干物', '北海道産塩紅鮭切り身', '真鯛お刺身用柵', '長崎県産ぶり切り身', '明太子切れ子特盛パック',
+            'ボイルずわいがに肩脚', '静岡県産釜揚げ桜えび', '三陸産生わかめ', '北海道産いくら醤油漬け', '愛媛県産かんぱち刺身',
+            '真いか姿造り', '子持ちししゃも大パック', 'うなぎ蒲焼長焼き', '天然車えび', 'かつおタタキ炙り柵'
+          ],
+          prefixes: ['豊洲直送', '朝獲れ', '特上', '厚切り', '漁師厳選', 'お刺身用', '数量限定', '極上', '船上凍結', '旬鮮']
+        },
+        {
+          cat: '日配・乳製品',
+          icon: '🥛',
+          basePrice: 178,
+          defaultExpiry: 6,
+          items: [
+            '国産大豆絹ごし豆腐3連', '特選木綿豆腐大丁', '極小粒納豆3パック', '成分無調整おいしい牛乳1L', '北海道生乳100%ヨーグルト',
+            '赤玉新鮮たまご10個入', 'さぬき生うどん3食入', '札幌生ラーメン味噌スープ付', '厚揚げ2枚入り', '油揚げ5枚入り',
+            'とろけるスライスチーズ', '6Pチーズコク旨', '無塩バター200g', '豆乳調製1000ml', 'こんにゃく板黒',
+            '白滝お徳用パック', 'ちくわ5本入り', 'カニ風味かまぼこ', '温泉たまご4個入', 'もずく酢3個パック'
+          ],
+          prefixes: ['濃厚', '毎日お得', 'こだわり', '国産原料', '特濃', '朝一番', '家族応援', '定番', '増量', '冷蔵特売']
+        },
+        {
+          cat: '惣菜・弁当',
+          icon: '🍱',
+          basePrice: 450,
+          defaultExpiry: 0,
+          items: [
+            '手仕込みロースカツ弁当', '若鶏の醤油唐揚げ特盛', '手作りポテトサラダ', '特製五目いなり寿司', '豪華海鮮太巻き寿司',
+            '北海道男爵コロッケ3個', 'とろ〜り半熟味玉メンチ', '国産うな重弁当', '中華風春巻き5本', '焼き餃子12個パック',
+            '炭火焼き鳥盛り合わせ', '海老天ぷら盛り合わせ', 'ナポリタンスパゲティ', '特製カツ丼', '厚焼き玉子一本焼き',
+            '筑前煮お惣菜パック', 'ひじき煮健康惣菜', '麻婆豆腐丼', 'ソース焼きそば大盛', 'おにぎり鮭・梅セット'
+          ],
+          prefixes: ['出来立て', '店内調理', 'ボリューム満点', '秘伝ダレ', '職人仕込み', '熱々', 'お昼の目玉', 'お総菜部自慢', '特盛', '大人気']
+        },
+        {
+          cat: '生活雑貨・日用品',
+          icon: '🧻',
+          basePrice: 348,
+          defaultExpiry: 730,
+          items: [
+            'ふんわりティッシュペーパー5箱', 'トイレットペーパー12ロールダブル', '濃縮食器用洗剤詰替特大', '洗濯用液体洗剤ジャンボパック', '柔軟剤フローラル詰替',
+            '除菌アルコールウェットティッシュ', '高密度ゴミ袋45L50枚入', 'キッチンペーパー4ロール', 'サランラップ30cm×50m', 'アルミホイル厚手',
+            '薬用ハンドソープ泡タイプ', '歯ブラシ4本セット', '入浴剤ゆずの香り20錠', '消臭スプレー無香料', '使い捨てマスク60枚箱',
+            '乾電池単3形10本パック', 'スポンジたわし5個組', 'フリーザーバッグMサイズ', '衣料用漂白剤大ボトル', 'お風呂用カビ取りスプレー'
+          ],
+          prefixes: ['超お得', '大容量', 'まとめ買い推奨', '抗菌', 'プレミアム', '家計応援', '特売', '生活必需', '徳用', '定番']
+        }
+      ];
+
+      const list = [];
+      let id = 1;
+      categories.forEach(group => {
+        group.items.forEach((baseItem, iIdx) => {
+          group.prefixes.slice(0, 5).forEach((pref, pIdx) => {
+            const fullName = `${pref} ${baseItem}`;
+            const priceJitter = ((iIdx * 17 + pIdx * 31) % 9 - 4) * 10;
+            list.push({
+              id: id++,
+              category: group.cat,
+              icon: group.icon,
+              shortName: baseItem,
+              fullName,
+              basePrice: Math.max(78, group.basePrice + priceJitter),
+              defaultExpiry: group.defaultExpiry
+            });
+          });
+        });
+      });
+      return list;
+    })();
+
+    // -------------------------------------------------------------------------
+    // 3. 戸田実在級フォールバック選手データ（非開催日・オフラインでも即座に遊べる）
+    // -------------------------------------------------------------------------
+    function getTodaFallbackRacers(rno = 11, hd = '20261114') {
+      const pools = [
+        [
+          { boat: 1, regNo: '4444', name: '桐生 順平', rank: 'A1', winRate: 7.85, twoRate: 58.4, motorRate: 41.2, boatRate: 38.5 },
+          { boat: 2, regNo: '4573', name: '佐藤 翼', rank: 'A1', winRate: 7.12, twoRate: 51.0, motorRate: 36.8, boatRate: 34.2 },
+          { boat: 3, regNo: '4831', name: '羽野 直也', rank: 'A1', winRate: 7.34, twoRate: 53.2, motorRate: 44.5, boatRate: 39.1 },
+          { boat: 4, regNo: '4704', name: '河野 大', rank: 'A2', winRate: 6.08, twoRate: 42.1, motorRate: 38.9, boatRate: 35.0 },
+          { boat: 5, regNo: '4980', name: '佐々木 完太', rank: 'A2', winRate: 5.89, twoRate: 39.5, motorRate: 33.4, boatRate: 32.8 },
+          { boat: 6, regNo: '5121', name: '定松 勇樹', rank: 'A1', winRate: 7.21, twoRate: 52.6, motorRate: 37.5, boatRate: 36.0 }
+        ],
+        [
+          { boat: 1, regNo: '4238', name: '毒島 誠', rank: 'A1', winRate: 8.12, twoRate: 61.5, motorRate: 43.0, boatRate: 37.2 },
+          { boat: 2, regNo: '3959', name: '坪井 康晴', rank: 'A1', winRate: 6.95, twoRate: 48.2, motorRate: 35.1, boatRate: 33.9 },
+          { boat: 3, regNo: '4350', name: '篠崎 元志', rank: 'A1', winRate: 7.41, twoRate: 54.0, motorRate: 40.8, boatRate: 38.4 },
+          { boat: 4, regNo: '4586', name: '磯部 誠', rank: 'A1', winRate: 7.28, twoRate: 51.9, motorRate: 46.2, boatRate: 41.0 },
+          { boat: 5, regNo: '4659', name: '木下 翔太', rank: 'A1', winRate: 6.84, twoRate: 49.0, motorRate: 31.8, boatRate: 34.5 },
+          { boat: 6, regNo: '4851', name: '関 浩哉', rank: 'A1', winRate: 7.39, twoRate: 55.1, motorRate: 39.4, boatRate: 36.7 }
+        ]
+      ];
+      const base = pools[rno % pools.length];
+      const seed = (Number(hd.slice(-2)) + rno) % 6;
+      return base.map((r, i) => ({
+        ...r,
+        boat: i + 1,
+        winRate: Number((r.winRate + ((seed + i) % 3 - 1) * 0.12).toFixed(2)),
+        motorRate: Number((r.motorRate + ((seed * i) % 5 - 2) * 0.8).toFixed(1))
+      }));
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. アプリケーション状態管理
+    // -------------------------------------------------------------------------
+    const state = {
+      phase: 'loading',
+      raceInfo: {
+        jcd: '02',
+        venueName: 'ボートレース戸田',
+        date: '',
+        rno: 11,
+        title: ''
+      },
+      items: [],
+      salesTimer: 20.0,
+      salesDuration: 20.0,
+      salesSpeed: 1,
+      salesIntervalId: null,
+      passerbyIntervalId: null,
+      timeSaleTriggered: false,
+      latestBetResults: null
+    };
+
+    // -------------------------------------------------------------------------
+    // 5. UIユーティリティ（トースト通知・フェーズ切替）
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-gray-900 text-white border-gray-700',
+        success: 'bg-emerald-700 text-white border-emerald-400',
+        warn: 'bg-red-700 text-yellow-200 border-yellow-400'
+      };
+      toast.className = `${colors[type] || colors.info} border-2 px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-black transition-all duration-300`;
+      toast.textContent = message;
+      box.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function switchPhase(nextPhase) {
+      state.phase = nextPhase;
+      const map = {
+        loading: 'phase-loading',
+        showcase: 'phase-showcase',
+        sales: 'phase-sales',
+        results: 'phase-results'
+      };
+
+      Object.entries(map).forEach(([key, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.toggle('hidden', key !== nextPhase);
+      });
+
+      const order = ['loading', 'showcase', 'sales', 'results'];
+      const activeIdx = order.indexOf(nextPhase);
+
+      order.forEach((_, idx) => {
+        const nStep = document.getElementById(`nav-step-${idx + 1}`);
+        const mStep = document.getElementById(`m-step-${idx + 1}`);
+        if (nStep) {
+          nStep.className = idx === activeIdx
+            ? 'px-2 py-0.5 rounded-full bg-yellow-300 text-red-800'
+            : 'px-2 py-0.5 rounded-full text-red-100 opacity-75';
+        }
+        if (mStep) {
+          mStep.className = idx === activeIdx ? 'text-yellow-300' : 'opacity-60';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. 戸田競艇（場コード02）実レースデータ自動取得＆XML/HTMLパーサー
+    // -------------------------------------------------------------------------
+    function setLoadingStatus(text, progressPct, isError = false) {
+      const box = document.getElementById('loading-status-box');
+      const txtEl = document.getElementById('loading-status-text');
+      const barEl = document.getElementById('loading-progress-bar');
+      const wrapEl = document.getElementById('loading-progress-wrap');
+
+      box.classList.remove('hidden', 'bg-red-50', 'border-red-400', 'text-red-800', 'bg-amber-100', 'border-amber-400', 'text-amber-950');
+      if (isError) {
+        box.classList.add('bg-red-50', 'border-red-400', 'text-red-800');
+        wrapEl.classList.add('hidden');
+      } else {
+        box.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-950');
+        wrapEl.classList.remove('hidden');
+        barEl.style.width = `${progressPct}%`;
+      }
+      txtEl.textContent = text;
+    }
+
+    async function fetchWithTimeout(url, ms = 5000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function openStoreWithRacers(racers, dateStr, rno, isFallback = false) {
+      const hd = dateStr.replace(/-/g, '');
+      state.raceInfo = {
+        jcd: '02',
+        venueName: 'ボートレース戸田',
+        date: dateStr,
+        rno
+      };
+      state.items = convertRacersToProducts(racers, hd, rno);
+
+      setLoadingStatus(
+        isFallback
+          ? '⚡ 戸田特選番組データで商品を陳列しました！開店します...'
+          : '✅ 実レースデータ取得完了！商品を陳列しています...',
+        100
+      );
+      sfx.playCashRegister();
+
+      setTimeout(() => {
+        renderShowcasePhase();
+        switchPhase('showcase');
+      }, 380);
+    }
+
+    async function handleFetchRemoteXml() {
+      const dateStr = document.getElementById('select-date').value;
+      const rno = Number(document.getElementById('select-race').value);
+
+      if (!dateStr) {
+        showToast('開催日を選択してください', 'warn');
+        return;
+      }
+
+      const hd = dateStr.replace(/-/g, '');
+      const btn = document.getElementById('btn-fetch-remote');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      setLoadingStatus(`戸田 ${rno}R（${dateStr}）の公式データを取得中...`, 20);
+      sfx.playScanBeep();
+
+      const officialRacelistUrl = `https://www.boatrace.jp/owpc/pc/race/racelist?rno=${rno}&jcd=02&hd=${hd}`;
+      const officialBeforeInfoUrl = `https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=${rno}&jcd=02&hd=${hd}`;
+      const mirrorXmlUrl = `https://boatraceopenapi.github.io/programs/v2/${hd.slice(0, 4)}/${hd}.json`;
+
+      const candidateUrls = [
+        mirrorXmlUrl,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(officialRacelistUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(officialRacelistUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(officialBeforeInfoUrl)}`
+      ];
+
+      let parsedRacers = null;
+
+      for (let i = 0; i < candidateUrls.length; i++) {
+        setLoadingStatus(`公式ソース照会中 (${i + 1}/${candidateUrls.length})...`, 25 + i * 20);
+        try {
+          const rawText = await fetchWithTimeout(candidateUrls[i], 4500);
+          const racers = parseRealRaceDocument(rawText, hd, rno);
+          if (racers && racers.length === 6) {
+            parsedRacers = racers;
+            break;
+          }
+        } catch (e) {
+          // 次のエンドポイントへフォールバック
+        }
+      }
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      if (!parsedRacers || parsedRacers.length < 6) {
+        // 非開催日または外部通信制限時は自動的に戸田実在級データへフォールバックして即座にプレビュー可能にする
+        const fallbackRacers = getTodaFallbackRacers(rno, hd);
+        showToast('指定日の公開データが見つからないため、戸田特選番組データで開店します！', 'info');
+        openStoreWithRacers(fallbackRacers, dateStr, rno, true);
+        return;
+      }
+
+      openStoreWithRacers(parsedRacers, dateStr, rno, false);
+    }
+
+    function parseRealRaceDocument(rawText, hd, rno) {
+      if (!rawText || rawText.length < 200) return null;
+
+      // 1) JSON API（boatraceopenapi等）のパース試行
+      if (rawText.trim().startsWith('{')) {
+        try {
+          const data = JSON.parse(rawText);
+          const programs = data.programs || [];
+          const target = programs.find(p =>
+            Number(p.race_stadium_number) === 2 && Number(p.race_number) === Number(rno)
+          );
+          if (target && Array.isArray(target.boats) && target.boats.length === 6) {
+            return target.boats.map((b, idx) => ({
+              boat: Number(b.racer_boat_number || idx + 1),
+              regNo: String(b.racer_number || ''),
+              name: (b.racer_name || '').replace(/\s+/g, ' ').trim(),
+              rank: b.racer_class_number === 1 ? 'A1' : b.racer_class_number === 2 ? 'A2' : b.racer_class_number === 3 ? 'B1' : 'B2',
+              winRate: Number(b.racer_national_top_1_percent || 5.2),
+              twoRate: Number(b.racer_national_top_2_percent || 32.0),
+              motorRate: Number(b.racer_assigned_motor_top_2_percent || 33.0),
+              boatRate: Number(b.racer_assigned_boat_top_2_percent || 33.0),
+              exhibitTime: 6.78
+            }));
+          }
+        } catch (e) {}
+      }
+
+      // 2) XML / HTML 出走表ドキュメントのパース
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawText, 'text/html');
+
+        const xmlBoats = doc.querySelectorAll('boat, entry, racer');
+        if (xmlBoats.length >= 6) {
+          const list = [];
+          xmlBoats.forEach((node, idx) => {
+            if (list.length >= 6) return;
+            const name = (node.querySelector('name, racer_name')?.textContent || '').trim();
+            if (!name) return;
+            list.push({
+              boat: Number(node.getAttribute('no') || node.querySelector('boat_no')?.textContent || idx + 1),
+              regNo: (node.querySelector('reg_no, toban')?.textContent || '').trim(),
+              name,
+              rank: (node.querySelector('rank, class')?.textContent || 'B1').trim(),
+              winRate: parseFloat(node.querySelector('win_rate, shoritsu')?.textContent || '5.20') || 5.20,
+              twoRate: parseFloat(node.querySelector('two_rate')?.textContent || '33.0') || 33.0,
+              motorRate: parseFloat(node.querySelector('motor_rate')?.textContent || '34.0') || 34.0,
+              boatRate: parseFloat(node.querySelector('boat_rate')?.textContent || '33.0') || 33.0,
+              exhibitTime: parseFloat(node.querySelector('exhibit_time')?.textContent || '6.78') || 6.78
+            });
+          });
+          if (list.length === 6) return list;
+        }
+
+        const tbodies = Array.from(doc.querySelectorAll('div.table1 tbody.is-fs12'));
+        if (tbodies.length >= 6) {
+          const racers = [];
+          for (let i = 0; i < 6; i++) {
+            const tb = tbodies[i];
+            const text = tb.textContent.replace(/\s+/g, ' ').trim();
+            const nameAnchor = tb.querySelector('div.is-fs18 a, a[href*="profile"]');
+            const rawName = nameAnchor ? nameAnchor.textContent.replace(/\s+/g, ' ').trim() : '';
+
+            const regRankMatch = text.match(/(\d{4})\s*\/\s*(A1|A2|B1|B2)/);
+            const floats = (text.match(/\d+\.\d{2}/g) || []).map(Number);
+
+            if (!rawName && !regRankMatch) continue;
+
+            racers.push({
+              boat: i + 1,
+              regNo: regRankMatch ? regRankMatch[1] : '',
+              name: rawName || `選手${i + 1}`,
+              rank: regRankMatch ? regRankMatch[2] : 'B1',
+              winRate: floats[0] && floats[0] < 10 ? floats[0] : 5.30,
+              twoRate: floats[1] || 34.0,
+              motorRate: floats[4] || floats[2] || 33.5,
+              boatRate: floats[6] || floats[3] || 33.0,
+              exhibitTime: 6.78
+            });
+          }
+          if (racers.length === 6) return racers;
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. 実選手データ → 570種スーパー商品＆マスクパラメータ変換アルゴリズム
+    // -------------------------------------------------------------------------
+    function convertRacersToProducts(racers, hd, rno) {
+      const usedIds = new Set();
+      const dateSeed = Number(hd.slice(-4)) || 101;
+
+      return racers.map((racer, idx) => {
+        const boat = racer.boat || idx + 1;
+        const regNum = parseInt(racer.regNo, 10) || (3500 + boat * 137);
+        const hash = Math.abs((regNum * 31 + dateSeed * 17 + rno * 13 + boat * 7));
+
+        let prodIdx = hash % PRODUCT_CATALOG.length;
+        while (usedIds.has(PRODUCT_CATALOG[prodIdx].id)) {
+          prodIdx = (prodIdx + 1) % PRODUCT_CATALOG.length;
+        }
+        const product = PRODUCT_CATALOG[prodIdx];
+        usedIds.add(product.id);
+
+        // 級別・勝率から値段を決定
+        const rankMult = racer.rank === 'A1' ? 1.28 : racer.rank === 'A2' ? 1.12 : racer.rank === 'B1' ? 0.95 : 0.84;
+        const rawPrice = product.basePrice * rankMult * (0.92 + (racer.winRate / 45));
+        const price = Math.max(88, Math.round(rawPrice / 10) * 10 - 2);
+
+        // 消費期限（日）を決定
+        let expiryDays = product.defaultExpiry;
+        if (expiryDays > 0 && expiryDays < 365) {
+          const mod = (hash % 3) - 1;
+          expiryDays = Math.max(1, expiryDays + mod);
+        }
+        const expiryLabel = expiryDays === 0
+          ? '本日中（当日限り）'
+          : expiryDays >= 365
+            ? '長期保存OK（1年以上）'
+            : `あと${expiryDays}日`;
+
+        // 内部マスクパラメータ（味・品質、話題性、生活必要性、1個あたり利益）
+        const rankBonus = racer.rank === 'A1' ? 18 : racer.rank === 'A2' ? 10 : racer.rank === 'B1' ? 2 : -4;
+        const courseBonus = boat === 1 ? 14 : boat === 2 ? 6 : boat === 3 ? 4 : boat === 4 ? 2 : -3;
+
+        const quality = Math.min(99, Math.max(35, Math.round(racer.winRate * 9.5 + rankBonus + (racer.motorRate - 30) * 0.4)));
+        const buzz = Math.min(99, Math.max(30, Math.round((racer.motorRate * 1.45) + rankBonus + (hash % 15))));
+        const necessity = Math.min(99, Math.max(35, Math.round(52 + courseBonus + (product.category === '生活雑貨・日用品' || product.category === '日配・乳製品' ? 22 : 8))));
+        const unitProfit = Math.max(25, Math.round(price * (0.24 + (racer.twoRate / 260))));
+
+        return {
+          boat,
+          racer,
+          product,
+          price,
+          expiryDays,
+          expiryLabel,
+          userMark: null,
+          soldCount: 0,
+          totalProfit: 0,
+          isHalfPrice: false,
+          _hidden: {
+            quality,
+            buzz,
+            necessity,
+            unitProfit
+          }
+        };
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. フェーズ2：商品説明（スマホ2列コンパクトカード・値段と消費期限のみ表示）
+    // -------------------------------------------------------------------------
+    function renderShowcasePhase() {
+      const { raceInfo, items } = state;
+      document.getElementById('showcase-race-title').textContent =
+        `戸田 ${raceInfo.rno}R｜特売ラインナップ`;
+
+      const grid = document.getElementById('showcase-cards-grid');
+      grid.innerHTML = '';
+
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-2.5 sm:p-4 shadow border-2 border-red-200 boat-ring-${item.boat} flex flex-col justify-between`;
+
+        const marks = ['◎', '〇', '▲', '△'];
+        const markButtonsHtml = marks.map(m => {
+          const active = item.userMark === m;
+          return `<button type="button" data-boat="${item.boat}" data-mark="${m}"
+            class="mark-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-black border transition flex items-center justify-center ${
+              active
+                ? 'bg-red-600 text-yellow-300 border-red-800 scale-105'
+                : 'bg-gray-100 active:bg-yellow-100 text-gray-700 border-gray-300'
+            }">${m}</button>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div>
+            <!-- 枠番 & 実選手名 -->
+            <div class="flex items-center gap-1.5 mb-2">
+              <span class="boat-${item.boat} w-6 h-6 sm:w-7 sm:h-7 rounded-lg border-2 font-black text-xs sm:text-sm flex items-center justify-center shrink-0">
+                ${item.boat}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-black text-gray-900 truncate">
+                  ${item.racer.name}
+                </div>
+                <div class="text-[10px] text-gray-500 font-bold truncate">
+                  ${item.racer.rank} / 勝率${item.racer.winRate.toFixed(2)}
+                </div>
+              </div>
+            </div>
+
+            <!-- 商品アイコン＆商品名 -->
+            <div class="bg-amber-50 rounded-xl p-2.5 border border-amber-200 text-center mb-2">
+              <div class="text-3xl sm:text-4xl mb-1 select-none">${item.product.icon}</div>
+              <div class="text-xs sm:text-sm font-black text-gray-900 leading-tight line-clamp-2 min-h-[2.2em] flex items-center justify-center">
+                ${item.product.fullName}
+              </div>
+            </div>
+
+            <!-- 公開パラメータ（値段・消費期限のみ） -->
+            <div class="space-y-1.5">
+              <div class="bg-red-600 text-white rounded-xl py-1.5 px-2 text-center">
+                <span class="text-[10px] font-bold text-yellow-200 mr-1">特売</span>
+                <span class="price-font text-lg sm:text-2xl text-yellow-300">¥${item.price.toLocaleString()}</span>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-400 rounded-xl py-1 px-2 text-center">
+                <div class="text-[10px] sm:text-xs font-black text-emerald-900 truncate">
+                  期限：${item.expiryLabel}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- プレイヤー予想印 -->
+          <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between gap-1">
+            <span class="text-[10px] font-black text-gray-500 shrink-0">予想</span>
+            <div class="flex gap-1">${markButtonsHtml}</div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.mark-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const boat = Number(btn.dataset.boat);
+          const mark = btn.dataset.mark;
+          const target = state.items.find(x => x.boat === boat);
+          if (!target) return;
+          target.userMark = (target.userMark === mark) ? null : mark;
+          sfx.playScanBeep();
+          renderShowcasePhase();
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. フェーズ3：横一列・スーパー販売棚＆お客さんの通路歩行アニメーション
+    // -------------------------------------------------------------------------
+    const CUSTOMER_PROFILES = [
+      { emoji: '🏃‍♀️', walkEmoji: '🚶‍♀️', cart: '🛒', priceSensitivity: 1.3, necessityWeight: 1.4, buzzWeight: 0.9, qualityWeight: 1.0 },
+      { emoji: '👨', walkEmoji: '🚶‍♂️', cart: '🧺', priceSensitivity: 0.8, necessityWeight: 0.9, buzzWeight: 1.3, qualityWeight: 1.3 },
+      { emoji: '👵', walkEmoji: '👵', cart: '🛒', priceSensitivity: 1.1, necessityWeight: 1.3, buzzWeight: 0.7, qualityWeight: 1.4 },
+      { emoji: '🧑', walkEmoji: '🚶', cart: '🧺', priceSensitivity: 1.2, necessityWeight: 0.7, buzzWeight: 1.6, qualityWeight: 1.0 },
+      { emoji: '👩‍👧', walkEmoji: '👩‍👧', cart: '🛒', priceSensitivity: 0.9, necessityWeight: 1.2, buzzWeight: 1.2, qualityWeight: 1.2 }
+    ];
+
+    function stopAllSalesTimers() {
+      if (state.salesIntervalId) {
+        clearInterval(state.salesIntervalId);
+        state.salesIntervalId = null;
+      }
+      if (state.passerbyIntervalId) {
+        clearInterval(state.passerbyIntervalId);
+        state.passerbyIntervalId = null;
+      }
+    }
+
+    function startSalesPhase() {
+      stopAllSalesTimers();
+
+      state.items.forEach(item => {
+        item.soldCount = 0;
+        item.totalProfit = 0;
+        item.stockCount = 24;
+        item.isHalfPrice = false;
+      });
+      state.salesTimer = 20.0;
+      state.salesDuration = 20.0;
+      state.salesSpeed = 1;
+      state.timeSaleTriggered = false;
+
+      document.getElementById('btn-speed-toggle').textContent = '⏩ 2倍速';
+      document.getElementById('timesale-banner').classList.add('hidden');
+      document.getElementById('sales-header-title').textContent =
+        `戸田 ${state.raceInfo.rno}R 特売棚`;
+
+      renderHorizontalSupermarketShelf();
+      switchPhase('sales');
+      sfx.playOpenChime();
+
+      // 開店直後に複数のお客さんを通路へ歩かせる
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          if (state.phase === 'sales') spawnAmbientPasserby();
+        }, i * 300);
+      }
+
+      state.salesIntervalId = setInterval(tickSalesSimulation, 260);
+      state.passerbyIntervalId = setInterval(() => {
+        if (state.phase === 'sales') spawnAmbientPasserby();
+      }, 750);
+    }
+
+    // 1号艇〜6号艇の全6商品をスマホ画面幅でも横一列に収めて描画
+    function renderHorizontalSupermarketShelf() {
+      const shelfRow = document.getElementById('sales-shelf-row');
+      shelfRow.innerHTML = '';
+
+      const walkway = document.getElementById('customer-walkway');
+      walkway.innerHTML = '';
+
+      state.items.forEach(item => {
+        const slot = document.createElement('div');
+        slot.id = `shelf-slot-${item.boat}`;
+        slot.className = 'relative flex flex-col justify-between p-1 sm:p-2 h-48 sm:h-60 select-none min-w-0';
+
+        slot.innerHTML = `
+          <!-- 半額シール（終盤タイムセール時に出現） -->
+          <div id="half-sticker-${item.boat}" class="hidden half-price-sticker absolute top-6 right-0.5 z-20 bg-yellow-300 text-red-700 border border-red-700 font-black text-[8px] sm:text-[10px] px-1 sm:px-1.5 py-0.2 rounded-full shadow">
+            半額
+          </div>
+
+          <!-- 上段：枠番＆選手名 -->
+          <div>
+            <div class="flex items-center justify-center sm:justify-between gap-0.5 mb-1">
+              <span class="boat-${item.boat} w-5 h-5 sm:w-6 sm:h-6 rounded border font-black text-[11px] sm:text-xs flex items-center justify-center shrink-0">
+                ${item.boat}
+              </span>
+              <span class="hidden sm:inline text-[11px] font-black text-gray-800 truncate">${item.racer.name}</span>
+              ${item.userMark ? `<span class="bg-red-600 text-yellow-300 text-[9px] font-black px-1 rounded shrink-0">${item.userMark}</span>` : ''}
+            </div>
+
+            <!-- 陳列商品ディスプレイ -->
+            <div id="shelf-display-${item.boat}" class="relative bg-white/90 rounded-lg border border-slate-300 py-1.5 px-0.5 text-center shadow-inner">
+              <div class="text-2xl sm:text-3xl leading-none drop-shadow-sm">${item.product.icon}</div>
+              <div class="text-[9px] sm:text-[11px] font-black text-gray-900 truncate mt-1 px-0.5" title="${item.product.fullName}">
+                ${item.product.shortName}
+              </div>
+            </div>
+          </div>
+
+          <!-- 中段：値札レール（値段・消費期限のみ） -->
+          <div class="shelf-rail rounded px-1 py-0.5 text-white text-center my-1">
+            <div class="price-font text-xs sm:text-base font-black text-yellow-300 leading-tight">
+              ¥${item.price.toLocaleString()}
+            </div>
+            <div class="text-[8px] sm:text-[9px] font-bold text-white/95 truncate leading-tight">
+              ${item.expiryDays === 0 ? '本日中' : item.expiryDays >= 365 ? '長期可' : `${item.expiryDays}日`}
+            </div>
+          </div>
+
+          <!-- 下段：リアルタイム販売個数カウンター -->
+          <div class="bg-gray-900 text-white rounded-lg px-1 sm:px-2 py-1 text-center sm:flex sm:items-center sm:justify-between">
+            <span class="hidden sm:inline text-[10px] font-bold text-gray-300">販売</span>
+            <div class="leading-none">
+              <span id="sold-count-${item.boat}" class="text-sm sm:text-xl font-black font-mono text-yellow-300">0</span>
+              <span class="text-[9px] sm:text-[10px] font-bold text-yellow-100">個</span>
+            </div>
+          </div>
+        `;
+
+        shelfRow.appendChild(slot);
+      });
+    }
+
+    // 通路の手前側をカートを押しながら左右に横断する買い物客アニメーション（賑やかし背景モブ）
+    function spawnAmbientPasserby() {
+      const walkway = document.getElementById('customer-walkway');
+      if (!walkway || walkway.children.length > 16) return;
+
+      const cust = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+      const fromLeft = Math.random() < 0.5;
+      const startX = fromLeft ? -10 : 110;
+      const endX = fromLeft ? 110 : -10;
+
+      const baseDuration = state.timeSaleTriggered ? 2400 : 3400;
+      const duration = Math.round((baseDuration + Math.random() * 1200) / state.salesSpeed);
+      const laneBottom = Math.floor(Math.random() * 8) + 2;
+
+      const passer = document.createElement('div');
+      passer.className = 'absolute flex items-center pointer-events-none opacity-85';
+      passer.style.bottom = `${laneBottom}px`;
+      passer.style.left = `${startX}%`;
+      passer.style.zIndex = '25';
+      passer.style.transition = `left ${duration}ms linear`;
+
+      const dirClass = fromLeft ? '' : '-scale-x-100';
+      passer.innerHTML = `
+        <div class="walking-step flex items-center text-base sm:text-xl drop-shadow ${dirClass}">
+          <span>${cust.walkEmoji}</span>
+          <span class="text-xs sm:text-sm -ml-1">${cust.cart}</span>
+        </div>
+      `;
+
+      walkway.appendChild(passer);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          passer.style.left = `${endX}%`;
+        });
+      });
+
+      setTimeout(() => passer.remove(), duration + 100);
+    }
+
+    function tickSalesSimulation() {
+      const dt = 0.26 * state.salesSpeed;
+      state.salesTimer = Math.max(0, state.salesTimer - dt);
+
+      document.getElementById('sales-timer').textContent = `${state.salesTimer.toFixed(1)}s`;
+      const progressPct = ((state.salesDuration - state.salesTimer) / state.salesDuration) * 100;
+      document.getElementById('sales-progress-bar').style.width = `${Math.min(100, progressPct)}%`;
+
+      // 残り7秒で終盤タイムセール発動
+      if (!state.timeSaleTriggered && state.salesTimer <= 7.0) {
+        state.timeSaleTriggered = true;
+        sfx.playTimeSale();
+        document.getElementById('timesale-banner').classList.remove('hidden');
+
+        state.items.forEach(item => {
+          if (item.expiryDays <= 2 || item.boat === 3 || item.boat === 4) {
+            item.isHalfPrice = true;
+            document.getElementById(`half-sticker-${item.boat}`)?.classList.remove('hidden');
+          }
+        });
+        document.getElementById('sales-live-ticker').textContent =
+          '⚡ タイムセール開始！半額シールを目指して通路にお客さんが殺到しています！';
+      }
+
+      const visitsCount = state.salesSpeed === 2 ? 3 : 2;
+      for (let v = 0; v < visitsCount; v++) {
+        const item = state.items[Math.floor(Math.random() * state.items.length)];
+        spawnWalkingShopperForShelf(item);
+      }
+
+      if (state.salesTimer <= 0) {
+        stopAllSalesTimers();
+        document.getElementById('sales-live-ticker').textContent = '🔔 閉店時間となりました！レジ売上を集計しています...';
+        setTimeout(() => {
+          renderResultsPhase();
+          switchPhase('results');
+          sfx.playFanfare();
+        }, 700);
+      }
+    }
+
+    // ★お客さんが通路の端から歩いて棚の前に来て、立ち止まって商品を見て、カゴに入れて歩いて去る一連のアニメーション★
+    function spawnWalkingShopperForShelf(item) {
+      const walkway = document.getElementById('customer-walkway');
+      if (!walkway) return;
+
+      if (walkway.children.length > 18) {
+        walkway.removeChild(walkway.children[0]);
+      }
+
+      const cust = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+      const h = item._hidden;
+
+      const effectivePrice = item.isHalfPrice ? item.price * 0.5 : item.price;
+      const priceAppeal = Math.max(20, 110 - (effectivePrice / 18) * cust.priceSensitivity);
+      const expiryAppeal = item.expiryDays === 0 ? 75 : Math.min(100, 55 + item.expiryDays * 4);
+
+      const totalAppeal = (
+        h.quality * 0.28 * cust.qualityWeight +
+        h.buzz * 0.25 * cust.buzzWeight +
+        h.necessity * 0.27 * cust.necessityWeight +
+        priceAppeal * 0.12 +
+        expiryAppeal * 0.08 +
+        (item.isHalfPrice ? 26 : 0)
+      );
+
+      const roll = Math.random() * 115;
+      let action = 'pass';
+      let qty = 0;
+      let bubbleText = '';
+      let bubbleStyle = '';
+
+      if (roll < totalAppeal * 0.22) {
+        action = 'bulk';
+        qty = Math.floor(Math.random() * 2) + 2;
+        bubbleText = `まとめ買い! +${qty}`;
+        bubbleStyle = 'bg-red-600 text-yellow-300 border-yellow-300';
+      } else if (roll < totalAppeal * 0.78) {
+        action = 'buy';
+        qty = 1;
+        const phrases = ['カゴIN! +1', 'お買い上げ +1', 'これ買おう! +1'];
+        bubbleText = phrases[Math.floor(Math.random() * phrases.length)];
+        bubbleStyle = 'bg-emerald-600 text-white border-emerald-200';
+      } else {
+        action = 'pass';
+        qty = 0;
+        const passPhrases = ['うーん素通り…', '見送り〜', 'チラ見パス'];
+        bubbleText = passPhrases[Math.floor(Math.random() * passPhrases.length)];
+        bubbleStyle = 'bg-gray-700/90 text-gray-200 border-gray-400';
+      }
+
+      const jitter = (Math.random() * 5) - 2.5;
+      const targetPct = Math.min(94, Math.max(6, ((item.boat - 0.5) / 6) * 100 + jitter));
+
+      const enterFromLeft = item.boat <= 3 ? (Math.random() < 0.75) : (Math.random() < 0.25);
+      const startPct = enterFromLeft ? -8 : 108;
+      const exitPct = enterFromLeft ? 108 : -8;
+
+      const walkInTime = Math.round((420 + Math.abs(targetPct - (enterFromLeft ? 0 : 100)) * 4.2) / state.salesSpeed);
+      const pauseTime = Math.round(480 / state.salesSpeed);
+      const walkOutTime = Math.round((480 + Math.abs(exitPct - targetPct) * 4.2) / state.salesSpeed);
+
+      const depthLane = Math.floor(Math.random() * 26) + 16;
+
+      const actor = document.createElement('div');
+      actor.className = 'absolute -translate-x-1/2 flex flex-col items-center pointer-events-none';
+      actor.style.bottom = `${depthLane}px`;
+      actor.style.left = `${startPct}%`;
+      actor.style.zIndex = String(50 - depthLane);
+      actor.style.transition = `left ${walkInTime}ms linear`;
+
+      const dirFlip = enterFromLeft ? '' : '-scale-x-100';
+
+      actor.innerHTML = `
+        <div class="bubble-slot h-5 flex items-center justify-center"></div>
+        <div class="sprite-body walking-step flex items-center text-lg sm:text-2xl drop-shadow ${dirFlip}">
+          <span class="person-icon">${cust.emoji}</span>
+          <span class="cart-icon text-xs sm:text-base -ml-0.5">${cust.cart}</span>
+        </div>
+      `;
+
+      walkway.appendChild(actor);
+
+      // Step 1: 入口から目的の棚の前までトコトコ歩いて移動
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          actor.style.left = `${targetPct}%`;
+        });
+      });
+
+      // Step 2: 棚の前に到着 → 立ち止まって商品を吟味＆購入判定発動
+      setTimeout(() => {
+        if (!actor.isConnected || state.phase !== 'sales') return;
+
+        const spriteBody = actor.querySelector('.sprite-body');
+        const bubbleSlot = actor.querySelector('.bubble-slot');
+        const cartIcon = actor.querySelector('.cart-icon');
+
+        if (spriteBody) {
+          spriteBody.classList.remove('walking-step');
+          spriteBody.classList.add('browsing-item');
+        }
+
+        if (bubbleSlot) {
+          bubbleSlot.innerHTML = `
+            <div class="reaction-bubble px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-black border shadow whitespace-nowrap ${bubbleStyle}">
+              ${bubbleText}
+            </div>
+          `;
+        }
+
+        if (qty > 0) {
+          item.soldCount += qty;
+          const actualUnitProfit = item.isHalfPrice ? Math.round(h.unitProfit * 0.68) : h.unitProfit;
+          item.totalProfit += actualUnitProfit * qty;
+
+          const countEl = document.getElementById(`sold-count-${item.boat}`);
+          if (countEl) {
+            countEl.textContent = item.soldCount;
+            countEl.classList.remove('animate-pop');
+            void countEl.offsetWidth;
+            countEl.classList.add('animate-pop');
+          }
+
+          if (cartIcon) {
+            cartIcon.textContent = `${cust.cart}${item.product.icon}`;
+          }
+
+          const slotEl = document.getElementById(`shelf-slot-${item.boat}`);
+          if (slotEl) {
+            const flyingItem = document.createElement('div');
+            flyingItem.className = 'fly-to-basket absolute left-1/2 top-14 -translate-x-1/2 text-3xl z-30';
+            flyingItem.textContent = item.product.icon;
+            slotEl.appendChild(flyingItem);
+            setTimeout(() => flyingItem.remove(), 680);
+          }
+
+          if (action === 'bulk') {
+            sfx.playCashRegister();
+            document.getElementById('sales-live-ticker').textContent =
+              `🎉 ${item.boat}号艇「${item.product.fullName}」の前で立ち止まったお客さんが${qty}個まとめ買い！`;
+          } else if (Math.random() < 0.35) {
+            sfx.playScanBeep();
+          }
+        }
+      }, walkInTime);
+
+      // Step 3: 吟味・カゴ投入後、再び歩き出して通路の反対側へ退店
+      setTimeout(() => {
+        if (!actor.isConnected) return;
+        const spriteBody = actor.querySelector('.sprite-body');
+        if (spriteBody) {
+          spriteBody.classList.remove('browsing-item');
+          spriteBody.classList.add('walking-step');
+        }
+        actor.style.transition = `left ${walkOutTime}ms linear`;
+        actor.style.left = `${exitPct}%`;
+      }, walkInTime + pauseTime);
+
+      // Step 4: 通路から出たらDOM要素を削除
+      setTimeout(() => {
+        actor.remove();
+      }, walkInTime + pauseTime + walkOutTime + 80);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. フェーズ4：結果集計＆3連単買い目・オッズ（シンプルカードリスト・マスク非表示）
+    // -------------------------------------------------------------------------
+    function renderResultsPhase() {
+      const ranked = [...state.items].sort((a, b) => {
+        if (b.totalProfit !== a.totalProfit) return b.totalProfit - a.totalProfit;
+        if (b.soldCount !== a.soldCount) return b.soldCount - a.soldCount;
+        return b.racer.winRate - a.racer.winRate;
+      });
+
+      document.getElementById('results-race-title').textContent =
+        `戸田 ${state.raceInfo.rno}R 最終利益ランキング`;
+
+      const listEl = document.getElementById('results-ranking-list');
+      listEl.innerHTML = '';
+
+      ranked.forEach((item, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? '🥇1着' : rank === 2 ? '🥈2着' : rank === 3 ? '🥉3着' : `${rank}着`;
+        const rowBg = rank === 1 ? 'bg-yellow-50 border-yellow-400' : rank <= 3 ? 'bg-amber-50/50 border-amber-200' : 'bg-white border-gray-200';
+
+        const row = document.createElement('div');
+        row.className = `${rowBg} border-2 rounded-2xl p-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span class="font-black text-xs sm:text-sm w-11 shrink-0 ${rank === 1 ? 'text-red-600' : 'text-gray-700'}">
+              ${medal}
+            </span>
+            <span class="boat-${item.boat} w-6 h-6 sm:w-7 sm:h-7 rounded-lg border font-black text-xs sm:text-sm flex items-center justify-center shrink-0">
+              ${item.boat}
+            </span>
+            <span class="text-xl sm:text-2xl shrink-0">${item.product.icon}</span>
+            <div class="min-w-0">
+              <div class="font-black text-xs sm:text-sm text-gray-900 truncate">
+                ${item.product.shortName}
+                ${item.userMark ? `<span class="ml-1 bg-red-600 text-yellow-300 text-[9px] px-1 rounded">${item.userMark}</span>` : ''}
+              </div>
+              <div class="text-[10px] sm:text-xs text-gray-500 font-bold truncate">
+                ${item.racer.name}（¥${item.price.toLocaleString()} / ${item.expiryLabel}）
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="font-mono font-black text-sm sm:text-lg text-red-600 leading-tight">
+              ¥${item.totalProfit.toLocaleString()}
+            </div>
+            <div class="text-[10px] sm:text-xs font-bold text-gray-600">
+              販売 ${item.soldCount}個
+            </div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      generateAndRenderTrifectaBets(ranked);
+    }
+
+    function generateAndRenderTrifectaBets(ranked) {
+      const b1 = ranked[0].boat;
+      const b2 = ranked[1].boat;
+      const b3 = ranked[2].boat;
+      const b4 = ranked[3].boat;
+      const b5 = ranked[4].boat;
+
+      const diff1to2 = ranked[0].totalProfit - ranked[1].totalProfit;
+      const diff2to3 = ranked[1].totalProfit - ranked[2].totalProfit;
+
+      let combos = [];
+      let strategyComment = '';
+
+      if (diff1to2 >= 2200) {
+        strategyComment = `1位【${b1}号艇：${ranked[0].product.fullName}】が2位に¥${diff1to2.toLocaleString()}差をつける圧倒的トップ売上！1着を${b1}号艇に固定し、相手上位4艇へ流す厳選10点フォーメーションです。`;
+        const seconds = [b2, b3, b4];
+        const thirds = [b2, b3, b4, b5];
+        seconds.forEach(s => {
+          thirds.forEach(t => {
+            if (s !== t) combos.push([b1, s, t]);
+          });
+        });
+        combos.push([b2, b1, b3]);
+      } else if (diff2to3 <= 900) {
+        strategyComment = `上位陣の利益差が僅差の超激戦マーケット！1位【${b1}号艇】と2位【${b2}号艇】の折り返しを軸に、3位【${b3}号艇】の逆転1着まで押さえた攻撃的16点フォーメーションです。`;
+        [b1, b2].forEach(f => {
+          [b1, b2, b3].forEach(s => {
+            if (f === s) return;
+            [b1, b2, b3, b4].forEach(t => {
+              if (t !== f && t !== s) combos.push([f, s, t]);
+            });
+          });
+        });
+        combos.push([b3, b1, b2], [b3, b2, b1], [b3, b1, b4], [b3, b2, b4]);
+      } else {
+        strategyComment = `1位【${b1}号艇：${ranked[0].product.fullName}】を本命軸にしつつ、2位【${b2}号艇】の逆転1着もケアした王道12点フォーメーション！戸田水面らしい2・3着のヒモ荒れもカバーしています。`;
+        [b1, b2].forEach(f => {
+          [b1, b2, b3].forEach(s => {
+            if (f === s) return;
+            [b1, b2, b3, b4].forEach(t => {
+              if (t !== f && t !== s) combos.push([f, s, t]);
+            });
+          });
+        });
+      }
+
+      const uniqueMap = new Map();
+      combos.forEach(c => uniqueMap.set(c.join('-'), c));
+      let finalCombos = Array.from(uniqueMap.values());
+
+      if (finalCombos.length > 16) finalCombos = finalCombos.slice(0, 16);
+      if (finalCombos.length < 8) {
+        const fallback = [
+          [b1, b2, b3], [b1, b2, b4], [b1, b3, b2], [b1, b3, b4],
+          [b1, b4, b2], [b1, b4, b3], [b2, b1, b3], [b2, b1, b4]
+        ];
+        fallback.forEach(c => {
+          if (finalCombos.length < 8 && !uniqueMap.has(c.join('-'))) {
+            uniqueMap.set(c.join('-'), c);
+            finalCombos.push(c);
+          }
+        });
+      }
+
+      const itemByBoat = {};
+      ranked.forEach((it, idx) => { itemByBoat[it.boat] = { ...it, finalRank: idx + 1 }; });
+
+      const betResults = finalCombos.map(c => {
+        const [f, s, t] = c;
+        const i1 = itemByBoat[f];
+        const i2 = itemByBoat[s];
+        const i3 = itemByBoat[t];
+
+        const boatFactor = (f === 1 ? 0.72 : f === 2 ? 0.95 : f === 3 ? 1.05 : f === 4 ? 1.15 : 1.45);
+        const rankFactor = (i1.finalRank * 1.1 + i2.finalRank * 0.7 + i3.finalRank * 0.45);
+        const rateDiscount = Math.max(0.55, 1.65 - (i1.racer.winRate / 8.5));
+
+        let odds = (4.8 * boatFactor * rankFactor * rateDiscount);
+        odds = Math.min(280.0, Math.max(5.4, Math.round(odds * 10) / 10));
+
+        return {
+          code: `${f}-${s}-${t}`,
+          boats: c,
+          odds,
+          isMain: (f === b1 && (s === b2 || s === b3))
+        };
+      });
+
+      betResults.sort((a, b) => a.odds - b.odds);
+
+      const invSum = betResults.reduce((acc, b) => acc + (1 / b.odds), 0);
+      const compositeOdds = (1 / invSum).toFixed(2);
+
+      document.getElementById('bet-count-pill').textContent = `${betResults.length}点`;
+      document.getElementById('summary-bet-points').textContent = betResults.length;
+      document.getElementById('summary-composite-odds').textContent = compositeOdds;
+      document.getElementById('bet-strategy-comment').textContent = strategyComment;
+
+      const honmei = state.items.find(x => x.userMark === '◎');
+      const markBadge = document.getElementById('user-mark-hit-badge');
+      if (honmei) {
+        if (honmei.boat === b1) {
+          markBadge.textContent = `🎯 あなたの◎本命【${b1}号艇】が見事利益1位！`;
+        } else {
+          markBadge.textContent = `📌 あなたの◎【${honmei.boat}号艇】は利益${itemByBoat[honmei.boat].finalRank}位でした`;
+        }
+      } else {
+        markBadge.textContent = `利益1位【${b1}号艇】軸の黄金バランス買い目`;
+      }
+
+      const betsGrid = document.getElementById('trifecta-bets-grid');
+      betsGrid.innerHTML = '';
+
+      betResults.forEach(bet => {
+        const [f, s, t] = bet.boats;
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-3 border-2 ${
+          bet.isMain ? 'border-red-500 shadow-md' : 'border-amber-300'
+        } flex items-center justify-between`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1">
+              <span class="boat-${f} w-6 h-6 rounded text-xs font-black border flex items-center justify-center">${f}</span>
+              <span class="text-gray-400 font-black text-xs">-</span>
+              <span class="boat-${s} w-6 h-6 rounded text-xs font-black border flex items-center justify-center">${s}</span>
+              <span class="text-gray-400 font-black text-xs">-</span>
+              <span class="boat-${t} w-6 h-6 rounded text-xs font-black border flex items-center justify-center">${t}</span>
+            </div>
+            <div class="mt-1">
+              ${bet.isMain
+                ? '<span class="text-[10px] font-black bg-red-100 text-red-700 px-1.5 py-0.5 rounded">本線</span>'
+                : bet.odds >= 40
+                  ? '<span class="text-[10px] font-black bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">特売穴目</span>'
+                  : '<span class="text-[10px] font-black bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">押さえ</span>'
+              }
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-gray-400 font-bold">想定オッズ</div>
+            <div class="font-mono font-black text-base sm:text-lg ${bet.odds >= 40 ? 'text-purple-700' : 'text-red-600'}">
+              ${bet.odds.toFixed(1)}<span class="text-xs ml-0.5">倍</span>
+            </div>
+          </div>
+        `;
+        betsGrid.appendChild(card);
+      });
+
+      state.latestBetResults = betResults;
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. 初期イベントバインド
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('select-date');
+      const formatLocalDate = (d) => {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      };
+
+      dateInput.value = formatLocalDate(new Date());
+
+      document.getElementById('btn-date-today').addEventListener('click', () => {
+        dateInput.value = formatLocalDate(new Date());
+        sfx.playScanBeep();
+      });
+
+      document.getElementById('btn-date-yesterday').addEventListener('click', () => {
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        dateInput.value = formatLocalDate(y);
+        sfx.playScanBeep();
+      });
+
+      // サウンド切替
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        const isOn = sfx.toggle();
+        document.getElementById('sound-icon').textContent = isOn ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = isOn ? 'ON' : 'OFF';
+        if (isOn) sfx.playScanBeep();
+      });
+
+      // レースデータ全自動取得
+      document.getElementById('btn-fetch-remote').addEventListener('click', handleFetchRemoteXml);
+
+      // すぐ試す（戸田特選番組データで即開店）
+      document.getElementById('btn-quick-demo').addEventListener('click', () => {
+        const dateStr = document.getElementById('select-date').value || formatLocalDate(new Date());
+        const rno = Number(document.getElementById('select-race').value) || 11;
+        const hd = dateStr.replace(/-/g, '');
+        const racers = getTodaFallbackRacers(rno, hd);
+        openStoreWithRacers(racers, dateStr, rno, true);
+      });
+
+      // フェーズ2：戻る／開店スタート
+      document.getElementById('btn-back-to-load').addEventListener('click', () => {
+        switchPhase('loading');
+      });
+
+      document.getElementById('btn-start-sales').addEventListener('click', startSalesPhase);
+
+      // フェーズ3：速度切替
+      document.getElementById('btn-speed-toggle').addEventListener('click', (e) => {
+        state.salesSpeed = state.salesSpeed === 1 ? 2 : 1;
+        e.target.textContent = state.salesSpeed === 2 ? '▶ 1倍速' : '⏩ 2倍速';
+        sfx.playScanBeep();
+      });
+
+      // フェーズ4：再販売／別レース／買い目コピー
+      document.getElementById('btn-replay-same').addEventListener('click', startSalesPhase);
+
+      document.getElementById('btn-new-race').addEventListener('click', () => {
+        switchPhase('loading');
+      });
+
+      document.getElementById('btn-copy-bets').addEventListener('click', () => {
+        if (!state.latestBetResults) return;
+        const header = `【スーパー戸田】ボートレース戸田 ${state.raceInfo.rno}R 3連単推奨(${state.latestBetResults.length}点)\n`;
+        const lines = state.latestBetResults.map(b => `${b.code} (${b.odds.toFixed(1)}倍)`).join('\n');
+        const fullText = header + lines;
+
+        const ta = document.createElement('textarea');
+        ta.value = fullText;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          sfx.playCashRegister();
+          showToast('3連単買い目＆オッズをクリップボードにコピーしました！', 'success');
+        } catch (err) {
+          showToast('コピーに失敗しました', 'warn');
+        }
+        document.body.removeChild(ta);
+      });
+    });
+  </script>
+    <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>

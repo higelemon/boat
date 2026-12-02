@@ -1,0 +1,2588 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#059669">
+<title>とだぷよ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background-color: #ecfdf5;
+    background-image:
+      radial-gradient(circle at 14% 12%, rgba(52, 211, 153, 0.35) 0%, transparent 40%),
+      radial-gradient(circle at 86% 18%, rgba(163, 230, 53, 0.32) 0%, transparent 40%),
+      linear-gradient(180deg, #d1fae5 0%, #a7f3d0 48%, #6ee7b7 100%);
+    color: #064e3b;
+    font-family: 'DotGothic16', monospace;
+    letter-spacing: 0.03em;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .arcade-panel {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border: 4px solid #064e3b;
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 3px #34d399,
+      inset 0 0 0 2px #ffffff,
+      0 12px 24px rgba(6, 78, 59, 0.16);
+    position: relative;
+    color: #064e3b;
+  }
+
+  .arcade-panel-title {
+    position: absolute;
+    top: -15px;
+    left: 16px;
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    border: 3px solid #064e3b;
+    border-radius: 999px;
+    padding: 2px 15px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 0.08em;
+    box-shadow: 0 3px 0 #064e3b;
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  .arcade-btn {
+    background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+    border: 3px solid #064e3b;
+    border-radius: 10px;
+    color: #064e3b;
+    padding: 8px 14px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease, filter 0.12s ease;
+    box-shadow: 0 4px 0 #064e3b, inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+  }
+
+  .arcade-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .arcade-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #064e3b;
+  }
+
+  .arcade-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .arcade-btn-red {
+    background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+    color: #ffffff !important;
+  }
+
+  .arcade-btn-green {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+    color: #ffffff !important;
+  }
+
+  .arcade-btn-purple {
+    background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+    color: #ffffff !important;
+  }
+
+  .boat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid #064e3b;
+    box-shadow: 0 2px 0 rgba(6, 78, 59, 0.3);
+    flex-shrink: 0;
+  }
+  .boat-1 { background: #ffffff !important; color: #0f172a !important; }
+  .boat-2 { background: #1e293b !important; color: #ffffff !important; }
+  .boat-3 { background: #dc2626 !important; color: #ffffff !important; }
+  .boat-4 { background: #2563eb !important; color: #ffffff !important; }
+  .boat-5 { background: #facc15 !important; color: #0f172a !important; }
+  .boat-6 { background: #16a34a !important; color: #ffffff !important; }
+
+  .arcade-input {
+    background: #ffffff;
+    border: 3px solid #064e3b;
+    border-radius: 10px;
+    color: #064e3b;
+    padding: 7px 12px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .puyo-logo-font {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+  }
+
+  @keyframes blinkCursor {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .cursor-blink {
+    display: inline-block;
+    animation: blinkCursor 0.8s infinite;
+  }
+
+  @keyframes floatMascot {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  .mascot-float {
+    animation: floatMascot 1.8s ease-in-out infinite;
+  }
+
+  @keyframes chainPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    40% { transform: scale(1.18); opacity: 1; }
+    75% { transform: scale(0.96); opacity: 1; }
+    100% { transform: scale(1.0); opacity: 1; }
+  }
+  .chain-callout {
+    animation: chainPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+</style>
+</head>
+<body class="p-2 sm:p-4 md:p-5">
+
+  <div id="appShell" class="max-w-5xl mx-auto space-y-4">
+
+    <!-- HEADER（本家ぷよぷよ風カラフル立体ロゴ＋「とだぷよ」統一タイトル） -->
+    <header class="arcade-panel p-3 sm:p-4 flex flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+        <!-- 本家ぷよぷよ風の6色ぷよ弾むタイトルロゴSVG -->
+        <div class="w-24 h-14 sm:w-32 sm:h-16 rounded-2xl bg-gradient-to-b from-emerald-100 via-teal-50 to-emerald-200 border-3 border-[#064e3b] shadow-[0_4px_0_#064e3b] flex items-center justify-center shrink-0 overflow-hidden select-none">
+          <svg viewBox="0 0 150 74" class="w-full h-full">
+            <!-- 背景の弾む小ぷよ（白・黒・黄・緑） -->
+            <circle cx="20" cy="20" r="10" fill="#ffffff" stroke="#064e3b" stroke-width="2.2"/>
+            <circle cx="17" cy="18" r="2.2" fill="#0f172a"/><circle cx="23" cy="18" r="2.2" fill="#0f172a"/>
+
+            <circle cx="130" cy="20" r="10" fill="#1e293b" stroke="#064e3b" stroke-width="2.2"/>
+            <circle cx="127" cy="18" r="2.2" fill="#ffffff"/><circle cx="133" cy="18" r="2.2" fill="#ffffff"/>
+
+            <!-- 下段のぷにぷに大ぷよ（赤・青・黄・緑） -->
+            <ellipse cx="28" cy="48" rx="16" ry="14" fill="#ef4444" stroke="#064e3b" stroke-width="2.5"/>
+            <ellipse cx="22" cy="41" rx="4.5" ry="2.5" transform="rotate(-22 22 41)" fill="#fca5a5"/>
+            <ellipse cx="23" cy="47" rx="2.8" ry="4" fill="#fff"/><circle cx="23.5" cy="47" r="1.5" fill="#0f172a"/>
+            <ellipse cx="33" cy="47" rx="2.8" ry="4" fill="#fff"/><circle cx="32.5" cy="47" r="1.5" fill="#0f172a"/>
+
+            <ellipse cx="60" cy="44" rx="16" ry="15" fill="#2563eb" stroke="#064e3b" stroke-width="2.5"/>
+            <ellipse cx="54" cy="36" rx="4.5" ry="2.5" transform="rotate(-22 54 36)" fill="#93c5fd"/>
+            <ellipse cx="55" cy="43" rx="2.8" ry="4" fill="#fff"/><circle cx="55.5" cy="43" r="1.5" fill="#0f172a"/>
+            <ellipse cx="65" cy="43" rx="2.8" ry="4" fill="#fff"/><circle cx="64.5" cy="43" r="1.5" fill="#0f172a"/>
+
+            <ellipse cx="92" cy="48" rx="16" ry="14" fill="#facc15" stroke="#064e3b" stroke-width="2.5"/>
+            <ellipse cx="86" cy="41" rx="4.5" ry="2.5" transform="rotate(-22 86 41)" fill="#fef08a"/>
+            <ellipse cx="87" cy="47" rx="2.8" ry="4" fill="#fff"/><circle cx="87.5" cy="47" r="1.5" fill="#0f172a"/>
+            <ellipse cx="97" cy="47" rx="2.8" ry="4" fill="#fff"/><circle cx="96.5" cy="47" r="1.5" fill="#0f172a"/>
+
+            <ellipse cx="122" cy="45" rx="16" ry="15" fill="#16a34a" stroke="#064e3b" stroke-width="2.5"/>
+            <ellipse cx="116" cy="37" rx="4.5" ry="2.5" transform="rotate(-22 116 37)" fill="#86efac"/>
+            <ellipse cx="117" cy="44" rx="2.8" ry="4" fill="#fff"/><circle cx="117.5" cy="44" r="1.5" fill="#0f172a"/>
+            <ellipse cx="127" cy="44" rx="2.8" ry="4" fill="#fff"/><circle cx="126.5" cy="44" r="1.5" fill="#0f172a"/>
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <div class="text-[10px] sm:text-xs font-bold text-emerald-700 tracking-widest">BOATRACE TODA PUZZLE PREDICTOR</div>
+          <h1 class="puyo-logo-font text-2xl sm:text-4xl md:text-5xl tracking-wide truncate flex items-center gap-0.5 select-none" style="-webkit-text-stroke: 2px #064e3b; paint-order: stroke fill; text-shadow: 0 3px 0 #064e3b;">
+            <span class="text-rose-500">と</span>
+            <span class="text-sky-500">だ</span>
+            <span class="text-amber-400">ぷ</span>
+            <span class="text-emerald-500">よ</span>
+          </h1>
+          <div class="text-xs text-emerald-900 font-bold truncate">戸田競艇データ連動・落ちものパズル予想</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="soundToggleBtn" type="button" class="arcade-btn text-xs sm:text-sm py-1.5 px-2.5 sm:px-3">
+          🔊 SE: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 1: 出走データ取得・コンパクト出走表                         -->
+    <!-- ================================================================ -->
+    <section id="phase1" class="phase-panel space-y-4">
+      <div class="arcade-panel p-4 sm:p-6 pt-7">
+        <div class="arcade-panel-title">STAGE 1 : 出走データ読込</div>
+
+        <div class="p-3.5 sm:p-4 rounded-xl border-3 border-[#064e3b] bg-emerald-50/90 space-y-2">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <input type="date" id="dateInput" class="arcade-input w-full sm:w-auto text-xs sm:text-sm">
+            <select id="raceSelect" class="arcade-input w-full sm:w-auto text-xs sm:text-sm" aria-label="レース番号"></select>
+            <button id="fetchOfficialBtn" type="button" class="arcade-btn arcade-btn-red col-span-2 sm:col-span-1 w-full sm:w-auto text-xs sm:text-sm">
+              <span class="cursor-blink">▶</span> 公式データ取得
+            </button>
+            <button id="loadDemoBtn" type="button" class="arcade-btn arcade-btn-green col-span-2 sm:col-span-1 w-full sm:w-auto text-xs sm:text-sm">
+              🚤 デモ出走データ読込
+            </button>
+          </div>
+          <div id="fetchStatusMsg" class="text-xs text-rose-700 font-bold empty:hidden"></div>
+        </div>
+
+        <div id="rosterPreviewSection" class="mt-5 space-y-2.5 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-emerald-950">▼ 出走レーサー一覧</h3>
+            <span id="raceTitleDisplay" class="text-xs sm:text-sm text-emerald-950 font-bold px-3 py-1 rounded-full bg-amber-200 border-2 border-[#064e3b]"></span>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border-3 border-[#064e3b] bg-white shadow">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-emerald-800 text-white border-b-2 border-[#064e3b] text-xs">
+                  <th class="p-2.5 text-center border-r border-emerald-700 w-14">枠</th>
+                  <th class="p-2.5 border-r border-emerald-700">選手名 / ぷよカラー</th>
+                  <th class="p-2.5 text-center w-20">級別</th>
+                </tr>
+              </thead>
+              <tbody id="phase1TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="noDataNotice" class="mt-5 p-5 rounded-xl border-3 border-dashed border-emerald-500 bg-white/85 text-center space-y-1">
+          <div class="text-emerald-900 font-bold text-sm">＊ 出走データが未読込です ＊</div>
+          <div class="text-xs text-emerald-700">上の「▶ 公式データ取得」または「🚤 デモ出走データ読込」を押してください。</div>
+        </div>
+
+        <div class="mt-5 flex justify-end">
+          <button id="toPhase3Btn" type="button" disabled class="arcade-btn arcade-btn-green text-base sm:text-lg px-6 py-3">
+            <span class="cursor-blink">▶</span> とだぷよ対戦へ！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 3: 本家ぷよぷよ準拠 落ちものパズル画面（スマホ最適化済）    -->
+    <!-- ================================================================ -->
+    <section id="phase3" class="phase-panel hidden space-y-3">
+      <div class="arcade-panel p-2 sm:p-4 pt-6">
+        <div class="arcade-panel-title" id="raceStageTitle">とだぷよ : AI連鎖バトル予想</div>
+
+        <!-- コントロールバー（スマホ2列/4列グリッドで押しやすくはみ出し防止） -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5 bg-emerald-100 p-2 rounded-xl border-2 border-[#064e3b]">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-bold text-emerald-950">
+            <span id="puzzleStatusPill" class="px-2 py-1 rounded bg-emerald-700 text-white text-center">スタート待機中</span>
+            <span id="turnCountPill" class="px-2 py-1 rounded bg-emerald-950 text-amber-300 font-mono text-center">ツモ: 0手目</span>
+            <span id="nextEventPill" class="px-2 py-1 rounded bg-teal-800 text-teal-100 font-mono text-center">次お邪魔&逆転: あと7手</span>
+            <span id="totalPopPill" class="px-2 py-1 rounded bg-white border border-emerald-600 text-center">総消去: 0ぷよ</span>
+          </div>
+
+          <div class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1.5">
+            <button id="backToPhase1Btn" type="button" class="arcade-btn !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs">◀ 表</button>
+            <button id="speed1xBtn" type="button" class="arcade-btn !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs arcade-btn-green">1x</button>
+            <button id="speed2xBtn" type="button" class="arcade-btn !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs">2x</button>
+            <button id="speed4xBtn" type="button" class="arcade-btn !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs">4x</button>
+            <button id="skipToEndBtn" type="button" class="arcade-btn arcade-btn-purple !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs">⏭ 決着</button>
+            <button id="pauseRaceBtn" type="button" class="arcade-btn !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs">⏸ 停止</button>
+            <button id="retryRaceBtn" type="button" class="arcade-btn !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs">🔄 再戦</button>
+            <button id="toPhase4Btn" type="button" disabled class="arcade-btn arcade-btn-red !py-1.5 !px-1.5 sm:!px-2.5 !text-[11px] sm:!text-xs">
+              ★ 結果
+            </button>
+          </div>
+        </div>
+
+        <!-- 本家アーケード版『ぷよぷよ』参考 パズル本体のみ中央配置（スマホ縦画面フィット調整） -->
+        <div class="relative rounded-2xl border-4 border-[#064e3b] bg-gradient-to-b from-[#064e3b] via-[#047857] to-[#065f46] p-2 sm:p-5 shadow-xl overflow-hidden">
+
+          <div class="flex items-center justify-center">
+            <div class="w-full max-w-[360px] sm:max-w-[430px] flex items-stretch justify-center gap-2 sm:gap-4 bg-gradient-to-b from-emerald-800 to-teal-950 p-2 sm:p-4 rounded-2xl border-3 sm:border-4 border-amber-300 shadow-[0_0_28px_rgba(52,211,153,0.45)]">
+
+              <!-- 6列×12段メインぷよフィールド（スマホ360px幅でも収まる比率） -->
+              <div class="relative rounded-xl border-3 sm:border-4 border-[#064e3b] bg-[#042f2e] overflow-hidden shadow-inner shrink-0">
+                <canvas id="puyoFieldCanvas" width="264" height="528" class="block w-[196px] h-[392px] sm:w-[264px] sm:h-[528px]"></canvas>
+
+                <!-- ゲームスタート前の「▶ ゲームスタート」ボタン待機オーバーレイ -->
+                <div id="readyStartOverlay" class="absolute inset-0 bg-emerald-950/80 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center p-3 text-center">
+                  <div class="px-2.5 py-0.5 rounded-full bg-emerald-800 border border-emerald-300 text-emerald-100 text-[10px] sm:text-[11px] font-bold mb-1.5">
+                    TODAPUYO BATTLE
+                  </div>
+                  <div class="text-white font-black text-base sm:text-lg mb-1 drop-shadow">
+                    準備完了！
+                  </div>
+                  <p class="text-[10px] sm:text-[11px] text-amber-200 leading-snug mb-3">
+                    6色ぷよが自動落下＆連鎖！<br>7ターン毎にドクロ＆逆転！
+                  </p>
+                  <button id="startPuzzleBtn" type="button" class="arcade-btn arcade-btn-red text-sm sm:text-lg px-4 py-2.5 sm:px-5 sm:py-3 shadow-xl">
+                    <span class="cursor-blink">▶</span> ゲームスタート
+                  </button>
+                </div>
+
+                <!-- 連鎖カットイン演出オーバーレイ -->
+                <div id="chainCutinBanner" class="hidden pointer-events-none absolute inset-x-0 top-10 sm:top-14 flex flex-col items-center justify-center z-20 px-1.5">
+                  <div id="chainCutinCount" class="chain-callout px-3 py-0.5 sm:px-4 sm:py-1 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border-2 sm:border-3 border-[#064e3b] text-rose-700 font-black text-base sm:text-2xl shadow-lg">
+                    2 CHAIN!
+                  </div>
+                  <div id="chainCutinSpell" class="chain-callout mt-1 px-2.5 py-0.5 rounded-lg bg-rose-600 border-2 border-white text-white font-bold text-[11px] sm:text-sm shadow">
+                    ファイヤー！
+                  </div>
+                </div>
+              </div>
+
+              <!-- 中央の柱エリア：NEXT / NEXT2 ＆ ウインビー ＆ コンパクト消去数6枠 -->
+              <div class="flex-1 min-w-[94px] max-w-[130px] flex flex-col justify-between items-center py-0.5">
+                <!-- NEXT & NEXT2 ウィンドウ -->
+                <div class="w-full bg-emerald-950/95 border-2 sm:border-3 border-amber-300 rounded-xl p-1 sm:p-1.5 text-center shadow-lg">
+                  <div class="text-[10px] sm:text-xs font-black text-amber-300 tracking-wider mb-0.5">NEXT</div>
+                  <div class="flex items-center justify-center gap-1 sm:gap-1.5">
+                    <canvas id="next1Canvas" width="38" height="72" class="block w-[32px] h-[60px] sm:w-[38px] sm:h-[72px] rounded bg-teal-950 border border-emerald-700"></canvas>
+                    <canvas id="next2Canvas" width="30" height="58" class="block w-[25px] h-[48px] sm:w-[30px] sm:h-[58px] rounded bg-teal-950/80 border border-emerald-800 opacity-90"></canvas>
+                  </div>
+                </div>
+
+                <!-- 中央キャラクター：戸田競艇マスコット「ウインビー（ビーバー）」 -->
+                <div class="w-full my-1 flex flex-col items-center justify-center bg-gradient-to-b from-emerald-600/80 to-teal-950/95 border-2 sm:border-3 border-emerald-300 rounded-xl p-1 sm:p-1.5 relative overflow-hidden">
+                  <div id="winbyStageWrap" class="mascot-float w-12 h-12 sm:w-20 sm:h-20 flex items-center justify-center"></div>
+                  <div class="px-1.5 py-0.2 rounded bg-emerald-200 border border-[#064e3b] text-emerald-950 text-[9px] sm:text-[10px] font-black mt-0.5">
+                    ウインビー
+                  </div>
+                  <div id="winbySpeechBubble" class="mt-1 w-full bg-white text-emerald-950 border border-[#064e3b] rounded-md px-1 py-0.5 text-[9px] sm:text-[10px] font-bold text-center leading-tight shadow line-clamp-2">
+                    スタートを押してね！
+                  </div>
+                </div>
+
+                <!-- ウインビーの下：6艇の消したぷよ数コンパクト常時表示 -->
+                <div class="w-full bg-emerald-950/95 border-2 border-amber-300/90 rounded-xl p-1 sm:p-1.5 shadow-inner">
+                  <div class="text-[9px] sm:text-[10px] font-black text-amber-300 text-center tracking-tight mb-0.5 sm:mb-1">
+                    🫧 消えたぷよ数
+                  </div>
+                  <div id="winbyUnderPopGrid" class="grid grid-cols-2 gap-0.5 sm:gap-1"></div>
+                </div>
+
+                <!-- 危険度メーター -->
+                <div class="w-full mt-1 bg-emerald-950 border-2 border-emerald-700 rounded-lg px-1.5 py-0.5 sm:py-1 text-center">
+                  <div class="flex items-center justify-between text-[9px] text-emerald-200 font-bold mb-0.5">
+                    <span>危険度</span>
+                    <span id="dangerPctLabel" class="font-mono text-emerald-300">0%</span>
+                  </div>
+                  <div class="w-full h-1.5 sm:h-2 bg-emerald-900 rounded-full overflow-hidden border border-emerald-700">
+                    <div id="dangerMeterBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 6%"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 実況ティッカー -->
+          <div id="liveTicker" class="mt-2.5 bg-emerald-950 text-amber-300 border-2 border-amber-300/60 rounded-lg px-2.5 py-1.5 text-[11px] sm:text-sm font-bold truncate text-center">
+            🏁 準備完了！フィールド中央の「▶ ゲームスタート」ボタンを押してください！
+          </div>
+
+          <!-- ゲームオーバー・決着祝福オーバーレイ -->
+          <div id="finishCeremonyOverlay" class="hidden absolute inset-0 bg-emerald-950/85 backdrop-blur-sm z-30 flex items-center justify-center p-2.5 sm:p-4">
+            <div class="arcade-panel max-w-lg w-full p-3.5 sm:p-6 text-center space-y-2.5 sm:space-y-3 border-4 border-amber-400">
+              <div class="text-[10px] sm:text-xs font-bold text-emerald-700 tracking-widest">✨ TODAPUYO GAME OVER & FINISH ✨</div>
+              <h3 class="text-base sm:text-2xl font-black text-emerald-950">
+                決着！消去ぷよ数ランキング確定！
+              </h3>
+
+              <div class="flex items-center justify-center gap-3 sm:gap-7 py-1 sm:py-2">
+                <div class="mascot-float flex flex-col items-center">
+                  <div id="winbyCeremonySlot" class="w-16 h-16 sm:w-24 sm:h-24"></div>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-200 border-2 border-[#064e3b] text-emerald-950 text-[10px] sm:text-xs font-bold mt-1">
+                    ウインビー
+                  </span>
+                </div>
+
+                <div class="flex flex-col items-center">
+                  <div id="winnerPuyoSlot" class="w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center"></div>
+                  <span id="winnerNameBadge" class="px-2 py-0.5 rounded-full bg-amber-300 border-2 border-[#064e3b] text-emerald-950 text-[11px] sm:text-xs font-bold mt-1">
+                    1着艇
+                  </span>
+                </div>
+
+                <div class="mascot-float flex flex-col items-center" style="animation-delay:0.45s;">
+                  <div id="winkCeremonySlot" class="w-16 h-16 sm:w-24 sm:h-24"></div>
+                  <span class="px-2 py-0.5 rounded-full bg-pink-200 border-2 border-pink-700 text-pink-950 text-[10px] sm:text-xs font-bold mt-1">
+                    ウインク
+                  </span>
+                </div>
+              </div>
+
+              <p id="ceremonyMessageText" class="text-[11px] sm:text-sm text-emerald-950 bg-emerald-50 border-2 border-emerald-400 rounded-lg p-2 sm:p-2.5 font-bold leading-relaxed"></p>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
+                <button id="closeCeremonyBtn" type="button" class="arcade-btn text-xs sm:text-sm">
+                  盤面を確認する
+                </button>
+                <button id="ceremonyToPhase4Btn" type="button" class="arcade-btn arcade-btn-red text-xs sm:text-base px-4 py-2 sm:px-5 sm:py-2.5">
+                  <span class="cursor-blink">▶</span> 着順結果＆推奨3連単へ
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHASE 4: コンパクトリザルト画面（着順＆3連単推奨買い目）           -->
+    <!-- ================================================================ -->
+    <section id="phase4" class="phase-panel hidden space-y-4">
+      <div class="arcade-panel p-3.5 sm:p-6 pt-7">
+        <div class="arcade-panel-title">RESULT : 着順＆3連単推奨買い目</div>
+
+        <div class="mb-5">
+          <h3 class="text-base sm:text-lg font-bold text-emerald-950 mb-2.5">
+            ▼ 消去ぷよ数ランキング
+          </h3>
+          <div id="distanceRankingList" class="space-y-2"></div>
+        </div>
+
+        <div class="p-3 sm:p-5 rounded-xl border-3 border-[#064e3b] bg-emerald-50/90 mb-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-emerald-300">
+            <div>
+              <span class="text-xs text-emerald-700 font-bold">TRIFECTA PREDICTION / 3連単推奨買い目</span>
+              <h3 class="text-base sm:text-xl font-black text-emerald-950">
+                3連単フォーメーション：<span id="formationNotation" class="text-rose-600 font-mono">1 - 23 - 23456</span>
+              </h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="formationStrategyTag" class="px-2.5 py-1 rounded bg-emerald-200 border-2 border-emerald-800 text-emerald-950 font-bold text-xs">
+                本線重視型
+              </span>
+              <span id="ticketCountBadge" class="px-3 py-1 rounded-lg bg-amber-300 border-2 border-[#064e3b] text-emerald-950 font-bold text-sm">
+                計 12点
+              </span>
+            </div>
+          </div>
+
+          <div id="formationMatrix" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-4"></div>
+
+          <div class="text-xs text-emerald-900 font-bold mb-2">▼ 3連単推奨買い目リスト</div>
+          <div id="ticketsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <button id="replayActionBtn" type="button" class="arcade-btn arcade-btn-green text-xs sm:text-sm">
+            🔄 もう一度同じレースを再現する
+          </button>
+          <button id="backToStartBtn" type="button" class="arcade-btn text-xs sm:text-sm">
+            ◀ 出走表に戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+// ============================================================================
+// 1. Arcade Sound Engine (Web Audio API)
+// ============================================================================
+var SoundFX = (function() {
+  var ctx = null;
+  var enabled = true;
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    if (!ctx) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, duration, type, delay, vol) {
+    duration = duration || 0.08;
+    type = type || 'square';
+    delay = delay || 0;
+    vol = vol || 0.04;
+    try {
+      var ac = ensureCtx();
+      if (!ac) return;
+      var now = ac.currentTime + delay;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  var CHAIN_FREQS = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+
+  return {
+    toggle: function() {
+      enabled = !enabled;
+      return enabled;
+    },
+    cursor: function() { playTone(880, 0.045, 'square', 0, 0.03); },
+    confirm: function() {
+      playTone(880, 0.06, 'square', 0, 0.04);
+      playTone(1318.5, 0.15, 'square', 0.06, 0.045);
+    },
+    puyoMove: function() { playTone(520, 0.03, 'triangle', 0, 0.02); },
+    puyoRotate: function() { playTone(740, 0.045, 'sine', 0, 0.03); },
+    puyoLand: function() { playTone(165, 0.06, 'triangle', 0, 0.045); },
+    puyoChain: function(chainNum) {
+      var idx = Math.min(CHAIN_FREQS.length - 1, Math.max(0, chainNum - 1));
+      var base = CHAIN_FREQS[idx];
+      playTone(base, 0.11, 'square', 0.00, 0.05);
+      playTone(base * 1.25, 0.12, 'square', 0.06, 0.05);
+      playTone(base * 1.5, 0.18, 'triangle', 0.12, 0.055);
+    },
+    ojamaDrop: function() {
+      playTone(196, 0.09, 'sawtooth', 0.00, 0.055);
+      playTone(146.83, 0.12, 'sawtooth', 0.07, 0.06);
+      playTone(110.00, 0.18, 'triangle', 0.14, 0.065);
+    },
+    gameOver: function() {
+      playTone(440, 0.14, 'sawtooth', 0.00, 0.05);
+      playTone(392, 0.14, 'sawtooth', 0.14, 0.05);
+      playTone(349.23, 0.14, 'sawtooth', 0.28, 0.05);
+      playTone(261.63, 0.36, 'sawtooth', 0.42, 0.06);
+    },
+    goalFanfare: function() {
+      var notes = [
+        [523.25, 0.10, 0.00],
+        [659.25, 0.10, 0.11],
+        [783.99, 0.10, 0.22],
+        [1046.50, 0.22, 0.33],
+        [783.99, 0.12, 0.56],
+        [1046.50, 0.42, 0.70]
+      ];
+      for (var i = 0; i < notes.length; i++) {
+        playTone(notes[i][0], notes[i][1], 'square', notes[i][2], 0.05);
+      }
+    }
+  };
+})();
+
+// ============================================================================
+// 2. 6-Color Puyo Definitions & Gray Skull Ojama (7)
+// ============================================================================
+var OJAMA_ID = 7;
+var EVENT_TURN_INTERVAL = 7;
+
+var PUYO_PALETTE = {
+  1: { name: '白ぷよ', short: '白', main: '#f8fafc', light: '#ffffff', dark: '#94a3b8', rim: '#0f172a', eyeBg: '#0f172a', pupil: '#38bdf8' },
+  2: { name: '黒ぷよ', short: '黒', main: '#334155', light: '#64748b', dark: '#0f172a', rim: '#020617', eyeBg: '#ffffff', pupil: '#ef4444' },
+  3: { name: '赤ぷよ', short: '赤', main: '#ef4444', light: '#fca5a5', dark: '#991b1b', rim: '#450a0a', eyeBg: '#ffffff', pupil: '#0f172a' },
+  4: { name: '青ぷよ', short: '青', main: '#2563eb', light: '#93c5fd', dark: '#1e3a8a', rim: '#172554', eyeBg: '#ffffff', pupil: '#0f172a' },
+  5: { name: '黄ぷよ', short: '黄', main: '#facc15', light: '#fef08a', dark: '#ca8a04', rim: '#422006', eyeBg: '#ffffff', pupil: '#0f172a' },
+  6: { name: '緑ぷよ', short: '緑', main: '#16a34a', light: '#86efac', dark: '#14532d', rim: '#052e16', eyeBg: '#ffffff', pupil: '#0f172a' },
+  7: { name: 'ドクロお邪魔', short: '骸', main: '#475569', light: '#94a3b8', dark: '#1e293b', rim: '#0f172a', eyeBg: '#090d16', pupil: '#f87171' }
+};
+
+function renderPuyoBadgeSvg(teiban, sizeClass) {
+  sizeClass = sizeClass || 'w-10 h-10';
+  var c = PUYO_PALETTE[teiban] || PUYO_PALETTE[1];
+  return '<svg viewBox="0 0 48 48" class="' + sizeClass + ' shrink-0 drop-shadow">' +
+    '<ellipse cx="24" cy="26" rx="19" ry="17" fill="' + c.main + '" stroke="' + c.rim + '" stroke-width="2.6"/>' +
+    '<ellipse cx="18" cy="17" rx="6" ry="3.5" transform="rotate(-22 18 17)" fill="' + c.light + '" opacity="0.85"/>' +
+    '<ellipse cx="18" cy="24" rx="3.8" ry="5.2" fill="' + c.eyeBg + '"/>' +
+    '<circle cx="18.6" cy="24.2" r="2.2" fill="' + c.pupil + '"/>' +
+    '<ellipse cx="30" cy="24" rx="3.8" ry="5.2" fill="' + c.eyeBg + '"/>' +
+    '<circle cx="29.4" cy="24.2" r="2.2" fill="' + c.pupil + '"/>' +
+    '<text x="24" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="' + (teiban === 1 || teiban === 5 ? '#0f172a' : '#ffffff') + '" stroke="' + (teiban === 1 || teiban === 5 ? 'none' : '#0f172a') + '" stroke-width="0.6">' + teiban + '</text>' +
+  '</svg>';
+}
+
+function renderWinbySvg(mood) {
+  mood = mood || 'normal';
+  var mouthSvg = '';
+  var eyeSvg = '';
+  var effectSvg = '';
+
+  if (mood === 'chain' || mood === 'bigchain') {
+    eyeSvg =
+      '<path d="M29 26 Q33 20 37 26" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M43 26 Q47 20 51 26" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>';
+    mouthSvg =
+      '<ellipse cx="40" cy="35" rx="12" ry="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+      '<path d="M33 36 Q40 43 47 36 Z" fill="#ef4444" stroke="#0f172a" stroke-width="1.2"/>' +
+      '<rect x="36" y="36" width="3.8" height="4.8" rx="0.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>' +
+      '<rect x="40.2" y="36" width="3.8" height="4.8" rx="0.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>';
+    if (mood === 'bigchain') {
+      effectSvg =
+        '<polygon points="10,12 12,17 17,17 13,20 14,25 10,22 6,25 7,20 3,17 8,17" fill="#facc15" stroke="#0f172a" stroke-width="1"/>' +
+        '<polygon points="70,12 72,17 77,17 73,20 74,25 70,22 66,25 67,20 63,17 68,17" fill="#facc15" stroke="#0f172a" stroke-width="1"/>';
+    }
+  } else if (mood === 'pinch') {
+    eyeSvg =
+      '<circle cx="33" cy="25" r="4.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>' +
+      '<circle cx="33" cy="25" r="1.4" fill="#0f172a"/>' +
+      '<circle cx="47" cy="25" r="4.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>' +
+      '<circle cx="47" cy="25" r="1.4" fill="#0f172a"/>';
+    mouthSvg =
+      '<ellipse cx="40" cy="35" rx="12" ry="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+      '<ellipse cx="40" cy="38" rx="5.5" ry="4.5" fill="#991b1b" stroke="#0f172a" stroke-width="1.3"/>' +
+      '<rect x="36.5" y="34" width="3.4" height="4" rx="0.6" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>' +
+      '<rect x="40.1" y="34" width="3.4" height="4" rx="0.6" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>';
+    effectSvg =
+      '<path d="M62 20 Q65 26 62 29 Q59 26 62 20 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/>';
+  } else if (mood === 'gameover') {
+    eyeSvg =
+      '<path d="M29 22 L37 28 M37 22 L29 28" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M43 22 L51 28 M51 22 L43 28" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>';
+    mouthSvg =
+      '<ellipse cx="40" cy="35" rx="12" ry="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+      '<path d="M33 39 Q40 34 47 39" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="35.8" y="38" width="4" height="5.5" rx="0.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>' +
+      '<rect x="40.2" y="38" width="4" height="5.5" rx="0.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>';
+  } else {
+    eyeSvg =
+      '<ellipse cx="33" cy="25" rx="3" ry="3.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+      '<circle cx="33.5" cy="25.2" r="1.8" fill="#0f172a"/>' +
+      '<ellipse cx="47" cy="25" rx="3" ry="3.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+      '<circle cx="46.5" cy="25.2" r="1.8" fill="#0f172a"/>';
+    mouthSvg =
+      '<ellipse cx="40" cy="35" rx="12" ry="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>' +
+      '<rect x="35.5" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>' +
+      '<rect x="40.3" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>';
+  }
+
+  return '<svg viewBox="0 0 80 80" class="w-full h-full drop-shadow">' +
+    '<ellipse cx="58" cy="54" rx="13" ry="7" transform="rotate(-24 58 54)" fill="#0369a1" stroke="#0f172a" stroke-width="2"/>' +
+    '<path d="M51 52 L64 56 M54 48 L62 59 M58 47 L56 60" stroke="#0c4a6e" stroke-width="1.2"/>' +
+    '<circle cx="22" cy="18" r="6" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>' +
+    '<circle cx="22" cy="18" r="3" fill="#bae6fd"/>' +
+    '<circle cx="58" cy="18" r="6" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>' +
+    '<circle cx="58" cy="18" r="3" fill="#bae6fd"/>' +
+    '<ellipse cx="40" cy="56" rx="16" ry="15" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>' +
+    '<ellipse cx="40" cy="57" rx="10" ry="10" fill="#ffffff"/>' +
+    '<ellipse cx="22" cy="50" rx="6" ry="4" transform="rotate(-32 22 50)" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="58" cy="48" rx="6" ry="4" transform="rotate(32 58 48)" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="32" cy="70" rx="7" ry="4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="48" cy="70" rx="7" ry="4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="40" cy="30" rx="20" ry="16" fill="#0284c7" stroke="#0f172a" stroke-width="2.2"/>' +
+    mouthSvg +
+    '<path d="M24 18 Q40 8 56 18 Z" fill="#ef4444" stroke="#0f172a" stroke-width="1.8"/>' +
+    '<ellipse cx="40" cy="18" rx="18" ry="3.2" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>' +
+    '<ellipse cx="40" cy="31" rx="3.8" ry="2.6" fill="#0f172a"/>' +
+    '<line x1="23" y1="33" x2="31" y2="34" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="23" y1="37" x2="31" y2="36.5" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="49" y1="34" x2="57" y2="33" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<line x1="49" y1="36.5" x2="57" y2="37" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>' +
+    eyeSvg +
+    effectSvg +
+  '</svg>';
+}
+
+function renderWinkSvg() {
+  return '<svg viewBox="0 0 80 80" class="w-full h-full drop-shadow">' +
+    '<ellipse cx="22" cy="54" rx="13" ry="7" transform="rotate(24 22 54)" fill="#db2777" stroke="#831843" stroke-width="2"/>' +
+    '<circle cx="22" cy="18" r="6" fill="#f472b6" stroke="#831843" stroke-width="2"/>' +
+    '<circle cx="58" cy="18" r="6" fill="#f472b6" stroke="#831843" stroke-width="2"/>' +
+    '<ellipse cx="40" cy="56" rx="15" ry="15" fill="#f472b6" stroke="#831843" stroke-width="2"/>' +
+    '<ellipse cx="40" cy="57" rx="9.5" ry="10" fill="#ffffff"/>' +
+    '<ellipse cx="40" cy="30" rx="20" ry="16" fill="#f472b6" stroke="#831843" stroke-width="2.2"/>' +
+    '<polygon points="27,10 39,16 27,22" fill="#facc15" stroke="#831843" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<polygon points="53,10 41,16 53,22" fill="#facc15" stroke="#831843" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<circle cx="40" cy="16" r="3.6" fill="#ef4444" stroke="#831843" stroke-width="1.5"/>' +
+    '<ellipse cx="40" cy="35" rx="12" ry="8" fill="#ffffff" stroke="#831843" stroke-width="1.4"/>' +
+    '<rect x="35.5" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#831843" stroke-width="1.5"/>' +
+    '<rect x="40.3" y="38" width="4.2" height="6.5" rx="1" fill="#ffffff" stroke="#831843" stroke-width="1.5"/>' +
+    '<ellipse cx="40" cy="31" rx="3.6" ry="2.5" fill="#831843"/>' +
+    '<path d="M29 26 Q33 21.5 37 26" fill="none" stroke="#831843" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<ellipse cx="47" cy="25" rx="3.2" ry="4" fill="#ffffff" stroke="#831843" stroke-width="1.4"/>' +
+    '<circle cx="46.5" cy="25.2" r="2" fill="#831843"/>' +
+  '</svg>';
+}
+
+// ============================================================================
+// 3. Global State & Helpers
+// ============================================================================
+var state = {
+  phase: 1,
+  dataLoaded: false,
+  raceTitle: 'データ未取得',
+  oddsMap: {},
+  racers: [],
+  party: [],
+  puzzle: {
+    COLS: 6,
+    ROWS: 13,
+    VISIBLE_ROWS: 12,
+    waitingToStart: true,
+    running: false,
+    paused: false,
+    finished: false,
+    ceremonyShown: false,
+    speedMultiplier: 1,
+    grid: [],
+    popCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+    chainCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+    ojamaPoppedTotal: 0,
+    currentDropWeights: {},
+    currentDropRates: {},
+    comebackStage: 0,
+    tsumoDeck: [],
+    tsumoIndex: 0,
+    completedTurns: 0,
+    lastEventTurn: 0,
+    fallingOjamaList: [],
+    seedOffset: 0,
+    activePair: null,
+    phaseState: 'READY',
+    stateTimer: 0,
+    currentChain: 0,
+    maxChain: 0,
+    poppingCells: [],
+    flashProgress: 0,
+    particles: [],
+    winbyMood: 'normal',
+    winbyTimer: 0,
+    rafId: null,
+    lastFrameTs: 0,
+    stepAccum: 0
+  }
+};
+
+function $(s) { return document.querySelector(s); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function on(sel, ev, fn) {
+  var el = $(sel);
+  if (el) el.addEventListener(ev, fn);
+}
+function parseCleanFloat(raw) {
+  if (raw == null) return NaN;
+  var str = String(raw)
+    .replace(/[０-９．－]/g, function(ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    })
+    .replace(/[^0-9.-]+/g, '');
+  if (!str || str === '-' || str === '.') return NaN;
+  return parseFloat(str);
+}
+
+// ============================================================================
+// 4. Official Boatrace Toda XML Data Fetchers & Demo Data
+// ============================================================================
+function fetchWithTimeout(url, timeoutMs) {
+  timeoutMs = timeoutMs || 2600;
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var timer = setTimeout(function() {
+      if (!done) {
+        done = true;
+        reject(new Error('Timeout'));
+      }
+    }, timeoutMs);
+
+    fetch(url, { cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(text) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(text);
+        }
+      })
+      .catch(function(err) {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+  });
+}
+
+function fetchXmlWithFallback(url) {
+  return fetchWithTimeout(url, 2500).catch(function() {
+    var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    return fetchWithTimeout(proxyUrl, 3200);
+  });
+}
+
+function extractOritenFromXmlNode(bn) {
+  var out = { isshu: null, mawari: null, chokusen: null };
+  if (!bn) return out;
+  var pickTagVal = function(tags, minV, maxV) {
+    for (var i = 0; i < tags.length; i++) {
+      var nd = bn.querySelector(tags[i]);
+      if (nd && nd.textContent) {
+        var v = parseCleanFloat(nd.textContent);
+        if (!isNaN(v) && v >= minV && v <= maxV) return v;
+      }
+      if (bn.hasAttribute && bn.hasAttribute(tags[i])) {
+        var av = parseCleanFloat(bn.getAttribute(tags[i]));
+        if (!isNaN(av) && av >= minV && av <= maxV) return av;
+      }
+    }
+    return null;
+  };
+  out.isshu = pickTagVal(['rnd', 'isshu', 'isshutime', 'isshu_time', 'issyu', 'issyutime', 'issyu_time', 'laptime', 'around_time', 't_isshu', 'otime1'], 30.0, 45.0);
+  out.mawari = pickTagVal(['cnr', 'mawari', 'mawaritime', 'mawari_time', 'mawariashi', 'turn', 'turntime', 'turn_time', 't_mawari', 'otime2'], 4.0, 7.5);
+  out.chokusen = pickTagVal(['str', 'chokusen', 'chokusentime', 'chokusen_time', 'cyokusen', 'tyokusen', 'straight', 'straight_time', 't_chokusen', 'otime3'], 5.8, 8.8);
+  return out;
+}
+
+function applyOriginalXmlString(oRaw) {
+  if (!oRaw || !state.racers || state.racers.length === 0) return false;
+  var oXml = new DOMParser().parseFromString(oRaw, 'application/xml');
+  if (oXml.querySelector('parsererror')) return false;
+  var oRecords = oXml.querySelectorAll('record');
+  for (var j = 0; j < oRecords.length; j++) {
+    var onNode = oRecords[j];
+    var tbNode = onNode.querySelector('teiban, waku');
+    var tbAttr = onNode.getAttribute('teiban') || onNode.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && oRecords.length === 6) tb = j + 1;
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+    var ttNode = onNode.querySelector('ttime');
+    var tlNode = onNode.querySelector('tiltc');
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    if (!isNaN(tt) && tt > 0 && t.ttime == null) t.ttime = tt;
+    if (!isNaN(tl)) t.tiltc = tl;
+    var ori = extractOritenFromXmlNode(onNode);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+  }
+  return true;
+}
+
+function applyBeforeXmlString(bRaw) {
+  if (!bRaw || !state.racers || state.racers.length === 0) return false;
+  var bXml = new DOMParser().parseFromString(bRaw, 'application/xml');
+  if (bXml.querySelector('parsererror')) return false;
+  var bRecords = bXml.querySelectorAll('record');
+  for (var j = 0; j < bRecords.length; j++) {
+    var bn = bRecords[j];
+    var tbNode = bn.querySelector('teiban, waku');
+    var tbAttr = bn.getAttribute('teiban') || bn.getAttribute('waku');
+    var tb = parseInt(tbAttr || (tbNode ? tbNode.textContent.trim() : ''), 10);
+    if (isNaN(tb) && bRecords.length === 6) tb = j + 1;
+    var t = state.racers.find(function(r) { return r.teiban === tb; });
+    if (!t) continue;
+    var ttNode = bn.querySelector('ttime');
+    var stNode = bn.querySelector('sst');
+    var tlNode = bn.querySelector('tiltc');
+    var tt = parseCleanFloat(ttNode ? ttNode.textContent : '');
+    var st = parseCleanFloat(stNode ? stNode.textContent : '');
+    var tl = parseCleanFloat(tlNode ? tlNode.textContent : '');
+    if (!isNaN(tt) && tt > 0) t.ttime = tt;
+    if (!isNaN(st)) t.sst = st;
+    if (!isNaN(tl)) t.tiltc = tl;
+    var ori = extractOritenFromXmlNode(bn);
+    if (ori.isshu != null) t.isshu = ori.isshu;
+    if (ori.mawari != null) t.mawari = ori.mawari;
+    if (ori.chokusen != null) t.chokusen = ori.chokusen;
+  }
+  return true;
+}
+
+function applyCourseStatsXml(raw) {
+  if (!raw) return;
+  var xml = new DOMParser().parseFromString(raw, 'application/xml');
+  if (xml.querySelector('parsererror')) return;
+  var byFrame = {};
+  var recs = xml.querySelectorAll('record');
+  for (var i = 0; i < recs.length; i++) {
+    var n = recs[i];
+    var frame = Number(n.getAttribute('waku') || (n.querySelector('waku') ? n.querySelector('waku').textContent : 0));
+    var course = Number(n.getAttribute('cose'));
+    if (!frame || !course) continue;
+    byFrame[frame] = byFrame[frame] || {};
+    byFrame[frame][course] = {
+      avgST: parseCleanFloat(n.querySelector('p_sttiming') ? n.querySelector('p_sttiming').textContent : 0) || 0,
+      first: parseCleanFloat(n.querySelector('chaku1') ? n.querySelector('chaku1').textContent : 0) || 0,
+      second: parseCleanFloat(n.querySelector('chaku2') ? n.querySelector('chaku2').textContent : 0) || 0,
+      third: parseCleanFloat(n.querySelector('chaku3') ? n.querySelector('chaku3').textContent : 0) || 0
+    };
+  }
+  for (var k = 0; k < state.racers.length; k++) {
+    var r = state.racers[k];
+    if (byFrame[r.teiban] && byFrame[r.teiban][r.teiban]) {
+      r.courseStats = byFrame[r.teiban][r.teiban];
+    }
+  }
+}
+
+function loadOfficialOdds(date, race) {
+  state.oddsMap = {};
+  fetchXmlWithFallback('https://www.boatrace-toda.jp/xml/kaisai/' + date + '/odds_' + race + '.xml')
+    .then(function(raw) {
+      if (!raw) return;
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      var table = xml.querySelector('odds_rt3');
+      if (!table) return;
+      var children = table.children;
+      for (var i = 0; i < children.length; i++) {
+        var node = children[i];
+        var m = node.tagName.match(/^rt3_(\d)(\d)(\d)$/);
+        var val = parseCleanFloat(node.textContent);
+        if (m && !isNaN(val) && val > 0) {
+          state.oddsMap[m[1] + m[2] + m[3]] = val.toFixed(1) + '倍';
+        }
+      }
+    }).catch(function() {});
+}
+
+function loadOfficialData() {
+  var date = $('#dateInput').value.replace(/-/g, '');
+  var race = pad2($('#raceSelect').value);
+  var fetchBtn = $('#fetchOfficialBtn');
+  var statusMsg = $('#fetchStatusMsg');
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (statusMsg) statusMsg.textContent = '取得中...';
+
+  var baseUrl = 'https://www.boatrace-toda.jp/xml/kaisai/' + date + '/';
+
+  fetchXmlWithFallback(baseUrl + 'race_table_' + race + '.xml')
+    .then(function(raw) {
+      var xml = new DOMParser().parseFromString(raw, 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('XMLパースエラー');
+
+      var recNodes = xml.querySelectorAll('record');
+      var records = [];
+      for (var i = 0; i < recNodes.length; i++) {
+        var n = recNodes[i];
+        var nameNode = n.querySelector('name');
+        var name = nameNode ? nameNode.textContent.trim() : '選手未定';
+        var tbNode = n.querySelector('teiban');
+        var kyuNode = n.querySelector('kyu');
+        var zsyoNode = n.querySelector('zsyo');
+        var jsyoNode = n.querySelector('jsyo');
+        var m2renNode = n.querySelector('m2ren');
+        var pstNode = n.querySelector('p_st');
+
+        var tb = parseInt(tbNode ? tbNode.textContent.trim() : '', 10);
+        if (isNaN(tb) && recNodes.length === 6) tb = i + 1;
+
+        records.push({
+          teiban: tb || (i + 1),
+          name: name,
+          kyu: kyuNode ? kyuNode.textContent.trim() : 'B1',
+          zsyo: parseCleanFloat(zsyoNode ? zsyoNode.textContent : 4.8) || 4.8,
+          jsyo: parseCleanFloat(jsyoNode ? jsyoNode.textContent : 4.8) || 4.8,
+          m2ren: parseCleanFloat(m2renNode ? m2renNode.textContent : 32) || 32.0,
+          p_st: parseCleanFloat(pstNode ? pstNode.textContent : 0.17) || 0.17,
+          ttime: null,
+          sst: null,
+          isshu: null,
+          mawari: null,
+          chokusen: null,
+          tiltc: -0.5,
+          courseStats: null
+        });
+      }
+
+      records = records.filter(function(x) { return x.teiban >= 1 && x.teiban <= 6; });
+      records.sort(function(a, b) { return a.teiban - b.teiban; });
+      if (records.length !== 6) throw new Error('6艇分の出走表が未公開です');
+
+      state.dataLoaded = true;
+      state.racers = records;
+      state.raceTitle = '戸田 公式 ' + Number(race) + 'R';
+
+      if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+      computeDeviationAndDropRates();
+      renderPhase1Table();
+
+      var beforePromise = fetchXmlWithFallback(baseUrl + 'race_table_before_' + race + '.xml').catch(function() { return null; });
+      var originalPromise = fetchXmlWithFallback(baseUrl + 'race_table_original_' + race + '.xml').catch(function() { return null; });
+      var coursePromise = fetchXmlWithFallback(baseUrl + 'racer_course_in_result_' + race + '.xml').catch(function() { return null; });
+      loadOfficialOdds(date, race);
+
+      return Promise.all([beforePromise, originalPromise, coursePromise]).then(function(results) {
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (statusMsg) statusMsg.textContent = '';
+        if (results[0]) applyBeforeXmlString(results[0]);
+        if (results[1]) applyOriginalXmlString(results[1]);
+        if (results[2]) applyCourseStatsXml(results[2]);
+
+        computeDeviationAndDropRates();
+        renderPhase1Table();
+      });
+    })
+    .catch(function() {
+      if (fetchBtn) fetchBtn.disabled = false;
+      if (statusMsg) statusMsg.textContent = '※選択日の公式XMLが未公開のため「🚤 デモ出走データ読込」をお試しください。';
+    });
+}
+
+function loadDemoSampleData() {
+  var race = Number($('#raceSelect').value || 12);
+  state.dataLoaded = true;
+  state.raceTitle = '戸田 優勝戦・特別選抜 ' + race + 'R（デモ）';
+  state.racers = [
+    { teiban: 1, name: '桐生 順平', kyu: 'A1', zsyo: 7.82, jsyo: 8.15, m2ren: 44.5, p_st: 0.13, ttime: 6.71, sst: 0.11, isshu: 36.25, mawari: 5.28, chokusen: 6.62, tiltc: -0.5, courseStats: { avgST: 0.13, first: 68, second: 18, third: 6 } },
+    { teiban: 2, name: '浜田 亜理沙', kyu: 'A1', zsyo: 7.24, jsyo: 7.45, m2ren: 39.2, p_st: 0.14, ttime: 6.73, sst: 0.13, isshu: 36.38, mawari: 5.21, chokusen: 6.68, tiltc: -0.5, courseStats: { avgST: 0.14, first: 26, second: 38, third: 16 } },
+    { teiban: 3, name: '中田 竜太', kyu: 'A2', zsyo: 6.38, jsyo: 6.82, m2ren: 46.8, p_st: 0.15, ttime: 6.69, sst: 0.12, isshu: 36.18, mawari: 5.24, chokusen: 6.58, tiltc: 0.0, courseStats: { avgST: 0.15, first: 24, second: 28, third: 22 } },
+    { teiban: 4, name: '清埜 翔子', kyu: 'A2', zsyo: 6.12, jsyo: 6.45, m2ren: 36.4, p_st: 0.15, ttime: 6.74, sst: 0.14, isshu: 36.52, mawari: 5.32, chokusen: 6.65, tiltc: -0.5, courseStats: { avgST: 0.15, first: 21, second: 25, third: 24 } },
+    { teiban: 5, name: '佐藤 航', kyu: 'B1', zsyo: 5.35, jsyo: 5.68, m2ren: 41.0, p_st: 0.16, ttime: 6.72, sst: 0.12, isshu: 36.45, mawari: 5.30, chokusen: 6.61, tiltc: 0.5, courseStats: { avgST: 0.16, first: 12, second: 22, third: 28 } },
+    { teiban: 6, name: '中田 夕貴', kyu: 'B1', zsyo: 5.18, jsyo: 5.42, m2ren: 33.5, p_st: 0.17, ttime: 6.77, sst: 0.15, isshu: 36.70, mawari: 5.39, chokusen: 6.72, tiltc: -0.5, courseStats: { avgST: 0.17, first: 8, second: 16, third: 26 } }
+  ];
+
+  if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+  if ($('#fetchStatusMsg')) $('#fetchStatusMsg').textContent = '';
+
+  computeDeviationAndDropRates();
+  renderPhase1Table();
+}
+
+// ============================================================================
+// 5. Deviation Score (偏差値) & 6-Color Puyo Drop Rate Calculation
+// ============================================================================
+function computeDeviationAndDropRates() {
+  if (!state.racers || state.racers.length !== 6) return;
+
+  var calcMetricAvg = function(key) {
+    var vals = [];
+    for (var i = 0; i < state.racers.length; i++) {
+      var v = state.racers[i][key];
+      if (v != null && !isNaN(v) && v > 0) vals.push(Number(v));
+    }
+    if (vals.length === 0) return null;
+    var sum = 0;
+    for (var j = 0; j < vals.length; j++) sum += vals[j];
+    return sum / vals.length;
+  };
+
+  var avgTtime = calcMetricAvg('ttime');
+  var avgIsshu = calcMetricAvg('isshu');
+  var avgMawari = calcMetricAvg('mawari');
+  var avgChokusen = calcMetricAvg('chokusen');
+
+  var rawList = state.racers.map(function(r) {
+    var kyuPts = r.kyu === 'A1' ? 14 : (r.kyu === 'A2' ? 8 : (r.kyu === 'B1' ? 2 : 0));
+    var zsyo = clamp(Number(r.zsyo) || 4.8, 3.0, 9.0);
+    var jsyo = clamp(Number(r.jsyo) || zsyo, 3.0, 9.0);
+    var m2ren = clamp(Number(r.m2ren) || 32, 10, 70);
+    var histST = Number(r.courseStats && r.courseStats.avgST) || Number(r.p_st) || 0.17;
+    var sst = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst) : histST;
+    var effST = histST * 0.55 + sst * 0.45;
+
+    var courseBase = [0, 14.0, 9.5, 8.5, 7.5, 4.0, 2.0][r.teiban] || 5.0;
+    var courseWinBonus = (r.courseStats && r.courseStats.first) ? (Number(r.courseStats.first) * 0.12) : 0;
+
+    var ttimeBonus = (avgTtime != null && r.ttime != null) ? clamp((avgTtime - r.ttime) * 140, -14, 18) : 0;
+    var isshuBonus = (avgIsshu != null && r.isshu != null) ? clamp((avgIsshu - r.isshu) * 35, -12, 16) : 0;
+    var mawariBonus = (avgMawari != null && r.mawari != null) ? clamp((avgMawari - r.mawari) * 120, -12, 16) : 0;
+    var chokusenBonus = (avgChokusen != null && r.chokusen != null) ? clamp((avgChokusen - r.chokusen) * 140, -12, 16) : 0;
+    var stBonus = clamp((0.18 - effST) * 160, -14, 18);
+
+    var rawScore =
+      zsyo * 5.2 +
+      jsyo * 6.0 +
+      (m2ren - 30) * 0.65 +
+      kyuPts +
+      courseBase +
+      courseWinBonus +
+      ttimeBonus +
+      isshuBonus +
+      mawariBonus +
+      chokusenBonus +
+      stBonus;
+
+    return {
+      racer: r,
+      rawScore: rawScore,
+      effST: effST
+    };
+  });
+
+  var sumScore = 0;
+  for (var i = 0; i < rawList.length; i++) sumScore += rawList[i].rawScore;
+  var meanScore = sumScore / rawList.length;
+
+  var sqDiffSum = 0;
+  for (var j = 0; j < rawList.length; j++) {
+    var diff = rawList[j].rawScore - meanScore;
+    sqDiffSum += diff * diff;
+  }
+  var stdDev = Math.sqrt(sqDiffSum / rawList.length);
+  if (stdDev < 1.0) stdDev = 1.0;
+
+  var weights = [];
+  var totalWeight = 0;
+  for (var k = 0; k < rawList.length; k++) {
+    var dev = 50 + ((rawList[k].rawScore - meanScore) / stdDev) * 10;
+    dev = clamp(Number(dev.toFixed(1)), 30.0, 75.0);
+    rawList[k].deviation = dev;
+    var w = Math.pow(1.065, dev - 50);
+    weights.push(w);
+    totalWeight += w;
+  }
+
+  state.party = rawList.map(function(item, idx) {
+    var r = item.racer;
+    var probPct = (weights[idx] / totalWeight) * 100;
+    var puyoInfo = PUYO_PALETTE[r.teiban];
+
+    return {
+      teiban: r.teiban,
+      name: r.name,
+      kyu: r.kyu,
+      deviation: item.deviation,
+      dropRatePct: Number(probPct.toFixed(1)),
+      dropWeight: weights[idx],
+      puyoColorName: puyoInfo.name,
+      puyoShort: puyoInfo.short
+    };
+  });
+}
+
+// STAGE 1 出走表：「枠」「選手名 / ぷよカラー」「級別」の3列のみコンパクト表示
+function renderPhase1Table() {
+  var hasData = state.dataLoaded && state.racers && state.racers.length === 6;
+  var rosterSection = $('#rosterPreviewSection');
+  var noDataNotice = $('#noDataNotice');
+  var nextBtn = $('#toPhase3Btn');
+
+  if (rosterSection) rosterSection.classList.toggle('hidden', !hasData);
+  if (noDataNotice) noDataNotice.classList.toggle('hidden', hasData);
+  if (nextBtn) nextBtn.disabled = !hasData;
+
+  var tbody = $('#phase1TableBody');
+  if (!tbody) return;
+  if (!hasData) {
+    tbody.innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = state.party.map(function(r) {
+    return '<tr class="bg-white hover:bg-emerald-50/80 border-b border-emerald-200">' +
+      '<td class="p-2 text-center border-r border-emerald-200"><span class="boat-badge boat-' + r.teiban + '">' + r.teiban + '</span></td>' +
+      '<td class="p-2 border-r border-emerald-200 font-bold text-emerald-950">' +
+        '<div class="flex items-center gap-2.5">' +
+          renderPuyoBadgeSvg(r.teiban, 'w-8 h-8') +
+          '<span class="text-sm sm:text-base">' + esc(r.name) + '</span>' +
+          '<span class="px-2 py-0.5 rounded-full border border-emerald-400 bg-emerald-50 text-[11px] font-bold text-emerald-900">' + esc(r.puyoColorName) + '</span>' +
+        '</div>' +
+      '</td>' +
+      '<td class="p-2 text-center text-emerald-900 font-black">' + esc(r.kyu) + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+// ============================================================================
+// 6. Deterministic Tsumo Generator (ランダム要素ゼロの確定ツモ列生成)
+// ============================================================================
+function createDeterministicRng(seed) {
+  var s = seed >>> 0;
+  return function() {
+    s = (s + 0x6D2B79F5) | 0;
+    var t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function computeRaceSeed(extraOffset) {
+  var dateStr = ($('#dateInput') && $('#dateInput').value) ? $('#dateInput').value.replace(/-/g, '') : '20260101';
+  var raceNum = Number(($('#raceSelect') && $('#raceSelect').value) || 1);
+  var hash = 2166136261;
+  var keyStr = dateStr + '_R' + raceNum + '_OFF' + (extraOffset || 0);
+  for (var j = 0; j < state.party.length; j++) {
+    keyStr += '_' + state.party[j].teiban + ':' + state.party[j].name + ':' + state.party[j].deviation.toFixed(1);
+  }
+  for (var i = 0; i < keyStr.length; i++) {
+    hash ^= keyStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function buildDeterministicTsumoDeck(seedOffset, weightMap, extraSalt) {
+  var seed = (computeRaceSeed(seedOffset) + (extraSalt || 0) * 2654435761) >>> 0;
+  var rng = createDeterministicRng(seed);
+
+  var cumWeights = [];
+  var sumW = 0;
+  for (var i = 0; i < state.party.length; i++) {
+    var tb = state.party[i].teiban;
+    var w = (weightMap && weightMap[tb] != null) ? weightMap[tb] : state.party[i].dropWeight;
+    sumW += w;
+    cumWeights.push({ teiban: tb, cum: sumW });
+  }
+
+  var pickColor = function() {
+    var r = rng() * sumW;
+    for (var k = 0; k < cumWeights.length; k++) {
+      if (r <= cumWeights[k].cum) return cumWeights[k].teiban;
+    }
+    return cumWeights[cumWeights.length - 1].teiban;
+  };
+
+  var deck = [];
+  for (var t = 0; t < 320; t++) {
+    var mainC = pickColor();
+    var subC = pickColor();
+    deck.push({ main: mainC, sub: subC });
+  }
+  return deck;
+}
+
+// 7ターンごとの逆転要素：落下率が低い順に [1.5, 1.3, 1.1, 1.0, 0.9, 0.85] 倍して正規化
+function applyComebackDropRateBoost(turnNum) {
+  var pz = state.puzzle;
+  var boatsOrder = state.party.map(function(p) {
+    return {
+      teiban: p.teiban,
+      name: p.name,
+      rate: pz.currentDropRates[p.teiban] != null ? pz.currentDropRates[p.teiban] : p.dropRatePct,
+      weight: pz.currentDropWeights[p.teiban] != null ? pz.currentDropWeights[p.teiban] : p.dropWeight
+    };
+  });
+
+  boatsOrder.sort(function(a, b) {
+    if (Math.abs(a.rate - b.rate) > 0.0001) return a.rate - b.rate;
+    return b.teiban - a.teiban;
+  });
+
+  var multTable = [1.5, 1.3, 1.1, 1.0, 0.9, 0.85];
+  var newWeights = {};
+  var totalW = 0;
+
+  for (var i = 0; i < boatsOrder.length; i++) {
+    var item = boatsOrder[i];
+    var mult = multTable[i] || 1.0;
+    var nw = item.weight * mult;
+    newWeights[item.teiban] = nw;
+    totalW += nw;
+  }
+
+  var newRates = {};
+  for (var tb = 1; tb <= 6; tb++) {
+    newRates[tb] = (newWeights[tb] / totalW) * 100;
+  }
+
+  pz.currentDropWeights = newWeights;
+  pz.currentDropRates = newRates;
+  pz.comebackStage++;
+
+  var regenerated = buildDeterministicTsumoDeck(pz.seedOffset, newWeights, pz.comebackStage);
+  for (var idx = pz.tsumoIndex; idx < pz.tsumoDeck.length; idx++) {
+    pz.tsumoDeck[idx] = regenerated[idx];
+  }
+}
+
+// ============================================================================
+// 7. Puyo Puyo Core Mechanics & Deterministic AI Placement Engine
+// ============================================================================
+var CHAIN_SPELL_NAMES = [
+  '',
+  'えいっ！',
+  'ファイヤー！',
+  'アイスストーム！',
+  'ダイアキュート！',
+  'ブレインダムド！',
+  'ジュゲム！',
+  'ばよえ〜ん！！',
+  'ばよえ〜ん！！（極）'
+];
+
+function createEmptyGrid() {
+  var pz = state.puzzle;
+  var g = [];
+  for (var r = 0; r < pz.ROWS; r++) {
+    var rowArr = [];
+    for (var c = 0; c < pz.COLS; c++) {
+      rowArr.push(0);
+    }
+    g.push(rowArr);
+  }
+  return g;
+}
+
+function cloneGrid(g) {
+  return g.map(function(row) { return row.slice(); });
+}
+
+function getRotationOffsets(rot) {
+  if (rot === 0) return { dc: 0, dr: 1 };
+  if (rot === 1) return { dc: 1, dr: 0 };
+  if (rot === 2) return { dc: 0, dr: -1 };
+  return { dc: -1, dr: 0 };
+}
+
+function getColumnHeight(grid, col) {
+  var pz = state.puzzle;
+  for (var r = pz.ROWS - 1; r >= 0; r--) {
+    if (grid[r][col] !== 0) return r + 1;
+  }
+  return 0;
+}
+
+function simulateDropOnGrid(baseGrid, mainColor, subColor, col, rot) {
+  var pz = state.puzzle;
+  var off = getRotationOffsets(rot);
+  var subCol = col + off.dc;
+  if (col < 0 || col >= pz.COLS || subCol < 0 || subCol >= pz.COLS) return null;
+
+  var g = cloneGrid(baseGrid);
+
+  if (rot === 2) {
+    var rSub = getColumnHeight(g, subCol);
+    if (rSub >= pz.ROWS) return null;
+    g[rSub][subCol] = subColor;
+    var rMain = getColumnHeight(g, col);
+    if (rMain >= pz.ROWS) return null;
+    g[rMain][col] = mainColor;
+  } else {
+    var rMain2 = getColumnHeight(g, col);
+    if (rMain2 >= pz.ROWS) return null;
+    g[rMain2][col] = mainColor;
+    var rSub2 = getColumnHeight(g, subCol);
+    if (rSub2 >= pz.ROWS) return null;
+    g[rSub2][subCol] = subColor;
+  }
+
+  var chains = 0;
+  var totalPopped = 0;
+  var ojamaCleared = 0;
+
+  while (true) {
+    var res = findClearableCells(g);
+    if (res.colorCells.length === 0) break;
+    chains++;
+    totalPopped += res.colorCells.length;
+    ojamaCleared += res.ojamaCells.length;
+    for (var ci = 0; ci < res.colorCells.length; ci++) {
+      var cell = res.colorCells[ci];
+      g[cell.r][cell.c] = 0;
+    }
+    for (var oi = 0; oi < res.ojamaCells.length; oi++) {
+      var oCell = res.ojamaCells[oi];
+      g[oCell.r][oCell.c] = 0;
+    }
+    applyGravityToGrid(g);
+  }
+
+  var adjacencyScore = 0;
+  var maxHeight = 0;
+  var colHeights = [];
+  for (var c = 0; c < pz.COLS; c++) {
+    var h = getColumnHeight(g, c);
+    colHeights.push(h);
+    if (h > maxHeight) maxHeight = h;
+    for (var r = 0; r < h; r++) {
+      var val = g[r][c];
+      if (val === 0 || val === OJAMA_ID) continue;
+      if (c + 1 < pz.COLS && g[r][c + 1] === val) adjacencyScore += 18;
+      if (r + 1 < pz.ROWS && g[r + 1][c] === val) adjacencyScore += 20;
+    }
+  }
+
+  var deathRisk = 0;
+  if (colHeights[2] >= 11) deathRisk += (colHeights[2] - 10) * 160;
+  if (colHeights[3] >= 11) deathRisk += (colHeights[3] - 10) * 160;
+  if (colHeights[2] >= 12 || colHeights[3] >= 12) deathRisk += 5000;
+
+  var heightSpreadPenalty = 0;
+  for (var c2 = 0; c2 < pz.COLS; c2++) {
+    if (c2 === 2 || c2 === 3) heightSpreadPenalty += colHeights[c2] * 5.5;
+    else heightSpreadPenalty += colHeights[c2] * 2.5;
+  }
+
+  var evalScore =
+    chains * 260 +
+    totalPopped * 65 +
+    ojamaCleared * 42 +
+    adjacencyScore -
+    heightSpreadPenalty -
+    deathRisk;
+
+  return {
+    col: col,
+    rot: rot,
+    chains: chains,
+    totalPopped: totalPopped,
+    ojamaCleared: ojamaCleared,
+    evalScore: evalScore,
+    maxHeight: maxHeight
+  };
+}
+
+function decideBestAiPlacement(grid, mainColor, subColor) {
+  var best = null;
+  var colOrder = [2, 3, 1, 4, 0, 5];
+  var rotOrder = [0, 2, 1, 3];
+
+  for (var ci = 0; ci < colOrder.length; ci++) {
+    var col = colOrder[ci];
+    for (var ri = 0; ri < rotOrder.length; ri++) {
+      var rot = rotOrder[ri];
+      var res = simulateDropOnGrid(grid, mainColor, subColor, col, rot);
+      if (!res) continue;
+      if (!best || res.evalScore > best.evalScore + 0.0001) {
+        best = res;
+      }
+    }
+  }
+
+  if (!best) {
+    return { col: 2, rot: 0, chains: 0, totalPopped: 0, evalScore: -9999 };
+  }
+  return best;
+}
+
+function findClearableCells(grid) {
+  var pz = state.puzzle;
+  var visited = [];
+  for (var r = 0; r < pz.ROWS; r++) {
+    visited.push([false, false, false, false, false, false]);
+  }
+
+  var colorCells = [];
+  var ojamaMap = {};
+  var ojamaCells = [];
+  var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  for (var row = 0; row < pz.VISIBLE_ROWS; row++) {
+    for (var col = 0; col < pz.COLS; col++) {
+      var color = grid[row][col];
+      if (color === 0 || color === OJAMA_ID || visited[row][col]) continue;
+
+      var queue = [{ r: row, c: col }];
+      visited[row][col] = true;
+      var comp = [];
+
+      while (queue.length > 0) {
+        var cur = queue.shift();
+        comp.push(cur);
+        for (var d = 0; d < dirs.length; d++) {
+          var nr = cur.r + dirs[d][0];
+          var nc = cur.c + dirs[d][1];
+          if (nr >= 0 && nr < pz.VISIBLE_ROWS && nc >= 0 && nc < pz.COLS) {
+            if (!visited[nr][nc] && grid[nr][nc] === color) {
+              visited[nr][nc] = true;
+              queue.push({ r: nr, c: nc });
+            }
+          }
+        }
+      }
+
+      if (comp.length >= 4) {
+        for (var i = 0; i < comp.length; i++) {
+          var cell = comp[i];
+          colorCells.push({ r: cell.r, c: cell.c, color: color });
+          for (var d2 = 0; d2 < dirs.length; d2++) {
+            var ar = cell.r + dirs[d2][0];
+            var ac = cell.c + dirs[d2][1];
+            if (ar >= 0 && ar < pz.VISIBLE_ROWS && ac >= 0 && ac < pz.COLS) {
+              if (grid[ar][ac] === OJAMA_ID) {
+                var oKey = ar + '_' + ac;
+                if (!ojamaMap[oKey]) {
+                  ojamaMap[oKey] = true;
+                  ojamaCells.push({ r: ar, c: ac, color: OJAMA_ID });
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return { colorCells: colorCells, ojamaCells: ojamaCells };
+}
+
+function applyGravityToGrid(grid) {
+  var pz = state.puzzle;
+  var moved = false;
+  for (var c = 0; c < pz.COLS; c++) {
+    var writeRow = 0;
+    for (var r = 0; r < pz.ROWS; r++) {
+      if (grid[r][c] !== 0) {
+        if (r !== writeRow) {
+          grid[writeRow][c] = grid[r][c];
+          grid[r][c] = 0;
+          moved = true;
+        }
+        writeRow++;
+      }
+    }
+  }
+  return moved;
+}
+
+function checkPuyoGameOver(grid) {
+  return grid[11][2] !== 0 || grid[11][3] !== 0;
+}
+
+// ============================================================================
+// 8. Puzzle Preparation (Start Button Overlay), Simulation Loop & UI Sync
+// ============================================================================
+function preparePuyoStage(seedOffset) {
+  stopPuyoLoop();
+  computeDeviationAndDropRates();
+
+  var pz = state.puzzle;
+  pz.seedOffset = seedOffset || 0;
+  pz.waitingToStart = true;
+  pz.running = false;
+  pz.paused = false;
+  pz.finished = false;
+  pz.ceremonyShown = false;
+  pz.grid = createEmptyGrid();
+  pz.popCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  pz.chainCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  pz.ojamaPoppedTotal = 0;
+  pz.currentDropWeights = {};
+  pz.currentDropRates = {};
+  for (var wi = 0; wi < state.party.length; wi++) {
+    var pt = state.party[wi];
+    pz.currentDropWeights[pt.teiban] = pt.dropWeight;
+    pz.currentDropRates[pt.teiban] = pt.dropRatePct;
+  }
+  pz.comebackStage = 0;
+  pz.tsumoDeck = buildDeterministicTsumoDeck(pz.seedOffset, pz.currentDropWeights, 0);
+  pz.tsumoIndex = 0;
+  pz.completedTurns = 0;
+  pz.lastEventTurn = 0;
+  pz.fallingOjamaList = [];
+  pz.activePair = null;
+  pz.phaseState = 'READY';
+  pz.stateTimer = 0;
+  pz.currentChain = 0;
+  pz.maxChain = 0;
+  pz.poppingCells = [];
+  pz.flashProgress = 0;
+  pz.particles = [];
+  pz.winbyMood = 'normal';
+  pz.winbyTimer = 0;
+  pz.stepAccum = 0;
+
+  if ($('#readyStartOverlay')) $('#readyStartOverlay').classList.remove('hidden');
+  if ($('#finishCeremonyOverlay')) $('#finishCeremonyOverlay').classList.add('hidden');
+  if ($('#toPhase4Btn')) $('#toPhase4Btn').disabled = true;
+  if ($('#pauseRaceBtn')) $('#pauseRaceBtn').textContent = '⏸ 停止';
+  if ($('#puzzleStatusPill')) $('#puzzleStatusPill').textContent = 'スタート待機中';
+  if ($('#chainCutinBanner')) $('#chainCutinBanner').classList.add('hidden');
+  if ($('#liveTicker')) {
+    $('#liveTicker').textContent = '🏁 準備完了！フィールド中央の「▶ ゲームスタート」ボタンを押してください！';
+  }
+
+  updateWinbyVisual('normal', 'スタートを押してね！');
+  updatePuzzleHud();
+  renderPuyoCanvases();
+}
+
+function beginPuyoSimulation() {
+  var pz = state.puzzle;
+  if (!pz.waitingToStart && pz.running) return;
+  pz.waitingToStart = false;
+  pz.running = true;
+  pz.paused = false;
+
+  if ($('#readyStartOverlay')) $('#readyStartOverlay').classList.add('hidden');
+  if ($('#puzzleStatusPill')) $('#puzzleStatusPill').textContent = 'AI思考・落下中';
+  if ($('#liveTicker')) {
+    $('#liveTicker').textContent = '🏁 パズル開始！偏差値に応じた出現率で6色ぷよが落下します！';
+  }
+
+  updateWinbyVisual('normal', 'さあ行くぞ！連鎖で予想だ！');
+  spawnNextTsumo();
+  updatePuzzleHud();
+  renderPuyoCanvases();
+
+  pz.lastFrameTs = performance.now();
+  pz.rafId = requestAnimationFrame(puyoLoopStep);
+}
+
+function startPuyoRace(seedOffset, autoStart) {
+  preparePuyoStage(seedOffset);
+  if (autoStart) {
+    beginPuyoSimulation();
+  }
+}
+
+function stopPuyoLoop() {
+  if (state.puzzle.rafId) {
+    cancelAnimationFrame(state.puzzle.rafId);
+    state.puzzle.rafId = null;
+  }
+  state.puzzle.running = false;
+}
+
+function updateWinbyVisual(mood, speech) {
+  var pz = state.puzzle;
+  pz.winbyMood = mood;
+  var slot = $('#winbyStageWrap');
+  if (slot) slot.innerHTML = renderWinbySvg(mood);
+  var bubble = $('#winbySpeechBubble');
+  if (bubble && speech) bubble.textContent = speech;
+}
+
+function spawnNextTsumo() {
+  var pz = state.puzzle;
+  if (checkPuyoGameOver(pz.grid) || pz.tsumoIndex >= pz.tsumoDeck.length - 3) {
+    handlePuzzleGameOver();
+    return;
+  }
+
+  var tsumo = pz.tsumoDeck[pz.tsumoIndex];
+  pz.tsumoIndex++;
+
+  var plan = decideBestAiPlacement(pz.grid, tsumo.main, tsumo.sub);
+  pz.activePair = {
+    mainColor: tsumo.main,
+    subColor: tsumo.sub,
+    col: 2,
+    row: 11.5,
+    rot: 0,
+    targetCol: plan.col,
+    targetRot: plan.rot,
+    aiMoveTimer: 0
+  };
+  pz.phaseState = 'FALLING';
+}
+
+function lockActivePairAndStartResolve() {
+  var pz = state.puzzle;
+  var ap = pz.activePair;
+  if (!ap) return;
+
+  var off = getRotationOffsets(ap.rot);
+  var subCol = ap.col + off.dc;
+
+  if (ap.rot === 2) {
+    var rSub = getColumnHeight(pz.grid, subCol);
+    if (rSub < pz.ROWS) pz.grid[rSub][subCol] = ap.subColor;
+    var rMain = getColumnHeight(pz.grid, ap.col);
+    if (rMain < pz.ROWS) pz.grid[rMain][ap.col] = ap.mainColor;
+  } else {
+    var rMain2 = getColumnHeight(pz.grid, ap.col);
+    if (rMain2 < pz.ROWS) pz.grid[rMain2][ap.col] = ap.mainColor;
+    var rSub2 = getColumnHeight(pz.grid, subCol);
+    if (rSub2 < pz.ROWS) pz.grid[rSub2][subCol] = ap.subColor;
+  }
+
+  SoundFX.puyoLand();
+  pz.activePair = null;
+  pz.currentChain = 0;
+  pz.phaseState = 'CHECK_CHAIN';
+  pz.stateTimer = 0.08;
+}
+
+function evaluateChainsOrNextTurn() {
+  var pz = state.puzzle;
+  var res = findClearableCells(pz.grid);
+
+  if (res.colorCells.length > 0) {
+    pz.currentChain++;
+    if (pz.currentChain > pz.maxChain) pz.maxChain = pz.currentChain;
+
+    SoundFX.puyoChain(pz.currentChain);
+
+    var cellsToPop = [];
+    var poppedSummary = {};
+    for (var i = 0; i < res.colorCells.length; i++) {
+      var cc = res.colorCells[i];
+      pz.popCounts[cc.color] = (pz.popCounts[cc.color] || 0) + 1;
+      pz.chainCounts[cc.color] = Math.max(pz.chainCounts[cc.color] || 0, pz.currentChain);
+      poppedSummary[cc.color] = (poppedSummary[cc.color] || 0) + 1;
+      cellsToPop.push({ r: cc.r, c: cc.c, color: cc.color });
+    }
+    for (var oi = 0; oi < res.ojamaCells.length; oi++) {
+      var oc = res.ojamaCells[oi];
+      pz.ojamaPoppedTotal++;
+      cellsToPop.push({ r: oc.r, c: oc.c, color: OJAMA_ID });
+    }
+
+    pz.poppingCells = cellsToPop;
+    pz.flashProgress = 0;
+    pz.phaseState = 'POP_FLASH';
+    pz.stateTimer = 0.34;
+
+    var spell = CHAIN_SPELL_NAMES[Math.min(CHAIN_SPELL_NAMES.length - 1, pz.currentChain)] || 'ばよえ〜ん！';
+    if ($('#chainCutinBanner')) {
+      $('#chainCutinBanner').classList.remove('hidden');
+      $('#chainCutinCount').textContent = pz.currentChain + ' CHAIN!';
+      $('#chainCutinSpell').textContent = spell;
+    }
+
+    var summaryParts = [];
+    for (var tb = 1; tb <= 6; tb++) {
+      if (poppedSummary[tb]) {
+        summaryParts.push(tb + '号艇(' + PUYO_PALETTE[tb].short + ')×' + poppedSummary[tb] + '個');
+      }
+    }
+    if (res.ojamaCells.length > 0) {
+      summaryParts.push('ドクロ×' + res.ojamaCells.length + '個');
+    }
+    $('#liveTicker').textContent = '✨ ' + pz.currentChain + '連鎖発生！「' + spell + '」 ' + summaryParts.join('・') + ' 消去！';
+
+    if (pz.currentChain >= 3) {
+      updateWinbyVisual('bigchain', pz.currentChain + '連鎖だー！！' + spell);
+    } else {
+      updateWinbyVisual('chain', 'やったね！' + pz.currentChain + '連鎖！');
+    }
+    pz.winbyTimer = 1.4;
+  } else {
+    if ($('#chainCutinBanner')) $('#chainCutinBanner').classList.add('hidden');
+    if (checkPuyoGameOver(pz.grid)) {
+      handlePuzzleGameOver();
+      return;
+    }
+
+    pz.completedTurns = pz.tsumoIndex;
+    if (pz.completedTurns > 0 && pz.completedTurns % EVENT_TURN_INTERVAL === 0 && pz.lastEventTurn !== pz.completedTurns) {
+      pz.lastEventTurn = pz.completedTurns;
+      triggerPeriodicEvent(pz.completedTurns);
+    } else {
+      spawnNextTsumo();
+    }
+  }
+}
+
+function triggerPeriodicEvent(turnNum) {
+  var pz = state.puzzle;
+  applyComebackDropRateBoost(turnNum);
+
+  var list = [];
+  for (var c = 0; c < pz.COLS; c++) {
+    var targetRow = getColumnHeight(pz.grid, c);
+    if (targetRow < pz.ROWS) {
+      list.push({
+        col: c,
+        row: pz.VISIBLE_ROWS + 0.6 + (c % 2) * 0.25,
+        targetRow: targetRow
+      });
+    }
+  }
+
+  if (list.length > 0) {
+    pz.fallingOjamaList = list;
+    pz.phaseState = 'OJAMA_FALL';
+    SoundFX.ojamaDrop();
+    updateWinbyVisual('pinch', turnNum + '手目！ドクロ落下＆逆転！');
+    pz.winbyTimer = 1.5;
+    $('#liveTicker').textContent = '💀 ' + turnNum + 'ターン経過！全6列にドクロお邪魔ぷよ落下＆下位艇の出現率アップ！';
+  } else {
+    spawnNextTsumo();
+  }
+}
+
+function handlePuzzleGameOver() {
+  var pz = state.puzzle;
+  var totalPopped = 0;
+  for (var tb = 1; tb <= 6; tb++) totalPopped += (pz.popCounts[tb] || 0);
+
+  if (totalPopped === 0 && pz.seedOffset < 30) {
+    $('#liveTicker').textContent = '⚠️ 0個消去で積み上がったため自動で再スタートします！';
+    startPuyoRace(pz.seedOffset + 1, true);
+    return;
+  }
+
+  pz.finished = true;
+  pz.running = false;
+  pz.phaseState = 'GAMEOVER';
+
+  SoundFX.gameOver();
+  updateWinbyVisual('gameover', 'うわぁ〜！上まで積み上がった〜！');
+  if ($('#puzzleStatusPill')) $('#puzzleStatusPill').textContent = 'ゲームオーバー決着！';
+  if ($('#toPhase4Btn')) $('#toPhase4Btn').disabled = false;
+
+  updatePuzzleHud();
+  renderPuyoCanvases();
+
+  var ranked = getPuyoRanking();
+  showFinishCeremony(ranked);
+}
+
+function getPuyoRanking() {
+  var pz = state.puzzle;
+  var list = state.party.map(function(p) {
+    return {
+      teiban: p.teiban,
+      name: p.name,
+      kyu: p.kyu,
+      deviation: p.deviation,
+      dropRatePct: pz.currentDropRates[p.teiban] != null ? pz.currentDropRates[p.teiban] : p.dropRatePct,
+      puyoColorName: p.puyoColorName,
+      popped: pz.popCounts[p.teiban] || 0,
+      maxChain: pz.chainCounts[p.teiban] || 0
+    };
+  });
+
+  list.sort(function(a, b) {
+    if (b.popped !== a.popped) return b.popped - a.popped;
+    if (b.deviation !== a.deviation) return b.deviation - a.deviation;
+    return a.teiban - b.teiban;
+  });
+
+  for (var i = 0; i < list.length; i++) {
+    if (i > 0 && list[i].popped === list[i - 1].popped) {
+      list[i].rank = list[i - 1].rank;
+      list[i].isTie = true;
+      list[i - 1].isTie = true;
+    } else {
+      list[i].rank = i + 1;
+      list[i].isTie = false;
+    }
+  }
+  return list;
+}
+
+function showFinishCeremony(ranked) {
+  var pz = state.puzzle;
+  if (pz.ceremonyShown || !ranked || ranked.length === 0) return;
+  pz.ceremonyShown = true;
+
+  setTimeout(function() {
+    SoundFX.goalFanfare();
+  }, 450);
+
+  var winner = ranked[0];
+  if ($('#winbyCeremonySlot')) $('#winbyCeremonySlot').innerHTML = renderWinbySvg('bigchain');
+  if ($('#winkCeremonySlot')) $('#winkCeremonySlot').innerHTML = renderWinkSvg();
+  if ($('#winnerPuyoSlot')) $('#winnerPuyoSlot').innerHTML = renderPuyoBadgeSvg(winner.teiban, 'w-20 h-20');
+  if ($('#winnerNameBadge')) $('#winnerNameBadge').textContent = '1着 ' + winner.teiban + '号艇 ' + winner.name;
+  if ($('#ceremonyMessageText')) {
+    $('#ceremonyMessageText').textContent =
+      '1着 ' + winner.teiban + '号艇 ' + winner.name + '（' + winner.popped + '個）' +
+      ' ／ ' + ranked[1].rank + '着 ' + ranked[1].teiban + '号艇 ' + ranked[1].name + '（' + ranked[1].popped + '個）' +
+      ' ／ ' + ranked[2].rank + '着 ' + ranked[2].teiban + '号艇 ' + ranked[2].name + '（' + ranked[2].popped + '個）';
+  }
+  if ($('#finishCeremonyOverlay')) {
+    $('#finishCeremonyOverlay').classList.remove('hidden');
+  }
+}
+
+function stepPuzzlePhysics(dt) {
+  var pz = state.puzzle;
+  if (pz.finished || pz.waitingToStart) return;
+
+  for (var pi = pz.particles.length - 1; pi >= 0; pi--) {
+    var pt = pz.particles[pi];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.vy += 260 * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) pz.particles.splice(pi, 1);
+  }
+
+  if (pz.winbyTimer > 0) {
+    pz.winbyTimer -= dt;
+  } else if (pz.phaseState === 'FALLING') {
+    var maxCenterH = Math.max(getColumnHeight(pz.grid, 2), getColumnHeight(pz.grid, 3));
+    if (maxCenterH >= 9) {
+      if (pz.winbyMood !== 'pinch') updateWinbyVisual('pinch', 'うわっ！真ん中が高いぞ！');
+    } else {
+      if (pz.winbyMood !== 'normal') updateWinbyVisual('normal', 'いい調子！連鎖を狙おう！');
+    }
+  }
+
+  if (pz.phaseState === 'FALLING' && pz.activePair) {
+    var ap = pz.activePair;
+    ap.aiMoveTimer += dt;
+
+    if (ap.aiMoveTimer >= 0.055) {
+      ap.aiMoveTimer = 0;
+      if (ap.rot !== ap.targetRot) {
+        ap.rot = (ap.rot + 1) % 4;
+        SoundFX.puyoRotate();
+      } else if (ap.col < ap.targetCol) {
+        ap.col++;
+        SoundFX.puyoMove();
+      } else if (ap.col > ap.targetCol) {
+        ap.col--;
+        SoundFX.puyoMove();
+      }
+    }
+
+    var aligned = (ap.col === ap.targetCol && ap.rot === ap.targetRot);
+    var fallSpeed = aligned ? 26.0 : 5.5;
+    ap.row -= fallSpeed * dt;
+
+    var off = getRotationOffsets(ap.rot);
+    var subCol = clamp(ap.col + off.dc, 0, pz.COLS - 1);
+    var mainFloor = getColumnHeight(pz.grid, ap.col);
+    var subFloor = getColumnHeight(pz.grid, subCol) - off.dr;
+    var stopRow = Math.max(mainFloor, subFloor);
+
+    if (ap.row <= stopRow) {
+      ap.row = stopRow;
+      lockActivePairAndStartResolve();
+    }
+  } else if (pz.phaseState === 'CHECK_CHAIN') {
+    pz.stateTimer -= dt;
+    if (pz.stateTimer <= 0) {
+      evaluateChainsOrNextTurn();
+    }
+  } else if (pz.phaseState === 'POP_FLASH') {
+    pz.stateTimer -= dt;
+    pz.flashProgress = clamp(1 - (pz.stateTimer / 0.34), 0, 1);
+    if (pz.stateTimer <= 0) {
+      for (var i = 0; i < pz.poppingCells.length; i++) {
+        var cell = pz.poppingCells[i];
+        pz.grid[cell.r][cell.c] = 0;
+        var pal = PUYO_PALETTE[cell.color];
+        var cx = cell.c * 44 + 22;
+        var cy = (pz.VISIBLE_ROWS - 1 - cell.r) * 44 + 22;
+        for (var k = 0; k < 6; k++) {
+          var ang = (Math.PI * 2 * k) / 6;
+          pz.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * 95,
+            vy: Math.sin(ang) * 95 - 50,
+            color: pal.main,
+            life: 0.42
+          });
+        }
+      }
+      pz.poppingCells = [];
+      applyGravityToGrid(pz.grid);
+      pz.phaseState = 'CHECK_CHAIN';
+      pz.stateTimer = 0.16;
+    }
+  } else if (pz.phaseState === 'OJAMA_FALL') {
+    var allLanded = true;
+    for (var oj = 0; oj < pz.fallingOjamaList.length; oj++) {
+      var item = pz.fallingOjamaList[oj];
+      if (item.row > item.targetRow) {
+        item.row = Math.max(item.targetRow, item.row - 24.0 * dt);
+        if (item.row > item.targetRow) allLanded = false;
+      }
+    }
+    if (allLanded) {
+      for (var oj2 = 0; oj2 < pz.fallingOjamaList.length; oj2++) {
+        var landedItem = pz.fallingOjamaList[oj2];
+        if (landedItem.targetRow < pz.ROWS) {
+          pz.grid[landedItem.targetRow][landedItem.col] = OJAMA_ID;
+        }
+      }
+      pz.fallingOjamaList = [];
+      SoundFX.puyoLand();
+      if (checkPuyoGameOver(pz.grid)) {
+        handlePuzzleGameOver();
+      } else {
+        spawnNextTsumo();
+      }
+    }
+  }
+
+  updatePuzzleHud();
+}
+
+function skipPuzzleToFinish() {
+  var pz = state.puzzle;
+  if (pz.finished) return;
+  if (pz.waitingToStart) {
+    beginPuyoSimulation();
+  }
+  pz.paused = false;
+  var guard = 0;
+  while (!pz.finished && guard < 25000) {
+    stepPuzzlePhysics(0.05);
+    guard++;
+  }
+  renderPuyoCanvases();
+}
+
+function updatePuzzleHud() {
+  var pz = state.puzzle;
+  var totalPopped = 0;
+  for (var tb = 1; tb <= 6; tb++) totalPopped += (pz.popCounts[tb] || 0);
+
+  if ($('#turnCountPill')) $('#turnCountPill').textContent = 'ツモ: ' + pz.tsumoIndex + '手目';
+  var remTurns = EVENT_TURN_INTERVAL - (pz.completedTurns % EVENT_TURN_INTERVAL);
+  if ($('#nextEventPill')) $('#nextEventPill').textContent = '次お邪魔&逆転: あと' + remTurns + '手';
+  if ($('#totalPopPill')) $('#totalPopPill').textContent = '総消去: ' + totalPopped + 'ぷよ';
+
+  var maxCenterH = Math.max(getColumnHeight(pz.grid, 2), getColumnHeight(pz.grid, 3));
+  var dangerPct = Math.round(clamp((maxCenterH / 12) * 100, 0, 100));
+  var dBar = $('#dangerMeterBar');
+  if (dBar) {
+    dBar.style.width = Math.max(6, dangerPct) + '%';
+    dBar.className = 'h-full transition-all duration-150 ' +
+      (dangerPct >= 75 ? 'bg-rose-500' : (dangerPct >= 50 ? 'bg-amber-400' : 'bg-emerald-400'));
+  }
+  if ($('#dangerPctLabel')) {
+    $('#dangerPctLabel').textContent = dangerPct + '%';
+    $('#dangerPctLabel').className = 'font-mono ' +
+      (dangerPct >= 75 ? 'text-rose-400' : (dangerPct >= 50 ? 'text-amber-300' : 'text-emerald-300'));
+  }
+
+  var ranked = getPuyoRanking();
+
+  // ウインビーの下に6艇の消えたぷよ数をコンパクト表示
+  var underGrid = $('#winbyUnderPopGrid');
+  if (underGrid) {
+    var byTeiban = {};
+    for (var ri = 0; ri < ranked.length; ri++) {
+      byTeiban[ranked[ri].teiban] = ranked[ri];
+    }
+    var compactHtml = '';
+    for (var b = 1; b <= 6; b++) {
+      var info = byTeiban[b];
+      var cnt = info ? info.popped : 0;
+      var isLead = info && info.rank === 1 && cnt > 0;
+      compactHtml +=
+        '<div class="flex items-center justify-between px-1 py-0.5 rounded border ' +
+        (isLead ? 'border-amber-300 bg-amber-950/85' : 'border-emerald-800 bg-teal-950') + '">' +
+          '<span class="boat-badge boat-' + b + ' !w-4 !h-4 !text-[10px]">' + b + '</span>' +
+          '<span class="font-mono font-black text-[10px] sm:text-[11px] ' + (isLead ? 'text-amber-300' : 'text-white') + '">' + cnt + '</span>' +
+        '</div>';
+    }
+    underGrid.innerHTML = compactHtml;
+  }
+}
+
+function puyoLoopStep(nowTs) {
+  var pz = state.puzzle;
+  if (!pz.running) return;
+
+  var rawDt = Math.min(0.05, Math.max(0.001, (nowTs - pz.lastFrameTs) / 1000));
+  pz.lastFrameTs = nowTs;
+
+  if (!pz.paused && !pz.waitingToStart) {
+    var fixedDt = 1 / 60;
+    pz.stepAccum += rawDt * pz.speedMultiplier;
+    var guard = 0;
+    while (pz.stepAccum >= fixedDt && guard < 12 && !pz.finished) {
+      stepPuzzlePhysics(fixedDt);
+      pz.stepAccum -= fixedDt;
+      guard++;
+    }
+  }
+
+  renderPuyoCanvases();
+
+  if (!pz.finished) {
+    pz.rafId = requestAnimationFrame(puyoLoopStep);
+  }
+}
+
+// ============================================================================
+// 9. Puyo Puyo Canvas Renderer (ゼリー連結・ツヤ・目玉・グレーのドクロお邪魔)
+// ============================================================================
+function drawGraySkullOjama(ctx, cx, cy, radius, flashAlpha) {
+  ctx.save();
+  if (flashAlpha != null) {
+    ctx.globalAlpha = flashAlpha;
+  }
+
+  var r = radius * 0.96;
+
+  var grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.15, cx, cy, r);
+  grad.addColorStop(0, '#94a3b8');
+  grad.addColorStop(0.55, '#475569');
+  grad.addColorStop(1, '#1e293b');
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = '#090d16';
+  ctx.stroke();
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.4;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy - r * 0.1, r * 0.56, Math.PI * 0.85, Math.PI * 2.15);
+  ctx.lineTo(cx + r * 0.32, cy + r * 0.54);
+  ctx.lineTo(cx - r * 0.32, cy + r * 0.54);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath();
+  ctx.ellipse(cx - r * 0.22, cy - r * 0.06, r * 0.16, r * 0.19, -0.15, 0, Math.PI * 2);
+  ctx.ellipse(cx + r * 0.22, cy - r * 0.06, r * 0.16, r * 0.19, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#f87171';
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.22, cy - r * 0.06, r * 0.055, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.22, cy - r * 0.06, r * 0.055, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + r * 0.10);
+  ctx.lineTo(cx - r * 0.08, cy + r * 0.24);
+  ctx.lineTo(cx + r * 0.08, cy + r * 0.24);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(cx - r * 0.14, cy + r * 0.34);
+  ctx.lineTo(cx - r * 0.14, cy + r * 0.53);
+  ctx.moveTo(cx, cy + r * 0.34);
+  ctx.lineTo(cx, cy + r * 0.53);
+  ctx.moveTo(cx + r * 0.14, cy + r * 0.34);
+  ctx.lineTo(cx + r * 0.14, cy + r * 0.53);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawSinglePuyo(ctx, cx, cy, radius, colorId, connectMask, flashAlpha) {
+  if (colorId === OJAMA_ID) {
+    drawGraySkullOjama(ctx, cx, cy, radius, flashAlpha);
+    return;
+  }
+
+  var pal = PUYO_PALETTE[colorId];
+  if (!pal) return;
+
+  ctx.save();
+  if (flashAlpha != null) {
+    ctx.globalAlpha = flashAlpha;
+  }
+
+  ctx.fillStyle = pal.main;
+  if (connectMask) {
+    var bw = radius * 1.15;
+    if (connectMask.up) ctx.fillRect(cx - bw * 0.5, cy - radius * 1.05, bw, radius * 1.05);
+    if (connectMask.down) ctx.fillRect(cx - bw * 0.5, cy, bw, radius * 1.05);
+    if (connectMask.left) ctx.fillRect(cx - radius * 1.05, cy - bw * 0.5, radius * 1.05, bw);
+    if (connectMask.right) ctx.fillRect(cx, cy - bw * 0.5, radius * 1.05, bw);
+  }
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = pal.main;
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = pal.rim;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(cx - radius * 0.34, cy - radius * 0.36, radius * 0.32, radius * 0.18, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = pal.light;
+  ctx.globalAlpha = (flashAlpha != null ? flashAlpha : 1) * 0.85;
+  ctx.fill();
+  ctx.globalAlpha = flashAlpha != null ? flashAlpha : 1;
+
+  var eyeOffX = radius * 0.31;
+  var eyeOffY = -radius * 0.06;
+  var eyeRx = radius * 0.21;
+  var eyeRy = radius * 0.28;
+
+  ctx.fillStyle = pal.eyeBg;
+  ctx.beginPath();
+  ctx.ellipse(cx - eyeOffX, cy + eyeOffY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + eyeOffX, cy + eyeOffY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = pal.pupil;
+  ctx.beginPath();
+  ctx.arc(cx - eyeOffX + 0.8, cy + eyeOffY + 0.5, eyeRx * 0.55, 0, Math.PI * 2);
+  ctx.arc(cx + eyeOffX - 0.8, cy + eyeOffY + 0.5, eyeRx * 0.55, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = (colorId === 1 || colorId === 5) ? '#0f172a' : '#ffffff';
+  ctx.font = 'bold ' + Math.round(radius * 0.52) + 'px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(colorId), cx, cy + radius * 0.72);
+
+  ctx.restore();
+}
+
+function renderPuyoCanvases() {
+  var pz = state.puzzle;
+  var canvas = $('#puyoFieldCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width;
+  var H = canvas.height;
+  var cellW = W / pz.COLS;
+  var cellH = H / pz.VISIBLE_ROWS;
+
+  var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#042f2e');
+  bgGrad.addColorStop(1, '#064e3b');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(110, 231, 183, 0.14)';
+  ctx.lineWidth = 1;
+  for (var c = 1; c < pz.COLS; c++) {
+    ctx.beginPath();
+    ctx.moveTo(c * cellW, 0);
+    ctx.lineTo(c * cellW, H);
+    ctx.stroke();
+  }
+  for (var r = 1; r < pz.VISIBLE_ROWS; r++) {
+    ctx.beginPath();
+    ctx.moveTo(0, r * cellH);
+    ctx.lineTo(W, r * cellH);
+    ctx.stroke();
+  }
+
+  var drawXMark = function(colIdx) {
+    var x0 = colIdx * cellW + 11;
+    var y0 = 11;
+    var x1 = (colIdx + 1) * cellW - 11;
+    var y1 = cellH - 11;
+    ctx.strokeStyle = 'rgba(251, 113, 133, 0.8)';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.moveTo(x1, y0);
+    ctx.lineTo(x0, y1);
+    ctx.stroke();
+  };
+  drawXMark(2);
+  drawXMark(3);
+
+  var popSet = {};
+  for (var pi = 0; pi < pz.poppingCells.length; pi++) {
+    var pc = pz.poppingCells[pi];
+    popSet[pc.r + '_' + pc.c] = true;
+  }
+
+  for (var row = 0; row < pz.VISIBLE_ROWS; row++) {
+    for (var col = 0; col < pz.COLS; col++) {
+      var colorId = pz.grid[row][col];
+      if (colorId === 0) continue;
+
+      var cx = col * cellW + cellW * 0.5;
+      var cy = (pz.VISIBLE_ROWS - 1 - row) * cellH + cellH * 0.5;
+      var mask = colorId === OJAMA_ID ? null : {
+        up: (row + 1 < pz.VISIBLE_ROWS && pz.grid[row + 1][col] === colorId),
+        down: (row - 1 >= 0 && pz.grid[row - 1][col] === colorId),
+        left: (col - 1 >= 0 && pz.grid[row][col - 1] === colorId),
+        right: (col + 1 < pz.COLS && pz.grid[row][col + 1] === colorId)
+      };
+
+      var flashAlpha = null;
+      if (popSet[row + '_' + col]) {
+        flashAlpha = Math.floor(pz.flashProgress * 12) % 2 === 0 ? 0.25 : 1.0;
+      }
+
+      drawSinglePuyo(ctx, cx, cy, cellW * 0.44, colorId, mask, flashAlpha);
+    }
+  }
+
+  if (pz.activePair && pz.phaseState === 'FALLING') {
+    var ap = pz.activePair;
+    var off = getRotationOffsets(ap.rot);
+    var mainCx = ap.col * cellW + cellW * 0.5;
+    var mainCy = (pz.VISIBLE_ROWS - 1 - ap.row) * cellH + cellH * 0.5;
+    var subCx = (ap.col + off.dc) * cellW + cellW * 0.5;
+    var subCy = (pz.VISIBLE_ROWS - 1 - (ap.row + off.dr)) * cellH + cellH * 0.5;
+
+    var targetX = ap.targetCol * cellW + cellW * 0.5;
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(targetX, 0);
+    ctx.lineTo(targetX, H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawSinglePuyo(ctx, mainCx, mainCy, cellW * 0.44, ap.mainColor, null, 1.0);
+    drawSinglePuyo(ctx, subCx, subCy, cellW * 0.44, ap.subColor, null, 1.0);
+  }
+
+  if (pz.fallingOjamaList && pz.fallingOjamaList.length > 0) {
+    for (var ojDraw = 0; ojDraw < pz.fallingOjamaList.length; ojDraw++) {
+      var oItem = pz.fallingOjamaList[ojDraw];
+      var ox = oItem.col * cellW + cellW * 0.5;
+      var oy = (pz.VISIBLE_ROWS - 1 - oItem.row) * cellH + cellH * 0.5;
+      drawSinglePuyo(ctx, ox, oy, cellW * 0.44, OJAMA_ID, null, 1.0);
+    }
+  }
+
+  for (var ptI = 0; ptI < pz.particles.length; ptI++) {
+    var pt = pz.particles[ptI];
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  var drawNextBox = function(canvasId, tsumoObj, radius) {
+    var nc = $(canvasId);
+    if (!nc) return;
+    var nctx = nc.getContext('2d');
+    nctx.clearRect(0, 0, nc.width, nc.height);
+    if (!tsumoObj) return;
+    var midX = nc.width * 0.5;
+    drawSinglePuyo(nctx, midX, nc.height * 0.28, radius, tsumoObj.sub, null, 1.0);
+    drawSinglePuyo(nctx, midX, nc.height * 0.72, radius, tsumoObj.main, null, 1.0);
+  };
+
+  drawNextBox('#next1Canvas', pz.tsumoDeck[pz.tsumoIndex], 13);
+  drawNextBox('#next2Canvas', pz.tsumoDeck[pz.tsumoIndex + 1], 10);
+}
+
+// ============================================================================
+// 10. Phase 4: Compact Final Ranking & Deterministic Trifecta Formation
+// ============================================================================
+function buildFormationTickets(ranked) {
+  var first = [ranked[0].teiban, ranked[1].teiban];
+  var second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+  var third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
+  var strat = '上位2艇軸・バランス型（12点）';
+
+  var margin = ranked[0].popped - ranked[1].popped;
+  if (margin >= 12) {
+    first = [ranked[0].teiban];
+    second = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
+    third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+    strat = '1着大量消去アタマ固定・本線型（12点）';
+  }
+
+  var combos = [];
+  for (var i = 0; i < first.length; i++) {
+    var a = first[i];
+    for (var j = 0; j < second.length; j++) {
+      var b = second[j];
+      if (a === b) continue;
+      for (var k = 0; k < third.length; k++) {
+        var c = third[k];
+        if (c === a || c === b) continue;
+        combos.push([a, b, c]);
+      }
+    }
+  }
+  return {
+    firstBoats: first,
+    secondBoats: second,
+    thirdBoats: third,
+    combos: combos.slice(0, 12),
+    strategyName: strat
+  };
+}
+
+// リザルト画面：ご要望通り不要表記をすべて削ぎ落とした超すっきりコンパクト表示
+function renderPhase4() {
+  var ranked = getPuyoRanking();
+  if (!ranked || ranked.length === 0) return;
+
+  if ($('#distanceRankingList')) {
+    $('#distanceRankingList').innerHTML = ranked.map(function(b) {
+      var rankStr = b.rank + '着';
+      return '<div class="px-3 py-2 rounded-xl border-2 ' + (b.rank === 1 ? 'border-rose-500 bg-amber-100' : 'border-[#064e3b] bg-white') + '">' +
+        '<div class="flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
+            '<span class="font-mono font-black text-sm sm:text-base w-9 ' + (b.rank === 1 ? 'text-rose-600' : 'text-emerald-900') + '">' + rankStr + '</span>' +
+            renderPuyoBadgeSvg(b.teiban, 'w-7 h-7 sm:w-8 sm:h-8') +
+            '<span class="boat-badge boat-' + b.teiban + '">' + b.teiban + '</span>' +
+            '<span class="font-bold text-sm sm:text-base text-emerald-950 truncate">' + esc(b.name) + '</span>' +
+          '</div>' +
+          '<div class="shrink-0 font-mono text-rose-600 text-sm sm:text-base font-black">' +
+            b.popped + 'ぷよ' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var form = buildFormationTickets(ranked);
+  var notation = form.firstBoats.join('') + ' - ' + form.secondBoats.join('') + ' - ' + form.thirdBoats.join('');
+
+  if ($('#formationNotation')) $('#formationNotation').textContent = notation;
+  if ($('#formationStrategyTag')) $('#formationStrategyTag').textContent = form.strategyName;
+  if ($('#ticketCountBadge')) $('#ticketCountBadge').textContent = '計 ' + form.combos.length + '点';
+
+  if ($('#formationMatrix')) {
+    $('#formationMatrix').innerHTML = [
+      { label: '1着（アタマ）', boats: form.firstBoats },
+      { label: '2着（相手）', boats: form.secondBoats },
+      { label: '3着（ヒモ）', boats: form.thirdBoats }
+    ].map(function(s) {
+      return '<div class="p-3 rounded-lg border-2 border-[#064e3b] bg-white flex items-center justify-between gap-2">' +
+        '<span class="text-xs font-bold text-emerald-950">' + s.label + '</span>' +
+        '<div class="flex items-center gap-1.5">' + s.boats.map(function(b) { return '<span class="boat-badge boat-' + b + '">' + b + '</span>'; }).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  if ($('#ticketsGrid')) {
+    $('#ticketsGrid').innerHTML = form.combos.map(function(combo, i) {
+      var key = combo.join('');
+      var odd = state.oddsMap[key] || ((8.6 + i * 3.4).toFixed(1) + '倍');
+      var main = i < 3;
+      return '<div class="p-2.5 rounded-lg border-2 ' + (main ? 'border-rose-500 bg-amber-50' : 'border-[#064e3b] bg-white') + ' flex items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-1">' +
+          '<span class="boat-badge boat-' + combo[0] + ' !w-6 !h-6 !text-xs">' + combo[0] + '</span>' +
+          '<span class="text-emerald-700 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[1] + ' !w-6 !h-6 !text-xs">' + combo[1] + '</span>' +
+          '<span class="text-emerald-700 text-xs">-</span>' +
+          '<span class="boat-badge boat-' + combo[2] + ' !w-6 !h-6 !text-xs">' + combo[2] + '</span>' +
+        '</div>' +
+        '<div class="text-right">' +
+          '<div class="text-[10px] ' + (main ? 'text-rose-600 font-bold' : 'text-emerald-700') + '">' + (main ? '★本線' : '押さえ') + '</div>' +
+          '<div class="text-xs font-mono font-bold text-emerald-950">' + odd + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+// ============================================================================
+// 11. App Initialization & Event Wiring (STAGE 2 削除・直接遷移)
+// ============================================================================
+function goToPhase(p) {
+  state.phase = p;
+  [1, 3, 4].forEach(function(n) {
+    var el = $('#phase' + n);
+    if (el) el.classList.toggle('hidden', n !== p);
+  });
+}
+
+function init() {
+  var now = new Date();
+  var dateEl = $('#dateInput');
+  if (dateEl) {
+    dateEl.value = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  }
+
+  var raceSelectEl = $('#raceSelect');
+  if (raceSelectEl) {
+    var raceOpts = '';
+    for (var i = 1; i <= 12; i++) {
+      raceOpts += '<option value="' + i + '">' + i + 'R</option>';
+    }
+    raceSelectEl.innerHTML = raceOpts;
+  }
+
+  on('#soundToggleBtn', 'click', function() {
+    var enabled = SoundFX.toggle();
+    $('#soundToggleBtn').textContent = enabled ? '🔊 SE: ON' : '🔇 SE: OFF';
+  });
+
+  on('#fetchOfficialBtn', 'click', function() {
+    SoundFX.confirm();
+    loadOfficialData();
+  });
+
+  on('#loadDemoBtn', 'click', function() {
+    SoundFX.confirm();
+    loadDemoSampleData();
+  });
+
+  on('#backToPhase1Btn', 'click', function() {
+    SoundFX.cursor();
+    stopPuyoLoop();
+    goToPhase(1);
+  });
+
+  on('#toPhase3Btn', 'click', function() {
+    SoundFX.confirm();
+    computeDeviationAndDropRates();
+    goToPhase(3);
+    preparePuyoStage(0);
+  });
+
+  on('#startPuzzleBtn', 'click', function() {
+    SoundFX.confirm();
+    beginPuyoSimulation();
+  });
+
+  var setSpeedBtns = function(activeId, mult) {
+    state.puzzle.speedMultiplier = mult;
+    ['#speed1xBtn', '#speed2xBtn', '#speed4xBtn'].forEach(function(id) {
+      var el = $(id);
+      if (el) el.classList.toggle('arcade-btn-green', id === activeId);
+    });
+  };
+
+  on('#speed1xBtn', 'click', function() { setSpeedBtns('#speed1xBtn', 1); });
+  on('#speed2xBtn', 'click', function() { setSpeedBtns('#speed2xBtn', 2); });
+  on('#speed4xBtn', 'click', function() { setSpeedBtns('#speed4xBtn', 4); });
+
+  on('#skipToEndBtn', 'click', function() {
+    SoundFX.confirm();
+    skipPuzzleToFinish();
+  });
+
+  on('#pauseRaceBtn', 'click', function() {
+    if (state.puzzle.waitingToStart) return;
+    state.puzzle.paused = !state.puzzle.paused;
+    $('#pauseRaceBtn').textContent = state.puzzle.paused ? '▶ 再開' : '⏸ 停止';
+  });
+
+  on('#retryRaceBtn', 'click', function() {
+    SoundFX.confirm();
+    preparePuyoStage(0);
+  });
+
+  on('#closeCeremonyBtn', 'click', function() {
+    SoundFX.cursor();
+    if ($('#finishCeremonyOverlay')) $('#finishCeremonyOverlay').classList.add('hidden');
+  });
+
+  on('#ceremonyToPhase4Btn', 'click', function() {
+    SoundFX.confirm();
+    stopPuyoLoop();
+    renderPhase4();
+    goToPhase(4);
+  });
+
+  on('#toPhase4Btn', 'click', function() {
+    SoundFX.confirm();
+    stopPuyoLoop();
+    renderPhase4();
+    goToPhase(4);
+  });
+
+  on('#replayActionBtn', 'click', function() {
+    SoundFX.confirm();
+    goToPhase(3);
+    preparePuyoStage(0);
+  });
+
+  on('#backToStartBtn', 'click', function() {
+    SoundFX.cursor();
+    stopPuyoLoop();
+    goToPhase(1);
+  });
+
+  renderPhase1Table();
+  goToPhase(1);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+  <!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax --><br><br>
+</body>
+</html>
