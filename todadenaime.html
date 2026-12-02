@@ -830,6 +830,15 @@
 
   initAutoFetch();
 </script>
-
+<script>
+  function sendHeight() {
+    const height = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: 'resize-iframe', height: height }, '*');
+  }
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+  // 画面内の操作で高さが変わる場合にも対応
+  new ResizeObserver(sendHeight).observe(document.body);
+</script>
 </body>
 </html>
