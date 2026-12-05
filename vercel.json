@@ -1,5 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/api/odds", "destination": "/api/odds.py" }
-  ]
-}
