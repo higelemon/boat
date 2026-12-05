@@ -1,0 +1,137 @@
+from datetime import datetime, timedelta, timezone
+import itertools
+import os
+import time
+from bs4 import BeautifulSoup
+import pandas as pd
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+# 日本時間（JST）の定義
+JST = timezone(timedelta(hours=9))
+
+
+def create_session_with_retries():
+    session = requests.Session()
+    retries = Retry(
+        total=3,
+        backoff_factor=3,
+        status_forcelist=[500, 502, 503, 504],
+        allowed_methods=["GET"],
+    )
+    adapter = HTTPAdapter(max_retries=retries)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update({
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            " (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        )
+    })
+    return session
+
+
+def fetch_single_race_odds(session, target_date: str, rno: int, combos: list):
+    jcd = "02"  # 戸田の場コード
+    base_url = "https://www.boatrace.jp/owpc/pc/race/odds3t"
+    url = f"{base_url}?rno={rno}&jcd={jcd}&hd={target_date}"
+
+    for attempt in range(1, 4):
+        try:
+            res = session.get(url, timeout=30)
+            res.raise_for_status()
+            soup = BeautifulSoup(res.content, "html.parser")
+            odds_elements = soup.select("td.oddsPoint")
+
+            if len(odds_elements) != 120:
+                return None
+
+            odds_dict = {}
+            idx = 0
+            for second_idx in range(5):
+                for third_idx in range(4):
+                    for first_boat in range(1, 7):
+                        second_candidates = [
+                            b for b in range(1, 7) if b != first_boat
+                        ]
+                        second_boat = second_candidates[second_idx]
+
+                        third_candidates = [
+                            b
+                            for b in range(1, 7)
+                            if b not in (first_boat, second_boat)
+                        ]
+                        third_boat = third_candidates[third_idx]
+
+                        combo_key = f"{first_boat}-{second_boat}-{third_boat}"
+                        odds_dict[combo_key] = odds_elements[idx].text.strip()
+                        idx += 1
+
+            row_data = {"日付": target_date, "レース": f"{rno}R"}
+            for c in combos:
+                row_data[c] = odds_dict.get(c, None)
+
+            return row_data
+
+        except Exception as e:
+            print(f"  -> {target_date} {rno}R エラー（{attempt}/3回目）: {e}")
+            time.sleep(5)
+
+    return None
+
+
+def update_daily_toda_odds(target_date_str: str):
+    target_year = target_date_str[:4]
+    filename = f"todaodds_{target_year}.csv"
+    combos = [
+        f"{p[0]}-{p[1]}-{p[2]}" for p in itertools.permutations(range(1, 7), 3)
+    ]
+    columns = ["日付", "レース"] + combos
+
+    # すでにその日のデータがCSVに存在するかチェック（重複防止）
+    if os.path.exists(filename):
+        existing_df = pd.read_csv(filename, usecols=["日付"], dtype=str)
+        if target_date_str in existing_df["日付"].values:
+            print(
+                f"[{target_date_str}] は既に {filename} に存在するためスキップします。"
+            )
+            return
+
+    session = create_session_with_retries()
+    print(f"=== {target_date_str} の戸田競艇オッズを取得開始 ===")
+
+    # 1Rで開催有無を確認
+    r1_data = fetch_single_race_odds(session, target_date_str, 1, combos)
+    time.sleep(1.5)
+
+    if r1_data is None:
+        print(f"[{target_date_str}] 本日は戸田競艇の開催がありませんでした。")
+        return
+
+    daily_records = [r1_data]
+    for rno in range(2, 13):
+        print(f"  取得中: {rno}R ...")
+        r_data = fetch_single_race_odds(session, target_date_str, rno, combos)
+        if r_data is not None:
+            daily_records.append(r_data)
+        time.sleep(1.5)
+
+    # CSVへ追記保存
+    df_new = pd.DataFrame(daily_records, columns=columns)
+    write_header = not os.path.exists(filename)
+    df_new.to_csv(
+        filename,
+        mode="a",
+        header=write_header,
+        index=False,
+        encoding="utf-8-sig",
+    )
+    print(f"=== 保存完了: {filename} に {len(daily_records)} レース追記 ===")
+
+
+if __name__ == "__main__":
+    # 日本時間の「今日」の日付を取得（例: 20261205）
+    now_jst = datetime.now(JST)
+    today_str = now_jst.strftime("%Y%m%d")
+    update_daily_toda_odds(today_str)
