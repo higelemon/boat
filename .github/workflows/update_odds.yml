@@ -2,13 +2,10 @@ name: Daily Toda Odds Update
 
 on:
   schedule:
-    # 毎日 日本時間 22:00（UTC 13:00）に自動実行
     - cron: '0 13 * * *'
-  # GitHub画面の「Run workflow」ボタンから手動テスト実行もできるようにする
   workflow_dispatch:
 
 permissions:
-  # リポジトリへCSVを書き込む権限を付与
   contents: write
 
 jobs:
@@ -36,6 +33,5 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add todaodds_*.csv
-          # 変更がある場合のみコミットしてプッシュ（非開催日は何もしない）
+          git add todaodds/todaodds_*.csv
           git diff --staged --quiet || (git commit -m "Update toda odds $(date +'%Y-%m-%d')" && git push)
