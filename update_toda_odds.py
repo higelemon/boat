@@ -8,8 +8,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-# 日本時間（JST）の定義
 JST = timezone(timedelta(hours=9))
+OUTPUT_DIR = "todaodds"  # 保存先フォルダ名
 
 
 def create_session_with_retries():
@@ -33,7 +33,7 @@ def create_session_with_retries():
 
 
 def fetch_single_race_odds(session, target_date: str, rno: int, combos: list):
-    jcd = "02"  # 戸田の場コード
+    jcd = "02"
     base_url = "https://www.boatrace.jp/owpc/pc/race/odds3t"
     url = f"{base_url}?rno={rno}&jcd={jcd}&hd={target_date}"
 
@@ -68,7 +68,6 @@ def fetch_single_race_odds(session, target_date: str, rno: int, combos: list):
                         odds_dict[combo_key] = odds_elements[idx].text.strip()
                         idx += 1
 
-            # 1行分のリストを作成（日付, レース, 1-2-3 ... 6-5-4）
             row = [target_date, f"{rno}R"] + [
                 odds_dict.get(c, "") for c in combos
             ]
@@ -83,28 +82,30 @@ def fetch_single_race_odds(session, target_date: str, rno: int, combos: list):
 
 def update_daily_toda_odds(target_date_str: str):
     target_year = target_date_str[:4]
-    filename = f"todaodds_{target_year}.csv"
+    # todaodds フォルダがなければ自動作成
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    filepath = os.path.join(OUTPUT_DIR, f"todaodds_{target_year}.csv")
+
     combos = [
         f"{p[0]}-{p[1]}-{p[2]}" for p in itertools.permutations(range(1, 7), 3)
     ]
     header = ["日付", "レース"] + combos
 
-    # すでにその日のデータがCSVに存在するかチェック（重複防止）
-    if os.path.exists(filename):
-        with open(filename, mode="r", encoding="utf-8-sig", newline="") as f:
+    # 重複チェック
+    if os.path.exists(filepath):
+        with open(filepath, mode="r", encoding="utf-8-sig", newline="") as f:
             reader = csv.reader(f)
-            next(reader, None)  # ヘッダー行をスキップ
+            next(reader, None)
             existing_dates = {row[0] for row in reader if row}
             if target_date_str in existing_dates:
                 print(
-                    f"[{target_date_str}] は既に {filename} に存在するためスキップします。"
+                    f"[{target_date_str}] は既に {filepath} に存在するためスキップします。"
                 )
                 return
 
     session = create_session_with_retries()
     print(f"=== {target_date_str} の戸田競艇オッズを取得開始 ===")
 
-    # 1Rで開催有無を確認
     r1_row = fetch_single_race_odds(session, target_date_str, 1, combos)
     time.sleep(1.5)
 
@@ -120,15 +121,15 @@ def update_daily_toda_odds(target_date_str: str):
             daily_rows.append(r_row)
         time.sleep(1.5)
 
-    # CSVへ追記保存
-    file_exists = os.path.exists(filename)
-    with open(filename, mode="a", encoding="utf-8-sig", newline="") as f:
+    # todaodds/todaodds_YYYY.csv へ追記保存
+    file_exists = os.path.exists(filepath)
+    with open(filepath, mode="a", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
         if not file_exists:
             writer.writerow(header)
         writer.writerows(daily_rows)
 
-    print(f"=== 保存完了: {filename} に {len(daily_rows)} レース追記 ===")
+    print(f"=== 保存完了: {filepath} に {len(daily_rows)} レース追記 ===")
 
 
 if __name__ == "__main__":
