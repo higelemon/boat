@@ -1,9 +1,9 @@
+import csv
 from datetime import datetime, timedelta, timezone
 import itertools
 import os
 import time
 from bs4 import BeautifulSoup
-import pandas as pd
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -68,11 +68,11 @@ def fetch_single_race_odds(session, target_date: str, rno: int, combos: list):
                         odds_dict[combo_key] = odds_elements[idx].text.strip()
                         idx += 1
 
-            row_data = {"日付": target_date, "レース": f"{rno}R"}
-            for c in combos:
-                row_data[c] = odds_dict.get(c, None)
-
-            return row_data
+            # 1行分のリストを作成（日付, レース, 1-2-3 ... 6-5-4）
+            row = [target_date, f"{rno}R"] + [
+                odds_dict.get(c, "") for c in combos
+            ]
+            return row
 
         except Exception as e:
             print(f"  -> {target_date} {rno}R エラー（{attempt}/3回目）: {e}")
@@ -87,51 +87,51 @@ def update_daily_toda_odds(target_date_str: str):
     combos = [
         f"{p[0]}-{p[1]}-{p[2]}" for p in itertools.permutations(range(1, 7), 3)
     ]
-    columns = ["日付", "レース"] + combos
+    header = ["日付", "レース"] + combos
 
     # すでにその日のデータがCSVに存在するかチェック（重複防止）
     if os.path.exists(filename):
-        existing_df = pd.read_csv(filename, usecols=["日付"], dtype=str)
-        if target_date_str in existing_df["日付"].values:
-            print(
-                f"[{target_date_str}] は既に {filename} に存在するためスキップします。"
-            )
-            return
+        with open(filename, mode="r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.reader(f)
+            next(reader, None)  # ヘッダー行をスキップ
+            existing_dates = {row[0] for row in reader if row}
+            if target_date_str in existing_dates:
+                print(
+                    f"[{target_date_str}] は既に {filename} に存在するためスキップします。"
+                )
+                return
 
     session = create_session_with_retries()
     print(f"=== {target_date_str} の戸田競艇オッズを取得開始 ===")
 
     # 1Rで開催有無を確認
-    r1_data = fetch_single_race_odds(session, target_date_str, 1, combos)
+    r1_row = fetch_single_race_odds(session, target_date_str, 1, combos)
     time.sleep(1.5)
 
-    if r1_data is None:
+    if r1_row is None:
         print(f"[{target_date_str}] 本日は戸田競艇の開催がありませんでした。")
         return
 
-    daily_records = [r1_data]
+    daily_rows = [r1_row]
     for rno in range(2, 13):
         print(f"  取得中: {rno}R ...")
-        r_data = fetch_single_race_odds(session, target_date_str, rno, combos)
-        if r_data is not None:
-            daily_records.append(r_data)
+        r_row = fetch_single_race_odds(session, target_date_str, rno, combos)
+        if r_row is not None:
+            daily_rows.append(r_row)
         time.sleep(1.5)
 
     # CSVへ追記保存
-    df_new = pd.DataFrame(daily_records, columns=columns)
-    write_header = not os.path.exists(filename)
-    df_new.to_csv(
-        filename,
-        mode="a",
-        header=write_header,
-        index=False,
-        encoding="utf-8-sig",
-    )
-    print(f"=== 保存完了: {filename} に {len(daily_records)} レース追記 ===")
+    file_exists = os.path.exists(filename)
+    with open(filename, mode="a", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(header)
+        writer.writerows(daily_rows)
+
+    print(f"=== 保存完了: {filename} に {len(daily_rows)} レース追記 ===")
 
 
 if __name__ == "__main__":
-    # 日本時間の「今日」の日付を取得（例: 20261205）
     now_jst = datetime.now(JST)
     today_str = now_jst.strftime("%Y%m%d")
     update_daily_toda_odds(today_str)
