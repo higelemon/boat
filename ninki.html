@@ -305,7 +305,7 @@
       header { padding: 14px 8px; }
       header h1 { font-size: 1.05rem; }
       .controls { padding: 8px 10px; }
-      select, button.tab-btn { padding: 5px 7px; font-size: 0.76rem; }
+      select, button.tab-btn { padding: 5px 6px; font-size: 0.75rem; }
       th { font-size: 0.68rem; padding: 7px 2px; }
       td { padding: 8px 2px; font-size: 0.82rem; }
       .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
@@ -343,6 +343,31 @@
       <label for="yearFilter" style="font-size:0.82rem; font-weight:600; margin-left:2px;">年:</label>
       <select id="yearFilter">
         <option value="all">全期間</option>
+      </select>
+
+      <label for="monthFilter" style="font-size:0.82rem; font-weight:600; margin-left:2px;">月:</label>
+      <select id="monthFilter">
+        <option value="all">全月</option>
+        <optgroup label="四半期別">
+          <option value="q1">1〜3月</option>
+          <option value="q2">4〜6月</option>
+          <option value="q3">7〜9月</option>
+          <option value="q4">10〜12月</option>
+        </optgroup>
+        <optgroup label="月別">
+          <option value="1">1月</option>
+          <option value="2">2月</option>
+          <option value="3">3月</option>
+          <option value="4">4月</option>
+          <option value="5">5月</option>
+          <option value="6">6月</option>
+          <option value="7">7月</option>
+          <option value="8">8月</option>
+          <option value="9">9月</option>
+          <option value="10">10月</option>
+          <option value="11">11月</option>
+          <option value="12">12月</option>
+        </optgroup>
       </select>
     </div>
 
@@ -412,29 +437,27 @@
     return `${y}年${m}月${d}日`;
   }
 
-  // 日付文字列を YYYYMMDD と Dateオブジェクトに正規化（"2026-01-03", "2026/01/03", "20260103" 全対応）
   function normalizeDate(dateStr) {
     const s = dateStr.trim().replace(/[-/]/g, '');
     if (s.length !== 8 || isNaN(Number(s))) return null;
     const y = parseInt(s.slice(0, 4), 10);
-    const m = parseInt(s.slice(4, 6), 10) - 1;
-    const d = parseInt(s.slice(6, 8), 10);
-    const dateObj = new Date(y, m, d);
+    const mNum = parseInt(s.slice(4, 6), 10);
+    const dNum = parseInt(s.slice(6, 8), 10);
+    const dateObj = new Date(y, mNum - 1, dNum);
     if (isNaN(dateObj.getTime())) return null;
     return {
-      key: s, // "20260103"
+      key: s,
       year: String(y),
+      month: mNum, // 1 ～ 12
       dateObj: dateObj
     };
   }
 
-  // レース番号文字列を数値に正規化（"1", "1R", "01" 全対応）
   function normalizeRaceNo(raceStr) {
     const num = parseInt(String(raceStr).replace(/[^0-9]/g, ''), 10);
     return isNaN(num) ? 0 : num;
   }
 
-  // レース結果CSV (demetodadata_YYYY.csv) のパース
   function parseResultCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
@@ -476,6 +499,7 @@
       records.push({
         raceKey: `${normDate.key}_${raceNo}`,
         year: normDate.year,
+        month: normDate.month,
         dateKey: normDate.key,
         dateObj: normDate.dateObj,
         raceNo: raceNo,
@@ -486,7 +510,6 @@
     return records;
   }
 
-  // オッズCSV (todaodds_YYYY.csv) のパースと人気順マップ作成
   function parseOddsCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
@@ -496,7 +519,6 @@
     const idxDate = headers.indexOf('日付') !== -1 ? headers.indexOf('日付') : 0;
     const idxRace = headers.indexOf('レース') !== -1 ? headers.indexOf('レース') : 1;
 
-    // 買い目列（"1-2-3" の形式の列インデックスと買い目名）を抽出
     const comboCols = [];
     headers.forEach((h, idx) => {
       if (/^[1-6]-[1-6]-[1-6]$/.test(h)) {
@@ -504,7 +526,7 @@
       }
     });
 
-    const oddsMap = new Map(); // raceKey -> Map(comb -> ninkiRank)
+    const oddsMap = new Map();
 
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -520,7 +542,6 @@
       for (const item of comboCols) {
         if (item.idx >= cols.length) continue;
         const val = parseFloat(cols[item.idx]);
-        // 欠場や空欄（NaNや0以下）は除外
         if (!isNaN(val) && val > 0) {
           validOdds.push({ comb: item.comb, odds: val });
         }
@@ -528,12 +549,11 @@
 
       if (validOdds.length === 0) continue;
 
-      // オッズが低い順（人気順）にソート
       validOdds.sort((a, b) => a.odds - b.odds);
 
       const rankByComb = new Map();
       validOdds.forEach((item, index) => {
-        rankByComb.set(item.comb, index + 1); // 1番人気 ～ 120番人気
+        rankByComb.set(item.comb, index + 1);
       });
 
       oddsMap.set(`${normDate.key}_${raceNo}`, rankByComb);
@@ -556,12 +576,27 @@
       years.map(y => `<option value="${y}">${y}年</option>`).join('');
   }
 
+  function matchesMonthFilter(monthNum, filterVal) {
+    if (filterVal === 'all') return true;
+    if (filterVal === 'q1') return monthNum >= 1 && monthNum <= 3;
+    if (filterVal === 'q2') return monthNum >= 4 && monthNum <= 6;
+    if (filterVal === 'q3') return monthNum >= 7 && monthNum <= 9;
+    if (filterVal === 'q4') return monthNum >= 10 && monthNum <= 12;
+    return monthNum === parseInt(filterVal, 10);
+  }
+
   function renderTable() {
     const tbody = document.getElementById('rankingBody');
     const sortVal = document.getElementById('sortFilter').value;
     const yearVal = document.getElementById('yearFilter').value;
+    const monthVal = document.getElementById('monthFilter').value;
 
-    const targetRecords = matchedRaceRecords.filter(r => yearVal === 'all' || r.year === yearVal);
+    const targetRecords = matchedRaceRecords.filter(r => {
+      const yearOk = yearVal === 'all' || r.year === yearVal;
+      const monthOk = matchesMonthFilter(r.month, monthVal);
+      return yearOk && monthOk;
+    });
+
     const totalRaces = targetRecords.length;
     const heldDaysCount = new Set(targetRecords.map(r => r.dateKey)).size;
 
@@ -569,11 +604,11 @@
       `照合完了: ${heldDaysCount.toLocaleString()} 開催日（計 ${totalRaces.toLocaleString()} レース）`;
 
     if (totalRaces === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">照合できるデータがありません</td></tr>';
+      document.getElementById('countInfo').textContent = '';
+      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">該当する期間のデータがありません</td></tr>';
       return;
     }
 
-    // 1番人気 ～ 120番人気 の集計枠を初期化
     const stats = [];
     for (let n = 1; n <= 120; n++) {
       stats[n] = { ninki: n, count: 0, totalPayout: 0, maxPayout: 0 };
@@ -608,7 +643,6 @@
       });
     }
 
-    // 並び替え
     if (sortVal === 'rate') {
       rankingList.sort((a, b) => {
         if (b.count !== a.count) return b.count - a.count;
@@ -672,6 +706,7 @@
 
       merged.push({
         year: res.year,
+        month: res.month,
         dateKey: res.dateKey,
         dateObj: res.dateObj,
         raceNo: res.raceNo,
@@ -710,7 +745,6 @@
     renderTable();
   }
 
-  // ローカル選択時の処理（demetodadata と todaodds をファイル名またはヘッダーで自動判別）
   async function handleLocalFiles(fileList) {
     const csvFiles = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.csv'));
     if (csvFiles.length === 0) {
@@ -758,7 +792,6 @@
 
     const cacheBuster = new Date().getTime();
 
-    // レース結果とオッズを並列でフェッチ
     const resultPromises = years.map(async (year) => {
       const url = `${RESULT_DIR}/${RESULT_PREFIX}${year}.csv?t=${cacheBuster}`;
       try {
@@ -832,6 +865,7 @@
 
   document.getElementById('sortFilter').addEventListener('change', renderTable);
   document.getElementById('yearFilter').addEventListener('change', renderTable);
+  document.getElementById('monthFilter').addEventListener('change', renderTable);
 
   document.getElementById('btnTop10').addEventListener('click', (e) => {
     showAll = false;
