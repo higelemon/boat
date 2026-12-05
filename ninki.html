@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ボートレース戸田 3連単 人気別勝利ランキング</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #e60012;
+      --bg: #f4f7fa;
+      --card-bg: #ffffff;
+      --text: #222222;
+      --sub-text: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .latest-date-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 14px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .local-loader {
+      display: none;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .local-loader.visible {
+      display: block;
+    }
+
+    .local-loader p {
+      font-size: 0.82rem;
+      color: #92400e;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .btn-upload-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .file-btn {
+      display: inline-block;
+      background: #005bab;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, button.tab-btn {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button.tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .status-bar {
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      color: var(--sub-text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      table-layout: fixed;
+    }
+
+    thead {
+      background: #eef3f8;
+      border-bottom: 2px solid var(--border);
+    }
+
+    th {
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 4px;
+      word-break: keep-all;
+      line-height: 1.3;
+    }
+
+    .th-sub {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    td {
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: middle;
+      word-break: break-all;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #fafcfe;
+    }
+
+    tr.ad-row {
+      background-color: #f8fafc !important;
+    }
+
+    tr.ad-row td {
+      padding: 4px;
+      border-bottom: 1px solid var(--border);
+      line-height: 0;
+    }
+
+    .ad-frame-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .ad-iframe {
+      width: 728px;
+      max-width: 100%;
+      height: 90px;
+      border: none;
+      overflow: hidden;
+      display: block;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      line-height: 26px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .rank-1 { background: #ffd700; color: #5c4300; }
+    .rank-2 { background: #e0e0e0; color: #333333; }
+    .rank-3 { background: #cd7f32; color: #ffffff; }
+
+    .ninki-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .ninki-top {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .ninki-mid {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .rate-cell {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 0.96rem;
+    }
+
+    .score-cell {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .payout-cell {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .sub-info {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--sub-text);
+      margin-top: 2px;
+    }
+
+    .guide-msg {
+      padding: 28px 16px;
+      text-align: center;
+      color: #475569;
+      font-size: 0.88rem;
+    }
+
+    footer {
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--sub-text);
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 4px; }
+      header { padding: 14px 8px; }
+      header h1 { font-size: 1.05rem; }
+      .controls { padding: 8px 10px; }
+      select, button.tab-btn { padding: 5px 7px; font-size: 0.76rem; }
+      th { font-size: 0.68rem; padding: 7px 2px; }
+      td { padding: 8px 2px; font-size: 0.82rem; }
+      .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
+      .ninki-badge { padding: 3px 6px; font-size: 0.78rem; }
+      .ad-iframe { width: 320px; height: 50px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="dropContainer">
+  <header>
+    <div id="latestDateBadge" class="latest-date-badge">データ読み込み中...</div>
+  </header>
+
+  <div id="localLoader" class="local-loader">
+    <p>ローカル環境のため、「demetodadata_*.csv」と「todaodds_*.csv」をまとめて選択してください</p>
+    <div class="btn-upload-group">
+      <label class="file-btn">
+        📄 CSVファイルをまとめて選択（複数選択可）
+        <input type="file" id="fileInput" accept=".csv" multiple style="display:none;">
+      </label>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="filter-group">
+      <label for="sortFilter" style="font-size:0.82rem; font-weight:600;">並び順:</label>
+      <select id="sortFilter">
+        <option value="rate">出現率（勝ちやすさ）順</option>
+        <option value="ev">期待値（回収効率）順</option>
+        <option value="ninki">人気順（1番〜120番）</option>
+      </select>
+
+      <label for="yearFilter" style="font-size:0.82rem; font-weight:600; margin-left:2px;">年:</label>
+      <select id="yearFilter">
+        <option value="all">全期間</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <button id="btnTop10" class="tab-btn active">TOP 10</button>
+      <button id="btnAll" class="tab-btn">全120人気表示</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="loadedFilesInfo">データ集計中...</span>
+    <span id="countInfo"></span>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="rankingTable">
+      <thead>
+        <tr>
+          <th style="width: 10%;">順位</th>
+          <th style="width: 22%;">人気順</th>
+          <th style="width: 22%;">出現率<span class="th-sub">勝利回数</span></th>
+          <th style="width: 24%;">期待値<span class="th-sub">出現率×平均配当</span></th>
+          <th style="width: 22%;">平均配当<span class="th-sub">最高配当</span></th>
+        </tr>
+      </thead>
+      <tbody id="rankingBody">
+        <tr><td colspan="5" class="guide-msg">読み込み中...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    ※レース結果と確定オッズを照合し、1番人気〜120番人気の勝利実績をランキング化しています。
+  </footer>
+</div>
+
+<script>
+  const RESULT_DIR = './demetodadata';
+  const RESULT_PREFIX = 'demetodadata_';
+  const ODDS_DIR = './todaodds';
+  const ODDS_PREFIX = 'todaodds_';
+
+  const START_YEAR = 2024;
+  const END_YEAR = new Date().getFullYear() + 1;
+  const ADMAX_SRC_SP = 'https://adm.shinobi.jp/s/79c2e8f757d4b3574447b2c9d208d061'; // スマホ用URL
+  const ADMAX_SRC_PC = 'https://adm.shinobi.jp/s/c31cef8c56c7b264d8c84c7bbfc7a39f';
+
+  let matchedRaceRecords = [];
+  let showAll = false;
+
+  function createAdRowHTML() {
+    return `
+      <tr class="ad-row">
+        <td colspan="5">
+          <div class="ad-frame-wrap">
+            <iframe class="ad-iframe" scrolling="no"></iframe>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function formatJpDate(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}年${m}月${d}日`;
+  }
+
+  // 日付文字列を YYYYMMDD と Dateオブジェクトに正規化（"2026-01-03", "2026/01/03", "20260103" 全対応）
+  function normalizeDate(dateStr) {
+    const s = dateStr.trim().replace(/[-/]/g, '');
+    if (s.length !== 8 || isNaN(Number(s))) return null;
+    const y = parseInt(s.slice(0, 4), 10);
+    const m = parseInt(s.slice(4, 6), 10) - 1;
+    const d = parseInt(s.slice(6, 8), 10);
+    const dateObj = new Date(y, m, d);
+    if (isNaN(dateObj.getTime())) return null;
+    return {
+      key: s, // "20260103"
+      year: String(y),
+      dateObj: dateObj
+    };
+  }
+
+  // レース番号文字列を数値に正規化（"1", "1R", "01" 全対応）
+  function normalizeRaceNo(raceStr) {
+    const num = parseInt(String(raceStr).replace(/[^0-9]/g, ''), 10);
+    return isNaN(num) ? 0 : num;
+  }
+
+  // レース結果CSV (demetodadata_YYYY.csv) のパース
+  function parseResultCSV(text) {
+    const cleanText = text.replace(/^\uFEFF/, '').trim();
+    const lines = cleanText.split(/\r?\n/);
+    if (lines.length < 2) return [];
+
+    const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+    let idxDate = headers.indexOf('日付');
+    let idxRace = headers.indexOf('レース番号');
+    let idxB1 = headers.indexOf('1着');
+    let idxB2 = headers.indexOf('2着');
+    let idxB3 = headers.indexOf('3着');
+    let idxPay = headers.indexOf('配当');
+
+    if (idxDate === -1) idxDate = 0;
+    if (idxRace === -1) idxRace = 1;
+    if (idxB1 === -1) idxB1 = 11;
+    if (idxB2 === -1) idxB2 = 12;
+    if (idxB3 === -1) idxB3 = 13;
+    if (idxPay === -1) idxPay = 14;
+
+    const minCols = Math.max(idxDate, idxRace, idxB1, idxB2, idxB3, idxPay) + 1;
+    const records = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      if (cols.length < minCols) continue;
+
+      const normDate = normalizeDate(cols[idxDate]);
+      const raceNo = normalizeRaceNo(cols[idxRace]);
+      const b1 = cols[idxB1];
+      const b2 = cols[idxB2];
+      const b3 = cols[idxB3];
+      const payout = parseInt(cols[idxPay], 10);
+
+      if (!normDate || !raceNo || !b1 || !b2 || !b3 || isNaN(payout)) continue;
+
+      records.push({
+        raceKey: `${normDate.key}_${raceNo}`,
+        year: normDate.year,
+        dateKey: normDate.key,
+        dateObj: normDate.dateObj,
+        raceNo: raceNo,
+        comb: `${b1}-${b2}-${b3}`,
+        payout: payout
+      });
+    }
+    return records;
+  }
+
+  // オッズCSV (todaodds_YYYY.csv) のパースと人気順マップ作成
+  function parseOddsCSV(text) {
+    const cleanText = text.replace(/^\uFEFF/, '').trim();
+    const lines = cleanText.split(/\r?\n/);
+    if (lines.length < 2) return new Map();
+
+    const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+    const idxDate = headers.indexOf('日付') !== -1 ? headers.indexOf('日付') : 0;
+    const idxRace = headers.indexOf('レース') !== -1 ? headers.indexOf('レース') : 1;
+
+    // 買い目列（"1-2-3" の形式の列インデックスと買い目名）を抽出
+    const comboCols = [];
+    headers.forEach((h, idx) => {
+      if (/^[1-6]-[1-6]-[1-6]$/.test(h)) {
+        comboCols.push({ idx, comb: h });
+      }
+    });
+
+    const oddsMap = new Map(); // raceKey -> Map(comb -> ninkiRank)
+
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      if (cols.length <= idxRace) continue;
+
+      const normDate = normalizeDate(cols[idxDate]);
+      const raceNo = normalizeRaceNo(cols[idxRace]);
+      if (!normDate || !raceNo) continue;
+
+      const validOdds = [];
+      for (const item of comboCols) {
+        if (item.idx >= cols.length) continue;
+        const val = parseFloat(cols[item.idx]);
+        // 欠場や空欄（NaNや0以下）は除外
+        if (!isNaN(val) && val > 0) {
+          validOdds.push({ comb: item.comb, odds: val });
+        }
+      }
+
+      if (validOdds.length === 0) continue;
+
+      // オッズが低い順（人気順）にソート
+      validOdds.sort((a, b) => a.odds - b.odds);
+
+      const rankByComb = new Map();
+      validOdds.forEach((item, index) => {
+        rankByComb.set(item.comb, index + 1); // 1番人気 ～ 120番人気
+      });
+
+      oddsMap.set(`${normDate.key}_${raceNo}`, rankByComb);
+    }
+
+    return oddsMap;
+  }
+
+  function formatNinkiBadge(ninki) {
+    let cls = '';
+    if (ninki <= 3) cls = 'ninki-top';
+    else if (ninki <= 10) cls = 'ninki-mid';
+    return `<span class="ninki-badge ${cls}">${ninki}番人気</span>`;
+  }
+
+  function populateYearFilter(records) {
+    const yearSelect = document.getElementById('yearFilter');
+    const years = Array.from(new Set(records.map(r => r.year))).sort((a, b) => b.localeCompare(a));
+    yearSelect.innerHTML = '<option value="all">全期間</option>' +
+      years.map(y => `<option value="${y}">${y}年</option>`).join('');
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('rankingBody');
+    const sortVal = document.getElementById('sortFilter').value;
+    const yearVal = document.getElementById('yearFilter').value;
+
+    const targetRecords = matchedRaceRecords.filter(r => yearVal === 'all' || r.year === yearVal);
+    const totalRaces = targetRecords.length;
+    const heldDaysCount = new Set(targetRecords.map(r => r.dateKey)).size;
+
+    document.getElementById('loadedFilesInfo').textContent =
+      `照合完了: ${heldDaysCount.toLocaleString()} 開催日（計 ${totalRaces.toLocaleString()} レース）`;
+
+    if (totalRaces === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">照合できるデータがありません</td></tr>';
+      return;
+    }
+
+    // 1番人気 ～ 120番人気 の集計枠を初期化
+    const stats = [];
+    for (let n = 1; n <= 120; n++) {
+      stats[n] = { ninki: n, count: 0, totalPayout: 0, maxPayout: 0 };
+    }
+
+    targetRecords.forEach(rec => {
+      const st = stats[rec.ninki];
+      if (st) {
+        st.count += 1;
+        st.totalPayout += rec.payout;
+        if (rec.payout > st.maxPayout) {
+          st.maxPayout = rec.payout;
+        }
+      }
+    });
+
+    let rankingList = [];
+    for (let n = 1; n <= 120; n++) {
+      const st = stats[n];
+      const hitRatio = st.count / totalRaces;
+      const avgPayout = st.count > 0 ? st.totalPayout / st.count : 0;
+      const expectedValue = hitRatio * avgPayout;
+
+      rankingList.push({
+        ninki: n,
+        hitRatio: hitRatio,
+        hitRatePct: (hitRatio * 100).toFixed(2),
+        count: st.count,
+        expectedValue: expectedValue,
+        avgPayout: Math.round(avgPayout),
+        maxPayout: st.maxPayout
+      });
+    }
+
+    // 並び替え
+    if (sortVal === 'rate') {
+      rankingList.sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.ninki - b.ninki;
+      });
+    } else if (sortVal === 'ev') {
+      rankingList.sort((a, b) => {
+        if (b.expectedValue !== a.expectedValue) return b.expectedValue - a.expectedValue;
+        return b.count - a.count;
+      });
+    } else if (sortVal === 'ninki') {
+      rankingList.sort((a, b) => a.ninki - b.ninki);
+    }
+
+    const displayList = showAll ? rankingList : rankingList.slice(0, 10);
+    document.getElementById('countInfo').textContent = `表示: ${displayList.length}件 / 全${rankingList.length}件`;
+
+    const htmlRows = [];
+    displayList.forEach((item, idx) => {
+      const rank = idx + 1;
+      const rankClass = (sortVal !== 'ninki' && rank <= 3) ? `rank-${rank}` : '';
+
+      const evText = `${item.expectedValue.toFixed(1)}円`;
+      const avgPayoutText = item.count > 0 ? `${item.avgPayout.toLocaleString()}円` : '-';
+      const maxPayoutSub = item.maxPayout > 0 ? `<span class="sub-info">最高: ${item.maxPayout.toLocaleString()}円</span>` : '';
+
+      htmlRows.push(`
+        <tr>
+          <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+          <td>${formatNinkiBadge(item.ninki)}</td>
+          <td class="rate-cell">${item.hitRatePct}%<span class="sub-info">(${item.count.toLocaleString()}回)</span></td>
+          <td class="score-cell">${evText}</td>
+          <td class="payout-cell">${avgPayoutText}${maxPayoutSub}</td>
+        </tr>
+      `);
+
+      if (rank % 10 === 0) {
+        htmlRows.push(createAdRowHTML());
+      }
+    });
+
+    tbody.innerHTML = htmlRows.join('');
+
+    const targetAdSrc = window.innerWidth <= 600 ? ADMAX_SRC_SP : ADMAX_SRC_PC;
+    const adIframes = tbody.querySelectorAll('iframe.ad-iframe');
+    adIframes.forEach(iframe => {
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;"><script src="' + targetAdSrc + '"><\/script></body></html>');
+      doc.close();
+    });
+  }
+
+  function mergeAndRender(resultRecords, globalOddsMap) {
+    const merged = [];
+    resultRecords.forEach(res => {
+      const rankByComb = globalOddsMap.get(res.raceKey);
+      if (!rankByComb) return;
+      const ninki = rankByComb.get(res.comb);
+      if (!ninki) return;
+
+      merged.push({
+        year: res.year,
+        dateKey: res.dateKey,
+        dateObj: res.dateObj,
+        raceNo: res.raceNo,
+        comb: res.comb,
+        payout: res.payout,
+        ninki: ninki
+      });
+    });
+
+    if (merged.length === 0) {
+      document.getElementById('latestDateBadge').textContent = '照合できるレースデータなし';
+      document.getElementById('loadedFilesInfo').textContent = 'データ不一致またはオッズ未登録';
+      document.getElementById('rankingBody').innerHTML = `
+        <tr>
+          <td colspan="5" class="guide-msg">
+            レース結果とオッズデータの両方がある日程が見つかりませんでした。
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    let minDateObj = merged[0].dateObj;
+    let maxDateObj = merged[0].dateObj;
+
+    merged.forEach(rec => {
+      if (rec.dateObj < minDateObj) minDateObj = rec.dateObj;
+      if (rec.dateObj > maxDateObj) maxDateObj = rec.dateObj;
+    });
+
+    document.getElementById('latestDateBadge').textContent =
+      `集計期間：${formatJpDate(minDateObj)}～${formatJpDate(maxDateObj)}`;
+
+    matchedRaceRecords = merged;
+    populateYearFilter(matchedRaceRecords);
+    renderTable();
+  }
+
+  // ローカル選択時の処理（demetodadata と todaodds をファイル名またはヘッダーで自動判別）
+  async function handleLocalFiles(fileList) {
+    const csvFiles = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.csv'));
+    if (csvFiles.length === 0) {
+      alert('CSVファイルが見つかりませんでした。');
+      return;
+    }
+
+    let allResults = [];
+    const globalOddsMap = new Map();
+
+    for (const file of csvFiles) {
+      const text = await file.text();
+      if (file.name.startsWith(ODDS_PREFIX) || text.includes('1-2-3')) {
+        const map = parseOddsCSV(text);
+        map.forEach((v, k) => globalOddsMap.set(k, v));
+      } else {
+        const recs = parseResultCSV(text);
+        allResults = allResults.concat(recs);
+      }
+    }
+
+    mergeAndRender(allResults, globalOddsMap);
+  }
+
+  async function initAutoFetch() {
+    if (window.location.protocol === 'file:') {
+      document.getElementById('localLoader').classList.add('visible');
+      document.getElementById('latestDateBadge').textContent = 'ローカル実行モード（CSVを選択してください）';
+      document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
+      document.getElementById('rankingBody').innerHTML = `
+        <tr>
+          <td colspan="5" class="guide-msg">
+            上の黄色い枠内のボタンから<strong>「demetodadata_年.csv」</strong>と<strong>「todaodds_年.csv」</strong>を<br>
+            まとめて選択（または画面にドラッグ＆ドロップ）してください。
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    const years = [];
+    for (let y = START_YEAR; y <= END_YEAR; y++) {
+      years.push(y);
+    }
+
+    const cacheBuster = new Date().getTime();
+
+    // レース結果とオッズを並列でフェッチ
+    const resultPromises = years.map(async (year) => {
+      const url = `${RESULT_DIR}/${RESULT_PREFIX}${year}.csv?t=${cacheBuster}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const text = await res.text();
+        if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return [];
+        return parseResultCSV(text);
+      } catch (e) {
+        return [];
+      }
+    });
+
+    const oddsPromises = years.map(async (year) => {
+      const url = `${ODDS_DIR}/${ODDS_PREFIX}${year}.csv?t=${cacheBuster}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return new Map();
+        const text = await res.text();
+        if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return new Map();
+        return parseOddsCSV(text);
+      } catch (e) {
+        return new Map();
+      }
+    });
+
+    const [resultArrays, oddsMaps] = await Promise.all([
+      Promise.all(resultPromises),
+      Promise.all(oddsPromises)
+    ]);
+
+    const allResults = resultArrays.flat();
+    const globalOddsMap = new Map();
+    oddsMaps.forEach(m => {
+      m.forEach((v, k) => globalOddsMap.set(k, v));
+    });
+
+    if (allResults.length === 0 || globalOddsMap.size === 0) {
+      document.getElementById('localLoader').classList.add('visible');
+      document.getElementById('latestDateBadge').textContent = 'データ未検出';
+      document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
+      document.getElementById('rankingBody').innerHTML = `
+        <tr>
+          <td colspan="5" class="guide-msg">
+            データが自動検出できませんでした。<br>
+            上のボタンからCSVファイルを読み込んでください。
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    mergeAndRender(allResults, globalOddsMap);
+  }
+
+  document.getElementById('fileInput').addEventListener('change', (e) => handleLocalFiles(e.target.files));
+
+  const container = document.getElementById('dropContainer');
+  container.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    container.classList.add('dragover');
+  });
+  container.addEventListener('dragleave', () => container.classList.remove('dragover'));
+  container.addEventListener('drop', (e) => {
+    e.preventDefault();
+    container.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      handleLocalFiles(e.dataTransfer.files);
+    }
+  });
+
+  document.getElementById('sortFilter').addEventListener('change', renderTable);
+  document.getElementById('yearFilter').addEventListener('change', renderTable);
+
+  document.getElementById('btnTop10').addEventListener('click', (e) => {
+    showAll = false;
+    e.target.classList.add('active');
+    document.getElementById('btnAll').classList.remove('active');
+    renderTable();
+  });
+
+  document.getElementById('btnAll').addEventListener('click', (e) => {
+    showAll = true;
+    e.target.classList.add('active');
+    document.getElementById('btnTop10').classList.remove('active');
+    renderTable();
+  });
+
+  initAutoFetch();
+</script>
+<script>
+  function sendHeight() {
+    const height = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: 'resize-iframe', height: height }, '*');
+  }
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+  new ResizeObserver(sendHeight).observe(document.body);
+</script>
+</body>
+</html>
