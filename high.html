@@ -328,7 +328,7 @@
       header { padding: 14px 8px; }
       header h1 { font-size: 1.05rem; }
       .controls { padding: 8px 10px; }
-      select, button.tab-btn { padding: 5px 7px; font-size: 0.76rem; }
+      select, button.tab-btn { padding: 5px 6px; font-size: 0.75rem; }
       th { font-size: 0.68rem; padding: 7px 2px; }
       td { padding: 8px 2px; font-size: 0.82rem; }
       .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
@@ -376,6 +376,31 @@
       <label for="yearFilter" style="font-size:0.82rem; font-weight:600; margin-left:2px;">年:</label>
       <select id="yearFilter">
         <option value="all">全期間</option>
+      </select>
+
+      <label for="monthFilter" style="font-size:0.82rem; font-weight:600; margin-left:2px;">月:</label>
+      <select id="monthFilter">
+        <option value="all">全月</option>
+        <optgroup label="四半期別">
+          <option value="q1">1〜3月</option>
+          <option value="q2">4〜6月</option>
+          <option value="q3">7〜9月</option>
+          <option value="q4">10〜12月</option>
+        </optgroup>
+        <optgroup label="月別">
+          <option value="1">1月</option>
+          <option value="2">2月</option>
+          <option value="3">3月</option>
+          <option value="4">4月</option>
+          <option value="5">5月</option>
+          <option value="6">6月</option>
+          <option value="7">7月</option>
+          <option value="8">8月</option>
+          <option value="9">9月</option>
+          <option value="10">10月</option>
+          <option value="11">11月</option>
+          <option value="12">12月</option>
+        </optgroup>
       </select>
     </div>
 
@@ -509,11 +534,13 @@
       if (!dateObj || !b1 || !b2 || !b3 || isNaN(payout)) continue;
 
       const yyyy = String(dateObj.getFullYear());
-      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const mNum = dateObj.getMonth() + 1;
+      const mm = String(mNum).padStart(2, '0');
       const dd = String(dateObj.getDate()).padStart(2, '0');
 
       records.push({
         year: yyyy,
+        month: mNum,
         dateStr: `${yyyy}-${mm}-${dd}`,
         hd: `${yyyy}${mm}${dd}`,
         dateObj: dateObj,
@@ -532,16 +559,31 @@
       years.map(y => `<option value="${y}">${y}年</option>`).join('');
   }
 
+  function matchesMonthFilter(monthNum, filterVal) {
+    if (filterVal === 'all') return true;
+    if (filterVal === 'q1') return monthNum >= 1 && monthNum <= 3;
+    if (filterVal === 'q2') return monthNum >= 4 && monthNum <= 6;
+    if (filterVal === 'q3') return monthNum >= 7 && monthNum <= 9;
+    if (filterVal === 'q4') return monthNum >= 10 && monthNum <= 12;
+    return monthNum === parseInt(filterVal, 10);
+  }
+
   function renderTable() {
     const tbody = document.getElementById('rankingBody');
     const headVal = document.getElementById('headFilter').value;
     const yearVal = document.getElementById('yearFilter').value;
+    const monthVal = document.getElementById('monthFilter').value;
 
     const filtered = allSortedRecords.filter(item => {
       const matchHead = headVal === 'all' || item.comb.startsWith(headVal + '-');
       const matchYear = yearVal === 'all' || item.year === yearVal;
-      return matchHead && matchYear;
+      const matchMonth = matchesMonthFilter(item.month, monthVal);
+      return matchHead && matchYear && matchMonth;
     });
+
+    const heldDateSet = new Set(filtered.map(r => r.dateStr));
+    document.getElementById('loadedFilesInfo').textContent =
+      `集計対象: ${heldDateSet.size.toLocaleString()} 開催日（計 ${filtered.length.toLocaleString()} レース）`;
 
     const displayList = filtered.slice(0, displayLimit);
     document.getElementById('countInfo').textContent = `表示: 上位 ${displayList.length}件（対象 ${filtered.length.toLocaleString()} レース）`;
@@ -602,19 +644,14 @@
 
     let minDateObj = combined[0].dateObj;
     let maxDateObj = combined[0].dateObj;
-    const heldDateSet = new Set();
 
     combined.forEach(rec => {
       if (rec.dateObj < minDateObj) minDateObj = rec.dateObj;
       if (rec.dateObj > maxDateObj) maxDateObj = rec.dateObj;
-      heldDateSet.add(rec.dateStr);
     });
 
     document.getElementById('latestDateBadge').textContent =
       `集計期間：${formatJpDate(minDateObj)}～${formatJpDate(maxDateObj)}`;
-
-    document.getElementById('loadedFilesInfo').textContent =
-      `集計対象: ${heldDateSet.size.toLocaleString()} 開催日（計 ${combined.length.toLocaleString()} レース）`;
 
     allSortedRecords = combined.sort((a, b) => {
       if (b.payout !== a.payout) {
@@ -731,6 +768,7 @@
 
   document.getElementById('headFilter').addEventListener('change', renderTable);
   document.getElementById('yearFilter').addEventListener('change', renderTable);
+  document.getElementById('monthFilter').addEventListener('change', renderTable);
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -750,7 +788,6 @@
   }
   window.addEventListener('load', sendHeight);
   window.addEventListener('resize', sendHeight);
-  // 画面内の操作で高さが変わる場合にも対応
   new ResizeObserver(sendHeight).observe(document.body);
 </script>
 </body>
