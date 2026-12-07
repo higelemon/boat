@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>戸田リコ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      color: #1e293b;
+      /* Official HP inspired bright white + staggered ice-blue polka-dot pattern */
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(circle, #DCEBFA 3.1px, transparent 3.4px),
+        radial-gradient(circle, #DCEBFA 3.1px, transparent 3.4px);
+      background-size: 36px 26px;
+      background-position: 0 0, 18px 13px;
+    }
+
+    .font-num {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-press {
+      transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+
+    .light-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #D6E6F7;
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.06);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-active {
+      animation: fadeSlideIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex justify-center items-center">
+
+  <!-- Main Mobile Portrait Shell (100dvh fixed, strictly zero vertical scroll) -->
+  <div id="app-shell" class="w-full max-w-[480px] h-[100dvh] flex flex-col justify-between overflow-hidden relative bg-white/45 sm:border-x sm:border-[#D6E6F7] shadow-[0_0_28px_rgba(30,64,115,0.08)]">
+
+    <!-- Compact Top Brand Header -->
+    <header class="shrink-0 h-11 px-3 flex items-center justify-between bg-white/92 backdrop-blur-md border-b border-[#D6E6F7] z-20">
+      <div class="flex items-center">
+        <h1 class="text-lg font-black tracking-tight flex items-center select-none leading-none">
+          <span class="text-[#F0525B]">戸</span><span class="text-slate-900">田</span>
+          <!-- Center Swirl Emblem between 戸田 and リコ -->
+          <svg class="w-4 h-4 mx-1 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" fill="#E60067" />
+            <path d="M15.5 3.2C8.8 3.5 3.5 9.0 3.5 15.8C3.5 22.6 8.8 28.1 15.5 28.4C10.5 26.8 7.0 21.8 7.0 15.8C7.0 9.8 10.5 4.8 15.5 3.2Z" fill="#FFFFFF" />
+            <path d="M13.5 7.2C8.8 8.0 5.4 11.9 5.4 16.5C5.4 21.1 8.8 25.0 13.5 25.8C10.2 24.1 8.0 20.6 8.0 16.5C8.0 12.4 10.2 8.9 13.5 7.2Z" fill="#FFFFFF" />
+            <path d="M11.6 11.2C8.8 11.9 6.8 14.3 6.8 17.1C6.8 19.9 8.8 22.3 11.6 23.0C9.8 21.7 8.6 19.6 8.6 17.1C8.6 14.6 9.8 12.5 11.6 11.2Z" fill="#FFFFFF" />
+            <circle cx="9.6" cy="17.5" r="3.4" fill="#FFFFFF" />
+          </svg>
+          <span class="text-[#00A8A8]">リ</span><span class="text-slate-900">コ</span>
+        </h1>
+      </div>
+
+      <!-- 3-Step Compact Indicator -->
+      <div class="flex items-center gap-1 text-[10px] font-bold">
+        <span id="step-pill-1" class="px-2 py-0.5 rounded-full bg-rose-500 text-white shadow-xs transition-colors">1.条件</span>
+        <span class="text-slate-300">›</span>
+        <span id="step-pill-2" class="px-2 py-0.5 rounded-full bg-[#F1F7FE] text-slate-400 border border-[#D6E6F7] transition-colors">2.選手</span>
+        <span class="text-slate-300">›</span>
+        <span id="step-pill-3" class="px-2 py-0.5 rounded-full bg-[#F1F7FE] text-slate-400 border border-[#D6E6F7] transition-colors">3.予想</span>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         STAGE 1: Race Date, Race Number (1R-12R) & Data Fetch
+    ========================================================== -->
+    <section id="stage-1" class="flex-1 min-h-0 flex flex-col justify-between p-3 gap-2 screen-active">
+      <!-- Venue Banner -->
+      <div class="shrink-0 rounded-2xl p-3 light-card relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-extrabold tracking-widest text-rose-600">BOAT RACE TODA // 02</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200">ボートレース戸田</span>
+        </div>
+        <h2 class="text-lg font-black text-slate-800 leading-tight">レース条件＆出走データ取得</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">開催日とレース番号を選択し、前日番組表・当日展示データを取得します。</p>
+      </div>
+
+      <!-- Date Selector Card -->
+      <div class="shrink-0 rounded-2xl p-3 light-card flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <label for="race-date-input" class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+            <span class="w-1.5 h-3.5 rounded-full bg-rose-500 inline-block"></span>
+            開催日選択
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="shiftDate(-1)" class="btn-press px-2.5 py-1 rounded-lg bg-[#F1F7FE] hover:bg-blue-100 text-xs font-bold text-slate-700 border border-[#D6E6F7]">前日</button>
+            <button type="button" onclick="shiftDate(1)" class="btn-press px-2.5 py-1 rounded-lg bg-[#F1F7FE] hover:bg-blue-100 text-xs font-bold text-slate-700 border border-[#D6E6F7]">翌日</button>
+          </div>
+        </div>
+        <input
+          id="race-date-input"
+          type="date"
+          value="2026-12-06"
+          class="font-num w-full h-11 px-3 rounded-xl bg-[#F8FBFF] border-2 border-[#CBE0F6] text-slate-800 font-extrabold text-base focus:outline-none focus:border-rose-500 transition-colors"
+        />
+      </div>
+
+      <!-- Race Number Quick Grid (1R - 12R, 6x2 Touch Targets) -->
+      <div class="flex-1 min-h-0 rounded-2xl p-3 light-card flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+            <span class="w-1.5 h-3.5 rounded-full bg-blue-600 inline-block"></span>
+            レース番号選択
+          </span>
+          <span id="selected-rno-label" class="font-num text-xs font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">戸田 1R</span>
+        </div>
+        <div id="rno-grid" class="flex-1 min-h-0 grid grid-cols-6 grid-rows-2 gap-1.5">
+          <!-- Populated dynamically 1R..12R -->
+        </div>
+      </div>
+
+      <!-- Fetch Status & Primary Action Button -->
+      <div class="shrink-0 flex flex-col gap-2">
+        <div id="fetch-status-box" class="h-7 px-3 rounded-xl bg-white/95 border border-[#D6E6F7] flex items-center justify-between text-[11px] shadow-2xs">
+          <span id="fetch-status-text" class="text-slate-600 font-medium truncate">準備完了：2026-12-06 戸田 1R</span>
+          <span id="fetch-status-badge" class="font-bold text-blue-600 shrink-0 ml-2">READY</span>
+        </div>
+
+        <button
+          id="btn-fetch-data"
+          type="button"
+          onclick="handleFetchRaceData()"
+          class="btn-press w-full h-12 rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-black text-base tracking-wide shadow-[0_4px_14px_rgba(225,29,72,0.28)] flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span id="btn-fetch-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span id="btn-fetch-label">データ取得して出撃準備</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 2: 6 Racers Graphic Roster (Capabilities Masked)
+    ========================================================== -->
+    <section id="stage-2" class="hidden flex-1 min-h-0 flex-col justify-between p-2.5 gap-2">
+      <!-- Top Race & Data Source Info Bar -->
+      <div class="shrink-0 h-9 px-2.5 rounded-xl light-card flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="s2-race-badge" class="font-num text-xs font-black px-2 py-0.5 rounded bg-rose-500 text-white shrink-0">戸田 1R</span>
+          <span id="s2-source-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 truncate">出走表+展示取得済</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onclick="rerollBoat1Character()"
+            class="btn-press h-6 px-2 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] border border-rose-200 shrink-0 transition"
+          >1号艇チェンジ</button>
+          <button
+            type="button"
+            onclick="goToStage(1)"
+            class="btn-press h-6 px-2.5 rounded-md bg-[#F1F7FE] hover:bg-blue-100 text-slate-700 font-bold text-xs border border-[#D6E6F7] shrink-0 transition"
+          >変更</button>
+        </div>
+      </div>
+
+      <!-- 2x3 Grid of 6 Racers (All Capabilities Masked) -->
+      <div id="roster-grid" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-2">
+        <!-- Populated dynamically with 6 racer cards -->
+      </div>
+
+      <!-- Bottom Action Buttons -->
+      <div class="shrink-0 grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onclick="goToStage(1)"
+          class="btn-press col-span-1 h-11 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs border border-[#D6E6F7] shadow-2xs flex items-center justify-center"
+        >
+          ← 条件変更
+        </button>
+        <button
+          type="button"
+          onclick="startBattleStage()"
+          class="btn-press col-span-2 h-11 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-black text-sm tracking-wide shadow-[0_4px_14px_rgba(225,29,72,0.28)] flex items-center justify-center gap-1.5"
+        >
+          <span>バトル開始（出撃）</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 3: Top-Down Gun Battle & Trifecta Prediction
+    ========================================================== -->
+    <section id="stage-3" class="hidden flex-1 min-h-0 flex-col justify-between overflow-hidden">
+      <!-- Compact Top HUD: Stage Name + Remaining Alive Badges + Controls -->
+      <div class="shrink-0 h-10 px-2.5 bg-white/95 border-b border-[#D6E6F7] flex items-center justify-between gap-1.5 z-20">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="stage-location-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 truncate">STAGE</span>
+          <div id="alive-status-bar" class="flex items-center gap-1">
+            <!-- 6 mini boat lane status pills -->
+          </div>
+        </div>
+        <div id="battle-live-controls" class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btn-skip-battle"
+            type="button"
+            onclick="skipBattleToEnd()"
+            class="btn-press h-7 px-2.5 rounded-lg bg-[#F1F7FE] hover:bg-blue-100 text-slate-700 font-bold text-[11px] border border-[#D6E6F7]"
+          >スキップ</button>
+          <button
+            type="button"
+            onclick="goToStage(2)"
+            class="btn-press h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] border border-slate-300"
+          >中断</button>
+        </div>
+      </div>
+
+      <!-- Top-Down Gun Battle Arena Canvas -->
+      <div id="arena-wrapper" class="flex-1 min-h-0 w-full relative overflow-hidden bg-sky-50">
+        <canvas id="battle-canvas" class="block w-full h-full"></canvas>
+      </div>
+
+      <!-- Compact Bottom Result Panel (Light Card, Zero Scroll) -->
+      <div id="result-panel" class="hidden shrink-0 bg-white/95 border-t-2 border-rose-400 px-2.5 py-2 flex flex-col gap-1.5 z-20 shadow-[0_-4px_14px_rgba(30,64,115,0.08)] animate-[fadeSlideIn_0.25s_ease-out]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-slate-800">生存順位＆3連単予想</span>
+          <span id="result-survivor-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">1着固定軸</span>
+        </div>
+
+        <!-- 2x3 Compact Survival Ranking Grid (1位〜6位) -->
+        <div id="ranking-grid" class="grid grid-cols-2 gap-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Recommended 3連単 (Trifecta) Tickets -->
+        <div id="trifecta-picks" class="grid grid-cols-4 gap-1.5 pt-0.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Quick Bottom Action Controls (Zero Scroll) -->
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <button
+            type="button"
+            onclick="rerunBattle()"
+            class="btn-press h-7 rounded-lg bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-black text-xs shadow-xs transition"
+          >再戦</button>
+          <button
+            type="button"
+            onclick="goToStage(2)"
+            class="btn-press h-7 rounded-lg bg-[#F1F7FE] hover:bg-blue-100 text-blue-700 font-bold text-xs border border-[#D6E6F7] transition"
+          >選手一覧へ</button>
+          <button
+            type="button"
+            onclick="goToStage(1)"
+            class="btn-press h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-300 transition"
+          >条件変更</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BOAT RACE LANE DEFINITIONS & APPLICATION STATE
+    // =========================================================================
+    const LANE_META = {
+      1: { bg: '#FFFFFF', text: '#0F172A', border: '#94A3B8', label: '1号艇' },
+      2: { bg: '#1E293B', text: '#FFFFFF', border: '#475569', label: '2号艇' },
+      3: { bg: '#E11D48', text: '#FFFFFF', border: '#FDA4AF', label: '3号艇' },
+      4: { bg: '#2563EB', text: '#FFFFFF', border: '#93C5FD', label: '4号艇' },
+      5: { bg: '#FACC15', text: '#0F172A', border: '#FEF08A', label: '5号艇' },
+      6: { bg: '#16A34A', text: '#FFFFFF', border: '#86EFAC', label: '6号艇' }
+    };
+
+    const STAGE_THEMES = [
+      { id: 'tower', name: '旧電波塔・展望デッキ' },
+      { id: 'cafe', name: '和風喫茶・甘味処フロア' },
+      { id: 'station', name: '東京駅・丸の内駅前広場' },
+      { id: 'aquarium', name: '臨海アクアリウム・大水槽前' }
+    ];
+
+    const appState = {
+      currentStage: 1,
+      raceDate: '2026-12-06',
+      raceNumber: 1,
+      dataSourceLabel: '',
+      racers: [],
+      battle: {
+        running: false,
+        finished: false,
+        rafId: null,
+        lastTimestamp: 0,
+        elapsed: 0,
+        stageTheme: STAGE_THEMES[0],
+        obstacles: [],
+        entities: [],
+        bullets: [],
+        particles: [],
+        floatingTexts: [],
+        eliminationOrder: [],
+        finalRanking: []
+      }
+    };
+
+    // =========================================================================
+    // 2. SEEDED RANDOM & REALISTIC TODA FALLBACK DATA GENERATOR
+    // =========================================================================
+    function createSeededRandom(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const TODA_SAMPLE_POOL = [
+      { regNo: '4444', name: '桐生 順平', branch: '埼玉', rank: 'A1', winRate: 7.82, motor2: 44.5 },
+      { regNo: '4573', name: '佐藤 翼', branch: '埼玉', rank: 'A1', winRate: 7.35, motor2: 39.8 },
+      { regNo: '4238', name: '毒島 誠', branch: '群馬', rank: 'A1', winRate: 7.91, motor2: 41.2 },
+      { regNo: '4851', name: '関 浩哉', branch: '群馬', rank: 'A1', winRate: 7.48, motor2: 43.0 },
+      { regNo: '4932', name: '新開 航', branch: '福岡', rank: 'A1', winRate: 7.12, motor2: 38.4 },
+      { regNo: '5084', name: '末永 和也', branch: '佐賀', rank: 'A1', winRate: 7.29, motor2: 40.6 },
+      { regNo: '4688', name: '永井 彪也', branch: '東京', rank: 'A1', winRate: 7.05, motor2: 36.9 },
+      { regNo: '4320', name: '峰 竜太', branch: '佐賀', rank: 'A1', winRate: 8.15, motor2: 42.1 },
+      { regNo: '4477', name: '篠崎 仁志', branch: '福岡', rank: 'A1', winRate: 7.41, motor2: 37.5 },
+      { regNo: '4787', name: '椎名 豊', branch: '群馬', rank: 'A1', winRate: 6.94, motor2: 35.8 },
+      { regNo: '4504', name: '前田 将太', branch: '福岡', rank: 'A1', winRate: 7.18, motor2: 38.9 },
+      { regNo: '5121', name: '定松 勇樹', branch: '佐賀', rank: 'A1', winRate: 7.22, motor2: 41.7 }
+    ];
+
+    function buildSampleRaceData(dateStr, rno) {
+      const rng = createSeededRandom(`toda_${dateStr}_R${rno}`);
+      const pool = [...TODA_SAMPLE_POOL];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 6).map((p, idx) => {
+        const lane = idx + 1;
+        const exTime = Number((6.66 + rng() * 0.18).toFixed(2));
+        const exSt = Number((0.05 + rng() * 0.16).toFixed(2));
+        return {
+          lane,
+          regNo: p.regNo,
+          name: p.name,
+          branch: p.branch,
+          rank: p.rank,
+          winRate: p.winRate,
+          motor2: p.motor2,
+          exhibitionTime: exTime,
+          exhibitionST: exSt
+        };
+      });
+    }
+
+    // =========================================================================
+    // 3. REMOTE JSON & API PARSING + FALLBACK PIPELINE
+    // =========================================================================
+    function extractRacersFromProgramJson(json, rno) {
+      if (!json || typeof json !== 'object') return null;
+
+      let raceNode = null;
+      if (Array.isArray(json.races)) {
+        raceNode = json.races.find(r => Number(r.rno || r.race_no || r.raceNumber || r.no) === Number(rno)) || json.races[rno - 1];
+      } else if (json.races && typeof json.races === 'object') {
+        raceNode = json.races[String(rno)] || json.races[`${rno}R`] || json.races[`R${rno}`];
+      } else if (Array.isArray(json)) {
+        raceNode = json.find(r => Number(r.rno || r.race_no || r.raceNumber) === Number(rno)) || json[rno - 1];
+      } else if (json[String(rno)] || json[`${rno}R`]) {
+        raceNode = json[String(rno)] || json[`${rno}R`];
+      } else if (Array.isArray(json.boats) || Array.isArray(json.racers) || Array.isArray(json.entries)) {
+        raceNode = json;
+      }
+
+      if (!raceNode) return null;
+      const list = raceNode.boats || raceNode.racers || raceNode.entries || raceNode.players || raceNode.list;
+      if (!Array.isArray(list) || list.length < 6) return null;
+
+      return list.slice(0, 6).map((item, idx) => {
+        const lane = Number(item.lane || item.waku || item.teiban || item.boat_no || (idx + 1));
+        const rawName = item.name || item.racer_name || item.player_name || item.senshu || `選手${lane}`;
+        return {
+          lane,
+          regNo: String(item.reg_no || item.toban || item.racer_id || item.id || (4400 + lane * 37)),
+          name: String(rawName).replace(/\s+/g, ' ').trim(),
+          branch: String(item.branch || item.shibu || item.pref || '埼玉'),
+          rank: String(item.rank || item.kyu || item.class || 'A1'),
+          motorNo: Number(item.motor_no || item.motor_id || item.motorNo || (12 + lane * 7)),
+          winRate: Number(item.win_rate || item.zenkoku_shoritsu || item.rate || 6.5),
+          motor2: Number(item.motor_2ren || item.motor_rate || item.motor || 36.0),
+          exhibitionTime: Number(item.exhibition_time || item.tenji || 6.75),
+          exhibitionST: Number(item.exhibition_st || item.st || 0.12)
+        };
+      });
+    }
+
+    function mergeExhibitionData(racers, exJson) {
+      if (!exJson || typeof exJson !== 'object') return false;
+      const list = exJson.boats || exJson.racers || exJson.exhibition || exJson.data || (Array.isArray(exJson) ? exJson : null);
+      if (!Array.isArray(list) || list.length === 0) return false;
+
+      let mergedAny = false;
+      list.forEach((item, idx) => {
+        const lane = Number(item.lane || item.waku || item.teiban || item.boat_no || (idx + 1));
+        const target = racers.find(r => r.lane === lane);
+        if (!target) return;
+
+        const tenji = Number(item.exhibition_time || item.exhibitionTime || item.tenji || item.tenji_time || item.time);
+        const st = Number(item.exhibition_st || item.exhibitionST || item.st || item.start_timing);
+        if (!Number.isNaN(tenji) && tenji > 5.5 && tenji < 8.0) {
+          target.exhibitionTime = tenji;
+          mergedAny = true;
+        }
+        if (!Number.isNaN(st) && st >= -0.2 && st <= 1.0) {
+          target.exhibitionST = Math.abs(st);
+          mergedAny = true;
+        }
+      });
+      return mergedAny;
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function computeMaskedCombatStats({ lane, rank, winRate, motor2, exhibitionTime, exhibitionST, boat1Variant, rng }) {
+      // Tactical parameters hidden behind MASKED UI
+      const laneAdvantage = [1.14, 1.03, 1.02, 1.01, 0.97, 0.94][lane - 1] || 1.0;
+      const rankBonus = rank === 'A1' ? 1.08 : rank === 'A2' ? 1.02 : rank === 'B1' ? 0.96 : 0.91;
+      const wrNorm = Math.max(0.75, Math.min(1.35, (winRate || 6.5) / 6.5));
+      const motorNorm = Math.max(0.8, Math.min(1.3, (motor2 || 36) / 36));
+      const exTimeNorm = Math.max(0.85, Math.min(1.25, 6.76 / (exhibitionTime || 6.76)));
+      const stNorm = Math.max(0.85, Math.min(1.22, 0.14 / Math.max(0.03, exhibitionST || 0.13)));
+
+      // Subtle character-inspired tactical flavor (strictly concealed in UI)
+      let atkFlavor = 1.0;
+      let dodgeFlavor = 0.14;
+      let fireRateFlavor = 1.0;
+      let hpFlavor = 1.0;
+
+      if (lane === 3) {
+        // High reflex & rapid dual-shot style
+        dodgeFlavor = 0.28;
+        fireRateFlavor = 1.18;
+      } else if (lane === 4) {
+        // High precision & heavy shot
+        atkFlavor = 1.18;
+        fireRateFlavor = 1.08;
+      } else if (lane === 2) {
+        // Veteran composure & high durability
+        hpFlavor = 1.16;
+        atkFlavor = 1.1;
+      } else if (lane === 5) {
+        // Evasive & rapid disruption
+        dodgeFlavor = 0.22;
+        fireRateFlavor = 1.12;
+      } else if (lane === 6) {
+        // Balanced long-range support
+        hpFlavor = 1.06;
+        atkFlavor = 1.04;
+      } else if (lane === 1) {
+        if (boat1Variant === 'patternA') { atkFlavor = 1.12; hpFlavor = 1.06; }
+        if (boat1Variant === 'patternB') { fireRateFlavor = 1.12; dodgeFlavor = 0.18; }
+        if (boat1Variant === 'patternC') { fireRateFlavor = 1.15; atkFlavor = 1.05; }
+        if (boat1Variant === 'patternD') { dodgeFlavor = 0.25; atkFlavor = 1.16; }
+      }
+
+      const noise = () => 0.94 + rng() * 0.12;
+      const maxHp = Math.round(115 * laneAdvantage * rankBonus * hpFlavor * noise());
+      const attack = Number((15 * wrNorm * motorNorm * atkFlavor * noise()).toFixed(1));
+      const fireInterval = Math.max(0.36, Number((0.76 / (exTimeNorm * stNorm * fireRateFlavor)).toFixed(3)));
+      const dodgeChance = Math.min(0.42, Number((dodgeFlavor * exTimeNorm * stNorm).toFixed(3)));
+      const moveSpeed = Math.round(92 * exTimeNorm * noise());
+
+      return { maxHp, attack, fireInterval, dodgeChance, moveSpeed };
+    }
+
+    async function handleFetchRaceData() {
+      const dateVal = document.getElementById('race-date-input').value || '2026-12-06';
+      const rno = appState.raceNumber;
+      const yyyymmdd = dateVal.replace(/-/g, '');
+
+      const btn = document.getElementById('btn-fetch-data');
+      const spinner = document.getElementById('btn-fetch-spinner');
+      const label = document.getElementById('btn-fetch-label');
+      const statusText = document.getElementById('fetch-status-text');
+      const statusBadge = document.getElementById('fetch-status-badge');
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      label.textContent = 'データ通信中...';
+      statusText.textContent = `取得中: toda_${yyyymmdd}.json & 展示API (R${rno})`;
+      statusBadge.textContent = 'FETCHING';
+      statusBadge.className = 'font-bold text-amber-600 shrink-0 ml-2';
+
+      const prevDayUrl = `https://higelemon.github.io/boat/data/toda_${yyyymmdd}.json`;
+      const raceDayUrl = `https://boat-e3w2111hq-higelemon.vercel.app/api/race?date=${yyyymmdd}&rno=${rno}`;
+
+      const [progResult, exResult] = await Promise.allSettled([
+        fetchWithTimeout(prevDayUrl, 4500),
+        fetchWithTimeout(raceDayUrl, 4500)
+      ]);
+
+      let rawRacers = null;
+      let hasRemoteProg = false;
+      let hasRemoteEx = false;
+
+      if (progResult.status === 'fulfilled') {
+        const extracted = extractRacersFromProgramJson(progResult.value, rno);
+        if (extracted && extracted.length === 6) {
+          rawRacers = extracted;
+          hasRemoteProg = true;
+        }
+      }
+
+      if (!rawRacers) {
+        rawRacers = buildSampleRaceData(dateVal, rno);
+      }
+
+      if (exResult.status === 'fulfilled') {
+        hasRemoteEx = mergeExhibitionData(rawRacers, exResult.value);
+      }
+
+      if (hasRemoteProg && hasRemoteEx) {
+        appState.dataSourceLabel = '前日出走表+当日展示API';
+      } else if (hasRemoteProg) {
+        appState.dataSourceLabel = '前日出走表取得済';
+      } else if (hasRemoteEx) {
+        appState.dataSourceLabel = '当日展示API+番組補完';
+      } else {
+        appState.dataSourceLabel = '戸田出走データ(標準)';
+      }
+
+      // Assign Boat 1 random character variant (patternA: Fuki, patternB: Sakura, patternC: Robota, patternD: Majima)
+      const rng = createSeededRandom(`roster_${yyyymmdd}_${rno}_${Date.now()}`);
+      const boat1Variants = ['patternA', 'patternB', 'patternC', 'patternD'];
+      const chosenBoat1Variant = boat1Variants[Math.floor(rng() * boat1Variants.length)];
+
+      appState.raceDate = dateVal;
+      appState.racers = rawRacers
+        .sort((a, b) => a.lane - b.lane)
+        .map(r => {
+          const variant = r.lane === 1 ? chosenBoat1Variant : 'fixed';
+          const hiddenStats = computeMaskedCombatStats({
+            lane: r.lane,
+            rank: r.rank,
+            winRate: r.winRate,
+            motor2: r.motor2,
+            exhibitionTime: r.exhibitionTime,
+            exhibitionST: r.exhibitionST,
+            boat1Variant: variant,
+            rng
+          });
+          return {
+            lane: r.lane,
+            regNo: r.regNo,
+            name: r.name,
+            branch: r.branch,
+            rank: r.rank,
+            motorNo: r.motorNo || (14 + r.lane * 6),
+            variant,
+            // Kept strictly hidden in UI (Masked specification)
+            _hidden: {
+              winRate: r.winRate,
+              motor2: r.motor2,
+              exhibitionTime: r.exhibitionTime,
+              exhibitionST: r.exhibitionST,
+              stats: hiddenStats
+            }
+          };
+        });
+
+      btn.disabled = false;
+      spinner.classList.add('hidden');
+      label.textContent = 'データ取得して出撃準備';
+      statusText.textContent = `取得完了：${dateVal} 戸田 ${rno}R`;
+      statusBadge.textContent = 'LOADED';
+      statusBadge.className = 'font-bold text-emerald-600 shrink-0 ml-2';
+
+      renderStage2Roster();
+      goToStage(2);
+    }
+
+    // Cycle Boat 1 random character pattern sequentially on Screen 2
+    function rerollBoat1Character() {
+      const boat1 = appState.racers.find(r => r.lane === 1);
+      if (!boat1) return;
+      const patterns = ['patternA', 'patternB', 'patternC', 'patternD'];
+      const currentIdx = patterns.indexOf(boat1.variant);
+      const nextVariant = patterns[(currentIdx + 1) % patterns.length];
+      boat1.variant = nextVariant;
+
+      const rng = createSeededRandom(`reroll_${Date.now()}_${nextVariant}`);
+      boat1._hidden.stats = computeMaskedCombatStats({
+        lane: 1,
+        rank: boat1.rank,
+        winRate: boat1._hidden.winRate,
+        motor2: boat1._hidden.motor2,
+        exhibitionTime: boat1._hidden.exhibitionTime,
+        exhibitionST: boat1._hidden.exhibitionST,
+        boat1Variant: nextVariant,
+        rng
+      });
+      renderStage2Roster();
+    }
+
+    // =========================================================================
+    // 4. UNIFIED 2.5D CHIBI CHARACTER RENDERER
+    //    (Identical character visual art across Screen 2 Portraits & Screen 3 Battle)
+    // =========================================================================
+    function drawCharacterBackHair(ctx, lane, variant) {
+      ctx.save();
+
+      if (lane === 1) {
+        if (variant === 'patternA') {
+          // Fuki motif: Dark brown asymmetrical short bob back & nape
+          ctx.fillStyle = '#472D2D';
+          ctx.strokeStyle = '#2B1818';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-12.5, -2.0);
+          ctx.quadraticCurveTo(-13.8, 5.5, -9.5, 7.2);
+          ctx.lineTo(8.5, 6.2);
+          ctx.quadraticCurveTo(11.8, 3.0, 11.2, -3.0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (variant === 'patternB') {
+          // Sakura motif: Caramel brown short nape + two-block shaved undercut sides
+          ctx.fillStyle = '#87583C';
+          ctx.strokeStyle = '#5C3A24';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.roundRect(-11.4, -6.5, 22.8, 11.5, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Shaved undercut clipper texture lines
+          ctx.strokeStyle = '#6E4226';
+          ctx.lineWidth = 0.8;
+          [-9.6, -8.2, 8.2, 9.6].forEach(ux => {
+            ctx.beginPath();
+            ctx.moveTo(ux, -4.0);
+            ctx.lineTo(ux, 2.5);
+            ctx.stroke();
+          });
+        } else if (variant === 'patternC') {
+          // Robota motif: Top red rotary siren lamp + left/right orange parabolic dish ears
+          // Top siren base & red dome
+          ctx.fillStyle = '#64748B';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.roundRect(-4.6, -17.5, 9.2, 3.2, 1);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#DC2626';
+          ctx.strokeStyle = '#7F1D1D';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-3.8, -17.5);
+          ctx.lineTo(-2.8, -22.2);
+          ctx.quadraticCurveTo(0, -23.4, 2.8, -22.2);
+          ctx.lineTo(3.8, -17.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Siren specular highlight
+          ctx.fillStyle = '#FCA5A5';
+          ctx.beginPath();
+          ctx.ellipse(-1.2, -19.8, 0.9, 1.8, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Left & Right Orange Parabolic Antenna Dish Ears
+          [-1, 1].forEach(side => {
+            // Mounting base on box side
+            ctx.fillStyle = '#D97706';
+            ctx.strokeStyle = '#78350F';
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.ellipse(side * 12.2, -4.2, 1.5, 4.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Horizontal shaft
+            ctx.fillStyle = '#F59E0B';
+            ctx.fillRect(side > 0 ? 12.2 : -16.8, -5.5, 4.6, 2.6);
+            ctx.strokeRect(side > 0 ? 12.2 : -16.8, -5.5, 4.6, 2.6);
+
+            // Outer parabolic dish bowl
+            ctx.fillStyle = '#EA8C2A';
+            ctx.beginPath();
+            ctx.ellipse(side * 17.4, -4.2, 2.3, 5.8, side * -0.12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Center receiver pin
+            ctx.fillStyle = '#B45309';
+            ctx.beginPath();
+            ctx.arc(side * 18.8, -4.2, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          // Majima motif: Vivid green spiky back hair
+          ctx.fillStyle = '#15803D';
+          ctx.strokeStyle = '#052E16';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-12.2, -4.0);
+          ctx.lineTo(-14.2, 2.5);
+          ctx.lineTo(-9.5, 6.5);
+          ctx.lineTo(9.5, 6.5);
+          ctx.lineTo(14.2, 2.5);
+          ctx.lineTo(12.2, -4.0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (lane === 2) {
+        // Mika motif: Clean-shaven back head contour & ears
+        ctx.fillStyle = '#C69263';
+        ctx.strokeStyle = '#855834';
+        ctx.lineWidth = 1.0;
+        [-11.0, 11.0].forEach(ex => {
+          ctx.beginPath();
+          ctx.ellipse(ex, -1.8, 2.1, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (lane === 3) {
+        // Chisato motif: Rounded platinum-blonde bob back hair
+        ctx.fillStyle = '#FDE047';
+        ctx.strokeStyle = '#854D0E';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-12.2, -6.5);
+        ctx.quadraticCurveTo(-15.5, 4.5, -10.5, 8.8);
+        ctx.quadraticCurveTo(0, 10.2, 10.5, 8.8);
+        ctx.quadraticCurveTo(15.5, 4.5, 12.2, -6.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (lane === 4) {
+        // Takina motif: Long straight dark-navy/black hair flowing down behind shoulders
+        ctx.fillStyle = '#1E293B';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-11.8, -6.0);
+        ctx.lineTo(-13.6, 17.5);
+        ctx.quadraticCurveTo(-7.0, 19.2, 0, 18.2);
+        ctx.quadraticCurveTo(7.0, 19.2, 13.6, 17.5);
+        ctx.lineTo(11.8, -6.0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (lane === 5) {
+        // Kurumi motif: Fluffy voluminous cream-blonde long hair
+        ctx.fillStyle = '#FEF9C3';
+        ctx.strokeStyle = '#CA8A04';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-12.5, -6.0);
+        ctx.quadraticCurveTo(-17.5, 5.0, -14.2, 14.5);
+        ctx.quadraticCurveTo(-7.5, 17.2, 0, 15.8);
+        ctx.quadraticCurveTo(7.5, 17.2, 14.2, 14.5);
+        ctx.quadraticCurveTo(17.5, 5.0, 12.5, -6.0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (lane === 6) {
+        // Mizuki motif: Warm brown wavy semi-long hair + side bun
+        ctx.fillStyle = '#78350F';
+        ctx.strokeStyle = '#451A03';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(-11.8, -7.2, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-12.0, -5.5);
+        ctx.quadraticCurveTo(-14.8, 5.5, -11.5, 11.2);
+        ctx.lineTo(11.5, 11.2);
+        ctx.quadraticCurveTo(14.8, 5.5, 12.0, -5.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function renderUnifiedChibiCharacter(ctx, lane, variant, opts = {}) {
+      const {
+        timeSec = 0,
+        facingDir = 1, // 1: right/front-right, -1: left/front-left
+        isBattle = false,
+        walkPhase = 0,
+        aimAngle = 0,
+        flashTimer = 0
+      } = opts;
+
+      ctx.save();
+      const bobY = isBattle ? Math.abs(Math.sin(walkPhase)) * -1.8 : 0;
+      ctx.translate(0, bobY);
+
+      // Flip horizontally in battle according to movement/target direction while keeping features crisp
+      ctx.save();
+      if (isBattle && facingDir < 0) {
+        ctx.scale(-1, 1);
+      }
+
+      // 1. Back hair / rear accessories
+      drawCharacterBackHair(ctx, lane, variant);
+
+      // 2. Torso & Outfit (plus chibi legs in 2.5D battle view)
+      if (isBattle) {
+        const legSwing = Math.sin(walkPhase) * 2.2;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.0;
+        // Left & Right Chibi Shoes/Legs
+        ctx.beginPath();
+        ctx.roundRect(-6.5, 16.5 + legSwing * 0.5, 4.8, 5.2, 1.8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(1.7, 16.5 - legSwing * 0.5, 4.8, 5.2, 1.8);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      let bodyFill = '#e11d48';
+      let bodyStroke = '#881337';
+      if (lane === 1) {
+        if (variant === 'patternA') { bodyFill = '#dc2626'; bodyStroke = '#7f1d1d'; } // Red 1st uniform (Fuki)
+        if (variant === 'patternB') { bodyFill = '#253042'; bodyStroke = '#131A26'; } // Dark navy 2nd uniform (Sakura)
+        if (variant === 'patternC') { bodyFill = '#9FE244'; bodyStroke = '#4D7C0F'; } // Lime-green hoodie (Robota)
+        if (variant === 'patternD') { bodyFill = '#166534'; bodyStroke = '#052e16'; } // Dark green open shirt (Majima)
+      } else if (lane === 2) {
+        bodyFill = '#44403c'; bodyStroke = '#1c1917'; // Dark brown samue vest
+      } else if (lane === 3) {
+        bodyFill = '#e11d48'; bodyStroke = '#881337'; // Red 1st uniform
+      } else if (lane === 4) {
+        bodyFill = '#1e3a8a'; bodyStroke = '#172554'; // Dark navy 2nd uniform
+      } else if (lane === 5) {
+        bodyFill = '#facc15'; bodyStroke = '#a16207'; // Yellow oversized hoodie
+      } else if (lane === 6) {
+        bodyFill = '#e7d5b8'; bodyStroke = '#78350f'; // Beige jacket
+      }
+
+      ctx.fillStyle = bodyFill;
+      ctx.strokeStyle = bodyStroke;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-13.5, 19.5);
+      ctx.lineTo(-10.5, 8.5);
+      ctx.quadraticCurveTo(0, 6.8, 10.5, 8.5);
+      ctx.lineTo(13.5, 19.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Outfit collar / ribbon details
+      if (lane === 3 || (lane === 1 && variant === 'patternA')) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-6, 8);
+        ctx.lineTo(0, 14.2);
+        ctx.lineTo(6, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.beginPath();
+        ctx.moveTo(0, 11.2);
+        ctx.lineTo(-4.2, 14.8);
+        ctx.lineTo(-2.2, 16.0);
+        ctx.lineTo(0, 13.3);
+        ctx.lineTo(2.2, 16.0);
+        ctx.lineTo(4.2, 14.8);
+        ctx.closePath();
+        ctx.fill();
+
+        if (lane === 1 && variant === 'patternA') {
+          ctx.strokeStyle = '#7f1d1d';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-10.5, 10.2);
+          ctx.lineTo(-6.2, 8.8);
+          ctx.moveTo(10.5, 10.2);
+          ctx.lineTo(6.2, 8.8);
+          ctx.stroke();
+
+          ctx.fillStyle = '#eab308';
+          [-8.0, 8.0].forEach(bx => {
+            ctx.beginPath();
+            ctx.arc(bx, 10.0, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(-12.2, 16.8, 24.4, 2.6);
+        }
+      } else if (variant === 'patternB') {
+        ctx.fillStyle = '#DCE1E8';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-6.0, 7.2);
+        ctx.lineTo(0, 14.0);
+        ctx.lineTo(6.0, 7.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#18202E';
+        ctx.beginPath();
+        ctx.moveTo(0, 11.0);
+        ctx.lineTo(-4.0, 14.2);
+        ctx.lineTo(-2.0, 15.5);
+        ctx.lineTo(0, 13.0);
+        ctx.lineTo(2.0, 15.5);
+        ctx.lineTo(4.0, 14.2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#C99A48';
+        ctx.strokeStyle = '#78561E';
+        ctx.lineWidth = 0.7;
+        [-8.0, 8.0].forEach(bx => {
+          ctx.beginPath();
+          ctx.arc(bx, 9.2, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (variant === 'patternC') {
+        ctx.fillStyle = '#1E2229';
+        ctx.beginPath();
+        ctx.moveTo(-5.5, 7.5);
+        ctx.lineTo(5.5, 7.5);
+        ctx.lineTo(6.5, 19.5);
+        ctx.lineTo(-6.5, 19.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#8B5CF6';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-11.0, 11.0);
+        ctx.quadraticCurveTo(-7.0, 8.8, -5.6, 11.8);
+        ctx.lineTo(-6.2, 19.5);
+        ctx.moveTo(11.0, 11.0);
+        ctx.quadraticCurveTo(7.0, 8.8, 5.6, 11.8);
+        ctx.lineTo(6.2, 19.5);
+        ctx.stroke();
+      } else if (lane === 4) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-5.8, 8);
+        ctx.lineTo(0, 14.2);
+        ctx.lineTo(5.8, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, 11.2, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (lane === 2) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-5, 8);
+        ctx.lineTo(0, 14.5);
+        ctx.lineTo(5, 8);
+        ctx.closePath();
+        ctx.fill();
+      } else if (lane === 6) {
+        ctx.fillStyle = '#9f1239';
+        ctx.beginPath();
+        ctx.moveTo(-5, 8);
+        ctx.lineTo(0, 14.5);
+        ctx.lineTo(5, 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 3. Neck & Head (Robota Box Mask vs Human Face)
+      if (lane === 1 && variant === 'patternC') {
+        ctx.fillStyle = '#fde0c2';
+        ctx.fillRect(-3.6, 5.2, 7.2, 3.8);
+
+        ctx.fillStyle = '#98A1AB';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(-12.2, -14.8, 24.4, 21.4, 2.2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#B4BDC7';
+        ctx.fillRect(-11.3, -14.0, 22.6, 2.2);
+        ctx.fillStyle = '#7A838E';
+        ctx.fillRect(-11.3, 4.2, 22.6, 1.8);
+
+        // Flashing red rotary siren glow during battle
+        if (isBattle) {
+          const pulse = 0.5 + 0.5 * Math.sin(timeSec * 14);
+          ctx.fillStyle = `rgba(239, 68, 68, ${0.25 + pulse * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(0, -20.2, 6.5 + pulse * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        [-5.2, 5.2].forEach(ex => {
+          ctx.fillStyle = '#F8FAFC';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.arc(ex, -6.8, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#1D74B8';
+          ctx.beginPath();
+          ctx.arc(ex, -6.8, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#0F3E66';
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(ex - 2.1, -7.5);
+          ctx.lineTo(ex + 2.1, -7.5);
+          ctx.moveTo(ex - 2.1, -6.0);
+          ctx.lineTo(ex + 2.1, -6.0);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#DC2626';
+        ctx.strokeStyle = '#7F1D1D';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(0, -4.8);
+        ctx.lineTo(-2.1, -1.6);
+        ctx.lineTo(2.1, -1.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.roundRect(-5.4, -0.2, 10.8, 5.2, 1.2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-4.8, 1.5);
+        ctx.lineTo(4.8, 1.5);
+        ctx.moveTo(-4.8, 3.2);
+        ctx.lineTo(4.8, 3.2);
+        ctx.stroke();
+      } else {
+        const skinColor = lane === 2 ? '#d6a374' : '#fde0c2';
+        ctx.fillStyle = skinColor;
+        ctx.fillRect(-3.2, 4.5, 6.4, 4.2);
+
+        ctx.fillStyle = skinColor;
+        ctx.strokeStyle = '#9a6b43';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, -2.5, 11.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (lane === 1 && variant === 'patternD') {
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-1.2, -3.2);
+          ctx.lineTo(1.2, -3.2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#090d16';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(-4.6, -3.2, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#090d16';
+          ctx.beginPath();
+          ctx.arc(4.6, -3.2, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(1.5, -3.8, 6.2, 1.3);
+
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(-3.2, 3.4);
+          ctx.quadraticCurveTo(0.5, 5.2, 3.8, 2.2);
+          ctx.stroke();
+        } else if (lane === 1 && variant === 'patternA') {
+          ctx.strokeStyle = '#2b1818';
+          ctx.lineWidth = 1.45;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-7.5, -5.8);
+          ctx.lineTo(-2.2, -4.2);
+          ctx.moveTo(7.5, -5.8);
+          ctx.lineTo(2.2, -4.2);
+          ctx.stroke();
+
+          [-4.5, 4.5].forEach((ex, idx) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#2b1818';
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.ellipse(ex, -2.0, 2.6, 1.65, idx === 0 ? 0.08 : -0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#7e22ce';
+            ctx.beginPath();
+            ctx.arc(ex, -2.0, 1.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath();
+            ctx.arc(ex, -2.0, 0.65, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex - 0.45, -2.4, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#2b1818';
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.moveTo(ex - 2.8, -2.7);
+            ctx.lineTo(ex + 2.8, -2.4);
+            ctx.stroke();
+          });
+
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 1.25;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-2.6, 3.6);
+          ctx.quadraticCurveTo(0, 3.1, 2.6, 3.6);
+          ctx.stroke();
+        } else if (lane === 1 && variant === 'patternB') {
+          ctx.fillStyle = '#A25E36';
+          ctx.strokeStyle = '#6E3E22';
+          ctx.lineWidth = 0.75;
+          [-4.2, 4.2].forEach((bx, idx) => {
+            ctx.beginPath();
+            ctx.ellipse(bx, -6.1, 1.55, 0.95, idx === 0 ? -0.15 : 0.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          [-4.4, 4.4].forEach(ex => {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#4A2C1D';
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.ellipse(ex, -2.0, 2.65, 2.35, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#6D432C';
+            ctx.beginPath();
+            ctx.arc(ex, -1.9, 1.75, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#A56E4B';
+            ctx.beginPath();
+            ctx.arc(ex, -1.45, 1.25, 0.1 * Math.PI, 0.9 * Math.PI);
+            ctx.fill();
+
+            ctx.fillStyle = '#2B180E';
+            ctx.beginPath();
+            ctx.arc(ex, -2.0, 0.72, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex - 0.65, -2.65, 0.62, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = '#D49474';
+          ctx.strokeStyle = '#784532';
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.ellipse(0, 3.8, 1.7, 0.95, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          let eyeColor = '#1e293b';
+          if (lane === 3) eyeColor = '#dc2626';
+          else if (lane === 4) eyeColor = '#1d4ed8';
+          else if (lane === 5) eyeColor = '#2563eb';
+          else if (lane === 6) eyeColor = '#78350f';
+
+          [-4.2, 4.2].forEach(ex => {
+            ctx.fillStyle = eyeColor;
+            ctx.beginPath();
+            ctx.ellipse(ex, -2.4, 1.85, 2.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex - 0.5, -3.1, 0.68, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-6.2, -5.6);
+          ctx.lineTo(-2.4, -5.3);
+          ctx.moveTo(6.2, -5.6);
+          ctx.lineTo(2.4, -5.3);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#9a3412';
+          ctx.lineWidth = 1.25;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          if (lane === 3 || lane === 6) {
+            ctx.arc(0, 1.6, 2.4, 0.15 * Math.PI, 0.85 * Math.PI);
+          } else {
+            ctx.moveTo(-2.3, 3.4);
+            ctx.lineTo(2.3, 3.4);
+          }
+          ctx.stroke();
+
+          if (lane === 2) {
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(0, 3.2, 6.2, 0.08 * Math.PI, 0.92 * Math.PI);
+            ctx.fill();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(-7.8, -5.2, 6.2, 4.8);
+            ctx.strokeRect(1.6, -5.2, 6.2, 4.8);
+            ctx.beginPath();
+            ctx.moveTo(-1.6, -3.0);
+            ctx.lineTo(1.6, -3.0);
+            ctx.stroke();
+          }
+
+          if (lane === 6) {
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 1.3;
+            ctx.strokeRect(-7.6, -5.0, 6.0, 4.5);
+            ctx.strokeRect(1.6, -5.0, 6.0, 4.5);
+            ctx.beginPath();
+            ctx.moveTo(-1.6, -3.0);
+            ctx.lineTo(1.6, -3.0);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 5. Front Hair, Ribbons & Headgear
+      if (lane === 1) {
+        if (variant === 'patternA') {
+          ctx.fillStyle = '#533535';
+          ctx.strokeStyle = '#2b1818';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(-5.5, -13.5);
+          ctx.quadraticCurveTo(-13.5, -10.5, -13.2, 4.8);
+          ctx.quadraticCurveTo(-9.5, 6.5, -7.8, 3.2);
+          ctx.quadraticCurveTo(-8.8, -3.5, -5.2, -9.8);
+          ctx.quadraticCurveTo(-3.2, -11.5, -1.5, -10.8);
+          ctx.quadraticCurveTo(3.5, -11.2, 8.8, -6.5);
+          ctx.quadraticCurveTo(10.5, -2.5, 11.4, 0.5);
+          ctx.quadraticCurveTo(13.2, -5.5, 10.5, -11.2);
+          ctx.quadraticCurveTo(3.5, -16.8, -5.5, -13.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (variant === 'patternB') {
+          ctx.fillStyle = '#C47E4E';
+          ctx.strokeStyle = '#6E4226';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-11.2, -8.5);
+          ctx.lineTo(-14.6, -10.2);
+          ctx.lineTo(-11.8, -12.6);
+          ctx.lineTo(-13.4, -14.8);
+          ctx.lineTo(-8.5, -16.2);
+          ctx.quadraticCurveTo(-6.2, -20.8, -1.2, -21.2);
+          ctx.quadraticCurveTo(-3.2, -18.5, -2.5, -17.2);
+          ctx.quadraticCurveTo(2.2, -20.6, 6.2, -19.2);
+          ctx.quadraticCurveTo(3.5, -17.2, 4.2, -16.2);
+          ctx.quadraticCurveTo(10.5, -16.8, 13.8, -12.5);
+          ctx.lineTo(15.6, -10.4);
+          ctx.lineTo(13.2, -8.6);
+          ctx.lineTo(14.5, -4.8);
+          ctx.lineTo(11.6, -5.2);
+          ctx.lineTo(11.8, -1.2);
+          ctx.lineTo(8.8, -3.6);
+          ctx.lineTo(7.4, -1.4);
+          ctx.lineTo(4.2, -5.6);
+          ctx.lineTo(1.8, -2.2);
+          ctx.lineTo(-0.5, -6.5);
+          ctx.lineTo(-2.8, -4.2);
+          ctx.lineTo(-4.5, -8.4);
+          ctx.lineTo(-7.2, -6.8);
+          ctx.quadraticCurveTo(-9.5, -8.8, -11.2, -8.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (variant === 'patternC') {
+          ctx.fillStyle = '#CBD5E1';
+          [
+            [-10.2, -12.8],
+            [10.2, -12.8],
+            [-10.2, 4.6],
+            [10.2, 4.6]
+          ].forEach(([rx, ry]) => {
+            ctx.beginPath();
+            ctx.arc(rx, ry, 0.75, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          ctx.fillStyle = '#16a34a';
+          ctx.strokeStyle = '#052e16';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-12.5, -6.5);
+          ctx.lineTo(-10, -14.5);
+          ctx.lineTo(-4, -16);
+          ctx.lineTo(0, -14.5);
+          ctx.lineTo(4, -16);
+          ctx.lineTo(10, -14.5);
+          ctx.lineTo(12.5, -6.5);
+          ctx.lineTo(7, -8.5);
+          ctx.lineTo(3, -6.2);
+          ctx.lineTo(0, -9.2);
+          ctx.lineTo(-3, -6.2);
+          ctx.lineTo(-7, -8.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (lane === 2) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(-3.5, -9.5, 3.2, 1.6, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (lane === 3) {
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#854d0e';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-11.5, -6);
+        ctx.quadraticCurveTo(0, -16.5, 11.5, -6);
+        ctx.lineTo(7, -6.5);
+        ctx.lineTo(3, -4.5);
+        ctx.lineTo(0, -7);
+        ctx.lineTo(-3, -4.5);
+        ctx.lineTo(-7, -6.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#881337';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(-9, -11.5);
+        ctx.lineTo(-15.5, -15.5);
+        ctx.lineTo(-13.5, -9.5);
+        ctx.lineTo(-16.5, -6.5);
+        ctx.lineTo(-9, -9.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (lane === 4) {
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-11.5, -5.5);
+        ctx.quadraticCurveTo(0, -16.5, 11.5, -5.5);
+        ctx.lineTo(5, -6);
+        ctx.lineTo(0, -5);
+        ctx.lineTo(-5, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(8.5, -10.5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (lane === 5) {
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.moveTo(-11.5, -5.5);
+        ctx.quadraticCurveTo(0, -16, 11.5, -5.5);
+        ctx.lineTo(0, -6.2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#eab308';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, -4, 12.8, Math.PI, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#854d0e';
+        ctx.lineWidth = 1.0;
+        ctx.fillRect(-15.5, -7.5, 3.8, 7.5);
+        ctx.strokeRect(-15.5, -7.5, 3.8, 7.5);
+        ctx.fillRect(11.7, -7.5, 3.8, 7.5);
+        ctx.strokeRect(11.7, -7.5, 3.8, 7.5);
+      } else if (lane === 6) {
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.moveTo(-11.5, -5.5);
+        ctx.quadraticCurveTo(0, -16, 11.5, -5.5);
+        ctx.lineTo(3, -7);
+        ctx.lineTo(0, -4.8);
+        ctx.lineTo(-4, -7.2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore(); // End horizontal mirror flip
+
+      // 6. 360-Degree Aiming Handgun & Muzzle Flash (Battle mode)
+      if (isBattle) {
+        ctx.save();
+        ctx.translate(0, 12);
+        ctx.rotate(aimAngle);
+
+        // Chibi hand gripping pistol
+        ctx.fillStyle = lane === 2 ? '#d6a374' : '#fde0c2';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(9.5, 0, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pistol barrel & slide
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.0;
+        ctx.fillRect(10.5, -2.2, 8.8, 3.8);
+        ctx.strokeRect(10.5, -2.2, 8.8, 3.8);
+
+        // Muzzle flash burst
+        if (flashTimer > 0) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(21.5, -0.3, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(21.5, -0.3, 3.0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawCharacterPortrait(canvas, lane, variant) {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(48, Math.round(rect.width || 56));
+      const h = Math.max(48, Math.round(rect.height || 56));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const bgMap = {
+        1: '#F1F5F9',
+        2: '#E2E8F0',
+        3: '#FFE4E6',
+        4: '#DBEAFE',
+        5: '#FEF9C3',
+        6: '#DCFCE7'
+      };
+      ctx.fillStyle = bgMap[lane] || '#F8FAFC';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.46, 0, Math.PI * 2);
+      ctx.fill();
+
+      const scale = Math.min(w, h) / 48;
+      ctx.translate(w / 2, h / 2 + 2 * scale);
+      ctx.scale(scale, scale);
+
+      renderUnifiedChibiCharacter(ctx, lane, variant, { isBattle: false });
+
+      ctx.restore();
+    }
+
+    function drawTopDownRacerSprite(ctx, entity, timeSec) {
+      const { x, y, angle, lane, variant, radius, flashTimer, dodgeAnimTimer, alive, walkPhase } = entity;
+      if (!alive) return;
+
+      const meta = LANE_META[lane];
+      const facingDir = Math.cos(angle) >= -0.05 ? 1 : -1;
+
+      // Chisato-style afterimage ghost trail during dodge
+      if (dodgeAnimTimer > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.translate(x - Math.cos(angle) * 10, y - Math.sin(angle) * 10);
+        ctx.scale(0.84, 0.84);
+        renderUnifiedChibiCharacter(ctx, lane, variant, {
+          timeSec,
+          facingDir,
+          isBattle: true,
+          walkPhase,
+          aimAngle: angle,
+          flashTimer: 0
+        });
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      if (dodgeAnimTimer > 0) {
+        ctx.globalAlpha = 0.65;
+      }
+
+      // 1. Ground contact shadow & boat-lane identification ring beneath chibi feet
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 15, radius * 1.08, radius * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = meta.bg === '#FFFFFF' ? '#475569' : meta.bg;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 15, radius * 1.18, radius * 0.58, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 2. Render exact same chibi character art as Screen 2 portrait
+      ctx.save();
+      ctx.scale(0.84, 0.84);
+      renderUnifiedChibiCharacter(ctx, lane, variant, {
+        timeSec,
+        facingDir,
+        isBattle: true,
+        walkPhase,
+        aimAngle: angle,
+        flashTimer
+      });
+      ctx.restore();
+
+      ctx.restore();
+
+      // 3. Overhead Boat Lane Badge & Crisp HP Bar
+      ctx.save();
+      ctx.translate(x, y - radius - 14);
+
+      ctx.fillStyle = meta.bg;
+      ctx.strokeStyle = meta.bg === '#FFFFFF' ? '#475569' : '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-22, -7, 13, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = meta.text;
+      ctx.font = '900 9px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(lane), -15.5, -0.8);
+
+      const hpRatio = Math.max(0, entity.hp / entity.maxHp);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-7, -5, 29, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = hpRatio > 0.5 ? '#16a34a' : hpRatio > 0.25 ? '#f59e0b' : '#e11d48';
+      if (hpRatio > 0) {
+        ctx.beginPath();
+        ctx.roundRect(-5.8, -3.8, 26.6 * hpRatio, 5.6, 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 5. DAYLIGHT BRIGHT STAGE BACKGROUNDS & OBSTACLES
+    // =========================================================================
+    function generateStageObstacles(themeId, w, h) {
+      if (themeId === 'tower') {
+        // Old Radio Tower Daylight Observation Deck: 4 Red-White Steel Truss Pillars
+        return [
+          { type: 'truss', x: w * 0.22, y: h * 0.26, w: 32, h: 32 },
+          { type: 'truss', x: w * 0.68, y: h * 0.26, w: 32, h: 32 },
+          { type: 'truss', x: w * 0.22, y: h * 0.66, w: 32, h: 32 },
+          { type: 'truss', x: w * 0.68, y: h * 0.66, w: 32, h: 32 }
+        ];
+      } else if (themeId === 'cafe') {
+        // Japanese Cafe Floor: Central Wooden Counter + 2 Round Tables
+        return [
+          { type: 'counter', x: w * 0.30, y: h * 0.44, w: w * 0.40, h: 24 },
+          { type: 'table', x: w * 0.18, y: h * 0.24, w: 34, h: 34 },
+          { type: 'table', x: w * 0.72, y: h * 0.68, w: 34, h: 34 }
+        ];
+      } else if (themeId === 'station') {
+        // Tokyo Station Marunouchi Plaza: Central Fountain + 2 Red-Brick Planters
+        return [
+          { type: 'fountain', x: w * 0.41, y: h * 0.42, w: w * 0.18, h: w * 0.18 },
+          { type: 'planter', x: w * 0.16, y: h * 0.28, w: 34, h: 38 },
+          { type: 'planter', x: w * 0.74, y: h * 0.62, w: 34, h: 38 }
+        ];
+      } else {
+        // Coastal Aquarium Main Tank Plaza: 3 Glass Viewing Columns
+        return [
+          { type: 'pillar', x: w * 0.22, y: h * 0.34, w: 30, h: 30 },
+          { type: 'pillar', x: w * 0.46, y: h * 0.56, w: 32, h: 32 },
+          { type: 'pillar', x: w * 0.70, y: h * 0.34, w: 30, h: 30 }
+        ];
+      }
+    }
+
+    function drawStageBackground(ctx, themeId, w, h, timeSec) {
+      ctx.save();
+      if (themeId === 'tower') {
+        // (A) Old Radio Tower Daylight Sky Observation Deck
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#BAE6FD');
+        grad.addColorStop(0.55, '#E0F2FE');
+        grad.addColorStop(1, '#F0F9FF');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Drifting fluffy white clouds visible below the glass deck
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        [
+          [w * 0.22 + Math.sin(timeSec * 0.25) * 14, h * 0.24, 52, 22],
+          [w * 0.74 - Math.cos(timeSec * 0.2) * 16, h * 0.52, 64, 26],
+          [w * 0.35 + Math.sin(timeSec * 0.18) * 12, h * 0.80, 58, 24]
+        ].forEach(([cx, cy, rx, ry]) => {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx - rx * 0.45, cy + 4, rx * 0.55, ry * 0.7, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + rx * 0.45, cy + 3, rx * 0.5, ry * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Translucent tempered-glass deck grid
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.22)';
+        ctx.lineWidth = 1.2;
+        const step = 36;
+        for (let gx = 0; gx < w; gx += step) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // Red-and-white tower spire silhouette & perimeter safety railing
+        ctx.strokeStyle = 'rgba(225, 29, 72, 0.22)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, h * 0.14);
+        ctx.lineTo(w * 0.32, h * 0.86);
+        ctx.moveTo(w * 0.5, h * 0.14);
+        ctx.lineTo(w * 0.68, h * 0.86);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+      } else if (themeId === 'cafe') {
+        // (B) Japanese Cafe Daylight Floor: Hinoki wood planks + Tatami mat area + Shoji screen & Red Noren
+        ctx.fillStyle = '#F5DEB3';
+        ctx.fillRect(0, 0, w, h);
+
+        // Warm Hinoki wood plank lines
+        ctx.strokeStyle = 'rgba(180, 125, 65, 0.28)';
+        ctx.lineWidth = 1;
+        for (let y = 44; y < h; y += 22) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Top bright Shoji screen wall + Crimson Noren curtains
+        ctx.fillStyle = '#FFFBEB';
+        ctx.fillRect(0, 0, w, 44);
+        ctx.strokeStyle = '#B45309';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(0, 0, w, 44);
+        for (let sx = 0; sx < w; sx += 28) {
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, 44);
+          ctx.stroke();
+        }
+
+        // Red Noren curtain panels
+        const norenStart = w * 0.28;
+        const norenW = (w * 0.44) / 3;
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = '#BE123C';
+          ctx.fillRect(norenStart + i * norenW + 2, 4, norenW - 4, 34);
+          ctx.fillStyle = '#FFE4E6';
+          ctx.beginPath();
+          ctx.arc(norenStart + i * norenW + norenW / 2, 21, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Fresh green Tatami mat zone on lower-left
+        const tx = 14, ty = h * 0.56, tw = w * 0.44, th = h * 0.38;
+        ctx.fillStyle = '#D9F99D';
+        ctx.strokeStyle = '#15803D';
+        ctx.lineWidth = 3;
+        ctx.fillRect(tx, ty, tw, th);
+        ctx.strokeRect(tx, ty, tw, th);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty + th * 0.5);
+        ctx.lineTo(tx + tw, ty + th * 0.5);
+        ctx.stroke();
+      } else if (themeId === 'station') {
+        // (C) Tokyo Station Marunouchi Daylight Plaza: Granite pavers + Red-Brick Station Facade
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(0, 0, w, h);
+
+        // Light granite paving grid
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 32) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 52);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 52; gy < h; gy += 32) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // Top Red-Brick Tokyo Station Facade with White Stone Bands & Arch Windows
+        ctx.fillStyle = '#B91C1C';
+        ctx.fillRect(0, 0, w, 52);
+
+        // White architectural stone stripes
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 12, w, 4);
+        ctx.fillRect(0, 34, w, 4);
+
+        // Arched windows
+        for (let wx = 18; wx < w - 18; wx += 34) {
+          ctx.fillStyle = '#E0F2FE';
+          ctx.beginPath();
+          ctx.arc(wx + 8, 25, 7, Math.PI, 0);
+          ctx.lineTo(wx + 15, 46);
+          ctx.lineTo(wx + 1, 46);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Center Clock Emblem
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(w / 2, 24, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 24);
+        ctx.lineTo(w / 2, 16);
+        ctx.moveTo(w / 2, 24);
+        ctx.lineTo(w / 2 + 6, 24);
+        ctx.stroke();
+      } else {
+        // (D) Coastal Aquarium Main Tank Plaza: Sunlit Turquoise Tank Wall + White Marble Floor
+        ctx.fillStyle = '#F0F9FF';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle water caustics shimmer on white marble floor
+        ctx.strokeStyle = 'rgba(14, 165, 233, 0.14)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          const cy = 90 + i * ((h - 110) / 5);
+          ctx.beginPath();
+          ctx.moveTo(16, cy);
+          ctx.quadraticCurveTo(w * 0.5, cy + Math.sin(timeSec * 2 + i) * 14, w - 16, cy);
+          ctx.stroke();
+        }
+
+        // Top Giant Sunlit Turquoise Aquarium Tank Wall
+        const tankGrad = ctx.createLinearGradient(0, 0, 0, 66);
+        tankGrad.addColorStop(0, '#38BDF8');
+        tankGrad.addColorStop(1, '#0284C7');
+        ctx.fillStyle = tankGrad;
+        ctx.fillRect(0, 0, w, 66);
+
+        // Sunbeams inside water
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.2, 0);
+        ctx.lineTo(w * 0.36, 0);
+        ctx.lineTo(w * 0.48, 66);
+        ctx.lineTo(w * 0.14, 66);
+        ctx.closePath();
+        ctx.fill();
+
+        // Swimming fish silhouettes
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+        for (let f = 0; f < 5; f++) {
+          const fx = ((timeSec * (22 + f * 5) + f * 75) % (w + 40)) - 20;
+          const fy = 18 + (f % 3) * 15;
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, 8, 3.5, 0, 0, Math.PI * 2);
+          ctx.moveTo(fx - 7, fy);
+          ctx.lineTo(fx - 13, fy - 4);
+          ctx.lineTo(fx - 13, fy + 4);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawStageObstacles(ctx, obstacles) {
+      obstacles.forEach(ob => {
+        ctx.save();
+        // Daylight shadow
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+        ctx.beginPath();
+        ctx.roundRect(ob.x + 3, ob.y + 4, ob.w, ob.h, 8);
+        ctx.fill();
+
+        if (ob.type === 'truss') {
+          // Red & White Steel Truss Pillar
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#E11D48';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(ob.x + 3, ob.y + 3);
+          ctx.lineTo(ob.x + ob.w - 3, ob.y + ob.h - 3);
+          ctx.moveTo(ob.x + ob.w - 3, ob.y + 3);
+          ctx.lineTo(ob.x + 3, ob.y + ob.h - 3);
+          ctx.stroke();
+        } else if (ob.type === 'counter' || ob.type === 'table') {
+          // Warm Wooden Cafe Counter / Table
+          ctx.fillStyle = '#B45309';
+          ctx.strokeStyle = '#78350F';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(ob.x, ob.y, ob.w, ob.h, ob.type === 'table' ? 14 : 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#FDE68A';
+          ctx.beginPath();
+          ctx.roundRect(ob.x + 4, ob.y + 4, ob.w - 8, ob.h - 8, ob.type === 'table' ? 10 : 3);
+          ctx.fill();
+        } else if (ob.type === 'fountain') {
+          // Marunouchi Bright Water Fountain
+          const cx = ob.x + ob.w / 2;
+          const cy = ob.y + ob.h / 2;
+          const rad = ob.w / 2;
+          ctx.fillStyle = '#E2E8F0';
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (ob.type === 'planter') {
+          // Red Brick Planter with Greenery
+          ctx.fillStyle = '#B91C1C';
+          ctx.strokeStyle = '#7F1D1D';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#22C55E';
+          ctx.beginPath();
+          ctx.roundRect(ob.x + 4, ob.y + 4, ob.w - 8, ob.h - 8, 4);
+          ctx.fill();
+        } else {
+          // Aquarium Frosted Glass Column
+          ctx.fillStyle = '#BAE6FD';
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.fillRect(ob.x + 5, ob.y + 4, 5, ob.h - 8);
+        }
+        ctx.restore();
+      });
+    }
+
+    // =========================================================================
+    // 6. STAGE NAVIGATION & SCREEN 2 RENDERING
+    // =========================================================================
+    function goToStage(stageNum) {
+      if (appState.battle.rafId) {
+        cancelAnimationFrame(appState.battle.rafId);
+        appState.battle.rafId = null;
+      }
+      appState.battle.running = false;
+      appState.currentStage = stageNum;
+
+      [1, 2, 3].forEach(num => {
+        const sec = document.getElementById(`stage-${num}`);
+        const pill = document.getElementById(`step-pill-${num}`);
+        if (num === stageNum) {
+          sec.classList.remove('hidden');
+          sec.classList.add('flex', 'screen-active');
+          pill.className = 'px-2 py-0.5 rounded-full bg-rose-500 text-white shadow-xs transition-colors';
+        } else {
+          sec.classList.add('hidden');
+          sec.classList.remove('flex', 'screen-active');
+          pill.className = 'px-2 py-0.5 rounded-full bg-[#F1F7FE] text-slate-400 border border-[#D6E6F7] transition-colors';
+        }
+      });
+    }
+
+    function renderStage2Roster() {
+      document.getElementById('s2-race-badge').textContent = `戸田 ${appState.raceNumber}R`;
+      document.getElementById('s2-source-badge').textContent = appState.dataSourceLabel;
+
+      const grid = document.getElementById('roster-grid');
+      grid.innerHTML = '';
+
+      appState.racers.forEach(racer => {
+        const meta = LANE_META[racer.lane];
+        const card = document.createElement('div');
+        card.className = 'rounded-xl light-card p-2 flex flex-col justify-between relative overflow-hidden';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5">
+              <span
+                class="font-num w-5 h-5 rounded-md flex items-center justify-center font-black text-xs shadow-2xs"
+                style="background:${meta.bg}; color:${meta.text}; border:1.5px solid ${meta.border};"
+              >${racer.lane}</span>
+              <span class="font-num text-[10px] font-bold text-slate-500">${racer.regNo} / ${racer.rank}</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400">${racer.branch}</span>
+          </div>
+
+          <div class="flex items-center gap-2 my-auto py-0.5">
+            <canvas id="portrait-lane-${racer.lane}" class="w-12 h-12 shrink-0 rounded-full border border-[#D6E6F7] bg-white"></canvas>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-black text-slate-800 truncate leading-tight">${racer.name}</div>
+              <div class="text-[10px] font-num font-bold text-slate-500 mt-0.5">モーター ${racer.motorNo}号機</div>
+              <div class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                <span class="font-num text-[9px] font-extrabold text-slate-500 tracking-wider">CLASSIFIED</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 pt-1 border-t border-slate-100 text-[9px] font-num font-bold text-slate-400 text-center">
+            <div class="bg-slate-50 rounded py-0.5">ATK ???</div>
+            <div class="bg-slate-50 rounded py-0.5">SPD ???</div>
+            <div class="bg-slate-50 rounded py-0.5">EVD ???</div>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        const canvas = document.getElementById(`portrait-lane-${racer.lane}`);
+        drawCharacterPortrait(canvas, racer.lane, racer.variant);
+      });
+    }
+
+    // =========================================================================
+    // 7. TOP-DOWN GUN BATTLE SIMULATION & TRIFECTA PREDICTION
+    // =========================================================================
+    function startBattleStage() {
+      goToStage(3);
+      document.getElementById('result-panel').classList.add('hidden');
+      document.getElementById('result-panel').classList.remove('flex');
+      document.getElementById('battle-live-controls').classList.remove('hidden');
+      document.getElementById('battle-live-controls').classList.add('flex');
+
+      // Pick a random daylight stage location
+      const theme = STAGE_THEMES[Math.floor(Math.random() * STAGE_THEMES.length)];
+      appState.battle.stageTheme = theme;
+      document.getElementById('stage-location-badge').textContent = theme.name;
+
+      const wrapper = document.getElementById('arena-wrapper');
+      const canvas = document.getElementById('battle-canvas');
+      const rect = wrapper.getBoundingClientRect();
+      const w = Math.max(280, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+
+      const obstacles = generateStageObstacles(theme.id, w, h);
+      appState.battle.obstacles = obstacles;
+      appState.battle.bullets = [];
+      appState.battle.particles = [];
+      appState.battle.floatingTexts = [];
+      appState.battle.eliminationOrder = [];
+      appState.battle.finalRanking = [];
+      appState.battle.elapsed = 0;
+      appState.battle.finished = false;
+      appState.battle.running = true;
+
+      // Spawn 6 racers around perimeter positions
+      const spawnPoints = [
+        { x: w * 0.16, y: h * 0.18 },
+        { x: w * 0.50, y: h * 0.16 },
+        { x: w * 0.84, y: h * 0.18 },
+        { x: w * 0.16, y: h * 0.84 },
+        { x: w * 0.50, y: h * 0.86 },
+        { x: w * 0.84, y: h * 0.84 }
+      ];
+
+      appState.battle.entities = appState.racers.map((racer, idx) => {
+        const sp = spawnPoints[idx];
+        const st = racer._hidden.stats;
+        return {
+          lane: racer.lane,
+          name: racer.name,
+          variant: racer.variant,
+          x: sp.x,
+          y: sp.y,
+          vx: 0,
+          vy: 0,
+          angle: Math.atan2(h / 2 - sp.y, w / 2 - sp.x),
+          radius: 15,
+          hp: st.maxHp,
+          maxHp: st.maxHp,
+          attack: st.attack,
+          fireInterval: st.fireInterval,
+          dodgeChance: st.dodgeChance,
+          moveSpeed: st.moveSpeed,
+          fireCooldown: 0.25 + idx * 0.12,
+          aiDecisionTimer: 0,
+          desiredDirX: 0,
+          desiredDirY: 0,
+          flashTimer: 0,
+          dodgeAnimTimer: 0,
+          walkPhase: idx * 1.1,
+          alive: true
+        };
+      });
+
+      updateAliveStatusBar();
+      appState.battle.lastTimestamp = performance.now();
+      appState.battle.rafId = requestAnimationFrame(battleAnimationLoop);
+    }
+
+    function rerunBattle() {
+      startBattleStage();
+    }
+
+    function updateAliveStatusBar() {
+      const bar = document.getElementById('alive-status-bar');
+      bar.innerHTML = '';
+      appState.battle.entities.forEach(ent => {
+        const meta = LANE_META[ent.lane];
+        const pill = document.createElement('span');
+        pill.className = `font-num w-4 h-4 rounded text-[9px] font-black flex items-center justify-center transition-opacity ${ent.alive ? 'opacity-100 shadow-2xs' : 'opacity-25 grayscale'}`;
+        pill.style.background = meta.bg;
+        pill.style.color = meta.text;
+        pill.style.border = `1px solid ${meta.border}`;
+        pill.textContent = String(ent.lane);
+        bar.appendChild(pill);
+      });
+    }
+
+    function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return (dx * dx + dy * dy) < (cr * cr);
+    }
+
+    function resolveEntityCollisions(ent, w, h, obstacles) {
+      const margin = ent.radius + 8;
+      const topMargin = ent.radius + 54;
+      ent.x = Math.max(margin, Math.min(w - margin, ent.x));
+      ent.y = Math.max(topMargin, Math.min(h - margin, ent.y));
+
+      obstacles.forEach(ob => {
+        const closestX = Math.max(ob.x, Math.min(ent.x, ob.x + ob.w));
+        const closestY = Math.max(ob.y, Math.min(ent.y, ob.y + ob.h));
+        const dx = ent.x - closestX;
+        const dy = ent.y - closestY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < ent.radius * ent.radius) {
+          const dist = Math.sqrt(distSq) || 0.01;
+          const overlap = ent.radius - dist;
+          ent.x += (dx / dist) * overlap;
+          ent.y += (dy / dist) * overlap;
+        }
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 6) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 110;
+        appState.battle.particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          color,
+          life: 0.25 + Math.random() * 0.2,
+          maxLife: 0.45
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      appState.battle.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 0.65
+      });
+    }
+
+    function stepBattleSimulation(dt, w, h) {
+      const b = appState.battle;
+      b.elapsed += dt;
+
+      const aliveEntities = b.entities.filter(e => e.alive);
+      if (aliveEntities.length <= 1 || b.elapsed >= 22) {
+        finalizeBattleResults();
+        return;
+      }
+
+      // Sudden-death damage escalation after 11 seconds for crisp mobile pacing
+      const dmgScale = b.elapsed > 11 ? 1.55 : 1.0;
+
+      // Update each living combatant
+      aliveEntities.forEach(ent => {
+        ent.flashTimer = Math.max(0, ent.flashTimer - dt);
+        ent.dodgeAnimTimer = Math.max(0, ent.dodgeAnimTimer - dt);
+        ent.fireCooldown -= dt;
+        ent.aiDecisionTimer -= dt;
+
+        // Find nearest enemy target
+        let nearest = null;
+        let nearestDist = Infinity;
+        aliveEntities.forEach(other => {
+          if (other.lane === ent.lane) return;
+          const d = Math.hypot(other.x - ent.x, other.y - ent.y);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearest = other;
+          }
+        });
+
+        if (nearest) {
+          const targetAngle = Math.atan2(nearest.y - ent.y, nearest.x - ent.x);
+          ent.angle = targetAngle;
+
+          if (ent.aiDecisionTimer <= 0) {
+            ent.aiDecisionTimer = 0.35 + Math.random() * 0.35;
+            const strafeSign = Math.random() < 0.5 ? 1 : -1;
+            const approachSign = nearestDist > 145 ? 0.65 : nearestDist < 85 ? -0.65 : 0.1;
+            const perpAngle = targetAngle + (Math.PI / 2) * strafeSign;
+            ent.desiredDirX = Math.cos(targetAngle) * approachSign + Math.cos(perpAngle) * 0.85;
+            ent.desiredDirY = Math.sin(targetAngle) * approachSign + Math.sin(perpAngle) * 0.85;
+            const len = Math.hypot(ent.desiredDirX, ent.desiredDirY) || 1;
+            ent.desiredDirX /= len;
+            ent.desiredDirY /= len;
+          }
+
+          ent.x += ent.desiredDirX * ent.moveSpeed * dt;
+          ent.y += ent.desiredDirY * ent.moveSpeed * dt;
+          ent.walkPhase += dt * 13;
+          resolveEntityCollisions(ent, w, h, b.obstacles);
+
+          // Fire bullet
+          if (ent.fireCooldown <= 0) {
+            ent.fireCooldown = ent.fireInterval * (0.88 + Math.random() * 0.24);
+            ent.flashTimer = 0.07;
+            const spread = (Math.random() - 0.5) * 0.14;
+            const shotAngle = ent.angle + spread;
+            const bulletSpeed = 340;
+            const meta = LANE_META[ent.lane];
+            b.bullets.push({
+              ownerLane: ent.lane,
+              x: ent.x + Math.cos(shotAngle) * (ent.radius + 8),
+              y: ent.y + Math.sin(shotAngle) * (ent.radius + 8),
+              vx: Math.cos(shotAngle) * bulletSpeed,
+              vy: Math.sin(shotAngle) * bulletSpeed,
+              damage: ent.attack * dmgScale,
+              color: meta.bg === '#FFFFFF' ? '#475569' : meta.bg,
+              life: 1.4
+            });
+          }
+        }
+      });
+
+      // Update bullets & hit detection
+      for (let i = b.bullets.length - 1; i >= 0; i--) {
+        const bul = b.bullets[i];
+        bul.x += bul.vx * dt;
+        bul.y += bul.vy * dt;
+        bul.life -= dt;
+
+        if (bul.life <= 0 || bul.x < 0 || bul.x > w || bul.y < 0 || bul.y > h) {
+          b.bullets.splice(i, 1);
+          continue;
+        }
+
+        // Obstacle collision
+        let hitObstacle = false;
+        for (let o = 0; o < b.obstacles.length; o++) {
+          const ob = b.obstacles[o];
+          if (circleRectCollide(bul.x, bul.y, 3.5, ob.x, ob.y, ob.w, ob.h)) {
+            hitObstacle = true;
+            spawnParticles(bul.x, bul.y, '#94A3B8', 4);
+            break;
+          }
+        }
+        if (hitObstacle) {
+          b.bullets.splice(i, 1);
+          continue;
+        }
+
+        // Racer hit check
+        let hitTarget = false;
+        for (let j = 0; j < b.entities.length; j++) {
+          const target = b.entities[j];
+          if (!target.alive || target.lane === bul.ownerLane) continue;
+          const dist = Math.hypot(bul.x - target.x, bul.y - target.y);
+          if (dist <= target.radius + 3) {
+            hitTarget = true;
+
+            // Reflex dodge check
+            if (Math.random() < target.dodgeChance) {
+              target.dodgeAnimTimer = 0.22;
+              const sideAngle = Math.atan2(bul.vy, bul.vx) + Math.PI / 2;
+              target.x += Math.cos(sideAngle) * 14;
+              target.y += Math.sin(sideAngle) * 14;
+              resolveEntityCollisions(target, w, h, b.obstacles);
+              spawnFloatingText(target.x, target.y - 22, 'DODGE!', '#0284C7');
+            } else {
+              const isCrit = Math.random() < 0.16;
+              const finalDmg = Math.round(bul.damage * (isCrit ? 1.45 : 1.0));
+              target.hp -= finalDmg;
+              spawnParticles(bul.x, bul.y, bul.color, isCrit ? 9 : 5);
+              spawnFloatingText(
+                target.x,
+                target.y - 20,
+                isCrit ? `CRIT -${finalDmg}` : `-${finalDmg}`,
+                isCrit ? '#E11D48' : '#334155'
+              );
+
+              if (target.hp <= 0) {
+                target.hp = 0;
+                target.alive = false;
+                b.eliminationOrder.push(target.lane);
+                spawnParticles(target.x, target.y, '#F43F5E', 16);
+                spawnFloatingText(target.x, target.y - 26, 'OUT!', '#E11D48');
+                updateAliveStatusBar();
+              }
+            }
+            break;
+          }
+        }
+
+        if (hitTarget) {
+          b.bullets.splice(i, 1);
+        }
+      }
+
+      // Update particles & floating combat texts
+      for (let i = b.particles.length - 1; i >= 0; i--) {
+        const p = b.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) b.particles.splice(i, 1);
+      }
+
+      for (let i = b.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = b.floatingTexts[i];
+        ft.y -= 26 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) b.floatingTexts.splice(i, 1);
+      }
+    }
+
+    function renderBattleCanvas(nowSec) {
+      const canvas = document.getElementById('battle-canvas');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1. Daylight stage background
+      drawStageBackground(ctx, appState.battle.stageTheme.id, w, h, nowSec);
+
+      // 2. Stage cover obstacles
+      drawStageObstacles(ctx, appState.battle.obstacles);
+
+      // 3. Bullets with crisp daylight trails
+      appState.battle.bullets.forEach(bul => {
+        ctx.save();
+        ctx.strokeStyle = bul.color;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bul.x, bul.y);
+        ctx.lineTo(bul.x - bul.vx * 0.035, bul.y - bul.vy * 0.035);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(bul.x, bul.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 4. 6 Top-Down Combatant Sprites
+      appState.battle.entities.forEach(ent => {
+        drawTopDownRacerSprite(ctx, ent, nowSec);
+      });
+
+      // 5. Impact Particles
+      appState.battle.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 6. Floating Damage / DODGE! / CRIT Callouts
+      appState.battle.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 2);
+        ctx.font = '900 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 3;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function battleAnimationLoop(timestamp) {
+      if (!appState.battle.running) return;
+      const dt = Math.min(0.05, (timestamp - appState.battle.lastTimestamp) / 1000);
+      appState.battle.lastTimestamp = timestamp;
+
+      const canvas = document.getElementById('battle-canvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      stepBattleSimulation(dt, w, h);
+      renderBattleCanvas(timestamp / 1000);
+
+      if (appState.battle.running) {
+        appState.battle.rafId = requestAnimationFrame(battleAnimationLoop);
+      }
+    }
+
+    function skipBattleToEnd() {
+      if (!appState.battle.running || appState.battle.finished) return;
+      const canvas = document.getElementById('battle-canvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      let guard = 0;
+      while (appState.battle.running && !appState.battle.finished && guard < 1200) {
+        stepBattleSimulation(0.03, w, h);
+        guard++;
+      }
+      renderBattleCanvas(performance.now() / 1000);
+    }
+
+    function finalizeBattleResults() {
+      if (appState.battle.finished) return;
+      appState.battle.running = false;
+      appState.battle.finished = true;
+      if (appState.battle.rafId) {
+        cancelAnimationFrame(appState.battle.rafId);
+        appState.battle.rafId = null;
+      }
+
+      // Survivors sorted by remaining HP descending, followed by reverse elimination order
+      const survivors = appState.battle.entities
+        .filter(e => e.alive)
+        .sort((a, b) => b.hp - a.hp)
+        .map(e => e.lane);
+
+      const eliminatedReversed = [...appState.battle.eliminationOrder].reverse();
+      const fullOrder = [...survivors, ...eliminatedReversed];
+      appState.battle.finalRanking = fullOrder;
+
+      renderBattleResultPanel(fullOrder);
+    }
+
+    function renderBattleResultPanel(ranking) {
+      document.getElementById('battle-live-controls').classList.add('hidden');
+      const panel = document.getElementById('result-panel');
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+
+      const [first, second, third, fourth] = ranking;
+      document.getElementById('result-survivor-badge').textContent = `1着固定軸: ${first}号艇`;
+
+      // Render 1st to 6th place grid
+      const rankGrid = document.getElementById('ranking-grid');
+      rankGrid.innerHTML = '';
+      ranking.forEach((lane, idx) => {
+        const meta = LANE_META[lane];
+        const racer = appState.racers.find(r => r.lane === lane);
+        const row = document.createElement('div');
+        row.className = `px-2 py-1 rounded-lg border flex items-center justify-between text-xs ${idx === 0 ? 'bg-rose-50/90 border-rose-300 font-black' : 'bg-[#F8FBFF] border-[#DCEBFA] font-bold'}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-num text-[10px] ${idx === 0 ? 'text-rose-600' : 'text-slate-400'}">${idx + 1}位</span>
+            <span
+              class="font-num w-4 h-4 rounded text-[10px] font-black flex items-center justify-center shrink-0"
+              style="background:${meta.bg}; color:${meta.text}; border:1px solid ${meta.border};"
+            >${lane}</span>
+            <span class="truncate text-slate-800 text-[11px]">${racer ? racer.name : ''}</span>
+          </div>
+          ${idx === 0 ? '<span class="text-[9px] text-rose-600 font-black shrink-0">WIN</span>' : ''}
+        `;
+        rankGrid.appendChild(row);
+      });
+
+      // Build 4 recommended 3連単 (Trifecta) combinations from survival ranking
+      const tickets = [
+        `${first}-${second}-${third}`,
+        `${first}-${third}-${second}`,
+        `${first}-${second}-${fourth}`,
+        `${second}-${first}-${third}`
+      ];
+      const picksEl = document.getElementById('trifecta-picks');
+      picksEl.innerHTML = '';
+      tickets.forEach((t, idx) => {
+        const badge = document.createElement('div');
+        badge.className = `font-num py-1 rounded-lg text-center text-xs font-black border ${idx === 0 ? 'bg-rose-500 text-white border-rose-600 shadow-2xs' : 'bg-blue-50 text-blue-700 border-blue-200'}`;
+        badge.textContent = t;
+        picksEl.appendChild(badge);
+      });
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION & UI HELPERS
+    // =========================================================================
+    function renderRaceNumberGrid() {
+      const grid = document.getElementById('rno-grid');
+      grid.innerHTML = '';
+      for (let r = 1; r <= 12; r++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = r === appState.raceNumber;
+        btn.className = isSelected
+          ? 'btn-press font-num rounded-xl bg-rose-500 text-white font-black text-sm shadow-[0_2px_8px_rgba(225,29,72,0.28)] border border-rose-600 flex items-center justify-center cursor-pointer'
+          : 'btn-press font-num rounded-xl bg-[#F8FBFF] hover:bg-blue-50 text-slate-700 font-extrabold text-sm border border-[#D6E6F7] flex items-center justify-center cursor-pointer';
+        btn.textContent = `${r}R`;
+        btn.onclick = () => {
+          appState.raceNumber = r;
+          document.getElementById('selected-rno-label').textContent = `戸田 ${r}R`;
+          const dateVal = document.getElementById('race-date-input').value || '2026-12-06';
+          document.getElementById('fetch-status-text').textContent = `準備完了：${dateVal} 戸田 ${r}R`;
+          renderRaceNumberGrid();
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function shiftDate(days) {
+      const input = document.getElementById('race-date-input');
+      const base = input.value ? new Date(`${input.value}T00:00:00`) : new Date('2026-12-06T00:00:00');
+      base.setDate(base.getDate() + days);
+      const yyyy = base.getFullYear();
+      const mm = String(base.getMonth() + 1).padStart(2, '0');
+      const dd = String(base.getDate()).padStart(2, '0');
+      const nextStr = `${yyyy}-${mm}-${dd}`;
+      input.value = nextStr;
+      appState.raceDate = nextStr;
+      document.getElementById('fetch-status-text').textContent = `準備完了：${nextStr} 戸田 ${appState.raceNumber}R`;
+    }
+
+    window.addEventListener('resize', () => {
+      if (appState.currentStage === 2 && appState.racers.length === 6) {
+        appState.racers.forEach(r => {
+          const c = document.getElementById(`portrait-lane-${r.lane}`);
+          drawCharacterPortrait(c, r.lane, r.variant);
+        });
+      } else if (appState.currentStage === 3) {
+        const wrapper = document.getElementById('arena-wrapper');
+        const canvas = document.getElementById('battle-canvas');
+        if (wrapper && canvas) {
+          const rect = wrapper.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(280, Math.floor(rect.width)) * dpr;
+          canvas.height = Math.max(260, Math.floor(rect.height)) * dpr;
+          renderBattleCanvas(performance.now() / 1000);
+        }
+      }
+    });
+
+    window.onload = function () {
+      renderRaceNumberGrid();
+      document.getElementById('race-date-input').addEventListener('change', e => {
+        const val = e.target.value || '2026-12-06';
+        appState.raceDate = val;
+        document.getElementById('fetch-status-text').textContent = `準備完了：${val} 戸田 ${appState.raceNumber}R`;
+      });
+    };
+  </script>
+</body>
+</html>
