@@ -3,12 +3,17 @@ import csv
 import os
 import re
 import time
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 import requests
 
 CSV_FILE = "racer/racer.csv"
 SEARCH_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/index"
 PROFILE_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/profile"
+SEASON_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/season"
+
+# Trueにすると「期別成績・コース別成績（勝率・平均ST・コース別着順など）」もすべて取得します
+FETCH_SEASON_DATA = True
 
 HEADERS = {
     "User-Agent": (
@@ -23,23 +28,35 @@ HEADERS = {
 }
 
 
+def clean_text(text):
+    """余分な空白や改行を整理"""
+    if not text:
+        return ""
+    return " ".join(text.split())
+
+
 def get_existing_racers():
+    """既存のCSVから登録済み選手データ（辞書リスト）と最大登録番号を取得"""
     rows = []
+    fieldnames = []
     max_toban = 2000
 
     if os.path.exists(CSV_FILE):
         with open(CSV_FILE, mode="r", encoding="utf-8-sig", newline="") as f:
-            reader = csv.reader(f)
-            next(reader, None)
+            reader = csv.DictReader(f)
+            if reader.fieldnames:
+                fieldnames = list(reader.fieldnames)
             for row in reader:
-                if not row or not row[0].strip().isdigit():
+                toban_str = (row.get("登録番号") or "").strip()
+                if not toban_str.isdigit():
                     continue
+                row["登録番号"] = toban_str
                 rows.append(row)
-                toban_num = int(row[0].strip())
+                toban_num = int(toban_str)
                 if toban_num > max_toban:
                     max_toban = toban_num
 
-    return rows, max_toban
+    return rows, fieldnames, max_toban
 
 
 def get_base_payload(session):
@@ -95,7 +112,7 @@ def search_new_racers(session, base_payload, start_toban, gender_code="SELECTALL
             if num_el and name_el:
                 toban = num_el.get_text(strip=True)
                 if toban.isdigit() and int(toban) >= start_toban:
-                    name = " ".join(name_el.get_text().split())
+                    name = clean_text(name_el.get_text())
                     racer_dict[toban] = name
 
         time.sleep(0.2)
@@ -110,49 +127,133 @@ def search_new_racers(session, base_payload, start_toban, gender_code="SELECTALL
 def extract_furigana(soup):
     kana_el = soup.select_one("p.racer1_bodyKana, .racer1_bodyKana, p[class*='Kana'], span[class*='Kana']")
     if kana_el:
-        return " ".join(kana_el.get_text().split())
+        return clean_text(kana_el.get_text())
 
     name_el = soup.select_one("p.racer1_bodyName, .racer1_bodyName")
     if name_el:
         for sib in [name_el.find_previous_sibling(), name_el.find_next_sibling()]:
             if sib:
-                txt = " ".join(sib.get_text().split())
+                txt = clean_text(sib.get_text())
                 if txt and re.fullmatch(r"[ァ-ヶー・\s]+", txt):
                     return txt
 
     return ""
 
 
-def fetch_profile_detail(toban, name, gender):
-    url = f"{PROFILE_URL}?toban={toban}"
+def parse_profile_page(soup):
+    """プロフィールページ（profile）から取得可能な全項目を辞書化"""
+    data = {}
+    data["フリガナ"] = extract_furigana(soup)
+
+    # 顔写真URLの取得
+    img_el = soup.select_one(".racer1_head img, .racer1 img")
+    if img_el and img_el.get("src"):
+        data["顔写真URL"] = urljoin(PROFILE_URL, img_el.get("src"))
+
+    # 基本プロフィール（dt/dd または th/td 形式の全項目）
+    for dt in soup.find_all(["dt", "th"]):
+        key = "".join(dt.get_text().split())
+        if not key:
+            continue
+        val_tag = dt.find_next_sibling(["dd", "td"])
+        if val_tag:
+            val = clean_text(val_tag.get_text())
+            if key not in data:
+                data[key] = val
+
+    # 級別履歴などのテーブルデータ
+    for idx, table in enumerate(soup.select("div.table1 table"), 1):
+        headers = [clean_text(th.get_text()) for th in table.select("thead th")]
+        rows = table.select("tbody tr")
+        if headers and rows:
+            for tr in rows:
+                cells = [clean_text(td.get_text()) for td in tr.find_all(["th", "td"])]
+                if len(cells) == len(headers):
+                    row_prefix = cells[0] if len(rows) > 1 else ""
+                    for h, c in zip(headers, cells):
+                        if not h or h == row_prefix:
+                            continue
+                        col_name = f"プロフィール表{idx}_{row_prefix}_{h}" if row_prefix else f"プロフィール表{idx}_{h}"
+                        data[col_name] = c
+
+    return data
+
+
+def parse_season_page(soup):
+    """期別成績ページ（season）から今期成績・コース別成績を辞書化"""
+    data = {}
+
+    period_el = soup.select_one(".title16_titleDetail, .heading2_titleDetail")
+    if period_el:
+        data["成績集計期間"] = clean_text(period_el.get_text())
+
+    for t_idx, table in enumerate(soup.select("div.table1 table"), 1):
+        thead_rows = table.select("thead tr")
+        if not thead_rows:
+            continue
+        headers = [clean_text(th.get_text()) for th in thead_rows[-1].find_all(["th", "td"])]
+
+        tbody_rows = table.select("tbody tr")
+        for r_idx, tr in enumerate(tbody_rows, 1):
+            cells = [clean_text(td.get_text()) for td in tr.find_all(["th", "td"])]
+            if not cells:
+                continue
+
+            row_label = cells[0]
+            if len(cells) == len(headers):
+                for h, val in zip(headers, cells):
+                    if not h or h == row_label:
+                        continue
+                    if len(tbody_rows) == 1:
+                        col_name = f"期別成績_{h}"
+                    else:
+                        col_name = f"成績表{t_idx}_{row_label}_{h}"
+                    data[col_name] = val
+            else:
+                for c_idx, val in enumerate(cells, 1):
+                    data[f"成績表{t_idx}_行{r_idx}_列{c_idx}"] = val
+
+    return data
+
+
+def fetch_racer_all_info(toban, name, gender):
+    """1選手分のプロフィール詳細（＋期別成績）をすべて取得"""
+    record = {
+        "登録番号": toban,
+        "レーサー名": name,
+        "性別": gender,
+    }
+
+    profile_url = f"{PROFILE_URL}?toban={toban}"
     for _ in range(3):
         try:
-            res = requests.get(url, headers=HEADERS, timeout=15)
+            res = requests.get(profile_url, headers=HEADERS, timeout=15)
             res.raise_for_status()
             res.encoding = "utf-8"
             soup = BeautifulSoup(res.text, "html.parser")
-
-            furigana = extract_furigana(soup)
-
-            info = {}
-            for dt in soup.find_all(["dt", "th"]):
-                key = "".join(dt.get_text().split())
-                val_tag = dt.find_next_sibling(["dd", "td"])
-                if val_tag:
-                    info[key] = "".join(val_tag.get_text().split())
-
-            term = info.get("登録期", "")
-            branch = info.get("支部", "")
-            birthplace = info.get("出身地", "")
-            return [toban, name, furigana, term, branch, birthplace, gender]
+            record.update(parse_profile_page(soup))
+            break
         except Exception:
             time.sleep(0.5)
 
-    return [toban, name, "", "", "", "", gender]
+    if FETCH_SEASON_DATA:
+        season_url = f"{SEASON_URL}?toban={toban}"
+        for _ in range(3):
+            try:
+                res = requests.get(season_url, headers=HEADERS, timeout=15)
+                res.raise_for_status()
+                res.encoding = "utf-8"
+                soup = BeautifulSoup(res.text, "html.parser")
+                record.update(parse_season_page(soup))
+                break
+            except Exception:
+                time.sleep(0.5)
+
+    return record
 
 
 def main():
-    existing_rows, max_toban = get_existing_racers()
+    existing_rows, existing_fieldnames, max_toban = get_existing_racers()
     search_start = max_toban + 1
     print(f"[*] 現在の登録済み選手数: {len(existing_rows)} 名（最大登録番号: {max_toban}）")
     print(f"[*] 登録番号 {search_start} 以降の新人選手を検索中...")
@@ -173,7 +274,7 @@ def main():
     with ThreadPoolExecutor(max_workers=5) as executor:
         futures = {
             executor.submit(
-                fetch_profile_detail,
+                fetch_racer_all_info,
                 toban,
                 name,
                 "女" if toban in new_females else "男",
@@ -181,23 +282,43 @@ def main():
             for toban, name in sorted_basics
         }
         for future in as_completed(futures):
-            row = future.result()
-            new_results.append(row)
-            print(f"  取得完了: {row}")
+            row_dict = future.result()
+            new_results.append(row_dict)
+            print(f"  取得完了: {row_dict.get('登録番号')} {row_dict.get('レーサー名')}（{len(row_dict)}項目）")
 
-    combined_dict = {r[0].strip(): r for r in existing_rows}
+    # 既存データと新規データを登録番号キーでマージ
+    combined_dict = {r["登録番号"]: r for r in existing_rows}
     for r in new_results:
-        combined_dict[r[0].strip()] = r
+        combined_dict[r["登録番号"]] = r
 
-    sorted_rows = sorted(combined_dict.values(), key=lambda x: int(x[0].strip()))
+    sorted_rows = sorted(combined_dict.values(), key=lambda x: int(x["登録番号"]))
+
+    # 全ヘッダー（優先列 → 既存CSVの列 → 新規に増えた列）を重複なく統合
+    priority_cols = [
+        "登録番号", "レーサー名", "フリガナ", "性別",
+        "生年月日", "身長", "体重", "血液型", "支部", "出身地", "登録期", "級別",
+    ]
+    all_keys = []
+    seen_keys = set()
+
+    for col in priority_cols + existing_fieldnames:
+        if col and col not in seen_keys:
+            all_keys.append(col)
+            seen_keys.add(col)
+
+    for r in sorted_rows:
+        for k in r.keys():
+            if k not in seen_keys:
+                all_keys.append(k)
+                seen_keys.add(k)
 
     os.makedirs(os.path.dirname(CSV_FILE), exist_ok=True)
     with open(CSV_FILE, mode="w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["登録番号", "レーサー名", "フリガナ", "登録期", "支部", "出身地", "性別"])
+        writer = csv.DictWriter(f, fieldnames=all_keys, extrasaction="ignore")
+        writer.writeheader()
         writer.writerows(sorted_rows)
 
-    print(f"[★] 完了！ {CSV_FILE} を更新しました（総選手数: {len(sorted_rows)} 名）")
+    print(f"[★] 完了！ {CSV_FILE} を更新しました（総選手数: {len(sorted_rows)} 名 / 全 {len(all_keys)} 項目）")
 
 
 if __name__ == "__main__":
