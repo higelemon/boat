@@ -274,7 +274,7 @@
           <polygon points="242,7 244,12 249,14 244,16 242,21 240,16 235,14 240,12" fill="#fef08a"/>
         </svg>
         <span id="headerStepBadge" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-600 text-[10px] text-cyan-300 font-bold shrink-0">
-          1/3 出走選択
+          1/2 出走＆編成
         </span>
       </div>
 
@@ -284,24 +284,24 @@
     </header>
 
     <!-- ====================================================================
-         PHASE 1: ぼうけんのしょ（レース選択＆3ソースデータ取得）
+         PHASE 1: ぼうけんのしょ（データ取得＆パーティステータス・ドット絵一覧）
          ==================================================================== -->
     <section id="phase1" class="phase-panel flex-1 min-h-0 flex flex-col justify-between gap-2 pt-2.5 overflow-visible">
-      <div class="dq-window p-3 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
-        <div class="dq-window-title">ぼうけんのしょ（データ取得）</div>
+      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
+        <div class="dq-window-title">ぼうけんのしょ（データ取得＆つよさ）</div>
 
         <!-- 日付・レース選択＆取得ボタン -->
-        <div class="space-y-2 shrink-0">
+        <div class="space-y-1.5 shrink-0">
           <div class="grid grid-cols-12 gap-1.5 items-center">
-            <input type="date" id="dateInput" class="dq-input col-span-5 text-xs sm:text-sm">
-            <select id="raceSelect" class="dq-input col-span-3 text-xs sm:text-sm" aria-label="レース番号"></select>
-            <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary col-span-4 py-2 px-2 text-xs sm:text-sm">
+            <input type="date" id="dateInput" class="dq-input col-span-5 text-xs sm:text-sm py-1.5">
+            <select id="raceSelect" class="dq-input col-span-3 text-xs sm:text-sm py-1.5" aria-label="レース番号"></select>
+            <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary col-span-4 py-1.5 px-2 text-xs sm:text-sm">
               <span class="cursor-blink">▶</span> データ取得
             </button>
           </div>
 
           <!-- 3ソース取得ステータスバー -->
-          <div id="fetchStatusBar" class="px-2.5 py-1.5 rounded border border-slate-700 bg-slate-950/90 flex items-center justify-between gap-2 text-[11px]">
+          <div id="fetchStatusBar" class="px-2 py-1 rounded border border-slate-700 bg-slate-950/90 flex items-center justify-between gap-2 text-[10px]">
             <span id="fetchStatusText" class="text-slate-300 truncate">日付とRを選んで「データ取得」を押してください</span>
             <span id="weatherBadge" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300 shrink-0 hidden">
               北 3m
@@ -309,13 +309,13 @@
           </div>
         </div>
 
-        <!-- 6選手コンパクト出走サマリー（1画面収まり） -->
+        <!-- 6選手ドット絵＆全ステータス表示（2列×3段グリッド・1画面収まり） -->
         <div id="rosterPreviewSection" class="flex-1 min-h-0 flex flex-col justify-between my-1.5 hidden">
-          <div class="flex items-center justify-between text-[11px] px-0.5 mb-1 shrink-0">
-            <span class="text-yellow-300 font-bold">▼ 出走メンバー（前日＋当日展示＋性別統合）</span>
+          <div class="flex items-center justify-between text-[10px] px-0.5 mb-1 shrink-0">
+            <span class="text-yellow-300 font-bold">▼ パーティ編成（♀/♂タップで性別切替可）</span>
             <span id="raceTitleDisplay" class="text-cyan-300 font-bold"></span>
           </div>
-          <div id="phase1CompactList" class="flex-1 min-h-0 grid grid-rows-6 gap-1"></div>
+          <div id="phase1CompactList" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-1.5"></div>
         </div>
 
         <!-- 未取得時ガイド（Canvasミニデモ付き） -->
@@ -326,7 +326,7 @@
             ① 前日出走表JSON（toda_YYYYMMDD.json）<br>
             ② 当日展示・オッズAPI（api/race）<br>
             ③ 選手性別マスタCSV（racer.csv）<br>
-            の3つを統合して6人の冒険者を召喚します！
+            を取得すると、ここに6人のドット絵と能力が表示されます！
           </div>
         </div>
 
@@ -337,34 +337,7 @@
             <span id="badgeApi" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">当日API</span>
             <span id="badgeCsv" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">性別CSV</span>
           </div>
-          <button id="toPhase2Btn" type="button" disabled class="dq-btn dq-btn-primary py-2 px-4 text-sm shrink-0">
-            <span class="cursor-blink">▶</span> パーティ確認へ
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         PHASE 2: つよさ（Canvasドット絵グラフィック＆ステータス一覧）
-         ==================================================================== -->
-    <section id="phase2" class="phase-panel hidden flex-1 min-h-0 flex flex-col justify-between gap-2 pt-2.5 overflow-visible">
-      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
-        <div class="dq-window-title">パーティ＆つよさ（職業・性別ドット絵）</div>
-
-        <div class="flex items-center justify-between text-[11px] text-slate-300 px-0.5 mb-1 shrink-0">
-          <span>戦績×展示気配から職業自動決定（♀/♂タップで切替可）</span>
-          <span class="text-yellow-300 font-bold">6名編成</span>
-        </div>
-
-        <!-- 2列×3段のコンパクトカードグリッド（上下スクロール不要） -->
-        <div id="partySetupGrid" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-1.5"></div>
-
-        <!-- 下部ナビボタン -->
-        <div class="flex items-center justify-between gap-2 pt-2 mt-1.5 border-t border-slate-800 shrink-0">
-          <button id="backToPhase1Btn" type="button" class="dq-btn py-2 px-3 text-xs sm:text-sm">
-            ◀ レース選択へ
-          </button>
-          <button id="toPhase3Btn" type="button" class="dq-btn dq-btn-primary py-2 px-4 text-sm sm:text-base">
+          <button id="toAdventureBtn" type="button" disabled class="dq-btn dq-btn-primary py-2 px-4 text-sm shrink-0">
             <span class="cursor-blink">▶</span> ぼうけんに出発！
           </button>
         </div>
@@ -495,9 +468,9 @@
 
 <script>
 // ============================================================================
-// 1. 8bit WebAudio サウンドエンジン
+// 1. 8bit Sound Engine (Web Audio API)
 // ============================================================================
-const SoundFX = (function() {
+const SoundFX = (() => {
   let ctx = null;
   let enabled = true;
 
@@ -530,544 +503,43 @@ const SoundFX = (function() {
   }
 
   return {
-    toggle() {
-      enabled = !enabled;
-      return enabled;
-    },
+    toggle() { enabled = !enabled; return enabled; },
     cursor() { playTone(880, 0.045, 'square', 0, 0.035); },
-    confirm() {
-      playTone(587.33, 0.055, 'square', 0, 0.045);
-      playTone(880, 0.11, 'square', 0.055, 0.045);
-    },
-    step() { playTone(260, 0.025, 'triangle', 0, 0.02); },
+    confirm() { playTone(587.33, 0.05, 'square', 0, 0.045); playTone(880, 0.11, 'square', 0.05, 0.045); },
+    step() { playTone(165, 0.03, 'triangle', 0, 0.025); },
     encounter() {
-      const seq = [440, 554, 659, 880, 659, 880];
-      seq.forEach((f, i) => playTone(f, 0.05, 'sawtooth', i * 0.045, 0.05));
+      const seq = [523, 659, 587, 784, 698, 987, 1046];
+      seq.forEach((f, i) => playTone(f, 0.055, 'sawtooth', i * 0.045, 0.055));
     },
-    attack() {
-      playTone(220, 0.055, 'sawtooth', 0, 0.055);
-      playTone(130, 0.1, 'square', 0.045, 0.055);
-    },
-    spell() {
-      [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 0.055, 'triangle', i * 0.03, 0.045));
-    },
-    crit() {
-      playTone(987.77, 0.06, 'square', 0, 0.06);
-      playTone(1318.51, 0.06, 'square', 0.055, 0.06);
-      playTone(1567.98, 0.16, 'square', 0.11, 0.06);
-    },
-    damageTaken() {
-      playTone(150, 0.08, 'sawtooth', 0, 0.06);
-      playTone(95, 0.14, 'sawtooth', 0.07, 0.06);
-    },
+    attack() { playTone(220, 0.06, 'sawtooth', 0, 0.055); playTone(130, 0.1, 'square', 0.05, 0.055); },
+    spell() { [523, 659, 784, 1046, 1318].forEach((n, i) => playTone(n, 0.055, 'triangle', i * 0.03, 0.045)); },
+    crit() { playTone(987.77, 0.06, 'square', 0, 0.06); playTone(1318.51, 0.06, 'square', 0.05, 0.06); playTone(1567.98, 0.16, 'square', 0.1, 0.06); },
+    damageTaken() { playTone(150, 0.08, 'sawtooth', 0, 0.06); playTone(95, 0.14, 'sawtooth', 0.07, 0.06); },
     victory() {
-      const lead = [
-        [392.00, 0.08, 0.00], [523.25, 0.08, 0.09], [659.25, 0.08, 0.18],
-        [783.99, 0.18, 0.27], [659.25, 0.09, 0.47], [880.00, 0.20, 0.58],
-        [783.99, 0.10, 0.80], [880.00, 0.10, 0.92], [987.77, 0.12, 1.04],
-        [1046.50, 0.48, 1.18]
-      ];
+      const lead = [[392, 0.09, 0], [523.25, 0.09, 0.1], [659.25, 0.09, 0.2], [783.99, 0.2, 0.3], [659.25, 0.1, 0.52], [880, 0.22, 0.64], [783.99, 0.12, 0.88], [698.46, 0.1, 1.02], [783.99, 0.1, 1.14], [880, 0.1, 1.26], [987.77, 0.14, 1.38], [1046.5, 0.5, 1.54]];
       lead.forEach(([f, d, t]) => playTone(f, d, 'square', t, 0.055));
     }
   };
 })();
 
 // ============================================================================
-// 2. HTML5 Canvas ピクセルアート描画エンジン（職業×性別 2コマ歩行ドット絵）
-// ============================================================================
-const PIXEL_PALETTE = {
-  '.': null,
-  'K': '#090d16', // 黒アウトライン
-  'S': '#fed7aa', // 肌色
-  's': '#fdba74', // 肌影
-  'W': '#ffffff', // 白
-  'G': '#ffd447', // 金
-  'g': '#d97706', // 濃金
-  'R': '#ef4444', // 赤
-  'r': '#991b1b', // 濃赤
-  'B': '#2563eb', // 青
-  'b': '#1e3a8a', // 濃青
-  'C': '#38bdf8', // 水色
-  'E': '#10b981', // 緑
-  'e': '#065f46', // 濃緑
-  'P': '#a855f7', // 紫
-  'p': '#581c87', // 濃紫
-  'Y': '#facc15', // 黄
-  'H': '#78350f', // 茶髪
-  'h': '#451a03', // 濃茶
-  'A': '#94a3b8', // 銀鎧
-  'a': '#475569', // 濃銀
-  'M': '#f472b6', // ピンク
-  'm': '#db2777'  // 濃ピンク
-};
-
-// 16x16 ドット絵マトリクス（5職業系統 × 男女2性別 = 10パターン × 階級装飾）
-const JOB_SPRITE_BASES = {
-  'atk_M': [
-    '..WW..AAAA..WW..',
-    '.WWWAAAAAAAAWWW.',
-    '..KKAAAAAAAAKK..',
-    '..KKAASSSSAAKK..',
-    '..KKASKKKSAAKK..',
-    '..KKSSSSSSSSKK..',
-    '...KKKKKKKKKK.AA',
-    '.AAKKRRRRRRKKAAA',
-    'AA.KKRGGGGGRKAAA',
-    'AA.KKRRRRRRKK.AA',
-    '...KKAAAAAAKK.hh',
-    '...KKKKKKKKKK.hh',
-    '....KKAAAAKK....',
-    '....KK....KK....',
-    '...aaaa..aaaa...',
-    '................'
-  ],
-  'atk_F': [
-    '.WW...GGGG...WW.',
-    'WWW..GGGGGG..WWW',
-    '..KKRRRRRRRRKK..',
-    '..KRRRRRRRRRRK..',
-    '..KRSSSSSSSSRK..',
-    '..KRSKSKSKSKRK..',
-    '...KSSSSSSSSK...',
-    '...KKKKKKKKKK.AA',
-    '.AAKKRRRRRRKKAAA',
-    'AA.KKRAAAARKKAA.',
-    '...KKAAAAAAKK.hh',
-    '...KKRRRRRRKK.hh',
-    '....KKKKKKKK....',
-    '....KKSSSSKK....',
-    '....KK....KK....',
-    '...aaaa..aaaa...'
-  ],
-  'spd_M': [
-    '....KKKKKKKK....',
-    '...KKKKKKKKKK...',
-    '..RRRRRRRRRRRR..',
-    '..KKSSSSSSSSKKRR',
-    '..KKSKSKSKSKKK..',
-    '..KKSSSSSSSSKK..',
-    '...KKKKKKKKKK...',
-    '..KKYYYYYYYYKK..',
-    '.SSKKYKKKKYYKKSS',
-    'SS.KKYYYYYYKK.SS',
-    '...KKRRRRRRKK...',
-    '...KKYYYYYYKK...',
-    '...KKKKKKKKKK...',
-    '....KKYYYYKK....',
-    '....KK....KK....',
-    '...KKKK..KKKK...'
-  ],
-  'spd_F': [
-    '..KKK......KKK..',
-    '.KHHHK....KHHHK.',
-    '..KKKKKKKKKKKK..',
-    '..KHHHHHHHHHHK..',
-    '..KHSSSSSSSSHK..',
-    '..KHSKSKSKSKHK..',
-    '...KSSSSSSSSK...',
-    '...KKKKKKKKKK...',
-    '..KKRRRRRRRRKK..',
-    '.SSKKRGGGGGRKKSS',
-    'SS.KKRRRRRRKK.SS',
-    '...KKGGGGGGKK...',
-    '....KKRRRRKK....',
-    '....KKSSSSKK....',
-    '....KK....KK....',
-    '...RRRR..RRRR...'
-  ],
-  'dex_M': [
-    '....EEEEEEEE....',
-    '...EEEEEEEEEE...',
-    '..GGGGGGGGGGGGEE',
-    '..KKHHHHHHHHKK..',
-    '..KHSSSSSSSSHK..',
-    '..KHSKSKSKSKHK..',
-    '...KSSSSSSSSK...',
-    '...KKKKKKKKKK...',
-    '.AAKKeeeeeeKKAA.',
-    'AA.KKeGGGGGeKAA.',
-    '...KKeeeeeeKK...',
-    '...KKhhhhhhKK...',
-    '....KKKKKKKK....',
-    '....KKeeeeKK....',
-    '....KK....KK....',
-    '...hhhh..hhhh...'
-  ],
-  'dex_F': [
-    '.....GGGGGG.....',
-    '....GGGRRGGG....',
-    '...KKYYYYYYKK...',
-    '..KKYYYYYYYYKKYY',
-    '..KYSSSSSSSSYKYY',
-    '..KYSKSKSKSYKKY.',
-    '...KSSSSSSSSK...',
-    '...KKKKKKKKKK...',
-    '.EEKKBBBBBBKKAA.',
-    'EEEKKBGWWGBKKAA.',
-    'EE.KKWWWWWWKKAA.',
-    '...KKBBBBBBKKAA.',
-    '....KKKKKKKKGG..',
-    '....KKSSSSKK....',
-    '....KK....KK....',
-    '...EEEE..EEEE...'
-  ],
-  'int_M': [
-    '.....BBBBBB..WW.',
-    '...BBBBBBBBBBWW.',
-    '..GGGGGGGGGGGG..',
-    '..KKHHHHHHHHKK..',
-    '..KHSSSSSSSSHK..',
-    '..KHSKSKSKSKHK..',
-    '...KSSSSSSSSK...',
-    '...KKKKKKKKKK.CC',
-    '.PPKKBBBBBBKKCC.',
-    'PP.KKBGGGGGBKCC.',
-    '...KKBBBBBBKKGG.',
-    '...KKPPPPPPKK...',
-    '....KKKKKKKK....',
-    '....KKbbbbKK....',
-    '....KK....KK....',
-    '...hhhh..hhhh...'
-  ],
-  'int_F': [
-    '......PPPP......',
-    '.....PPPPPP.....',
-    '....PPPPPPPP....',
-    '..GGGGGGGGGGGG..',
-    '..KKYYYYYYYYKK..',
-    '..KYSSSSSSSSYK..',
-    '..KYSKSKSKSKYK..',
-    '...KSSSSSSSSK.CC',
-    '..YYKKKKKKKKYYCC',
-    '.YYKKBBBBBBKKCC.',
-    'YY.KKBGGGGGBKGG.',
-    '...KKBBBBBBKK...',
-    '....KKPPPPKK....',
-    '....KKSSSSKK....',
-    '....KK....KK....',
-    '...bbbb..bbbb...'
-  ],
-  'luk_M': [
-    '.....MMMMMM.....',
-    '....MMMMMMMM....',
-    '..GGGGGGGGGGGG..',
-    '...KKSSSSSSKK...',
-    '...KKSKSKSKKK...',
-    '...KKWWWWWWKK...',
-    '..WWWWWWWWWWWW..',
-    '...WWWWWWWWWW.GG',
-    '..KKMMMMMMMMKKGG',
-    '.MMKKGGGGGGKK.hh',
-    'MM.KKMMMMMMKK.hh',
-    '...KKMMMMMMKK.hh',
-    '...KKMMMMMMKK...',
-    '...KKKKKKKKKK...',
-    '....WW....WW....',
-    '...hhhh..hhhh...'
-  ],
-  'luk_F': [
-    '...WW......WW...',
-    '..WMMW....WMMW..',
-    '..WMMW....WMMW..',
-    '...KKKKKKKKKK...',
-    '..KKMMMMMMMMKK..',
-    '..KMSSSSSSSSMK..',
-    '..KMSKSKSKSKMK..',
-    '...KSSSSSSSSK...',
-    '...KKKKKKKKKK...',
-    '.SSKKmmmmmmKKSS.',
-    'SS.KKmWWWWmKK.SS',
-    '...KKmmmmmmKK...',
-    '....KKKKKKKK....',
-    '....KKSSSSKK....',
-    '....KK....KK....',
-    '...mmmm..mmmm...'
-  ]
-};
-
-// Canvasコンテキストにキャラクターのドット絵を描画する関数（frame: 0 or 1, flipX: boolean）
-function drawRacerPixelArtOnCanvas(ctx, racer, dx, dy, size, frame = 0, flipX = false) {
-  const gender = racer.gender === 'F' ? 'F' : 'M';
-  const jobType = racer.jobType || 'atk';
-  const jobTier = racer.jobTier || 'B';
-  const isDead = racer.hp != null && racer.hp <= 0;
-  const rows = JOB_SPRITE_BASES[`${jobType}_${gender}`] || JOB_SPRITE_BASES['atk_M'];
-  const px = size / 16;
-
-  ctx.save();
-  if (isDead) {
-    ctx.filter = 'grayscale(100%) brightness(0.55)';
-  }
-  if (flipX) {
-    ctx.translate(dx + size, dy);
-    ctx.scale(-1, 1);
-    dx = 0;
-    dy = 0;
-  }
-
-  // 上級・伝説職のオーラ背景
-  if (!isDead) {
-    if (jobTier === 'A1') {
-      ctx.fillStyle = 'rgba(255, 212, 71, 0.25)';
-      ctx.fillRect(dx + px, dy + 2 * px, 14 * px, 12 * px);
-    } else if (jobTier === 'A2') {
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-      ctx.fillRect(dx + 2 * px, dy + 3 * px, 12 * px, 10 * px);
-    }
-  }
-
-  for (let y = 0; y < 16; y++) {
-    const row = rows[y] || '';
-    for (let x = 0; x < 16; x++) {
-      const ch = row[x];
-      let color = PIXEL_PALETTE[ch];
-      if (!color) continue;
-      if (jobTier === 'B' && ch === 'G') color = '#cbd5e1';
-      if (jobTier === 'A1' && ch === 'A') color = '#ffd447';
-
-      let drawY = y;
-      if (frame === 0) {
-        if (y >= 13 && x >= 8) drawY = Math.max(12, y - 1);
-      } else {
-        if (y >= 13 && x < 8) drawY = Math.max(12, y - 1);
-        else if (y >= 7 && y <= 12) {
-          if (x <= 3) drawY = y - 1;
-          else if (x >= 12) drawY = y + 1;
-        }
-      }
-      ctx.fillStyle = color;
-      ctx.fillRect(Math.floor(dx + x * px), Math.floor(dy + drawY * px), Math.ceil(px), Math.ceil(px));
-    }
-  }
-
-  // 王冠・サークレット装飾
-  if (jobTier === 'A1') {
-    ctx.fillStyle = '#ffd447';
-    ctx.fillRect(dx + 6 * px, dy, 4 * px, px);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(dx + 5 * px, dy, px, 2 * px);
-    ctx.fillRect(dx + 10 * px, dy, px, 2 * px);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(dx + 7 * px, dy, 2 * px, px);
-  } else if (jobTier === 'A2') {
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(dx + 7 * px, dy, 2 * px, px);
-  }
-
-  ctx.restore();
-}
-
-// モンスター用ドット絵マトリクス（雑魚敵4種 + 魔王ウインビー + 魔女王ウインク）
-const MONSTER_SPRITES = {
-  slime_wave: [
-    '......CCCC......',
-    '.....CCCCCC.....',
-    '....CCCCCCCC....',
-    '...CCCCCCCCCC...',
-    '..CCWWCCCCWWCC..',
-    '..CCWKCCCCWKCC..',
-    '.CCCCCCCCCCCCCC.',
-    '.CCCCRRRRRRCCCC.',
-    '.CCCCCCCCCCCCCC.',
-    '..CCCCCCCCCCCC..',
-    '...bbbbbbbbbb...',
-    '................'
-  ],
-  drift_wood: [
-    '....HHHHHHHH....',
-    '..HHHHHHHHHHHH..',
-    '.HHhhhhhhhhhhHH.',
-    'HHhYYhhhhhhYYhHH',
-    'HHhRRhhhhhhRRhHH',
-    'HHhhhhhhhhhhhhHH',
-    '.HHhhWWWWWWWhHH.',
-    '..HHhhhhhhhhHH..',
-    '...HHHHHHHHHH...',
-    '..hh..hhhh..hh..',
-    '.hh....hh....hh.',
-    '................'
-  ],
-  propeller_bat: [
-    'AA............AA',
-    'AAA..PPPPPP..AAA',
-    '.AAA.PPPPPP.AAA.',
-    '..AAPYYYYYYPAA..',
-    '...PPYRRRRRPP...',
-    '...PPPPPPPPPP...',
-    '..AA.PPPPPP.AA..',
-    '.AA...PPPP...AA.',
-    '......p..p......',
-    '.....pp..pp.....',
-    '................',
-    '................'
-  ],
-  whirlpool_golem: [
-    '....aaaaaaaa....',
-    '..aaAAAAAAAAaa..',
-    '.aAAKKKKKKKKAAa.',
-    'aAAKRRRRRRRRKAAa',
-    'aAAKCCCCCCCCKAAa',
-    'aAAAAAAAAAAAAAAa',
-    '.aAAaGGGGGGaAAa.',
-    '.aAAaaaaaaaaAAa.',
-    '..aAA......AAa..',
-    '..aaa......aaa..',
-    '................',
-    '................'
-  ],
-  maou_winby: [
-    '..WW..GGGG..WW..',
-    '.WW..GGGGGG..WW.',
-    '..HHHHHHHHHHHH..',
-    '.HHSSSSSSSSSSHH.',
-    '.HHSWWSSSSWWSHH.',
-    '.HHSWRSSSSWRSHH.',
-    '.HHSSSSSSSSSSHH.',
-    '..HHSSRRRRSSHH..',
-    '.PPPKKGGGGKKPPP.',
-    'PPPPKKBBBBKKPPPP',
-    'PP..KKBBBBKK..PP',
-    '....KKKKKKKK....'
-  ],
-  majoo_wink: [
-    '...MM..GG..MM...',
-    '..MMMMGGGGMMMM..',
-    '..YYYYYYYYYYYY..',
-    '.YYSSSSSSSSSSYY.',
-    '.YYSWWSSSSKKsYY.',
-    '.YYSWMSSSSKKsYY.',
-    '.YYSSSSSSSSSSYY.',
-    '..YYSSmmmmSSYY..',
-    '.mmMKKGGGGKKMmm.',
-    'mmmmKKPPPPKKmmmm',
-    'mm..KKPPPPKK..mm',
-    '....KKKKKKKK....'
-  ]
-};
-
-function drawMonsterOnCanvas(ctx, spriteKey, size = 64, frame = 0) {
-  ctx.clearRect(0, 0, size, size);
-  const rows = MONSTER_SPRITES[spriteKey] || MONSTER_SPRITES.slime_wave;
-  const px = size / 16;
-  const bobY = frame === 1 ? -px * 0.6 : 0;
-
-  for (let y = 0; y < rows.length; y++) {
-    const row = rows[y];
-    for (let x = 0; x < 16; x++) {
-      const ch = row[x];
-      const color = PIXEL_PALETTE[ch];
-      if (!color) continue;
-      ctx.fillStyle = color;
-      ctx.fillRect(Math.floor(x * px), Math.floor((y + 2) * px + bobY), Math.ceil(px), Math.ceil(px));
-    }
-  }
-  // 水面波エフェクト
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(px, 14 * px, 14 * px, 2 * px);
-  ctx.fillStyle = '#38bdf8';
-  const waveShift = frame === 1 ? 2 * px : 0;
-  ctx.fillRect(2 * px + waveShift, 13.5 * px, 4 * px, px);
-  ctx.fillRect(9 * px - waveShift, 13.5 * px, 4 * px, px);
-}
-
-// ============================================================================
-// 3. 職業カタログ＆ステータス決定ロジック
-// ============================================================================
-const JOB_CATALOG = {
-  atk: {
-    B:  { nameM: 'せんし', nameF: 'おんなせんし', normal: 'こんしん斬り', spell: 'やいばくだき', ult: '全身全霊まくり斬り', mpCost: 22, role: 'phys_heavy' },
-    A2: { nameM: 'バトルマスター', nameF: 'ヴァルキリー', normal: 'はやぶさ斬り', spell: '天下無双まくり', ult: '灼熱メガブレイク', mpCost: 26, role: 'phys_heavy' },
-    A1: { nameM: 'ゴッドハンド', nameF: 'いくさの女神', normal: '剛拳イン粉砕', spell: 'アルテマソード', ult: '覇王のメガラッシュ', mpCost: 30, role: 'phys_heavy' }
-  },
-  spd: {
-    B:  { nameM: 'ぶとうか', nameF: 'ぶとうか娘', normal: 'スリット正拳突き', spell: 'せいけんづき', ult: '電光石火・連撃蹴り', mpCost: 20, role: 'speed_crit' },
-    A2: { nameM: 'まっぷう拳士', nameF: 'バトルダンサー', normal: '旋風スタート脚', spell: 'ばくれつけん', ult: '超音速・閃光まくり', mpCost: 24, role: 'speed_crit' },
-    A1: { nameM: '拳聖（けんせい）', nameF: '天舞の拳姫', normal: '零秒スリット神拳', spell: '武神ばくれつけん', ult: '光速の龍神脚', mpCost: 28, role: 'speed_crit' }
-  },
-  dex: {
-    B:  { nameM: 'とうぞく', nameF: 'レンジャー娘', normal: '鋭角サシ短剣', spell: 'デュアルカッター', ult: '引き波すり抜け斬り', mpCost: 22, role: 'tech_combo' },
-    A2: { nameM: 'まものマスター', nameF: 'スナイパー', normal: '精密まくり差し矢', spell: 'フェンリルアタック', ult: '一点突破・極み差し', mpCost: 26, role: 'tech_combo' },
-    A1: { nameM: 'ファントム', nameF: 'トリックスター', normal: '幻影ターン二刀流', spell: 'シャドウ差し', ult: '次元斬・神業差し', mpCost: 30, role: 'tech_combo' }
-  },
-  int: {
-    B:  { nameM: 'まほうつかい', nameF: 'まじょっこ', normal: '魔力のペラ杖', spell: 'メラミ', ult: '覚醒メラゾーマ', mpCost: 24, role: 'magic_heal' },
-    A2: { nameM: 'けんじゃ', nameF: 'さとり姫', normal: '叡智のルーン杖', spell: 'イオナズン', ult: '神聖マダンテ・改', mpCost: 28, role: 'magic_heal' },
-    A1: { nameM: '大魔道士', nameF: '大聖女', normal: '星辰の王杖', spell: 'メラガイアー', ult: '天地崩壊・ギガバン', mpCost: 32, role: 'magic_heal' }
-  },
-  luk: {
-    B:  { nameM: 'あそびにん', nameF: 'バニーガール', normal: '気まぐれダイス', spell: 'ぱふぱふ撹乱', ult: '奇跡のパルプンテ', mpCost: 20, role: 'gamble_wild' },
-    A2: { nameM: 'スーパースター', nameF: 'トップアイドル', normal: 'ミリオン投げ', spell: 'ゴールドシャワー', ult: '大波乱フィーバー', mpCost: 24, role: 'gamble_wild' },
-    A1: { nameM: 'レジェンド', nameF: '幸運の女神', normal: 'ジャックポット', spell: '一攫千金・大逆転', ult: '奇蹟グランドクロス', mpCost: 28, role: 'gamble_wild' }
-  }
-};
-
-function determineJobByStats(stats, kyu, gender) {
-  const candidates = [
-    { type: 'atk', score: stats.atk * 1.03 },
-    { type: 'spd', score: stats.spd * 1.03 },
-    { type: 'dex', score: stats.dex * 1.04 },
-    { type: 'int', score: stats.int * 1.04 },
-    { type: 'luk', score: stats.luk * 0.92 }
-  ].sort((a, b) => b.score - a.score);
-
-  const bestType = candidates[0].type;
-  const tier = kyu === 'A1' ? 'A1' : (kyu === 'A2' ? 'A2' : 'B');
-  const def = JOB_CATALOG[bestType][tier];
-
-  return {
-    jobType: bestType,
-    jobTier: tier,
-    jobName: gender === 'F' ? def.nameF : def.nameM,
-    normalAttack: def.normal,
-    spellName: def.spell,
-    ultName: def.ult,
-    mpCost: def.mpCost,
-    role: def.role
-  };
-}
-
-function detectRacerGender(name, rawSex, csvGenderMap, regNo) {
-  if (regNo && csvGenderMap && csvGenderMap.byReg[String(regNo)]) {
-    return csvGenderMap.byReg[String(regNo)];
-  }
-  const cleanName = String(name || '').replace(/[\s　]+/g, '');
-  if (cleanName && csvGenderMap && csvGenderMap.byName[cleanName]) {
-    return csvGenderMap.byName[cleanName];
-  }
-
-  const s = String(rawSex || '').trim();
-  if (s === '2' || s === '女' || s === '女性' || /^F/i.test(s)) return 'F';
-  if (s === '1' || s === '男' || s === '男性' || /^M/i.test(s)) return 'M';
-
-  const parts = String(name || '').trim().split(/[\s　]+/);
-  const given = parts[1] || cleanName.slice(-2);
-  const femaleExact = ['守屋美穂','遠藤エミ','平高奈菜','大山千広','浜田亜理沙','田口節子','長嶋万記','細川裕子','寺田千恵','日高逸子','三浦永理','渡邉優美','高田ひかる','西橋奈未','清埜翔子','中田夕貴','平山智加','香川素子','鎌倉涼','宇野弥生','落合直子','實森美祐','川井萌','土屋南','大瀧明日香','平川香織','大豆生田蒼','中里優子','原加央理'];
-  if (femaleExact.includes(cleanName)) return 'F';
-  if (/子$|美$|香$|奈$|菜$|花$|華$|恵$|絵$|江$|枝$|乃$|音$|愛$|舞$|衣$|里$|梨$|理$|彩$|沙$|紗$|織$|希$|姫$|凛$|桜$|楓$|葵$|茜$|杏$|実$|帆$|穂$/.test(given)) {
-    if (!/(樹|輔|介|太|郎|男|夫|雄|彦|宏|広|博|勝|正|光|幸|明|司|史|志|士|人|斗|翔|大|貴|也|浩|竜|翼|哲|之)/.test(given)) {
-      return 'F';
-    }
-  }
-  return 'M';
-}
-
-// ============================================================================
-// 4. グローバル状態＆ユーティリティ
+// 2. Global State & Utilities
 // ============================================================================
 const state = {
   phase: 1,
   dataLoaded: false,
-  raceTitle: '戸田 1R',
-  wind: { label: '北 3m', speed: 3 },
+  raceTitle: '未取得',
+  wind: { label: '北 · 向かい風', speed: 3 },
   oddsMap: {},
+  racerGenderMap: {},
   racers: [],
   party: [],
   spriteAnimFrame: 0,
   adventure: {
-    mode: 'idle', // 'walk' | 'battle' | 'result'
-    wave: 1,      // 1: 雑魚群①, 2: 雑魚群②, 3: ボス（ウインビー＆ウインク）
-    walkProgress: 0,
-    walkStepsNeeded: 18,
+    mode: 'walk',
+    wave: 1,
+    pathIndex: 0,
+    trailHistory: [],
     enemies: [],
     turn: 1,
     queue: [],
@@ -1086,18 +558,21 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function parseNum(v) {
-  if (v == null) return NaN;
-  const s = String(v).replace(/[０-９．－]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9.-]+/g, '');
-  if (!s || s === '-' || s === '.') return NaN;
-  return parseFloat(s);
+function parseNum(raw, fallback = NaN) {
+  if (raw == null) return fallback;
+  const s = String(raw).replace(/[０-９．－]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9.-]+/g, '');
+  const v = parseFloat(s);
+  return isNaN(v) ? fallback : v;
 }
 
-// 決定論的PRNG（同じデータなら毎回再現性のある熱い展開を生成）
+function normalizeName(name) {
+  return String(name || '').replace(/[\s　]+/g, '').trim();
+}
+
 function computeSeed() {
-  let str = state.raceTitle + '|';
+  let str = String(state.raceTitle || '');
   state.party.forEach((p) => {
-    str += `${p.teiban}:${p.name}:${p.maxHp}:${p.atk}:${p.spd}:${p.dex}:${p.int}:${p.luk}|`;
+    str += `|${p.teiban}:${p.name}:${p.maxHp}:${p.maxMp}:${p.atk}:${p.spd}:${p.dex}:${p.int}:${p.luk}`;
   });
   let h = 2166136261 >>> 0;
   for (let i = 0; i < str.length; i++) {
@@ -1115,426 +590,362 @@ function nextRng() {
 }
 
 // ============================================================================
-// 5. 外部3ソース（前日JSON / 当日Vercel API / 選手性別CSV）柔軟取得・統合パーサー
+// 3. 職業・性別・モンスターのドット絵キャンバス描画エンジン
 // ============================================================================
-async function fetchWithTimeout(url, ms = 6500) {
-  const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), ms);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
-  } finally {
-    clearTimeout(id);
-  }
-}
+const PIXEL_PALETTE = {
+  '.': null, 'K': '#090d16', 'S': '#fed7aa', 's': '#fdba74', 'W': '#ffffff',
+  'G': '#ffd447', 'g': '#d97706', 'R': '#ef4444', 'r': '#991b1b',
+  'B': '#2563eb', 'b': '#1e3a8a', 'C': '#38bdf8', 'E': '#10b981', 'e': '#065f46',
+  'P': '#a855f7', 'p': '#581c87', 'Y': '#facc15', 'H': '#78350f', 'h': '#451a03',
+  'A': '#94a3b8', 'a': '#475569', 'M': '#f472b6', 'm': '#db2777'
+};
 
-// CSVパーサー（登番・氏名・性別列の自動判定）
-function parseRacerCsv(csvText) {
-  const map = { byReg: {}, byName: {} };
-  if (!csvText) return map;
-  const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  if (lines.length < 2) return map;
+const JOB_SPRITE_BASES = {
+  'atk_M': ['..WW..AAAA..WW..','.WWWAAAAAAAAWWW.','..KKAAAAAAAAKK..','..KKAASSSSAAKK..','..KKASKKKSAAKK..','..KKSSSSSSSSKK..','...KKKKKKKKKK.AA','.AAKKRRRRRRKKAAA','AA.KKRGGGGGRKAAA','AA.KKRRRRRRKK.AA','...KKAAAAAAKK.hh','...KKKKKKKKKK.hh','....KKAAAAKK....','....KK....KK....','...aaaa..aaaa...','................'],
+  'atk_F': ['.WW...GGGG...WW.','WWW..GGGGGG..WWW','..KKRRRRRRRRKK..','..KRRRRRRRRRRK..','..KRSSSSSSSSRK..','..KRSKSKSKSKRK..','...KSSSSSSSSK...','...KKKKKKKKKK.AA','.AAKKRRRRRRKKAAA','AA.KKRAAAARKKAA.','...KKAAAAAAKK.hh','...KKRRRRRRKK.hh','....KKKKKKKK....','....KKSSSSKK....','....KK....KK....','...aaaa..aaaa...'],
+  'spd_M': ['....KKKKKKKK....','...KKKKKKKKKK...','..RRRRRRRRRRRR..','..KKSSSSSSSSKKRR','..KKSKSKSKSKKK..','..KKSSSSSSSSKK..','...KKKKKKKKKK...','..KKYYYYYYYYKK..','.SSKKYKKKKYYKKSS','SS.KKYYYYYYKK.SS','...KKRRRRRRKK...','...KKYYYYYYKK...','...KKKKKKKKKK...','....KKYYYYKK....','....KK....KK....','...KKKK..KKKK...'],
+  'spd_F': ['..KKK......KKK..','.KHHHK....KHHHK.','..KKKKKKKKKKKK..','..KHHHHHHHHHHK..','..KHSSSSSSSSHK..','..KHSKSKSKSKHK..','...KSSSSSSSSK...','...KKKKKKKKKK...','..KKRRRRRRRRKK..','.SSKKRGGGGGRKKSS','SS.KKRRRRRRKK.SS','...KKGGGGGGKK...','....KKRRRRKK....','....KKSSSSKK....','....KK....KK....','...RRRR..RRRR...'],
+  'dex_M': ['....EEEEEEEE....','...EEEEEEEEEE...','..GGGGGGGGGGGGEE','..KKHHHHHHHHKK..','..KHSSSSSSSSHK..','..KHSKSKSKSKHK..','...KSSSSSSSSK...','...KKKKKKKKKK...','.AAKKeeeeeeKKAA.','AA.KKeGGGGGeKAA.','...KKeeeeeeKK...','...KKhhhhhhKK...','....KKKKKKKK....','....KKeeeeKK....','....KK....KK....','...hhhh..hhhh...'],
+  'dex_F': ['.....GGGGGG.....','....GGGRRGGG....','...KKYYYYYYKK...','..KKYYYYYYYYKKYY','..KYSSSSSSSSYKYY','..KYSKSKSKSYKKY.','...KSSSSSSSSK...','...KKKKKKKKKK...','.EEKKBBBBBBKKAA.','EEEKKBGWWGBKKAA.','EE.KKWWWWWWKKAA.','...KKBBBBBBKKAA.','....KKKKKKKKGG..','....KKSSSSKK....','....KK....KK....','...EEEE..EEEE...'],
+  'int_M': ['.....BBBBBB..WW.','...BBBBBBBBBBWW.','..GGGGGGGGGGGG..','..KKHHHHHHHHKK..','..KHSSSSSSSSHK..','..KHSKSKSKSKHK..','...KSSSSSSSSK...','...KKKKKKKKKK.CC','.PPKKBBBBBBKKCC.','PP.KKBGGGGGBKCC.','...KKBBBBBBKKGG.','...KKPPPPPPKK...','....KKKKKKKK....','....KKbbbbKK....','....KK....KK....','...hhhh..hhhh...'],
+  'int_F': ['......PPPP......','.....PPPPPP.....','....PPPPPPPP....','..GGGGGGGGGGGG..','..KKYYYYYYYYKK..','..KYSSSSSSSSYK..','..KYSKSKSKSKYK..','...KSSSSSSSSK.CC','..YYKKKKKKKKYYCC','.YYKKBBBBBBKKCC.','YY.KKBGGGGGBKGG.','...KKBBBBBBKK...','....KKPPPPKK....','....KKSSSSKK....','....KK....KK....','...bbbb..bbbb...'],
+  'luk_M': ['.....MMMMMM.....','....MMMMMMMM....','..GGGGGGGGGGGG..','...KKSSSSSSKK...','...KKSKSKSKKK...','...KKWWWWWWKK...','..WWWWWWWWWWWW..','...WWWWWWWWWW.GG','..KKMMMMMMMMKKGG','.MMKKGGGGGGKK.hh','MM.KKMMMMMMKK.hh','...KKMMMMMMKK.hh','...KKMMMMMMKK...','...KKKKKKKKKK...','....WW....WW....','...hhhh..hhhh...'],
+  'luk_F': ['...WW......WW...','..WMMW....WMMW..','..WMMW....WMMW..','...KKKKKKKKKK...','..KKMMMMMMMMKK..','..KMSSSSSSSSMK..','..KMSKSKSKSKMK..','...KSSSSSSSSK...','...KKKKKKKKKK...','.SSKKmmmmmmKKSS.','SS.KKmWWWWmKK.SS','...KKmmmmmmKK...','....KKKKKKKK....','....KKSSSSKK....','....KK....KK....','...mmmm..mmmm...']
+};
 
-  const splitCsvLine = (line) => {
-    const out = [];
-    let cur = '', inQ = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') { inQ = !inQ; }
-      else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
-      else { cur += ch; }
-    }
-    out.push(cur.trim());
-    return out;
-  };
+const MONSTER_SPRITES = {
+  'slime_wave': [
+    '.......CC.......',
+    '......CCCC......',
+    '.....CCCCCC.....',
+    '....CCCCCCCC....',
+    '...CCCCCCCCCC...',
+    '..CCWWCCCCWWCC..',
+    '.CCCWKCCCCWKCCC.',
+    '.CCCCCCCCCCCCCC.',
+    'CCCCCCCCCCCCCCCC',
+    'CCCRRRRRRRRRRCCC',
+    '.CCCCCCCCCCCCCC.',
+    '..BBBBBBBBBBBB..'
+  ],
+  'drift_wood': [
+    '....HHHHHHHH....',
+    '..HHHHHHHHHHHH..',
+    '.HHhHHHHHHHHhHH.',
+    'HHhYYHHHHHHYYhHH',
+    'HHHHHHHHHHHHHHHH',
+    '.EEHHHHHHHHHHEE.',
+    'EEEHHHHHHHHHHEEE',
+    '.EEHHHHHHHHHHEE.',
+    '..HHHHHHHHHHHH..',
+    '...HHhHHHHhHH...',
+    '..HHHH....HHHH..',
+    '.hhhh......hhhh.'
+  ],
+  'propeller_bat': [
+    'PP............PP',
+    'PPP..PPPPPP..PPP',
+    'PPPPPPPPPPPPPPPP',
+    '.PPPPYYPPYYPPPP.',
+    '..PPPPRRRRPPPP..',
+    '...PPPPPPPPPP...',
+    '....PPWWWWPP....',
+    '.....PPPPPP.....',
+    '....PP....PP....',
+    '...PP......PP...',
+    '................',
+    '................'
+  ],
+  'whirlpool_golem': [
+    '....AAAAAAAA....',
+    '..AAAAAAAAAAAA..',
+    '.AAaAAAAAAAAaAA.',
+    'AAaRRAAAAAAaRRAA',
+    'AAAAAAAAAAAAAAAA',
+    'AAAAAAAAAAAAAAAA',
+    '.AAaCCCCCCCCaAA.',
+    '.AAaCCCCCCCCaAA.',
+    '..AAAAAAAAAAAA..',
+    '...AAAA..AAAA...',
+    '..aaaa....aaaa..',
+    '.aaaa......aaaa.'
+  ],
+  'maou_winby': [
+    'WW....GGGG....WW',
+    'W....GGGGGG....W',
+    '..HHHHHHHHHHHH..',
+    '.HHSSSSSSSSSSHH.',
+    '.HHSWRSSSSWRSsH.',
+    '.HHSWRSSSSWRSsH.',
+    '.HHSSSSSSSSSSHH.',
+    '..HHSSRRRRSSHH..',
+    '.PKKGGGGGGGGKKP.',
+    'PPPKKBBBBBBKKPPP',
+    'P..KKBBBBBBKK..P',
+    '....KKKKKKKK....'
+  ],
+  'majoo_wink': [
+    'MM.....GG.....MM',
+    'MMMM..GGGG..MMMM',
+    '..YYYYYYYYYYYY..',
+    '.YYSSSSSSSSSSYY.',
+    '.YYSWMSSSSKKsYY.',
+    '.YYSWMSSSSKKsYY.',
+    '.YYSSSSSSSSSSYY.',
+    '..YYSSRRRRSSYY..',
+    '.MKKGGGGGGGGKKM.',
+    'mmmKKPPPPPPKKmmm',
+    'm..KKPPPPPPKK..m',
+    '....KKKKKKKK....'
+  ]
+};
 
-  const headers = splitCsvLine(lines[0]).map((h) => h.toLowerCase());
-  let regIdx = headers.findIndex((h) => /reg|toban|racer_no|id|登番|登録/.test(h));
-  let nameIdx = headers.findIndex((h) => /name|racer_name|氏名|選手名/.test(h));
-  let sexIdx = headers.findIndex((h) => /sex|gender|seibetu|性別/.test(h));
+function drawRacerPixelArtOnCanvas(ctx, racer, ox, oy, size, frame = 0, isDead = false) {
+  const gender = racer.gender === 'F' ? 'F' : 'M';
+  const jobType = racer.jobType || 'atk';
+  const jobTier = racer.jobTier || 'B';
+  const rows = JOB_SPRITE_BASES[`${jobType}_${gender}`] || JOB_SPRITE_BASES['atk_M'];
+  const u = size / 16;
 
-  if (regIdx === -1) regIdx = 0;
-  if (nameIdx === -1) nameIdx = 1;
-  if (sexIdx === -1) sexIdx = headers.length > 2 ? 2 : -1;
-
-  for (let i = 1; i < lines.length; i++) {
-    const cols = splitCsvLine(lines[i]);
-    if (cols.length < 2) continue;
-    const reg = String(cols[regIdx] || '').replace(/\D/g, '');
-    const nm = String(cols[nameIdx] || '').replace(/[\s　]+/g, '');
-    const sxRaw = sexIdx >= 0 ? String(cols[sexIdx] || '').trim() : '';
-    let g = null;
-    if (sxRaw === '2' || sxRaw === '女' || sxRaw === '女性' || /^F/i.test(sxRaw)) g = 'F';
-    else if (sxRaw === '1' || sxRaw === '男' || sxRaw === '男性' || /^M/i.test(sxRaw)) g = 'M';
-
-    if (g) {
-      if (reg) map.byReg[reg] = g;
-      if (nm) map.byName[nm] = g;
-    }
-  }
-  return map;
-}
-
-// 前日JSON（toda_YYYYMMDD.json）から指定Rの6艇を柔軟抽出
-function extractPreRaceFromJson(jsonData, targetRno) {
-  if (!jsonData) return null;
-  let raceObj = null;
-
-  if (Array.isArray(jsonData)) {
-    raceObj = jsonData.find((r) => Number(r.rno || r.race || r.race_no || r.raceNumber) === targetRno) || jsonData[targetRno - 1];
-  } else if (typeof jsonData === 'object') {
-    const races = jsonData.races || jsonData.data || jsonData.race_list;
-    if (Array.isArray(races)) {
-      raceObj = races.find((r) => Number(r.rno || r.race || r.race_no || r.raceNumber) === targetRno) || races[targetRno - 1];
-    } else if (races && typeof races === 'object') {
-      raceObj = races[String(targetRno)] || races[`${targetRno}R`] || races[pad2(targetRno)];
-    } else {
-      raceObj = jsonData[String(targetRno)] || jsonData[`${targetRno}R`] || jsonData[pad2(targetRno)];
-    }
-  }
-
-  if (!raceObj) return null;
-  const rawList = raceObj.boats || raceObj.racers || raceObj.entries || raceObj.members || raceObj.players || (Array.isArray(raceObj) ? raceObj : null);
-  if (!Array.isArray(rawList) || rawList.length === 0) return null;
-
-  const racers = rawList.map((b, idx) => {
-    const teiban = Number(b.teiban || b.waku || b.boat || b.lane || b.frame || (idx + 1));
-    const regNo = String(b.reg_no || b.toban || b.racer_no || b.id || b.登番 || '').replace(/\D/g, '');
-    const name = String(b.name || b.racer_name || b.player_name || b.選手名 || `選手${teiban}`).trim();
-    const kyu = String(b.kyu || b.grade || b.rank || b.class || b.級別 || 'B1').trim().toUpperCase();
-    const zsyo = parseNum(b.zsyo ?? b.win_rate ?? b.nat_win ?? b.zenkoku ?? b.全国勝率) || 4.80;
-    const jsyo = parseNum(b.jsyo ?? b.local_win ?? b.tochi ?? b.当地勝率) || zsyo;
-    const m2ren = parseNum(b.m2ren ?? b.motor_2ren ?? b.motor_rate ?? b.モーター2連率) || 32.0;
-    const p_st = parseNum(b.p_st ?? b.avg_st ?? b.st ?? b.平均ST) || 0.17;
-    const rawSex = b.seibetu ?? b.sex ?? b.gender ?? b.性別 ?? '';
-
-    return {
-      teiban,
-      regNo,
-      name,
-      rawSex,
-      kyu: ['A1', 'A2', 'B1', 'B2'].includes(kyu) ? kyu : 'B1',
-      zsyo,
-      jsyo,
-      m2ren,
-      p_st,
-      ttime: parseNum(b.ttime ?? b.ex_time ?? b.exhibition_time),
-      sst: parseNum(b.sst ?? b.ex_st ?? b.start_ex_st),
-      isshu: parseNum(b.isshu ?? b.rnd ?? b.lap_time),
-      mawari: parseNum(b.mawari ?? b.cnr ?? b.turn_time),
-      chokusen: parseNum(b.chokusen ?? b.str ?? b.straight_time),
-      tiltc: parseNum(b.tiltc ?? b.tilt) ?? -0.5,
-      parts: String(b.parts || b.buhin || '').trim(),
-      ctaiju: parseNum(b.ctaiju ?? b.weight_adj) || 0
-    };
-  }).filter((r) => r.teiban >= 1 && r.teiban <= 6).sort((a, b) => a.teiban - b.teiban);
-
-  return racers.length === 6 ? { racers, raceName: raceObj.title || raceObj.race_name || `戸田 ${targetRno}R` } : null;
-}
-
-// 当日API（Vercel /api/race）の直前情報・展示タイム・オッズをマージ
-function mergeTodayApiData(racers, apiJson) {
-  if (!apiJson || typeof apiJson !== 'object') return false;
-  let merged = false;
-
-  const root = apiJson.data && typeof apiJson.data === 'object' ? apiJson.data : apiJson;
-  const list = root.boats || root.racers || root.entries || root.before || root.exhibition || (Array.isArray(root) ? root : null);
-
-  if (Array.isArray(list)) {
-    list.forEach((b, idx) => {
-      const tb = Number(b.teiban || b.waku || b.boat || b.lane || (idx + 1));
-      const target = racers.find((r) => r.teiban === tb);
-      if (!target) return;
-
-      const tt = parseNum(b.ttime ?? b.ex_time ?? b.exhibition_time ?? b.tenji);
-      const st = parseNum(b.sst ?? b.ex_st ?? b.start_st ?? b.tenji_st);
-      const isshu = parseNum(b.isshu ?? b.rnd ?? b.lap_time ?? b.around_time);
-      const mawari = parseNum(b.mawari ?? b.cnr ?? b.turn_time ?? b.mawariashi);
-      const chokusen = parseNum(b.chokusen ?? b.str ?? b.straight_time);
-      const tilt = parseNum(b.tiltc ?? b.tilt);
-      const ct = parseNum(b.ctaiju ?? b.weight_adj);
-      const parts = b.parts || b.buhin || b.parts_exchange;
-
-      if (!isNaN(tt) && tt > 0) { target.ttime = tt; merged = true; }
-      if (!isNaN(st)) { target.sst = st; merged = true; }
-      if (!isNaN(isshu) && isshu > 0) { target.isshu = isshu; merged = true; }
-      if (!isNaN(mawari) && mawari > 0) { target.mawari = mawari; merged = true; }
-      if (!isNaN(chokusen) && chokusen > 0) { target.chokusen = chokusen; merged = true; }
-      if (!isNaN(tilt)) target.tiltc = tilt;
-      if (!isNaN(ct)) target.ctaiju = ct;
-      if (parts && String(parts) !== '-' && String(parts) !== 'なし') {
-        target.parts = Array.isArray(parts) ? parts.join('・') : String(parts);
-      }
-      if (!target.name || target.name.startsWith('選手')) {
-        if (b.name || b.racer_name) target.name = String(b.name || b.racer_name).trim();
-      }
-      if (b.kyu || b.grade) target.kyu = String(b.kyu || b.grade).trim().toUpperCase();
-      const z = parseNum(b.zsyo ?? b.win_rate);
-      const j = parseNum(b.jsyo ?? b.local_win);
-      const m = parseNum(b.m2ren ?? b.motor_2ren);
-      if (!isNaN(z) && z > 0) target.zsyo = z;
-      if (!isNaN(j) && j > 0) target.jsyo = j;
-      if (!isNaN(m) && m > 0) target.m2ren = m;
-    });
+  ctx.save();
+  if (isDead) {
+    ctx.globalAlpha = 0.45;
+  } else if (jobTier === 'A1') {
+    ctx.fillStyle = 'rgba(255, 212, 71, 0.22)';
+    ctx.fillRect(ox + u, oy + 2 * u, 14 * u, 12 * u);
+  } else if (jobTier === 'A2') {
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.fillRect(ox + 2 * u, oy + 3 * u, 12 * u, 10 * u);
   }
 
-  // 気象情報
-  const weather = root.weather || root.condition;
-  if (weather && typeof weather === 'object') {
-    const dir = weather.wind_dir || weather.direction || '北';
-    const spd = parseNum(weather.wind_speed ?? weather.wind) || 3;
-    state.wind = { label: `${dir} ${spd}m`, speed: spd };
-  }
+  const bobY = (!isDead && frame === 1) ? -u * 0.7 : 0;
 
-  // 3連単オッズマップ抽出
-  const oddsSrc = root.odds || root.odds3t || root.trifecta_odds;
-  if (oddsSrc && typeof oddsSrc === 'object') {
-    Object.keys(oddsSrc).forEach((k) => {
-      const cleanKey = k.replace(/[^1-6]/g, '');
-      const val = parseNum(oddsSrc[k]);
-      if (cleanKey.length === 3 && !isNaN(val) && val > 0) {
-        state.oddsMap[cleanKey] = `${val.toFixed(1)}倍`;
-      }
-    });
-  }
+  for (let y = 0; y < 16; y++) {
+    const row = rows[y] || '';
+    for (let x = 0; x < 16; x++) {
+      const ch = row[x];
+      let color = PIXEL_PALETTE[ch];
+      if (!color) continue;
+      if (jobTier === 'B' && ch === 'G') color = '#cbd5e1';
+      if (jobTier === 'A1' && ch === 'A') color = '#ffd447';
 
-  return merged;
-}
-
-// フォールバック用戸田リアルサンプルデータ（通信エラーや未来日でJSON未生成時でも完全動作）
-function createFallbackTodaRacers(rno) {
-  const sampleSets = [
-    [
-      { teiban: 1, regNo: '4444', name: '桐生 順平', kyu: 'A1', zsyo: 7.82, jsyo: 8.15, m2ren: 44.2, p_st: 0.13, ttime: 6.68, sst: 0.11, isshu: 36.42, mawari: 5.48, chokusen: 6.72, tiltc: -0.5, parts: '', ctaiju: 0 },
-      { teiban: 2, regNo: '4502', name: '遠藤 エミ', kyu: 'A1', zsyo: 7.45, jsyo: 7.30, m2ren: 39.8, p_st: 0.14, ttime: 6.71, sst: 0.13, isshu: 36.60, mawari: 5.52, chokusen: 6.78, tiltc: -0.5, parts: '', ctaiju: 0 },
-      { teiban: 3, regNo: '4851', name: '関 浩哉', kyu: 'A1', zsyo: 7.21, jsyo: 6.95, m2ren: 41.5, p_st: 0.13, ttime: 6.69, sst: 0.10, isshu: 36.55, mawari: 5.45, chokusen: 6.75, tiltc: 0.0, parts: 'リング2', ctaiju: 0 },
-      { teiban: 4, regNo: '4556', name: '竹井 奈美', kyu: 'A2', zsyo: 6.18, jsyo: 6.40, m2ren: 36.4, p_st: 0.15, ttime: 6.74, sst: 0.14, isshu: 36.85, mawari: 5.60, chokusen: 6.82, tiltc: 0.5, parts: '', ctaiju: 0.5 },
-      { teiban: 5, regNo: '4908', name: '上田 龍星', kyu: 'A2', zsyo: 6.35, jsyo: 6.10, m2ren: 35.1, p_st: 0.16, ttime: 6.76, sst: 0.16, isshu: 36.92, mawari: 5.58, chokusen: 6.86, tiltc: -0.5, parts: '', ctaiju: 0 },
-      { teiban: 6, regNo: '5084', name: '末永 和也', kyu: 'A1', zsyo: 6.98, jsyo: 6.62, m2ren: 38.0, p_st: 0.15, ttime: 6.73, sst: 0.12, isshu: 36.74, mawari: 5.54, chokusen: 6.80, tiltc: 0.0, parts: '', ctaiju: 0 }
-    ]
-  ];
-  const base = sampleSets[0].map((r, idx) => {
-    const shift = ((rno - 1) * 0.03 * (idx % 2 === 0 ? 1 : -1));
-    return {
-      ...r,
-      zsyo: Number(clamp(r.zsyo + shift, 4.0, 8.2).toFixed(2)),
-      ttime: Number((r.ttime + ((rno + idx) % 3) * 0.02).toFixed(2))
-    };
-  });
-  return base;
-}
-
-async function loadAllExternalData() {
-  const dateRaw = $('#dateInput').value || '2026-12-06';
-  const yyyymmdd = dateRaw.replace(/-/g, '');
-  const rno = Number($('#raceSelect').value || 1);
-
-  const btn = $('#fetchOfficialBtn');
-  const statusText = $('#fetchStatusText');
-  btn.disabled = true;
-  statusText.textContent = `戸田 ${yyyymmdd} ${rno}R の3ソース取得中...`;
-  statusText.className = 'text-cyan-300 truncate';
-
-  const urlPreJson = `https://higelemon.github.io/boat/data/toda_${yyyymmdd}.json`;
-  const urlTodayApi = `https://boat-e3w2111hq-higelemon.vercel.app/api/race?date=${yyyymmdd}&rno=${rno}`;
-  const urlRacerCsv = `https://higelemon.github.io/boat/racer/racer.csv`;
-
-  const [preRes, apiRes, csvRes] = await Promise.allSettled([
-    fetchWithTimeout(urlPreJson, 6500),
-    fetchWithTimeout(urlTodayApi, 6500),
-    fetchWithTimeout(urlRacerCsv, 6500)
-  ]);
-
-  // 1. 性別CSV解析
-  let csvMap = { byReg: {}, byName: {} };
-  let csvOk = false;
-  if (csvRes.status === 'fulfilled') {
-    csvMap = parseRacerCsv(csvRes.value);
-    csvOk = Object.keys(csvMap.byReg).length > 0 || Object.keys(csvMap.byName).length > 0;
-  }
-
-  // 2. 前日JSON解析
-  let racers = null;
-  let raceTitle = `戸田 ${rno}R`;
-  let jsonOk = false;
-  if (preRes.status === 'fulfilled') {
-    try {
-      const parsed = JSON.parse(preRes.value);
-      const extracted = extractPreRaceFromJson(parsed, rno);
-      if (extracted) {
-        racers = extracted.racers;
-        raceTitle = extracted.raceName;
-        jsonOk = true;
-      }
-    } catch (e) {}
-  }
-
-  // 3. 当日API解析・統合
-  state.oddsMap = {};
-  let apiOk = false;
-  let apiJson = null;
-  if (apiRes.status === 'fulfilled') {
-    try {
-      apiJson = JSON.parse(apiRes.value);
-      if (!racers) {
-        const extractedFromApi = extractPreRaceFromJson(apiJson, rno);
-        if (extractedFromApi) {
-          racers = extractedFromApi.racers;
-          apiOk = true;
+      let py = y;
+      if (!isDead) {
+        if (frame === 0 && y >= 13 && x >= 8) py = Math.max(12, y - 1);
+        if (frame === 1) {
+          if (y >= 13 && x < 8) py = Math.max(12, y - 1);
+          else if (y >= 7 && y <= 12) {
+            if (x <= 3) py = y - 1;
+            else if (x >= 12) py = y + 1;
+          }
         }
       }
-      if (racers) {
-        const merged = mergeTodayApiData(racers, apiJson);
-        if (merged) apiOk = true;
-      }
-    } catch (e) {}
+      ctx.fillStyle = color;
+      ctx.fillRect(ox + x * u, oy + py * u + bobY, Math.ceil(u), Math.ceil(u));
+    }
   }
 
-  let usedFallback = false;
-  if (!racers || racers.length !== 6) {
-    racers = createFallbackTodaRacers(rno);
-    usedFallback = true;
+  if (!isDead && jobTier === 'A1') {
+    ctx.fillStyle = '#ffd447';
+    ctx.fillRect(ox + 6 * u, oy + bobY, 4 * u, u);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(ox + 7 * u, oy + bobY, 2 * u, u);
   }
-
-  // 性別確定
-  racers.forEach((r) => {
-    r.gender = detectRacerGender(r.name, r.rawSex, csvMap, r.regNo);
-  });
-
-  state.racers = racers;
-  state.raceTitle = `戸田 ${rno}R（${dateRaw}）`;
-  state.dataLoaded = true;
-
-  // バッジ更新
-  updateSourceBadge('#badgeJson', jsonOk);
-  updateSourceBadge('#badgeApi', apiOk);
-  updateSourceBadge('#badgeCsv', csvOk);
-
-  const weatherEl = $('#weatherBadge');
-  if (weatherEl) {
-    weatherEl.textContent = state.wind.label;
-    weatherEl.classList.remove('hidden');
-  }
-
-  if (usedFallback) {
-    statusText.textContent = `※指定日データ未公開/通信制限のため戸田サンプル編成で召喚完了`;
-    statusText.className = 'text-yellow-300 truncate';
-  } else {
-    statusText.textContent = `取得完了！出走表・展示・性別データを統合しました`;
-    statusText.className = 'text-emerald-300 font-bold truncate';
-  }
-
-  btn.disabled = false;
-  buildPartyStats();
-  renderPhase1Summary();
+  ctx.restore();
 }
 
-function updateSourceBadge(sel, ok) {
-  const el = $(sel);
-  if (!el) return;
-  el.className = ok
-    ? 'px-1.5 py-0.5 rounded border border-emerald-400 bg-emerald-950/70 text-emerald-300 font-bold'
-    : 'px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-500';
+function drawMonsterOnCanvas(ctx, spriteKey, size, frame = 0) {
+  const rows = MONSTER_SPRITES[spriteKey] || MONSTER_SPRITES['slime_wave'];
+  const u = size / 16;
+  ctx.clearRect(0, 0, size, size);
+
+  const bobY = frame === 1 ? -u * 0.8 : 0;
+  const offsetY = 2 * u;
+
+  for (let y = 0; y < rows.length; y++) {
+    const row = rows[y] || '';
+    for (let x = 0; x < row.length; x++) {
+      const color = PIXEL_PALETTE[row[x]];
+      if (!color) continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(x * u, offsetY + y * u + bobY, Math.ceil(u), Math.ceil(u));
+    }
+  }
+
+  ctx.fillStyle = '#0369a1';
+  ctx.fillRect(u, size - 2 * u, size - 2 * u, 1.5 * u);
+  ctx.fillStyle = '#38bdf8';
+  const waveShift = frame === 1 ? u : 0;
+  ctx.fillRect(2 * u + waveShift, size - 2.3 * u, 3 * u, u);
+  ctx.fillRect(9 * u - waveShift, size - 2.3 * u, 4 * u, u);
 }
 
 // ============================================================================
-// 6. ステータス算出（出走表＋当日展示タイム＋装備補正）
+// 4. 職業・性別・装備品・ステータス決定ロジック
 // ============================================================================
-function resolveEquipment(r, exStats) {
-  const tilt = Number(r.tiltc) || -0.5;
-  const parts = String(r.parts || '');
-  const isBestIsshu = exStats.minIsshu != null && !isNaN(r.isshu) && r.isshu <= exStats.minIsshu + 0.01;
-  const isBestMawari = exStats.minMawari != null && !isNaN(r.mawari) && r.mawari <= exStats.minMawari + 0.01;
-  const isBestChokusen = exStats.minChokusen != null && !isNaN(r.chokusen) && r.chokusen <= exStats.minChokusen + 0.01;
+function detectRacerGender(name, rawSex) {
+  const s = String(rawSex || '').trim();
+  if (s === '2' || s === '女' || s === '女性' || /^F/i.test(s)) return 'F';
+  if (s === '1' || s === '男' || s === '男性' || /^M/i.test(s)) return 'M';
+  const clean = normalizeName(name);
+  const byMap = state.racerGenderMap[clean];
+  if (byMap) return byMap;
 
+  const parts = String(name || '').trim().split(/[\s　]+/);
+  const given = parts[1] || clean.slice(-2);
+  if (/子$|美$|香$|奈$|菜$|花$|華$|恵$|絵$|江$|枝$|乃$|音$|愛$|舞$|衣$|里$|梨$|理$|彩$|沙$|紗$|織$|希$|姫$|凛$|桜$|楓$|葵$|茜$|杏$|実$|帆$|穂$/.test(given)) {
+    if (!/(樹|輔|介|太|郎|男|夫|雄|彦|宏|広|博|勝|正|光|幸|明|司|史|志|士|人|斗|翔|大|貴|也|浩|竜|翼|哲|之)/.test(given)) {
+      return 'F';
+    }
+  }
+  return 'M';
+}
+
+const JOB_CATALOG = {
+  atk: {
+    B:  { nameM: 'せんし', nameF: 'おんなせんし', normal: 'こんしん斬り', spell: 'やいばくだき', ult: '全身全霊まくり斬り', mpCost: 22, role: 'phys_heavy' },
+    A2: { nameM: 'バトルマスター', nameF: 'ヴァルキリー', normal: 'はやぶさパワー斬り', spell: '天下無双まくり', ult: '灼熱メガブレイク', mpCost: 26, role: 'phys_heavy' },
+    A1: { nameM: 'ゴッドハンド', nameF: 'いくさの女神', normal: '剛拳イン粉砕斬り', spell: 'アルテマソード', ult: '覇王のメガラッシュ', mpCost: 30, role: 'phys_heavy' }
+  },
+  spd: {
+    B:  { nameM: 'ぶとうか', nameF: 'ぶとうか娘', normal: 'スリット正拳突き', spell: 'せいけんづき', ult: '電光石火・連撃蹴り', mpCost: 20, role: 'speed_crit' },
+    A2: { nameM: 'まっぷう拳士', nameF: 'バトルダンサー', normal: '旋風スタート脚', spell: 'ばくれつけん', ult: '超音速・閃光まくり', mpCost: 24, role: 'speed_crit' },
+    A1: { nameM: '拳聖（けんせい）', nameF: '天舞の拳姫', normal: '零秒スリット神拳', spell: '武神のばくれつけん', ult: '光速の龍神脚', mpCost: 28, role: 'speed_crit' }
+  },
+  dex: {
+    B:  { nameM: 'とうぞく', nameF: 'レンジャー娘', normal: '鋭角サシの短剣', spell: 'デュアルカッター', ult: '引き波すり抜け斬り', mpCost: 22, role: 'tech_combo' },
+    A2: { nameM: 'まものマスター', nameF: 'スナイパー', normal: '精密まくり差し矢', spell: 'フェンリルアタック', ult: '一点突破・極み差し', mpCost: 26, role: 'tech_combo' },
+    A1: { nameM: 'ファントムロード', nameF: '神技のトリックスター', normal: '幻影ターン二刀流', spell: 'シャドウステップ差し', ult: '次元斬・神業まくり差し', mpCost: 30, role: 'tech_combo' }
+  },
+  int: {
+    B:  { nameM: 'まほうつかい', nameF: 'まじょっこ', normal: '魔力のプロペラ杖', spell: 'メラミ', ult: '覚醒メラゾーマ', mpCost: 24, role: 'magic_heal' },
+    A2: { nameM: 'けんじゃ', nameF: 'さとり姫', normal: '叡智のルーン杖', spell: 'イオナズン', ult: '神聖マダンテ・改', mpCost: 28, role: 'magic_heal' },
+    A1: { nameM: '大魔道士', nameF: '大聖女（アークセイント）', normal: '星辰の王杖', spell: 'メラガイアー', ult: '天地崩壊・ギガブレイク', mpCost: 32, role: 'magic_heal' }
+  },
+  luk: {
+    B:  { nameM: 'あそびにん', nameF: 'バニーガール', normal: '気まぐれダイス投げ', spell: 'ぱふぱふ・かくらん', ult: '奇跡のパルプンテ', mpCost: 20, role: 'gamble_wild' },
+    A2: { nameM: 'スーパースター', nameF: 'トップアイドル', normal: 'ミリオンダラー投げ', spell: 'ゴールドシャワー', ult: '大波乱・フィーバータイム', mpCost: 24, role: 'gamble_wild' },
+    A1: { nameM: 'レジェンドスター', nameF: '幸運の女神', normal: '運命のジャックポット', spell: '一攫千金・大逆転', ult: '奇蹟のグランドクロス', mpCost: 28, role: 'gamble_wild' }
+  }
+};
+
+function determineJobByStats(stats, kyu, gender) {
+  const candidates = [
+    { type: 'atk', score: stats.atk * 1.03 },
+    { type: 'spd', score: stats.spd * 1.03 },
+    { type: 'dex', score: stats.dex * 1.04 },
+    { type: 'int', score: stats.int * 1.04 },
+    { type: 'luk', score: stats.luk * 0.94 }
+  ];
+  candidates.sort((a, b) => b.score - a.score);
+  const bestType = candidates[0].type;
+  const tier = kyu === 'A1' ? 'A1' : (kyu === 'A2' ? 'A2' : 'B');
+  const def = JOB_CATALOG[bestType][tier];
+  return {
+    jobType: bestType,
+    jobTier: tier,
+    jobName: gender === 'F' ? def.nameF : def.nameM,
+    normalAttack: def.normal,
+    spellName: def.spell,
+    ultName: def.ult,
+    mpCost: def.mpCost,
+    role: def.role
+  };
+}
+
+function resolveRacerEquipment(r, exStats) {
+  const tilt = parseNum(r.tiltc, -0.5);
+  const parts = String(r.parts || '').trim();
+  const m2ren = parseNum(r.m2ren, 30);
+  const isBestIsshu = exStats.minIsshu != null && r.isshu != null && r.isshu <= exStats.minIsshu + 0.01;
+  const isBestMawari = exStats.minMawari != null && r.mawari != null && r.mawari <= exStats.minMawari + 0.01;
+  const isBestChokusen = exStats.minChokusen != null && r.chokusen != null && r.chokusen <= exStats.minChokusen + 0.01;
+  const isBestTtime = exStats.avgTtime != null && r.ttime != null && r.ttime <= exStats.avgTtime - 0.04;
+
+  let item = null;
   if (isBestIsshu && isBestMawari && isBestChokusen) {
-    return { name: 'オリ展三冠・ロトの聖剣', mod: { atk: 16, dex: 16, spd: 14, mp: 14 } };
+    item = { name: 'オリ展三冠・ロトの聖剣', mod: { atk: 16, dex: 16, spd: 14, mp: 15 } };
+  } else if (tilt >= 0.5) {
+    item = { name: 'チルト+0.5の魔槍', mod: { atk: 14, spd: 10, luk: 14, mp: 10 } };
+  } else if (/リング|ピストン|シリンダ|クランク|ギヤ|キャリア|シャフト/.test(parts)) {
+    item = { name: '部品交換のバトルギア', mod: { atk: 13, dex: 10, hp: 20, mp: 10 } };
+  } else if (isBestIsshu) {
+    item = { name: '一周一番時計・疾風の聖剣', mod: { atk: 12, dex: 8, int: 8, mp: 10 } };
+  } else if (isBestMawari) {
+    item = { name: '超抜まわり足・旋風の短剣', mod: { dex: 15, atk: 6, int: 6 } };
+  } else if (isBestChokusen) {
+    item = { name: '直線一番時計・韋駄天の靴', mod: { spd: 15, atk: 8 } };
+  } else if (m2ren >= 42) {
+    item = { name: '超抜モーターの黄金鎧', mod: { hp: 25, mp: 15, atk: 12 } };
+  } else if (isBestTtime) {
+    item = { name: '展示一番・ほしふる腕輪', mod: { spd: 14, int: 6 } };
   }
-  if (tilt >= 0.5) {
-    return { name: 'チルト+0.5の魔槍', mod: { atk: 14, spd: 10, luk: 14 } };
+
+  const totalMod = { hp: 0, mp: 0, atk: 0, spd: 0, dex: 0, int: 0, luk: 0 };
+  if (item && item.mod) {
+    Object.entries(item.mod).forEach(([k, v]) => { totalMod[k] = v; });
   }
-  if (/リング|ピストン|シリンダ/.test(parts)) {
-    return { name: '交換リングの重鎧', mod: { atk: 14, hp: 25, luk: 8 } };
-  }
-  if (isBestIsshu) {
-    return { name: '一周1位・疾風の剣', mod: { atk: 12, dex: 8, int: 8 } };
-  }
-  if (isBestMawari) {
-    return { name: 'まわり足1位・旋風短剣', mod: { dex: 15, atk: 6 } };
-  }
-  if (isBestChokusen) {
-    return { name: '直線1位・韋駄天靴', mod: { spd: 15, atk: 8 } };
-  }
-  if (r.m2ren >= 42) {
-    return { name: '超抜モーターの黄金鎧', mod: { hp: 25, mp: 14, atk: 12 } };
-  }
-  return { name: '戸田水面の標準ペラ', mod: {} };
+  return { name: item ? item.name : '標準プロペラ装備', mod: totalMod };
 }
 
 function buildPartyStats() {
-  const calcStats = (key) => {
+  const calcMetric = (key) => {
     const vals = state.racers.map((r) => r[key]).filter((v) => v != null && !isNaN(v) && v > 0);
     if (!vals.length) return { avg: null, min: null };
-    return {
-      avg: vals.reduce((a, b) => a + b, 0) / vals.length,
-      min: Math.min(...vals)
-    };
+    return { avg: vals.reduce((a, b) => a + b, 0) / vals.length, min: Math.min(...vals) };
   };
-
   const exStats = {
-    avgTtime: calcStats('ttime').avg,
-    minIsshu: calcStats('isshu').min, avgIsshu: calcStats('isshu').avg,
-    minMawari: calcStats('mawari').min, avgMawari: calcStats('mawari').avg,
-    minChokusen: calcStats('chokusen').min, avgChokusen: calcStats('chokusen').avg
+    avgTtime: calcMetric('ttime').avg, minTtime: calcMetric('ttime').min,
+    avgIsshu: calcMetric('isshu').avg, minIsshu: calcMetric('isshu').min,
+    avgMawari: calcMetric('mawari').avg, minMawari: calcMetric('mawari').min,
+    avgChokusen: calcMetric('chokusen').avg, minChokusen: calcMetric('chokusen').min
   };
 
-  const courseAtk = [0, 13, 6, 9, 10, 5, 4];
+  const courseAtk = [0, 12, 6, 9, 10, 5, 4];
   const courseDex = [0, 6, 12, 8, 10, 11, 7];
   const courseLuk = [0, 2, 3, 5, 7, 9, 11];
 
   state.party = state.racers.map((r) => {
-    const kyuBonus = r.kyu === 'A1' ? 9 : (r.kyu === 'A2' ? 5 : 2);
-    const zsyo = clamp(Number(r.zsyo) || 4.8, 3.2, 8.5);
-    const jsyo = clamp(Number(r.jsyo) || zsyo, 3.2, 8.5);
-    const m2ren = clamp(Number(r.m2ren) || 30, 15, 65);
-    const effST = (!isNaN(r.sst) && r.sst > 0) ? (r.p_st * 0.55 + r.sst * 0.45) : r.p_st;
+    const gender = r.gender || detectRacerGender(r.name, r.rawSex);
+    r.gender = gender;
 
-    const ttimeEdge = (exStats.avgTtime && !isNaN(r.ttime)) ? clamp((exStats.avgTtime - r.ttime) * 190, -14, 18) : 0;
-    const isshuEdge = (exStats.avgIsshu && !isNaN(r.isshu)) ? clamp((exStats.avgIsshu - r.isshu) * 48, -15, 22) : 0;
-    const mawariEdge = (exStats.avgMawari && !isNaN(r.mawari)) ? clamp((exStats.avgMawari - r.mawari) * 155, -15, 22) : 0;
-    const chokusenEdge = (exStats.avgChokusen && !isNaN(r.chokusen)) ? clamp((exStats.avgChokusen - r.chokusen) * 185, -15, 22) : 0;
+    const kyuBonus = r.kyu === 'A1' ? 9 : (r.kyu === 'A2' ? 5 : (r.kyu === 'B1' ? 2 : 0));
+    const zsyo = clamp(parseNum(r.zsyo, 4.8), 3.2, 8.2);
+    const jsyo = clamp(parseNum(r.jsyo, zsyo), 3.2, 8.2);
+    const m2ren = clamp(parseNum(r.m2ren, 30), 15, 65);
+    const histST = parseNum(r.p_st, 0.17);
+    const sst = (r.sst != null && !isNaN(r.sst)) ? r.sst : histST;
+    const effST = histST * 0.6 + sst * 0.4;
 
-    let maxHp = Math.round(300 + kyuBonus * 3 + zsyo * 13 + jsyo * 13 + isshuEdge * 0.8 + (r.teiban <= 2 ? 16 : 0));
-    let maxMp = Math.round(60 + m2ren * 1.2 + ttimeEdge * 0.8 + (isshuEdge + mawariEdge) * 0.45 + kyuBonus);
+    const ttimeEdge = (exStats.avgTtime != null && r.ttime != null) ? clamp((exStats.avgTtime - r.ttime) * 190, -14, 18) : 0;
+    const isshuEdge = (exStats.avgIsshu != null && r.isshu != null) ? clamp((exStats.avgIsshu - r.isshu) * 48, -16, 22) : 0;
+    const mawariEdge = (exStats.avgMawari != null && r.mawari != null) ? clamp((exStats.avgMawari - r.mawari) * 155, -16, 24) : 0;
+    const chokusenEdge = (exStats.avgChokusen != null && r.chokusen != null) ? clamp((exStats.avgChokusen - r.chokusen) * 185, -16, 24) : 0;
+    const tilt = parseNum(r.tiltc, 0);
+
+    let maxHp = Math.round(310 + kyuBonus * 2.5 + zsyo * 14 + jsyo * 14 + isshuEdge * 0.9 + (r.teiban <= 2 ? 18 : 0));
+    let maxMp = Math.round(62 + m2ren * 1.25 + ttimeEdge * 0.8 + (isshuEdge + mawariEdge) * 0.5 + Math.max(0, tilt) * 12 + kyuBonus * 1.2);
     let atk = Math.round(48 + courseAtk[r.teiban] + jsyo * 3.8 + (m2ren - 30) * 0.55 + isshuEdge * 0.7 + chokusenEdge * 0.5 + kyuBonus * 0.4);
-    let spd = Math.round(52 + clamp((0.20 - effST) * 460, -12, 46) + ttimeEdge * 0.75 + chokusenEdge * 0.85 + kyuBonus * 0.3);
-    let dex = Math.round(48 + courseDex[r.teiban] + Math.max(0, jsyo - zsyo) * 8 + (m2ren - 28) * 0.45 + mawariEdge * 0.95 + kyuBonus * 0.4);
-    let intStat = Math.round(48 + zsyo * 4.4 + (m2ren - 25) * 0.5 + (isshuEdge + mawariEdge) * 0.45 + kyuBonus * 0.4);
-    let luk = Math.round(42 + courseLuk[r.teiban] + (r.kyu === 'B1' ? 6 : 2) + Math.max(0, r.tiltc || 0) * 10 + Math.max(0, chokusenEdge) * 0.3);
+    let spd = Math.round(52 + clamp((0.20 - effST) * 480, -12, 48) + ttimeEdge * 0.75 + chokusenEdge * 0.9 + kyuBonus * 0.3);
+    let dex = Math.round(48 + courseDex[r.teiban] + Math.max(0, jsyo - zsyo) * 8 + (m2ren - 28) * 0.45 + mawariEdge + kyuBonus * 0.4);
+    let intStat = Math.round(48 + zsyo * 4.5 + (m2ren - 25) * 0.52 + Math.abs(tilt) * 10 + ttimeEdge * 0.4 + kyuBonus * 0.45);
+    let luk = Math.round(40 + courseLuk[r.teiban] + (r.kyu.startsWith('B') ? 6 : 2) + (state.wind.speed >= 3 ? 6 : 2) + Math.max(0, tilt) * 10);
 
-    const gear = resolveEquipment(r, exStats);
-    maxHp += gear.mod.hp || 0;
-    maxMp += gear.mod.mp || 0;
-    atk += gear.mod.atk || 0;
-    spd += gear.mod.spd || 0;
-    dex += gear.mod.dex || 0;
-    intStat += gear.mod.int || 0;
-    luk += gear.mod.luk || 0;
+    const gear = resolveRacerEquipment(r, exStats);
+    maxHp += gear.mod.hp;
+    maxMp += gear.mod.mp;
+    atk += gear.mod.atk;
+    spd += gear.mod.spd;
+    dex += gear.mod.dex;
+    intStat += gear.mod.int;
+    luk += gear.mod.luk;
 
-    const job = determineJobByStats({ atk, spd, dex, int: intStat, luk }, r.kyu, r.gender);
-
+    const jobInfo = determineJobByStats({ atk, spd, dex, int: intStat, luk }, r.kyu, gender);
     return {
       ...r,
+      gender,
       gear,
-      jobType: job.jobType,
-      jobTier: job.jobTier,
-      jobName: job.jobName,
-      role: job.role,
-      normalAttack: job.normalAttack,
-      spellName: job.spellName,
-      ultName: job.ultName,
-      mpCost: job.mpCost,
+      ...jobInfo,
       maxHp,
       hp: maxHp,
       maxMp,
@@ -1544,7 +955,7 @@ function buildPartyStats() {
       dex,
       int: intStat,
       luk,
-      totalPower: Math.round(maxHp * 0.18 + maxMp * 0.4 + atk + spd + dex + intStat + luk),
+      totalPower: Math.round(maxHp * 0.18 + maxMp * 0.45 + atk + spd + dex + intStat + luk),
       damageDealt: 0,
       goldEarned: 0,
       critCount: 0,
@@ -1554,88 +965,366 @@ function buildPartyStats() {
 }
 
 // ============================================================================
-// 7. 画面1・画面2 レンダリング（すべて100dvh収まり）
+// 5. 外部3ソース（前日JSON / 当日API / 選手性別CSV）統合データ取得
 // ============================================================================
-function renderPhase1Summary() {
-  const listEl = $('#phase1CompactList');
-  const sec = $('#rosterPreviewSection');
-  const guide = $('#noDataNotice');
-  const nextBtn = $('#toPhase2Btn');
+function fetchWithTimeout(url, timeoutMs = 5000, asBuffer = false) {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; reject(new Error('Timeout')); } }, timeoutMs);
+    fetch(url, { cache: 'no-store' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return asBuffer ? res.arrayBuffer() : res.text();
+      })
+      .then((data) => { if (!done) { done = true; clearTimeout(timer); resolve(data); } })
+      .catch((err) => { if (!done) { done = true; clearTimeout(timer); reject(err); } });
+  });
+}
 
-  if (!state.dataLoaded || state.party.length !== 6) {
-    sec.classList.add('hidden');
-    guide.classList.remove('hidden');
-    nextBtn.disabled = true;
+function fetchWithCorsFallback(url, timeoutMs = 5000, asBuffer = false) {
+  return fetchWithTimeout(url, timeoutMs, asBuffer).catch(() => {
+    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+    return fetchWithTimeout(proxyUrl, timeoutMs + 1500, asBuffer);
+  });
+}
+
+function decodeCsvBuffer(buf) {
+  if (!buf) return '';
+  if (typeof buf === 'string') return buf;
+  try {
+    const utf8 = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+    return utf8;
+  } catch (e) {
+    try {
+      return new TextDecoder('shift_jis').decode(buf);
+    } catch (e2) {
+      return new TextDecoder('utf-8').decode(buf);
+    }
+  }
+}
+
+function parseRacerCsv(csvText) {
+  const map = {};
+  if (!csvText) return map;
+  const lines = csvText.split(/\r?\n/);
+  lines.forEach((line) => {
+    const cols = line.split(',').map((c) => c.replace(/^["']|["']$/g, '').trim());
+    if (cols.length < 2) return;
+    let sex = null;
+    cols.forEach((c) => {
+      if (c === '女' || c === '女性' || c === '2' || /^F$/i.test(c)) sex = 'F';
+      else if (c === '男' || c === '男性' || c === '1' || /^M$/i.test(c)) sex = 'M';
+    });
+    if (sex) {
+      cols.forEach((c) => {
+        if (/^\d{4}$/.test(c)) map[c] = sex;
+        else if (c && c.length >= 2 && !/^\d+$/.test(c) && !/^(男|女|男性|女性|性別|sex|gender|name|氏名|選手名)$/i.test(c)) {
+          map[normalizeName(c)] = sex;
+        }
+      });
+    }
+  });
+  return map;
+}
+
+function findBoatArrayInObject(obj, rno, depth = 0) {
+  if (!obj || depth > 5) return null;
+
+  // 配列の場合：6艇分のオブジェクト配列か、12レース分の配列かを判定
+  if (Array.isArray(obj)) {
+    if (obj.length >= 6 && obj[0] && typeof obj[0] === 'object') {
+      const sample = obj[0];
+      const looksLikeBoat = ('name' in sample || 'racer_name' in sample || 'player_name' in sample || '選手名' in sample || 'teiban' in sample || 'waku' in sample || '枠' in sample || '枠番' in sample || 'reg_no' in sample || 'toban' in sample || '登番' in sample);
+      if (looksLikeBoat) return obj.slice(0, 6);
+    }
+    const matchedRace = obj.find((item) => item && typeof item === 'object' && Number(item.rno ?? item.race ?? item.race_no ?? item.raceNumber ?? item.R ?? item.レース) === rno);
+    if (matchedRace) {
+      const found = findBoatArrayInObject(matchedRace, rno, depth + 1);
+      if (found) return found;
+    }
+    if (obj[rno - 1] && typeof obj[rno - 1] === 'object') {
+      const foundByIdx = findBoatArrayInObject(obj[rno - 1], rno, depth + 1);
+      if (foundByIdx) return foundByIdx;
+    }
+    return null;
+  }
+
+  if (typeof obj === 'object') {
+    // レース番号キー（"1", "01", "1R", "r1", "race1" 等）を優先探索
+    const raceKeys = [String(rno), pad2(rno), `${rno}R`, `${pad2(rno)}R`, `r${rno}`, `r${pad2(rno)}`, `race${rno}`, `race_${rno}`];
+    for (const rk of raceKeys) {
+      if (obj[rk] != null) {
+        const found = findBoatArrayInObject(obj[rk], rno, depth + 1);
+        if (found) return found;
+      }
+    }
+    // よくあるコンテナキーを探索
+    const containerKeys = ['boats', 'racers', 'entries', 'members', 'records', 'players', 'list', 'races', 'data', 'result', 'programs', 'syusso', '出走表'];
+    for (const ck of containerKeys) {
+      if (obj[ck] != null) {
+        const found = findBoatArrayInObject(obj[ck], rno, depth + 1);
+        if (found) return found;
+      }
+    }
+    // それでも見つからない場合は全プロパティを再帰探索
+    for (const key of Object.keys(obj)) {
+      if (typeof obj[key] === 'object' && obj[key] !== null) {
+        const found = findBoatArrayInObject(obj[key], rno, depth + 1);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
+function normalizeSingleBoat(b, idx) {
+  if (!b || typeof b !== 'object') return null;
+  const tb = parseInt(b.teiban ?? b.waku ?? b.frame ?? b.boat ?? b.boat_no ?? b.lane ?? b.枠 ?? b.枠番 ?? (idx + 1), 10) || (idx + 1);
+  const name = String(b.name ?? b.racer_name ?? b.racerName ?? b.player_name ?? b.playerName ?? b.選手名 ?? b.氏名 ?? `選手${tb}`).trim();
+  const regNo = String(b.reg_no ?? b.regNo ?? b.racer_id ?? b.racerId ?? b.toban ?? b.登番 ?? b.id ?? '').trim();
+  const zsyo = parseNum(b.zsyo ?? b.win_rate ?? b.winRate ?? b.zenkoku_win ?? b.zenkoku ?? b.全国勝率, 4.8);
+  const jsyo = parseNum(b.jsyo ?? b.local_win ?? b.localWin ?? b.touchi_win ?? b.touchi ?? b.当地勝率, zsyo);
+  const m2ren = parseNum(b.m2ren ?? b.motor_rate ?? b.motorRate ?? b.motor2 ?? b.motor_2ren ?? b.モーター2連 ?? b.モーター, 32.0);
+  const pst = parseNum(b.p_st ?? b.avg_st ?? b.avgSt ?? b.st ?? b.平均ST, 0.17);
+
+  return {
+    teiban: tb,
+    regNo,
+    name,
+    rawSex: b.sex ?? b.gender ?? b.seibetu ?? b.性別 ?? '',
+    kyu: String(b.kyu ?? b.grade ?? b.rank ?? b.class ?? b.級別 ?? b.級 ?? 'B1').trim(),
+    zsyo,
+    jsyo,
+    m2ren,
+    p_st: pst,
+    ttime: parseNum(b.ttime ?? b.exhibition_time ?? b.exhibitionTime ?? b.tenji ?? b.ex_time ?? b.展示 ?? b.展示タイム, NaN),
+    sst: parseNum(b.sst ?? b.exhibition_st ?? b.exhibitionSt ?? b.tenji_st ?? b.展示ST, NaN),
+    isshu: parseNum(b.isshu ?? b.rnd ?? b.lap_time ?? b.lapTime ?? b.around_time ?? b.一周 ?? b.一周タイム, NaN),
+    mawari: parseNum(b.mawari ?? b.cnr ?? b.turn_time ?? b.turnTime ?? b.まわり足 ?? b.回り足, NaN),
+    chokusen: parseNum(b.chokusen ?? b.str ?? b.straight_time ?? b.straightTime ?? b.直線 ?? b.直線タイム, NaN),
+    tiltc: parseNum(b.tiltc ?? b.tilt ?? b.チルト, -0.5),
+    parts: Array.isArray(b.parts) ? b.parts.join('・') : String(b.parts ?? b.部品 ?? '').trim()
+  };
+}
+
+function extractRaceRecordsFromPreJson(rawJson, rno) {
+  if (!rawJson) return null;
+  let data;
+  try { data = JSON.parse(rawJson); } catch (e) { return null; }
+
+  const boats = findBoatArrayInObject(data, rno, 0);
+  if (!Array.isArray(boats) || boats.length < 6) return null;
+
+  const normalized = boats.slice(0, 6).map((b, idx) => normalizeSingleBoat(b, idx)).filter(Boolean);
+  if (normalized.length < 6) return null;
+
+  normalized.forEach((rec) => {
+    if (isNaN(rec.ttime) || rec.ttime <= 0) rec.ttime = null;
+    if (isNaN(rec.sst)) rec.sst = null;
+    if (isNaN(rec.isshu) || rec.isshu <= 0) rec.isshu = null;
+    if (isNaN(rec.mawari) || rec.mawari <= 0) rec.mawari = null;
+    if (isNaN(rec.chokusen) || rec.chokusen <= 0) rec.chokusen = null;
+  });
+
+  return normalized.sort((a, b) => a.teiban - b.teiban);
+}
+
+function mergeTodayApiData(records, rawApiText) {
+  if (!rawApiText || !records) return false;
+  let apiData;
+  try { apiData = JSON.parse(rawApiText); } catch (e) { return false; }
+
+  const root = apiData.data || apiData.race || apiData;
+  const boats = findBoatArrayInObject(apiData, 1, 0) || root.boats || root.racers || root.before || root.entries || root.exhibition || (Array.isArray(root) ? root : null);
+
+  if (root && (root.wind_speed != null || root.windSpeed != null || root.風速 != null)) {
+    const ws = parseNum(root.wind_speed ?? root.windSpeed ?? root.風速, 3);
+    const wd = String(root.wind_dir || root.windDirection || root.風向 || '北');
+    state.wind = { label: `${wd} · ${ws}m/s`, speed: ws };
+    const wb = $('#weatherBadge');
+    if (wb) { wb.textContent = `${wd} ${ws}m`; wb.classList.remove('hidden'); }
+  }
+
+  const oddsSrc = (root && (root.odds || root.odds3t || root.trifecta_odds || root.odds_rt3)) || apiData.odds;
+  if (oddsSrc && typeof oddsSrc === 'object') {
+    Object.entries(oddsSrc).forEach(([k, v]) => {
+      const cleanKey = k.replace(/[^1-6]/g, '');
+      const val = parseNum(typeof v === 'object' ? (v.odds ?? v.value ?? v.rate) : v, NaN);
+      if (cleanKey.length === 3 && !isNaN(val) && val > 0) {
+        state.oddsMap[cleanKey] = `${val.toFixed(1)}倍`;
+      }
+    });
+  }
+
+  if (!Array.isArray(boats)) return false;
+  let merged = false;
+  boats.forEach((b, idx) => {
+    const tb = parseInt(b.teiban ?? b.waku ?? b.frame ?? b.boat ?? b.boat_no ?? b.枠 ?? b.枠番 ?? (idx + 1), 10);
+    const target = records.find((r) => r.teiban === tb);
+    if (!target) return;
+
+    const tt = parseNum(b.ttime ?? b.exhibition_time ?? b.exhibitionTime ?? b.tenji ?? b.ex_time ?? b.展示 ?? b.展示タイム, NaN);
+    const sst = parseNum(b.sst ?? b.exhibition_st ?? b.exhibitionSt ?? b.tenji_st ?? b.展示ST, NaN);
+    const isshu = parseNum(b.isshu ?? b.rnd ?? b.lap_time ?? b.lapTime ?? b.around_time ?? b.一周 ?? b.一周タイム, NaN);
+    const mawari = parseNum(b.mawari ?? b.cnr ?? b.turn_time ?? b.turnTime ?? b.まわり足 ?? b.回り足, NaN);
+    const chokusen = parseNum(b.chokusen ?? b.str ?? b.straight_time ?? b.straightTime ?? b.直線 ?? b.直線タイム, NaN);
+    const tilt = parseNum(b.tiltc ?? b.tilt ?? b.チルト, NaN);
+
+    if (!isNaN(tt) && tt > 0) { target.ttime = tt; merged = true; }
+    if (!isNaN(sst)) { target.sst = sst; merged = true; }
+    if (!isNaN(isshu) && isshu > 0) { target.isshu = isshu; merged = true; }
+    if (!isNaN(mawari) && mawari > 0) { target.mawari = mawari; merged = true; }
+    if (!isNaN(chokusen) && chokusen > 0) { target.chokusen = chokusen; merged = true; }
+    if (!isNaN(tilt)) target.tiltc = tilt;
+    if (b.parts || b.部品) {
+      const pVal = b.parts ?? b.部品;
+      target.parts = Array.isArray(pVal) ? pVal.join('・') : String(pVal);
+    }
+  });
+  return merged;
+}
+
+function setSourceBadge(id, ok) {
+  const el = $(id);
+  if (!el) return;
+  el.className = ok
+    ? 'px-1.5 py-0.5 rounded border border-emerald-400 bg-emerald-950/70 text-emerald-300 font-bold'
+    : 'px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-500';
+}
+
+async function loadAllExternalData() {
+  const dateStr = $('#dateInput').value.replace(/-/g, '');
+  const rno = Number($('#raceSelect').value) || 1;
+  const fetchBtn = $('#fetchOfficialBtn');
+  const statusEl = $('#fetchStatusText');
+
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (statusEl) statusEl.textContent = `戸田 ${dateStr} ${rno}R の3ソースを並列取得中...`;
+
+  const preJsonUrl = `https://higelemon.github.io/boat/data/toda_${dateStr}.json`;
+  const todayApiUrl = `https://boat-e3w2111hq-higelemon.vercel.app/api/race?date=${dateStr}&rno=${rno}`;
+  const racerCsvUrl = `https://higelemon.github.io/boat/racer/racer.csv`;
+
+  const [preRes, apiRes, csvRes] = await Promise.allSettled([
+    fetchWithCorsFallback(preJsonUrl, 5000, false),
+    fetchWithCorsFallback(todayApiUrl, 5000, false),
+    fetchWithCorsFallback(racerCsvUrl, 5000, true)
+  ]);
+
+  if (csvRes.status === 'fulfilled') {
+    const csvText = decodeCsvBuffer(csvRes.value);
+    state.racerGenderMap = parseRacerCsv(csvText);
+    setSourceBadge('#badgeCsv', Object.keys(state.racerGenderMap).length > 0);
+  } else {
+    setSourceBadge('#badgeCsv', false);
+  }
+
+  let records = null;
+  let preReason = '';
+  if (preRes.status === 'fulfilled') {
+    records = extractRaceRecordsFromPreJson(preRes.value, rno);
+    if (!records) preReason = 'JSON形式不一致';
+  } else {
+    preReason = preRes.reason ? preRes.reason.message : '通信エラー';
+  }
+
+  // 前日JSONが未存在または形式不一致の場合、当日API側に出走メンバーが含まれていればそこからも補完生成する
+  if (!records && apiRes.status === 'fulfilled') {
+    records = extractRaceRecordsFromPreJson(apiRes.value, rno);
+  }
+  setSourceBadge('#badgeJson', !!records);
+
+  state.oddsMap = {};
+  let apiOk = false;
+  if (records && apiRes.status === 'fulfilled') {
+    apiOk = mergeTodayApiData(records, apiRes.value);
+  }
+  setSourceBadge('#badgeApi', apiOk);
+
+  if (fetchBtn) fetchBtn.disabled = false;
+
+  if (!records || records.length !== 6) {
+    state.dataLoaded = false;
+    state.racers = [];
+    if (statusEl) {
+      statusEl.textContent = `⚠ 取得失敗（${dateStr} ${rno}R: ${preReason || 'データなし'}）`;
+    }
+    renderPhase1Summary();
     return;
   }
 
-  sec.classList.remove('hidden');
-  guide.classList.add('hidden');
-  nextBtn.disabled = false;
-  $('#raceTitleDisplay').textContent = state.raceTitle;
+  records.forEach((r) => {
+    const csvSex = (r.regNo && state.racerGenderMap[r.regNo]) || state.racerGenderMap[normalizeName(r.name)];
+    r.gender = detectRacerGender(r.name, csvSex || r.rawSex);
+  });
+
+  state.dataLoaded = true;
+  state.racers = records;
+  state.raceTitle = `戸田 ${dateStr.slice(4, 6)}/${dateStr.slice(6, 8)} ${rno}R`;
+  if (statusEl) {
+    statusEl.textContent = `✔ 取得完了！（当日API: ${apiOk ? '反映済' : '前日値'} / 性別CSV: ${Object.keys(state.racerGenderMap).length}件）`;
+  }
+
+  buildPartyStats();
+  renderPhase1Summary();
+}
+
+// ============================================================================
+// 6. 画面1 レンダリング（ドット絵・職業・ステータス・装備統合表示・100dvh収まり）
+// ============================================================================
+function renderPhase1Summary() {
+  const hasData = state.dataLoaded && state.racers && state.racers.length === 6;
+  const rosterSection = $('#rosterPreviewSection');
+  const noDataNotice = $('#noDataNotice');
+  const startBtn = $('#toAdventureBtn');
+
+  if (rosterSection) rosterSection.classList.toggle('hidden', !hasData);
+  if (noDataNotice) noDataNotice.classList.toggle('hidden', hasData);
+  if (startBtn) startBtn.disabled = !hasData;
+
+  const listEl = $('#phase1CompactList');
+  if (!listEl) return;
+  if (!hasData) {
+    listEl.innerHTML = '';
+    return;
+  }
+
+  if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
 
   listEl.innerHTML = state.party.map((p) => {
     const isF = p.gender === 'F';
-    const exStr = (!isNaN(p.ttime) && p.ttime > 0) ? `展${p.ttime.toFixed(2)}` : `ST${p.p_st.toFixed(2)}`;
-    return `
-      <div class="px-2 py-1 rounded border border-slate-700 bg-slate-950/95 flex items-center justify-between gap-1.5 text-xs">
+    const exStr = p.ttime != null ? `展${Number(p.ttime).toFixed(2)}` : `ST${Number(p.p_st).toFixed(2)}`;
+    return `<div class="p-1.5 rounded-lg border border-slate-600 bg-slate-950/95 flex flex-col justify-between overflow-hidden">
+      <div class="flex items-center justify-between gap-1 border-b border-slate-800 pb-1">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span class="boat-badge boat-${p.teiban}">${p.teiban}</span>
-          <canvas data-sprite-teiban="${p.teiban}" width="24" height="24" class="w-6 h-6 shrink-0"></canvas>
-          <span class="font-bold text-white truncate">${esc(p.name)}</span>
-          <span class="px-1 rounded text-[10px] ${isF ? 'bg-pink-950 border border-pink-400 text-pink-300' : 'bg-sky-950 border border-sky-400 text-sky-300'} shrink-0">${isF ? '♀' : '♂'}</span>
+          <div class="relative shrink-0">
+            <canvas class="racer-sprite-canvas w-8 h-8" data-teiban="${p.teiban}" width="32" height="32"></canvas>
+            <span class="boat-badge boat-${p.teiban} !w-3.5 !h-3.5 !text-[9px] absolute -top-1 -left-1">${p.teiban}</span>
+          </div>
+          <div class="min-w-0 leading-tight">
+            <div class="font-bold text-[11px] text-white truncate">${esc(p.name)} <span class="text-[9px] text-yellow-300">${esc(p.kyu)}</span></div>
+            <div class="text-[9px] text-cyan-300 truncate">${esc(p.jobName)}</div>
+          </div>
         </div>
-        <div class="flex items-center gap-2 font-mono text-[11px] shrink-0">
-          <span class="text-yellow-300 font-bold">${esc(p.kyu)}</span>
-          <span class="text-slate-300">${p.zsyo.toFixed(2)}</span>
-          <span class="text-cyan-300">${exStr}</span>
-        </div>
+        <button type="button" data-teiban="${p.teiban}" class="gender-toggle-btn px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${isF ? 'border-pink-400 bg-pink-950/60 text-pink-300' : 'border-sky-400 bg-sky-950/60 text-sky-300'}">
+          ${isF ? '♀' : '♂'}
+        </button>
       </div>
-    `;
+      <div class="grid grid-cols-3 gap-x-1 gap-y-0.5 text-[9px] font-mono pt-0.5 leading-tight">
+        <div class="text-emerald-400">H:<span class="font-bold">${p.maxHp}</span></div>
+        <div class="text-cyan-400">M:<span class="font-bold">${p.maxMp}</span></div>
+        <div class="text-slate-300 text-right">${exStr}</div>
+        <div class="text-rose-300">力:${p.atk}</div>
+        <div class="text-yellow-300">速:${p.spd}</div>
+        <div class="text-orange-300 text-right">器:${p.dex}</div>
+      </div>
+      <div class="text-[8.5px] text-amber-300/90 truncate border-t border-slate-800/80 pt-0.5">
+        E:${esc(p.gear.name)}
+      </div>
+    </div>`;
   }).join('');
 
   redrawAllSpriteCanvases();
-}
-
-function renderPhase2() {
-  const grid = $('#partySetupGrid');
-  if (!grid) return;
-
-  grid.innerHTML = state.party.map((p) => {
-    const isF = p.gender === 'F';
-    return `
-      <div class="p-2 rounded-lg border-2 border-slate-600 bg-slate-950/95 flex flex-col justify-between overflow-hidden">
-        <div class="flex items-center justify-between gap-1 border-b border-slate-800 pb-1">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <div class="relative shrink-0">
-              <canvas data-sprite-teiban="${p.teiban}" width="36" height="36" class="w-9 h-9 bg-slate-900 rounded border border-slate-700"></canvas>
-              <span class="boat-badge boat-${p.teiban} !w-4 !h-4 !text-[10px] absolute -top-1 -left-1">${p.teiban}</span>
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${esc(p.name)}</div>
-              <div class="text-[10px] text-cyan-300 font-bold truncate">${esc(p.jobName)}</div>
-            </div>
-          </div>
-          <button type="button" data-teiban="${p.teiban}" class="gender-toggle-btn dq-btn !py-0.5 !px-1.5 !text-[11px] shrink-0 ${isF ? 'border-pink-400 text-pink-300' : 'border-sky-400 text-sky-300'}">
-            ${isF ? '♀' : '♂'}
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] font-mono my-1">
-          <div class="flex justify-between text-emerald-400"><span>HP</span><span class="font-bold">${p.maxHp}</span></div>
-          <div class="flex justify-between text-cyan-400"><span>MP</span><span class="font-bold">${p.maxMp}</span></div>
-          <div class="flex justify-between text-rose-300"><span>ちから</span><span>${p.atk}</span></div>
-          <div class="flex justify-between text-yellow-300"><span>すばや</span><span>${p.spd}</span></div>
-          <div class="flex justify-between text-orange-300"><span>きよう</span><span>${p.dex}</span></div>
-          <div class="flex justify-between text-purple-300"><span>かしこ</span><span>${p.int}</span></div>
-        </div>
-
-        <div class="text-[9px] text-yellow-300/90 bg-slate-900/90 px-1.5 py-0.5 rounded border border-slate-800 truncate">
-          E: ${esc(p.gear.name)}
-        </div>
-      </div>
-    `;
-  }).join('');
 
   $$('.gender-toggle-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -1644,23 +1333,22 @@ function renderPhase2() {
       const r = state.racers.find((x) => x.teiban === tb);
       if (r) r.gender = r.gender === 'F' ? 'M' : 'F';
       buildPartyStats();
-      renderPhase2();
       renderPhase1Summary();
     });
   });
-
-  redrawAllSpriteCanvases();
 }
 
 function redrawAllSpriteCanvases() {
-  $$('canvas[data-sprite-teiban]').forEach((cvs) => {
-    const tb = Number(cvs.getAttribute('data-sprite-teiban'));
+  const frame = state.spriteAnimFrame;
+  $$('.racer-sprite-canvas').forEach((cvs) => {
+    const tb = Number(cvs.getAttribute('data-teiban'));
     const p = state.party.find((x) => x.teiban === tb);
     if (!p) return;
     const ctx = cvs.getContext('2d');
     ctx.clearRect(0, 0, cvs.width, cvs.height);
-    drawRacerPixelArtOnCanvas(ctx, p, 0, 0, cvs.width, state.spriteAnimFrame, false);
+    drawRacerPixelArtOnCanvas(ctx, p, 0, 0, cvs.width, frame, p.hp <= 0);
   });
+  drawTitleDemoCanvas();
 }
 
 function drawTitleDemoCanvas() {
@@ -1668,159 +1356,208 @@ function drawTitleDemoCanvas() {
   if (!cvs) return;
   const ctx = cvs.getContext('2d');
   ctx.clearRect(0, 0, cvs.width, cvs.height);
-
   const demoParty = [
-    { teiban: 1, gender: 'M', jobType: 'atk', jobTier: 'A1', hp: 100 },
-    { teiban: 2, gender: 'F', jobType: 'int', jobTier: 'A1', hp: 100 },
-    { teiban: 3, gender: 'M', jobType: 'spd', jobTier: 'A2', hp: 100 },
-    { teiban: 4, gender: 'F', jobType: 'dex', jobTier: 'A2', hp: 100 },
-    { teiban: 5, gender: 'M', jobType: 'luk', jobTier: 'B', hp: 100 },
-    { teiban: 6, gender: 'F', jobType: 'spd', jobTier: 'B', hp: 100 }
+    { gender: 'M', jobType: 'atk', jobTier: 'A1' },
+    { gender: 'F', jobType: 'spd', jobTier: 'A1' },
+    { gender: 'M', jobType: 'dex', jobTier: 'A2' },
+    { gender: 'F', jobType: 'int', jobTier: 'A2' },
+    { gender: 'M', jobType: 'luk', jobTier: 'B' },
+    { gender: 'F', jobType: 'atk', jobTier: 'B' }
   ];
-
   demoParty.forEach((d, idx) => {
-    const x = 162 - idx * 30;
-    drawRacerPixelArtOnCanvas(ctx, d, x, 6, 28, state.spriteAnimFrame, false);
+    drawRacerPixelArtOnCanvas(ctx, d, idx * 32, 4, 32, state.spriteAnimFrame, false);
   });
 }
 
 // ============================================================================
-// 8. 画面3: 見下ろし広大ワールドマップ探索 ＆ FC風漆黒バトル（3連戦）
+// 7. 見下ろし型広大ワールドマップ（36×36マス・視界17×17マス表示）＆隊列歩行エンジン
 // ============================================================================
-// 広大な見下ろしワールドマップ（36x36タイル: W=海/川, G=草原, F=森, M=岩山, B=橋, S=ほこら, C=魔王城）
-const WORLD_MAP_GRID = [
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWFFFFFFGGGGGGGGWWWWWFFFFFFFWWWWWW',
-  'WWWFFFFFFFFGGGGGGGWWWWWFFFFFFFFWWWWW',
-  'WWFFFFGGGGGGGGGGGGWWGGGGGGFFFFFFWWWW',
-  'WWFFFGGGGGGGGGGGGGBBGGGGGGGGFFFFFWWW',
-  'WWFFGGGGGGGGGGGGGBBGGGGGGGGGGGFFFWWW',
-  'WWFFGGGGGGGGGGGGGGWWGGGGGGGGGGGFFWWW',
-  'WWWFFGGGGGGGGGGGGGWWGGGGGGGGMMFFFWWW',
-  'WWWWFFGGGGGGGGGGGGWWGGGGGGGMMMMFFWWW',
-  'WWWWWWGGGGGGGGGGGGWWGGGGGGMMMMMMFWWW',
-  'WWWWWWWGGGGGGGGGGWWWWGGGGMMMMMMMFWWW',
-  'WWWWWWGGGGGGGGGGWWWWWWGGGMMMMMMMFWWW',
-  'WWFFGGGGGGGGGGGGWWSSWWGGGGMMMMMMFWWW',
-  'WFFFFGGGGGGGGGGGGWWWWGGGGGGMMMMFFWWW',
-  'WFFFFGGGGGGGGGGGGGGGGGGGGGGGMMFFFWWW',
-  'WWFFGGGGGGGGGGGGGGGGGGGGGGGGGGFFFWWW',
-  'WWFFGGGGGGFFFFFGGGGGGGGGGGGGGGFFFWWW',
-  'WWWFFGGGGFFFFFFFGGGGGGGGGGGGMMMMWWWW',
-  'WWWFFGGGGFFFFFFFGGGGGGGGGGGMMMMMWWWW',
-  'WWWWFFGGGGFFFFFGGGGGGGGGGGGMMMMMWWWW',
-  'WWWWWWGGGGGGGGGGGGGGGGGGGGBBMMMMWWWW',
-  'WWWWWWWGGGGGGGGGGGGGGGGGGBBMMMMMWWWW',
-  'WWWWWWWWGGGGGGGGGGGGGGGGWWWWMMMMWWWW',
-  'WWWWWWWWWGGGGGGGGGGGGGGWWWWCCCMMWWWW',
-  'WWWWWWWWWWGGGGGGGGGGGGWWWWWCCCMMWWWW',
-  'WWWWWWWWWWWGGGGGGGGGGWWWWWWMMMMWWWWW',
-  'WWWWWWWWWWWWGGGGGGGGWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWGGGGGGWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
-];
+const MAP_SIZE = 36;
+const VIEW_TILES = 17;
 
-// 6選手がワールドマップ上を歩く探索ルート座標（草原→森抜け→北の橋横断→ほこら横→南の橋→魔王城）
-const WORLD_WALK_PATH = [
-  { x: 7, y: 6 }, { x: 8, y: 6 }, { x: 9, y: 6 }, { x: 10, y: 6 },
-  { x: 11, y: 6 }, { x: 12, y: 6 }, { x: 13, y: 6 },
-  // ★ 7歩目（index 6）で第1戦（雑魚グループ①）エンカウント！
-  { x: 14, y: 6 }, { x: 15, y: 6 }, { x: 16, y: 6 }, { x: 17, y: 6 }, { x: 18, y: 6 },
-  { x: 19, y: 6 }, { x: 20, y: 7 }, { x: 20, y: 8 }, { x: 20, y: 9 }, { x: 20, y: 10 },
-  { x: 20, y: 11 }, { x: 20, y: 12 }, { x: 20, y: 13 }, { x: 20, y: 14 },
-  // ★ 21歩目（index 20）で第2戦（雑魚グループ②）エンカウント！
-  { x: 20, y: 15 }, { x: 20, y: 16 }, { x: 21, y: 17 }, { x: 21, y: 18 },
-  { x: 22, y: 19 }, { x: 22, y: 20 }, { x: 23, y: 21 }, { x: 24, y: 21 },
-  { x: 25, y: 21 }, { x: 26, y: 22 }, { x: 26, y: 23 }, { x: 26, y: 24 }
-  // ★ 33歩目（index 32）で第3戦（魔王ウインビー＆魔女王ウインク）エンカウント！
-];
-
-const ENCOUNTER_STEP_INDICES = {
-  1: 6,
-  2: 20,
-  3: 32
-};
-
-const WAVE_CONFIGS = {
-  1: {
-    title: '第1戦（戸田草原の魔物群）',
-    areaName: '戸田の草原・北橋付近',
-    encounterText: '水上スライム と ながれ流木 が あらわれた！',
-    enemies: [
-      { name: '水上スライム', sprite: 'slime_wave', hpScale: 0.40, atkBase: 22, isBoss: false },
-      { name: 'ながれ流木', sprite: 'drift_wood', hpScale: 0.38, atkBase: 20, isBoss: false }
-    ]
-  },
-  2: {
-    title: '第2戦（荒川ほこら南の魔獣群）',
-    areaName: 'ほこら南・森と岩山の狭間',
-    encounterText: 'ペラコウモリ と うずしおゴーレム が あらわれた！',
-    enemies: [
-      { name: 'ペラコウモリ', sprite: 'propeller_bat', hpScale: 0.54, atkBase: 32, isBoss: false },
-      { name: 'うずしおゴーレム', sprite: 'whirlpool_golem', hpScale: 0.60, atkBase: 36, isBoss: false }
-    ]
-  },
-  3: {
-    title: '最終決戦（魔王ウインビー＆魔女王ウインク）',
-    areaName: '対岸の魔王城・玉座',
-    encounterText: '魔王ウインビー と 魔女王ウインク が あらわれた！',
-    enemies: [
-      { name: '魔王ウインビー', sprite: 'maou_winby', awakenedSprite: 'maou_winby_awakened', awakenedName: 'しん・ウインビー', hpScale: 0.92, atkBase: 48, isBoss: true, awakened: false },
-      { name: '魔女王ウインク', sprite: 'majoo_wink', awakenedSprite: 'majoo_wink_awakened', awakenedName: 'しん・ウインク', hpScale: 0.85, atkBase: 44, isBoss: true, awakened: false }
-    ]
+// 0:草原, 1:森, 2:岩山, 3:海・川, 4:橋, 5:ほこら, 6:魔王城
+const WORLD_MAP = (() => {
+  const m = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(0));
+  for (let y = 0; y < MAP_SIZE; y++) {
+    for (let x = 0; x < MAP_SIZE; x++) {
+      // 外周の海と中央を分断する荒川水系
+      if (x <= 2 || x >= 33 || y <= 2 || y >= 33) m[y][x] = 3;
+      if (y >= 17 && y <= 19 && x >= 3 && x <= 32) m[y][x] = 3;
+      // 森エリア
+      if ((x >= 5 && x <= 11 && y >= 5 && y <= 10) || (x >= 22 && x <= 30 && y >= 6 && y <= 13)) m[y][x] = 1;
+      if ((x >= 5 && x <= 13 && y >= 23 && y <= 30)) m[y][x] = 1;
+      // 岩山エリア
+      if ((x >= 25 && x <= 31 && y >= 22 && y <= 31)) m[y][x] = 2;
+      if ((x >= 15 && x <= 19 && y >= 4 && y <= 7)) m[y][x] = 2;
+    }
   }
-};
+  // 荒川を渡る戸田大橋
+  for (let y = 17; y <= 19; y++) {
+    m[y][16] = 4;
+    m[y][17] = 4;
+  }
+  // 西のほこら & 南東の魔王城
+  m[11][8] = 5;
+  m[26][22] = 6;
+  return m;
+})();
 
-// 覚醒形態スプライトを追加登録
-MONSTER_SPRITES.maou_winby_awakened = [
-  'RRWW..GGGG..WWRR',
-  'RWW..GGGGGG..WWR',
-  'RRHHHHHHHHHHHHRR',
-  'RHHSSSSSSSSSSHHR',
-  '.HHSYYSSSSYYSHH.',
-  '.HHSYRSSSSYRSHH.',
-  'RHHSSSSSSSSSSHHR',
-  'RRHHSSRRRRSSHHRR',
-  'RRPKKGGGGGGKKPRR',
-  'PPPPKKRRRRKKPPPP',
-  'PP..KKRRRRKK..PP',
-  '....KKKKKKKK....'
+// 6人パーティの冒険ルート座標（スタート -> 1戦目 -> 2戦目 -> 橋渡り -> 3戦目魔王城）
+const ADVENTURE_PATH = [
+  { x: 12, y: 12, area: '戸田の草原・北岸' },
+  { x: 13, y: 12, area: '戸田の草原・北岸' },
+  { x: 14, y: 12, area: '戸田の草原・北岸' },
+  { x: 15, y: 12, area: '戸田の森はずれ' },
+  { x: 16, y: 12, area: '戸田の森はずれ' },
+  { x: 17, y: 12, area: '戸田の森はずれ', encounterWave: 1 },
+  { x: 18, y: 13, area: '荒川北岸の街道' },
+  { x: 18, y: 14, area: '荒川北岸の街道' },
+  { x: 17, y: 15, area: '戸田大橋・北詰' },
+  { x: 17, y: 16, area: '戸田大橋・北詰' },
+  { x: 17, y: 17, area: '戸田大橋（荒川横断）' },
+  { x: 17, y: 18, area: '戸田大橋（荒川横断）', encounterWave: 2 },
+  { x: 17, y: 19, area: '戸田大橋・南詰' },
+  { x: 17, y: 20, area: '荒川南岸の荒野' },
+  { x: 18, y: 21, area: '荒川南岸の荒野' },
+  { x: 19, y: 22, area: '魔王領・岩山の麓' },
+  { x: 20, y: 23, area: '魔王領・岩山の麓' },
+  { x: 21, y: 24, area: '魔王城・城門前' },
+  { x: 22, y: 25, area: '魔王城・玉座の間', encounterWave: 3 }
 ];
 
-MONSTER_SPRITES.majoo_wink_awakened = [
-  'MM.MM..GG..MM.MM',
-  'MMMMMMGGGGMMMMMM',
-  'MMYYYYYYYYYYYYMM',
-  '.YYSSSSSSSSSSYY.',
-  '.YYSYYSSSSKKsYY.',
-  '.YYSYMSSSSKKsYY.',
-  '.YYSSSSSSSSSSYY.',
-  'MMYYSSRRRRSSYYMM',
-  'mmMKKGGGGGGKKMmm',
-  'mmmmKKRRRRKKmmmm',
-  'mm..KKRRRRKK..mm',
-  '....KKKKKKKK....'
-];
+function drawFieldTile(ctx, tileType, px, py, ts, frame) {
+  if (tileType === 0) {
+    // 草原
+    ctx.fillStyle = '#38a832';
+    ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#1f6e1b';
+    ctx.fillRect(px + ts * 0.2, py + ts * 0.3, ts * 0.12, ts * 0.18);
+    ctx.fillRect(px + ts * 0.65, py + ts * 0.65, ts * 0.12, ts * 0.18);
+  } else if (tileType === 1) {
+    // 森
+    ctx.fillStyle = '#2d8a28';
+    ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(px + ts * 0.15, py + ts * 0.12, ts * 0.7, ts * 0.62);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(px + ts * 0.25, py + ts * 0.18, ts * 0.5, ts * 0.35);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(px + ts * 0.4, py + ts * 0.72, ts * 0.2, ts * 0.22);
+  } else if (tileType === 2) {
+    // 岩山
+    ctx.fillStyle = '#38a832';
+    ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath();
+    ctx.moveTo(px + ts * 0.1, py + ts * 0.9);
+    ctx.lineTo(px + ts * 0.5, py + ts * 0.12);
+    ctx.lineTo(px + ts * 0.9, py + ts * 0.9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(px + ts * 0.5, py + ts * 0.12);
+    ctx.lineTo(px + ts * 0.35, py + ts * 0.45);
+    ctx.lineTo(px + ts * 0.65, py + ts * 0.45);
+    ctx.closePath();
+    ctx.fill();
+  } else if (tileType === 3) {
+    // 海・荒川（波アニメ）
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#93c5fd';
+    const shift = frame === 1 ? ts * 0.15 : 0;
+    ctx.fillRect(px + ts * 0.15 + shift, py + ts * 0.28, ts * 0.25, ts * 0.1);
+    ctx.fillRect(px + ts * 0.5 - shift, py + ts * 0.68, ts * 0.28, ts * 0.1);
+  } else if (tileType === 4) {
+    // 橋
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(px + ts * 0.1, py, ts * 0.8, ts);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(px + ts * 0.1, py, ts * 0.12, ts);
+    ctx.fillRect(px + ts * 0.78, py, ts * 0.12, ts);
+    ctx.fillRect(px + ts * 0.1, py + ts * 0.45, ts * 0.8, ts * 0.1);
+  } else if (tileType === 5) {
+    // ほこら
+    ctx.fillStyle = '#38a832';
+    ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(px + ts * 0.15, py + ts * 0.15, ts * 0.7, ts * 0.75);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(px + ts * 0.22, py + ts * 0.25, ts * 0.56, ts * 0.6);
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(px + ts * 0.4, py + ts * 0.55, ts * 0.2, ts * 0.3);
+  } else if (tileType === 6) {
+    // 魔王城
+    ctx.fillStyle = '#38a832';
+    ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(px + ts * 0.1, py + ts * 0.1, ts * 0.8, ts * 0.82);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(px + ts * 0.16, py + ts * 0.32, ts * 0.68, ts * 0.55);
+    ctx.fillRect(px + ts * 0.16, py + ts * 0.16, ts * 0.16, ts * 0.2);
+    ctx.fillRect(px + ts * 0.42, py + ts * 0.12, ts * 0.16, ts * 0.24);
+    ctx.fillRect(px + ts * 0.68, py + ts * 0.16, ts * 0.16, ts * 0.2);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(px + ts * 0.4, py + ts * 0.58, ts * 0.2, ts * 0.29);
+  }
+}
 
+function renderFieldMapCanvas() {
+  const cvs = $('#fieldWalkCanvas');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width;
+  const ts = W / VIEW_TILES;
+  const half = Math.floor(VIEW_TILES / 2);
+
+  const headPos = ADVENTURE_PATH[state.adventure.pathIndex] || ADVENTURE_PATH[0];
+  const camStartX = clamp(headPos.x - half, 0, MAP_SIZE - VIEW_TILES);
+  const camStartY = clamp(headPos.y - half, 0, MAP_SIZE - VIEW_TILES);
+
+  ctx.clearRect(0, 0, W, W);
+
+  for (let vy = 0; vy < VIEW_TILES; vy++) {
+    for (let vx = 0; vx < VIEW_TILES; vx++) {
+      const mx = camStartX + vx;
+      const my = camStartY + vy;
+      const tile = (WORLD_MAP[my] && WORLD_MAP[my][mx] != null) ? WORLD_MAP[my][mx] : 3;
+      drawFieldTile(ctx, tile, vx * ts, vy * ts, ts, state.spriteAnimFrame);
+    }
+  }
+
+  // 6選手を一列の隊列（イモムシ歩き）で後ろから前へ描画
+  const trail = state.adventure.trailHistory;
+  for (let i = state.party.length - 1; i >= 0; i--) {
+    const pos = trail[i] || headPos;
+    const vx = pos.x - camStartX;
+    const vy = pos.y - camStartY;
+    if (vx >= -1 && vx <= VIEW_TILES && vy >= -1 && vy <= VIEW_TILES) {
+      drawRacerPixelArtOnCanvas(ctx, state.party[i], vx * ts, vy * ts, ts, state.spriteAnimFrame, state.party[i].hp <= 0);
+    }
+  }
+}
+
+// ============================================================================
+// 8. 冒険進行＆FC版DQ3風 クラシックバトルエンジン
+// ============================================================================
 function startAdventure() {
-  stopAutoAdventure();
+  stopAdventureAuto();
   buildPartyStats();
+
+  const startNode = ADVENTURE_PATH[0];
+  const initialTrail = Array.from({ length: 6 }, (_, idx) => ({
+    x: Math.max(3, startNode.x - idx),
+    y: startNode.y
+  }));
 
   state.adventure = {
     mode: 'walk',
     wave: 1,
     pathIndex: 0,
-    trailHistory: [
-      { x: 7, y: 6 }, { x: 6, y: 6 }, { x: 6, y: 7 },
-      { x: 6, y: 8 }, { x: 5, y: 8 }, { x: 5, y: 9 }
-    ],
+    trailHistory: initialTrail,
     enemies: [],
     turn: 1,
     queue: [],
@@ -1832,635 +1569,446 @@ function startAdventure() {
     rngState: computeSeed()
   };
 
+  $('#fieldMapContainer').classList.remove('hidden');
+  $('#battleArenaContainer').classList.add('hidden');
   $('#resultOverlayArea').classList.add('hidden');
+  $('#phase3CommandBar').classList.remove('hidden');
+
   $('#autoBattleBtn').disabled = false;
+  $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">▶</span> オート';
   $('#stepBattleBtn').disabled = false;
   $('#turnStepBtn').disabled = false;
-  $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">▶</span> オート';
 
-  $('#battleLog').innerHTML = '';
-  $('#fieldWalkMsg').textContent = '＊ 6人のパーティは 一列になって 広大な戸田の大地を進む！';
-  updateWavePills();
-  setFieldOrBattleView('walk');
-  renderFieldWalkCanvas();
+  updateAdventureStageUI();
+  renderFieldMapCanvas();
 }
 
-function setFieldOrBattleView(mode) {
-  state.adventure.mode = mode;
-  const fieldEl = $('#fieldMapContainer');
-  const battleEl = $('#battleArenaContainer');
-  if (mode === 'walk') {
-    fieldEl.classList.remove('hidden');
-    battleEl.classList.add('hidden');
-    $('#adventureStageTitle').textContent = `フィールド探索（第${state.adventure.wave}戦へ）`;
-    $('#fieldAreaLabel').textContent = WAVE_CONFIGS[state.adventure.wave].areaName;
-  } else if (mode === 'battle') {
-    fieldEl.classList.add('hidden');
-    battleEl.classList.remove('hidden');
-    $('#adventureStageTitle').textContent = WAVE_CONFIGS[state.adventure.wave].title;
+function updateAdventureStageUI() {
+  const adv = state.adventure;
+  const node = ADVENTURE_PATH[adv.pathIndex] || ADVENTURE_PATH[0];
+  const titleEl = $('#adventureStageTitle');
+
+  if (adv.mode === 'walk') {
+    if (titleEl) titleEl.textContent = `戸田ワールド探索中（第${adv.wave}戦へ）`;
+    if ($('#fieldAreaLabel')) $('#fieldAreaLabel').textContent = node.area;
+    if ($('#fieldStepLabel')) $('#fieldStepLabel').textContent = `歩数 ${adv.pathIndex + 1}/${ADVENTURE_PATH.length}`;
+  } else if (adv.mode === 'battle') {
+    if (titleEl) titleEl.textContent = `第${adv.wave}戦 バトル（ターン${adv.turn}）`;
+  } else {
+    if (titleEl) titleEl.textContent = 'ぼうけん完了！買い目発表';
   }
-}
 
-function updateWavePills() {
   for (let w = 1; w <= 3; w++) {
-    const el = $(`#wavePill${w}`);
-    if (!el) continue;
-    if (w < state.adventure.wave || state.adventure.mode === 'result') {
-      el.className = 'py-0.5 px-1 rounded border border-emerald-400 bg-emerald-950/60 text-emerald-300 font-bold truncate';
-    } else if (w === state.adventure.wave) {
-      el.className = 'py-0.5 px-1 rounded border border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold truncate';
+    const pill = $(`#wavePill${w}`);
+    if (!pill) continue;
+    if (adv.mode === 'result' || w < adv.wave) {
+      pill.className = 'py-0.5 px-1 rounded border border-emerald-400 bg-emerald-950/60 text-emerald-300 font-bold truncate';
+    } else if (w === adv.wave) {
+      pill.className = 'py-0.5 px-1 rounded border border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold truncate';
     } else {
-      el.className = 'py-0.5 px-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate';
+      pill.className = 'py-0.5 px-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate';
     }
   }
 }
 
-function drawWorldTile(ctx, tileCh, pxX, pxY, tileSize, frame) {
-  const u = tileSize / 16;
+function advanceAdventureStep() {
+  const adv = state.adventure;
+  if (adv.mode === 'result') return;
 
-  if (tileCh === 'W') {
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(pxX, pxY, tileSize, tileSize);
-    ctx.fillStyle = '#e0f2fe';
-    const shift = frame === 1 ? 3 * u : 0;
-    ctx.fillRect(pxX + 2 * u + shift, pxY + 4 * u, 4 * u, 1.5 * u);
-    ctx.fillRect(pxX + 9 * u - shift, pxY + 11 * u, 4 * u, 1.5 * u);
+  if (adv.mode === 'walk') {
+    if (adv.pathIndex < ADVENTURE_PATH.length - 1) {
+      adv.pathIndex++;
+      const nextNode = ADVENTURE_PATH[adv.pathIndex];
+      adv.trailHistory.unshift({ x: nextNode.x, y: nextNode.y });
+      if (adv.trailHistory.length > 6) adv.trailHistory.pop();
+
+      SoundFX.step();
+      updateAdventureStageUI();
+      renderFieldMapCanvas();
+
+      if (nextNode.encounterWave && nextNode.encounterWave === adv.wave) {
+        triggerEncounter(adv.wave);
+      } else {
+        if ($('#fieldWalkMsg')) {
+          $('#fieldWalkMsg').textContent = `＊ ${state.party[0].name}を先頭に「${nextNode.area}」を進んでいる...`;
+        }
+      }
+    } else {
+      triggerEncounter(3);
+    }
     return;
   }
 
-  ctx.fillStyle = '#65a30d';
-  ctx.fillRect(pxX, pxY, tileSize, tileSize);
-  ctx.fillStyle = '#3f6212';
-  ctx.fillRect(pxX + 3 * u, pxY + 5 * u, 1.5 * u, 1.5 * u);
-  ctx.fillRect(pxX + 11 * u, pxY + 11 * u, 1.5 * u, 1.5 * u);
-  ctx.fillStyle = '#a3e635';
-  ctx.fillRect(pxX + 8 * u, pxY + 3 * u, 1.5 * u, 1.5 * u);
-
-  if (tileCh === 'F') {
-    const drawTree = (ox, oy) => {
-      ctx.fillStyle = '#14532d';
-      ctx.fillRect(ox + 1 * u, oy + 2 * u, 6 * u, 5 * u);
-      ctx.fillStyle = '#16a34a';
-      ctx.fillRect(ox + 2 * u, oy + 1 * u, 4 * u, 5 * u);
-      ctx.fillStyle = '#4ade80';
-      ctx.fillRect(ox + 2 * u, oy + 2 * u, 2 * u, 2 * u);
-      ctx.fillStyle = '#78350f';
-      ctx.fillRect(ox + 3 * u, oy + 7 * u, 2 * u, 2 * u);
-    };
-    drawTree(pxX + 1 * u, pxY + 1 * u);
-    drawTree(pxX + 7 * u, pxY + 6 * u);
-  } else if (tileCh === 'M') {
-    ctx.fillStyle = '#334155';
-    ctx.beginPath();
-    ctx.moveTo(pxX + 1 * u, pxY + 15 * u);
-    ctx.lineTo(pxX + 8 * u, pxY + 2 * u);
-    ctx.lineTo(pxX + 15 * u, pxY + 15 * u);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.beginPath();
-    ctx.moveTo(pxX + 3 * u, pxY + 14 * u);
-    ctx.lineTo(pxX + 8 * u, pxY + 3 * u);
-    ctx.lineTo(pxX + 8 * u, pxY + 14 * u);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(pxX + 7 * u, pxY + 3 * u, 2 * u, 2 * u);
-  } else if (tileCh === 'B') {
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(pxX, pxY, tileSize, tileSize);
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(pxX, pxY + 2 * u, tileSize, 12 * u);
-    ctx.fillStyle = '#d97706';
-    for (let bx = 1; bx < 15; bx += 3) {
-      ctx.fillRect(pxX + bx * u, pxY + 3 * u, 2 * u, 10 * u);
-    }
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(pxX, pxY + 2 * u, tileSize, 1.5 * u);
-    ctx.fillRect(pxX, pxY + 12.5 * u, tileSize, 1.5 * u);
-  } else if (tileCh === 'S') {
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(pxX + 2 * u, pxY + 2 * u, 12 * u, 12 * u);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(pxX + 4 * u, pxY + 4 * u, 8 * u, 10 * u);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(pxX + 6 * u, pxY + 2 * u, 4 * u, 2 * u);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(pxX + 7 * u, pxY + 10 * u, 2 * u, 4 * u);
-  } else if (tileCh === 'C') {
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(pxX + 1 * u, pxY + 2 * u, 14 * u, 13 * u);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(pxX + 2 * u, pxY + 6 * u, 12 * u, 8 * u);
-    ctx.fillRect(pxX + 2 * u, pxY + 3 * u, 3 * u, 3 * u);
-    ctx.fillRect(pxX + 6.5 * u, pxY + 2 * u, 3 * u, 4 * u);
-    ctx.fillRect(pxX + 11 * u, pxY + 3 * u, 3 * u, 3 * u);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(pxX + 7 * u, pxY + 10 * u, 2 * u, 4 * u);
+  if (adv.mode === 'battle') {
+    executeNextBattleAction();
   }
 }
 
-function renderFieldWalkCanvas() {
-  const cvs = $('#fieldWalkCanvas');
-  if (!cvs) return;
-  const ctx = cvs.getContext('2d');
-  const W = cvs.width;
-  const H = cvs.height;
-  const frame = state.spriteAnimFrame;
+function triggerEncounter(wave) {
   const adv = state.adventure;
+  adv.mode = 'battle';
+  adv.turn = 1;
+  adv.queue = [];
+  adv.lastActorTeiban = null;
+  adv.lastHitEnemyIdx = null;
+  adv.popups = [];
 
-  ctx.clearRect(0, 0, W, H);
-
-  // 広大な視界（17×17マス表示）で草原・森・山・海・橋・ほこら・魔王城を一望
-  const viewCols = 17;
-  const viewRows = 17;
-  const tileSize = W / viewCols;
-  const leaderPos = adv.trailHistory[0] || { x: 7, y: 6 };
-
-  const startCol = leaderPos.x - Math.floor(viewCols / 2);
-  const startRow = leaderPos.y - Math.floor(viewRows / 2);
-
-  for (let r = 0; r < viewRows; r++) {
-    for (let c = 0; c < viewCols; c++) {
-      const mapX = clamp(startCol + c, 0, WORLD_MAP_GRID[0].length - 1);
-      const mapY = clamp(startRow + r, 0, WORLD_MAP_GRID.length - 1);
-      const tileCh = WORLD_MAP_GRID[mapY][mapX] || 'W';
-      drawWorldTile(ctx, tileCh, c * tileSize, r * tileSize, tileSize, frame);
-    }
-  }
-
-  for (let i = state.party.length - 1; i >= 0; i--) {
-    const p = state.party[i];
-    const pos = adv.trailHistory[i] || leaderPos;
-    const screenX = (pos.x - startCol) * tileSize;
-    const screenY = (pos.y - startRow) * tileSize;
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.fillRect(screenX + tileSize * 0.2, screenY + tileSize * 0.82, tileSize * 0.6, tileSize * 0.14);
-
-    drawRacerPixelArtOnCanvas(ctx, p, screenX + 2, screenY + 1, tileSize - 4, frame, false);
-
-    const boatColors = ['#f8fafc', '#1e293b', '#ef4444', '#2563eb', '#facc15', '#16a34a'];
-    const boatTextColors = ['#0f172a', '#ffffff', '#ffffff', '#ffffff', '#0f172a', '#ffffff'];
-    ctx.fillStyle = boatColors[p.teiban - 1];
-    ctx.fillRect(screenX + tileSize * 0.65, screenY, tileSize * 0.34, tileSize * 0.34);
-    ctx.fillStyle = boatTextColors[p.teiban - 1];
-    ctx.font = `bold ${Math.floor(tileSize * 0.28)}px monospace`;
-    ctx.fillText(String(p.teiban), screenX + tileSize * 0.72, screenY + tileSize * 0.27);
-  }
-}
-
-function triggerEncounterFlash() {
-  const flash = $('#screenFlashOverlay');
-  if (!flash) return;
-  flash.classList.remove('hidden', 'dq-encounter-flash');
-  void flash.offsetWidth;
-  flash.classList.add('dq-encounter-flash');
-  setTimeout(() => {
-    flash.classList.add('hidden');
-    flash.classList.remove('dq-encounter-flash');
-  }, 560);
-}
-
-function triggerWaveEncounter(waveNum) {
-  const cfg = WAVE_CONFIGS[waveNum];
   const sumPower = state.party.reduce((acc, p) => acc + p.totalPower, 0);
 
-  state.adventure.enemies = cfg.enemies.map((e) => {
-    const maxHp = Math.max(180, Math.round(sumPower * e.hpScale));
-    return {
-      name: e.name,
-      sprite: e.sprite,
-      awakenedSprite: e.awakenedSprite || e.sprite,
-      awakenedName: e.awakenedName || e.name,
-      maxHp,
-      hp: maxHp,
-      atkBase: e.atkBase,
-      isBoss: e.isBoss,
-      awakened: false
-    };
-  });
-
-  state.adventure.turn = 1;
-  state.adventure.queue = [];
-  state.adventure.lastActorTeiban = null;
-  state.adventure.lastHitEnemyIdx = null;
-  state.adventure.popups = [];
+  if (wave === 1) {
+    const hp1 = Math.round(sumPower * 0.42);
+    const hp2 = Math.round(sumPower * 0.46);
+    adv.enemies = [
+      { name: '水上スライム', sprite: 'slime_wave', maxHp: hp1, hp: hp1, atk: 24, goldBonus: 180 },
+      { name: 'ながれ流木', sprite: 'drift_wood', maxHp: hp2, hp: hp2, atk: 28, goldBonus: 210 }
+    ];
+  } else if (wave === 2) {
+    const hp1 = Math.round(sumPower * 0.56);
+    const hp2 = Math.round(sumPower * 0.62);
+    adv.enemies = [
+      { name: 'ペラコウモリ', sprite: 'propeller_bat', maxHp: hp1, hp: hp1, atk: 36, goldBonus: 280 },
+      { name: 'うずしおゴーレム', sprite: 'whirlpool_golem', maxHp: hp2, hp: hp2, atk: 42, goldBonus: 320 }
+    ];
+  } else {
+    const hp1 = Math.round(sumPower * 0.95);
+    const hp2 = Math.round(sumPower * 0.88);
+    adv.enemies = [
+      { name: '魔王ウインビー', sprite: 'maou_winby', maxHp: hp1, hp: hp1, atk: 54, goldBonus: 550 },
+      { name: '魔女王ウインク', sprite: 'majoo_wink', maxHp: hp2, hp: hp2, atk: 50, goldBonus: 520 }
+    ];
+  }
 
   SoundFX.encounter();
-  $('#fieldWalkMsg').textContent = `！ ${cfg.encounterText}`;
-  triggerEncounterFlash();
+  const flash = $('#screenFlashOverlay');
+  if (flash) {
+    flash.classList.remove('hidden', 'dq-encounter-flash');
+    void flash.offsetWidth;
+    flash.classList.add('dq-encounter-flash');
+    setTimeout(() => flash.classList.add('hidden'), 560);
+  }
 
-  const delay = state.adventure.fastMode ? 80 : 480;
-  setTimeout(() => {
-    setFieldOrBattleView('battle');
-    $('#battleLog').innerHTML = '';
-    addAdventureLog(`＊ ${cfg.encounterText}`, 'text-yellow-300 font-bold');
-    prepareBattleTurnQueue();
-    renderBattleArena();
-    renderBattlePartyBar();
-  }, delay);
+  // フィールド画面を完全に消し、漆黒バトル画面へ切り替え
+  $('#fieldMapContainer').classList.add('hidden');
+  $('#battleArenaContainer').classList.remove('hidden');
+
+  $('#battleLog').innerHTML = '';
+  addBattleLog(`＊ ${adv.enemies[0].name}と ${adv.enemies[1].name}が あらわれた！`, 'text-yellow-300 font-bold');
+
+  prepareBattleTurnQueue();
+  updateAdventureStageUI();
+  renderClassicBattleUI();
 }
 
 function prepareBattleTurnQueue() {
+  const adv = state.adventure;
   const alive = state.party.filter((p) => p.hp > 0);
   alive.sort((a, b) => (b.spd + nextRng() * 14) - (a.spd + nextRng() * 14));
+
   const q = alive.map((p) => ({ type: 'racer', teiban: p.teiban }));
-  q.push({ type: 'enemy' });
-  state.adventure.queue = q;
+  adv.enemies.forEach((en, idx) => {
+    if (en.hp > 0) q.push({ type: 'enemy', enemyIdx: idx });
+  });
+  adv.queue = q;
 }
 
-function stepAdventure() {
+function executeNextBattleAction() {
   const adv = state.adventure;
-  if (adv.mode === 'result') return;
+  if (adv.mode !== 'battle') return;
 
-  if (adv.mode === 'walk') {
-    const targetStep = ENCOUNTER_STEP_INDICES[adv.wave] || 32;
-    if (adv.pathIndex < targetStep && adv.pathIndex < WORLD_WALK_PATH.length - 1) {
-      adv.pathIndex++;
-      const nextPos = WORLD_WALK_PATH[adv.pathIndex];
-      adv.trailHistory.unshift({ x: nextPos.x, y: nextPos.y });
-      if (adv.trailHistory.length > 6) adv.trailHistory.pop();
-
-      state.spriteAnimFrame = 1 - state.spriteAnimFrame;
-      SoundFX.step();
-      const remain = Math.max(0, targetStep - adv.pathIndex);
-      $('#fieldStepLabel').textContent = remain > 0 ? `あと ${remain}歩` : '敵反応あり！';
-      renderFieldWalkCanvas();
-    }
-
-    if (adv.pathIndex >= targetStep) {
-      triggerWaveEncounter(adv.wave);
-    }
-    return;
+  if (!adv.queue || adv.queue.length === 0) {
+    adv.turn++;
+    prepareBattleTurnQueue();
+    updateAdventureStageUI();
   }
 
-  if (adv.mode === 'battle') {
-    if (!adv.queue || adv.queue.length === 0) {
-      adv.turn++;
-      prepareBattleTurnQueue();
+  const act = adv.queue.shift();
+  if (!act) return;
+
+  adv.lastActorTeiban = null;
+  adv.lastHitEnemyIdx = null;
+  adv.popups = [];
+
+  if (act.type === 'racer') {
+    const p = state.party.find((x) => x.teiban === act.teiban);
+    if (p && p.hp > 0) {
+      adv.lastActorTeiban = p.teiban;
+      performRacerAttack(p);
     }
-
-    const act = adv.queue.shift();
-    if (!act) return;
-
-    adv.lastActorTeiban = null;
-    adv.lastHitEnemyIdx = null;
-    adv.popups = [];
-
-    if (act.type === 'racer') {
-      const p = state.party.find((x) => x.teiban === act.teiban);
-      if (p && p.hp > 0) {
-        adv.lastActorTeiban = p.teiban;
-        executeRacerBattleAction(p);
-      }
-    } else {
-      executeEnemyBattleAction();
+  } else if (act.type === 'enemy') {
+    const en = adv.enemies[act.enemyIdx];
+    if (en && en.hp > 0) {
+      performEnemyAttack(en);
     }
+  }
 
-    if (adv.wave === 3) {
-      adv.enemies.forEach((e) => {
-        if (e.isBoss && !e.awakened && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
-          e.awakened = true;
-          e.name = e.awakenedName;
-          e.sprite = e.awakenedSprite;
-          e.atkBase = Math.round(e.atkBase * 1.35);
-          SoundFX.crit();
-          addAdventureLog(`━━ ${e.name} に 覚醒した！！ ━━`, 'text-pink-300 font-bold');
-        }
-      });
-    }
+  renderClassicBattleUI();
 
-    renderBattleArena();
-    renderBattlePartyBar();
+  const allEnemiesDead = adv.enemies.every((e) => e.hp <= 0);
+  const allPartyDead = state.party.every((p) => p.hp <= 0);
 
-    const enemiesDead = adv.enemies.every((e) => e.hp <= 0);
-    const partyDead = state.party.every((p) => p.hp <= 0);
-
-    if (enemiesDead || partyDead || adv.turn > 12) {
-      handleWaveClear(enemiesDead);
-    }
+  if (allEnemiesDead || allPartyDead) {
+    handleBattleVictoryOrEnd(allEnemiesDead);
   }
 }
 
-function stepOneFullTurn() {
+function performRacerAttack(p) {
   const adv = state.adventure;
-  if (adv.mode === 'result') return;
+  const livingEnemies = adv.enemies.map((e, idx) => ({ e, idx })).filter((x) => x.e.hp > 0);
+  if (livingEnemies.length === 0) return;
 
-  if (adv.mode === 'walk') {
-    const targetStep = ENCOUNTER_STEP_INDICES[adv.wave] || 32;
-    while (adv.mode === 'walk' && adv.pathIndex < targetStep) {
-      adv.pathIndex++;
-      const nextPos = WORLD_WALK_PATH[adv.pathIndex];
-      adv.trailHistory.unshift({ x: nextPos.x, y: nextPos.y });
-      if (adv.trailHistory.length > 6) adv.trailHistory.pop();
-    }
-    renderFieldWalkCanvas();
-    triggerWaveEncounter(adv.wave);
-    return;
-  }
-
-  if (adv.mode === 'battle') {
-    const curTurn = adv.turn;
-    let guard = 0;
-    while (adv.mode === 'battle' && adv.turn === curTurn && guard < 15) {
-      stepAdventure();
-      guard++;
-    }
-  }
-}
-
-function executeRacerBattleAction(p) {
-  const adv = state.adventure;
-  const waveBonus = adv.wave === 3 ? 1.25 : 1.0;
-
+  // 回復・蘇生スキル判定（かしこさ型）
   if (p.role === 'magic_heal' && p.mp >= 24) {
     const fallen = state.party.find((x) => x.hp <= 0);
     const injured = state.party.filter((x) => x.hp > 0 && x.hp < x.maxHp * 0.55);
-    if (fallen && nextRng() < 0.6) {
-      p.mp -= 24;
-      fallen.hp = Math.round(fallen.maxHp * 0.65);
-      adv.popups.push({ targetType: 'racer', teiban: fallen.teiban, value: `+${fallen.hp}`, style: 'heal' });
+    if (fallen && nextRng() < 0.55) {
+      p.mp = Math.max(0, p.mp - 24);
+      fallen.hp = Math.round(fallen.maxHp * 0.6);
       SoundFX.spell();
-      addAdventureLog(`▶ ${p.name}のザオラル！ ${fallen.name}が復活した！`, 'text-emerald-300 font-bold');
-      p.goldEarned += Math.round(160 * waveBonus);
+      addBattleLog(`▶ ${p.name}は ザオラルを となえた！ ${fallen.name}が いきかえった！`, 'text-emerald-300 font-bold');
+      p.goldEarned += 180;
       return;
-    }
-    if (injured.length >= 2 && nextRng() < 0.45) {
-      p.mp -= 24;
+    } else if (injured.length >= 2 && nextRng() < 0.45) {
+      p.mp = Math.max(0, p.mp - 24);
       SoundFX.spell();
-      addAdventureLog(`▶ ${p.name}のベホマラー！ みんなのHPが回復！`, 'text-emerald-300');
+      addBattleLog(`▶ ${p.name}の ベホマラー！ なかまの きずが かいふくした！`, 'text-emerald-300');
       state.party.forEach((m) => {
-        if (m.hp > 0) {
-          const heal = Math.min(m.maxHp - m.hp, 75);
-          m.hp += heal;
-          if (heal > 0) adv.popups.push({ targetType: 'racer', teiban: m.teiban, value: `+${heal}`, style: 'heal' });
-        }
+        if (m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + 70);
       });
-      p.goldEarned += Math.round(130 * waveBonus);
+      p.goldEarned += 150;
       return;
     }
   }
 
-  const aliveEnemies = adv.enemies.map((e, idx) => ({ e, idx })).filter((x) => x.e.hp > 0);
-  if (!aliveEnemies.length) return;
-  const targetObj = aliveEnemies[Math.floor(nextRng() * aliveEnemies.length)];
+  const targetObj = livingEnemies[Math.floor(nextRng() * livingEnemies.length)];
+  const target = targetObj.e;
 
-  let basePower = p.atk;
-  if (p.role === 'speed_crit') basePower = p.spd * 1.12 + p.atk * 0.35;
-  else if (p.role === 'tech_combo') basePower = p.dex * 1.14 + p.spd * 0.38;
-  else if (p.role === 'magic_heal') basePower = p.int * 1.16 + p.dex * 0.32;
-  else if (p.role === 'gamble_wild') basePower = (p.luk * 1.05 + p.spd * 0.42) * (0.8 + nextRng() * 0.6);
+  const tierScale = p.jobTier === 'A1' ? 1.12 : (p.jobTier === 'A2' ? 1.06 : 1.0);
+  let power = p.atk;
+  if (p.role === 'speed_crit') power = p.spd * 1.1 + p.atk * 0.35;
+  else if (p.role === 'tech_combo') power = p.dex * 1.12 + p.spd * 0.35;
+  else if (p.role === 'magic_heal') power = p.int * 1.15 + p.dex * 0.3;
+  else if (p.role === 'gamble_wild') power = (p.luk * 1.05 + p.spd * 0.4) * (0.8 + nextRng() * 0.55);
 
   const canSpell = p.mp >= p.mpCost;
-  const isUlt = canSpell && p.mp >= p.mpCost + 10 && adv.wave === 3 && nextRng() < 0.42;
-  const useSpell = !isUlt && canSpell && nextRng() < 0.68;
-  const isCrit = nextRng() < clamp(0.06 + p.luk / 700, 0.06, 0.26);
+  const useSpell = canSpell && nextRng() < 0.68;
+  const isCrit = nextRng() < clamp(0.06 + p.luk / 650, 0.06, 0.26);
 
   let dmg = 0;
   let goldGain = 0;
 
-  if (isUlt) {
-    p.mp -= (p.mpCost + 10);
-    dmg = Math.round(basePower * 1.55 * (0.92 + nextRng() * 0.24));
-    if (isCrit) { dmg = Math.round(dmg * 1.3); p.critCount++; }
-    SoundFX.crit();
-    addAdventureLog(`▶ ${p.name}の奥義「${p.ultName}」！ ${targetObj.e.name}に${dmg}ダメージ！`, 'text-yellow-300 font-bold');
-    goldGain = Math.round(dmg * 1.45 * waveBonus);
-  } else if (useSpell) {
-    p.mp -= p.mpCost;
-    dmg = Math.round(basePower * 1.25 * (0.9 + nextRng() * 0.24));
-    if (isCrit) { dmg = Math.round(dmg * 1.35); p.critCount++; }
-    SoundFX.spell();
-    addAdventureLog(`▶ ${p.name}の「${p.spellName}」！ ${targetObj.e.name}に${dmg}ダメージ！`, 'text-cyan-300');
-    goldGain = Math.round(dmg * 1.22 * waveBonus);
-  } else {
-    dmg = Math.round(basePower * 0.94 * (0.88 + nextRng() * 0.25));
+  if (useSpell) {
+    p.mp = Math.max(0, p.mp - p.mpCost);
+    dmg = Math.round(power * 1.28 * tierScale * (0.9 + nextRng() * 0.24));
     if (isCrit) {
-      dmg = Math.round(dmg * 1.5);
       p.critCount++;
+      dmg = Math.round(dmg * 1.4);
       SoundFX.crit();
-      addAdventureLog(`▶ ${p.name}の会心の一撃！ ${targetObj.e.name}に${dmg}ダメージ！`, 'text-yellow-300 font-bold');
-      goldGain = Math.round(dmg * 1.3 * waveBonus);
+      addBattleLog(`▶ ${p.name}の ${p.spellName}！ ${target.name}に 会心の一撃！ ${dmg}のダメージ！`, 'text-yellow-300 font-bold');
+    } else {
+      SoundFX.spell();
+      addBattleLog(`▶ ${p.name}は ${p.spellName}を となえた！ ${target.name}に ${dmg}のダメージ！`, 'text-cyan-300');
+    }
+    goldGain = Math.round(dmg * 1.22);
+  } else {
+    dmg = Math.round(power * 0.95 * tierScale * (0.88 + nextRng() * 0.25));
+    if (isCrit) {
+      p.critCount++;
+      dmg = Math.round(dmg * 1.55);
+      SoundFX.crit();
+      addBattleLog(`▶ 会心の一撃！ ${p.name}の ${p.normalAttack}！ ${target.name}に ${dmg}のダメージ！`, 'text-yellow-300 font-bold');
+      goldGain = Math.round(dmg * 1.3);
     } else {
       SoundFX.attack();
-      addAdventureLog(`▶ ${p.name}の「${p.normalAttack}」！ ${targetObj.e.name}に${dmg}ダメージ！`, 'text-white');
-      goldGain = Math.round(dmg * 1.05 * waveBonus);
+      addBattleLog(`▶ ${p.name}の ${p.normalAttack}！ ${target.name}に ${dmg}のダメージ！`, 'text-white');
+      goldGain = Math.round(dmg * 1.05);
     }
   }
 
-  targetObj.e.hp = Math.max(0, targetObj.e.hp - dmg);
-  adv.lastHitEnemyIdx = targetObj.idx;
-  adv.popups.push({
-    targetType: 'enemy',
-    enemyIdx: targetObj.idx,
-    value: String(dmg),
-    style: (isCrit || isUlt) ? 'crit' : 'damage'
-  });
-
-  if (targetObj.e.hp <= 0) {
-    const killBonus = Math.round((targetObj.e.isBoss ? 420 : 180) * waveBonus);
-    goldGain += killBonus;
-    addAdventureLog(`★ ${targetObj.e.name}を たおした！（撃破ボーナス +${killBonus}G）`, 'text-yellow-300 font-bold');
-  }
-
+  target.hp = Math.max(0, target.hp - dmg);
   p.damageDealt += dmg;
   p.goldEarned += goldGain;
+
+  adv.lastHitEnemyIdx = targetObj.idx;
+  adv.popups.push({ enemyIdx: targetObj.idx, value: String(dmg), style: isCrit ? 'crit' : 'damage' });
+
+  if (target.hp <= 0) {
+    p.goldEarned += target.goldBonus;
+    addBattleLog(`★ ${target.name}を たおした！ ボーナス ${target.goldBonus}G かくとく！`, 'text-yellow-300 font-bold');
+  }
 }
 
-function executeEnemyBattleAction() {
-  const adv = state.adventure;
-  const aliveEnemies = adv.enemies.filter((e) => e.hp > 0);
-  const aliveRacers = state.party.filter((p) => p.hp > 0);
-  if (!aliveEnemies.length || !aliveRacers.length) return;
+function performEnemyAttack(en) {
+  const alive = state.party.filter((p) => p.hp > 0);
+  if (alive.length === 0) return;
 
-  const actor = aliveEnemies[Math.floor(nextRng() * aliveEnemies.length)];
-  const isAll = nextRng() < 0.35;
   SoundFX.damageTaken();
-
-  if (isAll) {
-    addAdventureLog(`◆ ${actor.name}の 荒川引き波攻撃！ 全員にダメージ！`, 'text-red-400');
-    aliveRacers.forEach((p) => {
-      const taken = Math.max(8, Math.round(actor.atkBase * 0.55 * (0.8 + nextRng() * 0.4)));
-      p.hp = Math.max(0, p.hp - taken);
-      adv.popups.push({ targetType: 'racer', teiban: p.teiban, value: String(taken), style: 'damage' });
-      if (p.hp <= 0 && !p.koPenaltyApplied) {
-        p.goldEarned = Math.floor(p.goldEarned * 0.6);
-        p.koPenaltyApplied = true;
-        addAdventureLog(`💀 ${p.name}は チカラつきた！（所持G減少）`, 'text-red-400 font-bold');
+  if (nextRng() < 0.35) {
+    addBattleLog(`◆ ${en.name}の 荒川うずしお攻撃！ パーティ全員に ダメージ！`, 'text-rose-400 font-bold');
+    alive.forEach((m) => {
+      const taken = Math.max(8, Math.round(en.atk * 0.65 * (0.85 + nextRng() * 0.3)));
+      m.hp = Math.max(0, m.hp - taken);
+      if (m.hp <= 0 && !m.koPenaltyApplied) {
+        m.goldEarned = Math.floor(m.goldEarned * 0.7);
+        m.koPenaltyApplied = true;
       }
     });
   } else {
-    const target = aliveRacers[Math.floor(nextRng() * aliveRacers.length)];
-    const taken = Math.max(12, Math.round(actor.atkBase * (0.85 + nextRng() * 0.4)));
+    const target = alive[Math.floor(nextRng() * alive.length)];
+    const taken = Math.max(12, Math.round(en.atk * (0.85 + nextRng() * 0.35)));
     target.hp = Math.max(0, target.hp - taken);
-    adv.popups.push({ targetType: 'racer', teiban: target.teiban, value: String(taken), style: 'damage' });
-    addAdventureLog(`◆ ${actor.name}の攻撃！ ${target.name}に${taken}ダメージ！`, 'text-red-300');
+    addBattleLog(`◆ ${en.name}の こうげき！ ${target.name}は ${taken}の ダメージをうけた！`, 'text-rose-300');
     if (target.hp <= 0 && !target.koPenaltyApplied) {
-      target.goldEarned = Math.floor(target.goldEarned * 0.6);
+      target.goldEarned = Math.floor(target.goldEarned * 0.7);
       target.koPenaltyApplied = true;
-      addAdventureLog(`💀 ${target.name}は チカラつきた！（所持G減少）`, 'text-red-400 font-bold');
+      addBattleLog(`💀 ${target.name}は ちからつきた！`, 'text-red-400 font-bold');
     }
   }
 }
 
-function handleWaveClear(won) {
+function handleBattleVictoryOrEnd(won) {
   const adv = state.adventure;
-  if (adv.wave < 3) {
+  if (won && adv.wave < 3) {
     SoundFX.confirm();
-    state.party.forEach((p) => {
-      if (p.hp > 0) {
-        p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.25));
-        p.mp = Math.min(p.maxMp, p.mp + 14);
-      } else {
-        p.hp = Math.round(p.maxHp * 0.35);
-      }
-    });
+    addBattleLog(`★ 第${adv.wave}戦に しょうりした！ 再び フィールド探索へ もどる！`, 'text-emerald-300 font-bold');
     adv.wave++;
-    updateWavePills();
-    setFieldOrBattleView('walk');
-    $('#fieldWalkMsg').textContent = `★ 魔物を撃破！ パーティは隊列を整えて先へ進む！`;
-    renderFieldWalkCanvas();
+    adv.mode = 'walk';
+
+    // バトル画面を消し、再び広大な見下ろしフィールド画面へ戻す
+    setTimeout(() => {
+      if (state.adventure.mode === 'walk') {
+        $('#battleArenaContainer').classList.add('hidden');
+        $('#fieldMapContainer').classList.remove('hidden');
+        updateAdventureStageUI();
+        renderFieldMapCanvas();
+      }
+    }, 650);
   } else {
-    finishAdventure(won);
-  }
-}
-
-function finishAdventure(won) {
-  stopAutoAdventure();
-  state.adventure.mode = 'result';
-  updateWavePills();
-
-  state.party.forEach((p) => {
-    if (p.hp > 0) {
-      p.goldEarned += Math.round(140 + (p.hp / p.maxHp) * 180);
-    }
-  });
-
-  if (won) {
+    // 3戦目（魔王＆魔女王）討伐または全滅で最終買い目結果へ
+    stopAdventureAuto();
+    adv.mode = 'result';
+    state.party.forEach((p) => {
+      if (p.hp > 0) p.goldEarned += Math.round(120 + (p.hp / p.maxHp) * 180);
+    });
     SoundFX.victory();
-  } else {
-    SoundFX.confirm();
+    updateAdventureStageUI();
+    renderResultAndTickets();
   }
-
-  $('#adventureStageTitle').textContent = '最終リザルト（獲得G順・3連単買い目）';
-  $('#fieldMapContainer').classList.add('hidden');
-  $('#battleArenaContainer').classList.add('hidden');
-  $('#resultOverlayArea').classList.remove('hidden');
-  $('#autoBattleBtn').disabled = true;
-  $('#stepBattleBtn').disabled = true;
-  $('#turnStepBtn').disabled = true;
-
-  renderResultAndTickets();
 }
 
-function renderBattleArena() {
+function renderClassicBattleUI() {
   const adv = state.adventure;
-  adv.enemies.forEach((e, idx) => {
+  const bar = $('#battlePartyBar');
+  if (bar) {
+    bar.innerHTML = state.party.map((p) => {
+      const dead = p.hp <= 0;
+      const acting = !dead && adv.lastActorTeiban === p.teiban;
+      const shortName = p.name.replace(/[\s　]+/g, '').slice(0, 4);
+      const hpCls = dead ? 'text-rose-500' : (p.hp < p.maxHp * 0.35 ? 'text-yellow-300' : 'text-white');
+      return `<div class="px-0.5 py-0.5 rounded ${acting ? 'dq-acting-card bg-yellow-950/50 border border-yellow-400' : ''} leading-tight">
+        <div class="text-[10px] font-bold truncate ${dead ? 'text-rose-400' : 'text-white'}">${p.teiban}${esc(shortName)}</div>
+        <div class="text-[10px] ${hpCls}">H${String(p.hp).padStart(3, ' ')}</div>
+        <div class="text-[10px] text-cyan-300">M${String(p.mp).padStart(3, ' ')}</div>
+        <div class="text-[9px] text-amber-300">${p.goldEarned}G</div>
+      </div>`;
+    }).join('');
+  }
+
+  adv.enemies.forEach((en, idx) => {
     const slot = $(`#enemySlot${idx}`);
     const cvs = $(`#enemyCanvas${idx}`);
     const nameEl = $(`#enemyName${idx}`);
-    const barEl = $(`#enemyHpBar${idx}`);
+    const hpBar = $(`#enemyHpBar${idx}`);
     if (!slot || !cvs) return;
 
-    const dead = e.hp <= 0;
-    slot.classList.toggle('opacity-30', dead);
-    slot.classList.toggle('grayscale', dead);
+    slot.classList.toggle('opacity-25', en.hp <= 0);
+    if (nameEl) nameEl.textContent = en.hp > 0 ? en.name : `${en.name}[撃破]`;
+    if (hpBar) hpBar.style.width = `${clamp(Math.round((en.hp / en.maxHp) * 100), 0, 100)}%`;
 
-    if (adv.lastHitEnemyIdx === idx && !dead) {
+    const ctx = cvs.getContext('2d');
+    drawMonsterOnCanvas(ctx, en.sprite, cvs.width, state.spriteAnimFrame);
+
+    if (adv.lastHitEnemyIdx === idx) {
       cvs.classList.remove('dq-hit-shake');
       void cvs.offsetWidth;
       cvs.classList.add('dq-hit-shake');
     }
-
-    const ctx = cvs.getContext('2d');
-    drawMonsterOnCanvas(ctx, e.sprite, cvs.width, state.spriteAnimFrame);
-    nameEl.textContent = dead ? `${e.name}[撃破]` : e.name;
-    barEl.style.width = `${clamp(Math.round((e.hp / e.maxHp) * 100), 0, 100)}%`;
   });
 
-  adv.popups.forEach((pop) => {
-    if (pop.targetType === 'enemy') {
-      spawnFloatingPopup($(`#enemySlot${pop.enemyIdx}`), pop.value, pop.style);
-    } else if (pop.targetType === 'racer') {
-      spawnFloatingPopup($(`#racerCard-${pop.teiban}`), pop.value, pop.style);
-    }
-  });
-  adv.popups = [];
+  if (adv.popups && adv.popups.length > 0) {
+    adv.popups.forEach((pop) => {
+      const slot = $(`#enemySlot${pop.enemyIdx}`);
+      if (!slot) return;
+      const el = document.createElement('div');
+      el.className = `ff-dmg-popup ${pop.style === 'crit' ? 'ff-dmg-crit' : 'ff-dmg-damage'}`;
+      el.textContent = pop.value;
+      slot.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 860);
+    });
+    adv.popups = [];
+  }
 }
 
-function renderBattlePartyBar() {
-  const bar = $('#battlePartyBar');
-  if (!bar) return;
-
-  bar.innerHTML = state.party.map((p) => {
-    const dead = p.hp <= 0;
-    const isActing = !dead && state.adventure.lastActorTeiban === p.teiban;
-    const shortName = esc(p.name.replace(/[\s　]+/g, '').slice(0, 4));
-    const textColor = dead ? 'text-red-500' : (p.hp < p.maxHp * 0.35 ? 'text-yellow-300' : 'text-white');
-    return `
-      <div id="racerCard-${p.teiban}" class="relative ${textColor} ${isActing ? 'dq-acting-card' : ''} flex flex-col items-center leading-tight">
-        <div class="text-[10px] font-bold truncate max-w-full border-b border-slate-700 pb-0.5 w-full">
-          <span class="text-yellow-300">${p.teiban}</span>${shortName}
-        </div>
-        <div class="text-[10px] mt-0.5">H:${String(p.hp).padStart(3, ' ')}</div>
-        <div class="text-[10px] text-cyan-300">M:${String(p.mp).padStart(3, ' ')}</div>
-        <div class="text-[9px] text-yellow-300 font-bold">${p.goldEarned}G</div>
-      </div>
-    `;
-  }).join('');
-}
-
-function spawnFloatingPopup(container, text, styleType) {
-  if (!container) return;
-  container.querySelectorAll('.ff-dmg-popup').forEach((n) => n.remove());
-  const pop = document.createElement('div');
-  const cls = styleType === 'crit' ? 'ff-dmg-crit' : (styleType === 'heal' ? 'ff-dmg-heal' : 'ff-dmg-damage');
-  pop.className = `ff-dmg-popup ${cls}`;
-  pop.textContent = text;
-  container.appendChild(pop);
-  setTimeout(() => pop.remove(), 860);
-}
-
-function addAdventureLog(msg, cls = 'text-slate-100') {
+function addBattleLog(msg, cls = 'text-white') {
   const log = $('#battleLog');
   if (!log) return;
   const d = document.createElement('div');
   d.className = `${cls} break-words`;
   d.textContent = msg;
   log.appendChild(d);
-  while (log.children.length > 4) {
+  while (log.children.length > 5) {
     log.removeChild(log.firstElementChild);
   }
 }
 
-function toggleAutoAdventure() {
-  if (state.adventure.mode === 'result') return;
-  if (state.adventure.autoTimer) {
-    stopAutoAdventure();
+function toggleAdventureAuto() {
+  const adv = state.adventure;
+  if (adv.mode === 'result') return;
+  if (adv.autoTimer) {
+    stopAdventureAuto();
   } else {
-    $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">■</span> ていし';
-    state.adventure.autoTimer = setInterval(() => {
-      stepAdventure();
-    }, 340);
+    $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">■</span> 停止';
+    adv.autoTimer = setInterval(() => {
+      advanceAdventureStep();
+    }, 360);
   }
 }
 
-function stopAutoAdventure() {
-  if (state.adventure.autoTimer) {
-    clearInterval(state.adventure.autoTimer);
-    state.adventure.autoTimer = null;
+function stopAdventureAuto() {
+  const adv = state.adventure;
+  if (adv.autoTimer) {
+    clearInterval(adv.autoTimer);
+    adv.autoTimer = null;
   }
   const btn = $('#autoBattleBtn');
-  if (btn && state.adventure.mode !== 'result') {
+  if (btn && adv.mode !== 'result') {
     btn.innerHTML = '<span class="cursor-blink">▶</span> オート';
   }
 }
 
+function executeOneFullTurnOrEncounter() {
+  const adv = state.adventure;
+  if (adv.mode === 'result') return;
+  if (adv.mode === 'walk') {
+    let guard = 0;
+    while (adv.mode === 'walk' && guard < 25) {
+      advanceAdventureStep();
+      guard++;
+    }
+    return;
+  }
+  if (adv.mode === 'battle') {
+    const startTurn = adv.turn;
+    const startWave = adv.wave;
+    let guard = 0;
+    while (adv.mode === 'battle' && adv.turn === startTurn && adv.wave === startWave && guard < 15) {
+      executeNextBattleAction();
+      guard++;
+    }
+  }
+}
+
 // ============================================================================
-// 9. 獲得ゴールド順の3連単フォーメーション買い目算出＆結果表示
+// 9. 最終リザルト＆獲得ゴールド順 3連単フォーメーション買い目決定
 // ============================================================================
 function buildFormationTickets(ranked) {
   const g1 = ranked[0].goldEarned;
@@ -2472,112 +2020,121 @@ function buildFormationTickets(ranked) {
   let first = [], second = [], third = [], strat = '';
   if (gap12 >= 260) {
     first = [ranked[0].teiban];
-    if (gap23 >= 180) {
+    if (gap23 >= 160) {
       second = [ranked[1].teiban, ranked[2].teiban];
       third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
-      strat = '1着鉄板・本線絞り型';
+      strat = '1着鉄板・本線絞り（8点）';
     } else {
       second = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
-      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
-      strat = '1着軸・中穴カバー型';
+      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+      strat = '1着軸・ヒモ手広（12点）';
     }
+  } else if (gap23 >= 140) {
+    first = [ranked[0].teiban, ranked[1].teiban];
+    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
+    strat = '2強折り返し（12点）';
   } else {
     first = [ranked[0].teiban, ranked[1].teiban];
     second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
-    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
-    strat = '2強折り返し・波乱対応型';
+    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
+    strat = '混戦・高配当カバー（16点）';
   }
 
   const combos = [];
-  for (const a of first) {
-    for (const b of second) {
-      if (a === b) continue;
-      for (const c of third) {
-        if (c === a || c === b) continue;
+  first.forEach((a) => {
+    second.forEach((b) => {
+      if (a === b) return;
+      third.forEach((c) => {
+        if (c === a || c === b) return;
         combos.push([a, b, c]);
-      }
-    }
-  }
-  return {
-    firstBoats: first,
-    secondBoats: second,
-    thirdBoats: third,
-    combos: combos.slice(0, 12),
-    strategyName: strat
-  };
+      });
+    });
+  });
+  return { firstBoats: first, secondBoats: second, thirdBoats: third, combos: combos.slice(0, 12), strategyName: strat };
 }
 
 function renderResultAndTickets() {
+  $('#fieldMapContainer').classList.add('hidden');
+  $('#battleArenaContainer').classList.add('hidden');
+  $('#resultOverlayArea').classList.remove('hidden');
+
+  $('#autoBattleBtn').disabled = true;
+  $('#stepBattleBtn').disabled = true;
+  $('#turnStepBtn').disabled = true;
+
   const ranked = state.party.slice().sort((a, b) => (b.goldEarned - a.goldEarned) || (b.damageDealt - a.damageDealt));
   const maxGold = Math.max(1, ranked[0].goldEarned);
 
-  $('#goldRankingList').innerHTML = ranked.map((p, idx) => {
-    const pct = clamp(Math.round((p.goldEarned / maxGold) * 100), 12, 100);
-    const roleTag = idx === 0 ? '1着軸' : (idx === 1 ? '対抗' : (idx === 2 ? '単穴' : '連下'));
-    return `
-      <div class="px-2 py-0.5 rounded border ${idx === 0 ? 'border-yellow-400 bg-yellow-950/30' : 'border-slate-700 bg-slate-950/90'} flex items-center justify-between gap-2 text-[11px]">
+  const listEl = $('#goldRankingList');
+  if (listEl) {
+    listEl.innerHTML = ranked.map((p, idx) => {
+      const pct = clamp(Math.round((p.goldEarned / maxGold) * 100), 12, 100);
+      return `<div class="px-2 py-0.5 rounded border ${idx === 0 ? 'border-yellow-400 bg-yellow-950/30' : 'border-slate-700 bg-slate-950/90'} flex items-center justify-between gap-2 text-[10px]">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span class="font-mono font-bold ${idx === 0 ? 'text-yellow-300' : 'text-slate-400'} w-5">${idx + 1}位</span>
+          <span class="font-mono font-bold ${idx === 0 ? 'text-yellow-300' : 'text-slate-400'}">${idx + 1}位</span>
           <span class="boat-badge boat-${p.teiban} !w-4 !h-4 !text-[10px]">${p.teiban}</span>
           <span class="font-bold text-white truncate">${esc(p.name)}</span>
-          <span class="text-[9px] px-1 rounded bg-slate-800 text-cyan-300 shrink-0">${roleTag}</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <div class="w-14 h-2 bg-slate-900 rounded overflow-hidden border border-slate-700 hidden sm:block">
+          <div class="w-16 h-1.5 bg-slate-900 rounded overflow-hidden border border-slate-700">
             <div class="h-full ${idx === 0 ? 'bg-yellow-400' : 'bg-emerald-400'}" style="width:${pct}%"></div>
           </div>
-          <span class="font-mono font-bold text-yellow-300">${p.goldEarned.toLocaleString()} G</span>
+          <span class="font-mono font-bold text-yellow-300 w-14 text-right">${p.goldEarned.toLocaleString()}G</span>
         </div>
-      </div>
-    `;
-  }).join('');
+      </div>`;
+    }).join('');
+  }
 
   const form = buildFormationTickets(ranked);
-  $('#formationNotation').textContent = `${form.firstBoats.join('')} - ${form.secondBoats.join('')} - ${form.thirdBoats.join('')}`;
-  $('#formationStrategyTag').textContent = form.strategyName;
-  $('#ticketCountBadge').textContent = `計 ${form.combos.length}点`;
+  if ($('#formationNotation')) $('#formationNotation').textContent = `${form.firstBoats.join('')} - ${form.secondBoats.join('')} - ${form.thirdBoats.join('')}`;
+  if ($('#formationStrategyTag')) $('#formationStrategyTag').textContent = form.strategyName;
+  if ($('#ticketCountBadge')) $('#ticketCountBadge').textContent = `計 ${form.combos.length}点`;
 
-  $('#ticketsGrid').innerHTML = form.combos.map((combo, i) => {
-    const key = combo.join('');
-    const odd = state.oddsMap[key] || `${(11.4 + i * 3.8).toFixed(1)}倍`;
-    const isMain = i < 2;
-    return `
-      <div class="px-2 py-1 rounded border ${isMain ? 'border-yellow-400 bg-yellow-950/30' : 'border-slate-700 bg-slate-900/95'} flex items-center justify-between gap-1 text-xs">
+  const gridEl = $('#ticketsGrid');
+  if (gridEl) {
+    gridEl.innerHTML = form.combos.map((combo, i) => {
+      const key = combo.join('');
+      const odd = state.oddsMap[key] || `${(11.8 + i * 4.5).toFixed(1)}倍`;
+      const main = i < 2;
+      return `<div class="px-2 py-1 rounded border ${main ? 'border-yellow-400 bg-yellow-950/25' : 'border-slate-700 bg-slate-900/90'} flex items-center justify-between gap-1 text-[10px]">
         <div class="flex items-center gap-0.5">
-          <span class="boat-badge boat-${combo[0]} !w-4 !h-4 !text-[10px]">${combo[0]}</span>
-          <span class="text-slate-500 text-[10px]">-</span>
-          <span class="boat-badge boat-${combo[1]} !w-4 !h-4 !text-[10px]">${combo[1]}</span>
-          <span class="text-slate-500 text-[10px]">-</span>
-          <span class="boat-badge boat-${combo[2]} !w-4 !h-4 !text-[10px]">${combo[2]}</span>
+          <span class="boat-badge boat-${combo[0]} !w-4 !h-4 !text-[9px]">${combo[0]}</span>
+          <span class="text-slate-500">-</span>
+          <span class="boat-badge boat-${combo[1]} !w-4 !h-4 !text-[9px]">${combo[1]}</span>
+          <span class="text-slate-500">-</span>
+          <span class="boat-badge boat-${combo[2]} !w-4 !h-4 !text-[9px]">${combo[2]}</span>
         </div>
-        <span class="font-mono text-[11px] ${isMain ? 'text-yellow-300 font-bold' : 'text-cyan-200'}">${odd}</span>
-      </div>
-    `;
-  }).join('');
+        <span class="font-mono ${main ? 'text-yellow-300 font-bold' : 'text-cyan-200'}">${odd}</span>
+      </div>`;
+    }).join('');
+  }
 }
 
-function goToPhase(p) {
-  state.phase = p;
-  for (let n = 1; n <= 3; n++) {
-    const el = $(`#phase${n}`);
-    if (el) el.classList.toggle('hidden', n !== p);
-  }
-  const stepNames = { 1: '1/3 出走選択', 2: '2/3 ドット絵編成', 3: '3/3 冒険＆予想' };
-  $('#headerStepBadge').textContent = stepNames[p] || '';
+// ============================================================================
+// 10. 画面遷移・初期化
+// ============================================================================
+function goToPhase(targetPhase) {
+  state.phase = targetPhase;
+  $('#phase1').classList.toggle('hidden', targetPhase !== 1);
+  $('#phase3').classList.toggle('hidden', targetPhase !== 3);
 
-  if (p === 2) renderPhase2();
-  if (p === 3) startAdventure();
+  const badge = $('#headerStepBadge');
+  if (badge) {
+    badge.textContent = targetPhase === 1 ? '1/2 出走＆編成' : '2/2 冒険＆予想';
+  }
 }
 
 function init() {
-  // 初期日付は 2026-12-06（ご指定のJSONデータ日付に合わせてすぐ試せる初期値）
-  $('#dateInput').value = '2026-12-06';
-
-  let opts = '';
-  for (let i = 1; i <= 12; i++) {
-    opts += `<option value="${i}">${i}R</option>`;
+  const dateEl = $('#dateInput');
+  if (dateEl) {
+    dateEl.value = '2026-12-06';
   }
-  $('#raceSelect').innerHTML = opts;
+
+  const raceSelectEl = $('#raceSelect');
+  if (raceSelectEl) {
+    raceSelectEl.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}R</option>`).join('');
+  }
 
   $('#soundToggleBtn').addEventListener('click', () => {
     const on = SoundFX.toggle();
@@ -2590,62 +2147,46 @@ function init() {
     loadAllExternalData();
   });
 
-  $('#toPhase2Btn').addEventListener('click', () => {
-    SoundFX.confirm();
-    buildPartyStats();
-    goToPhase(2);
-  });
-
-  $('#backToPhase1Btn').addEventListener('click', () => {
-    SoundFX.cursor();
-    goToPhase(1);
-  });
-
-  $('#toPhase3Btn').addEventListener('click', () => {
+  $('#toAdventureBtn').addEventListener('click', () => {
     SoundFX.confirm();
     goToPhase(3);
+    startAdventure();
   });
 
   $('#autoBattleBtn').addEventListener('click', () => {
     SoundFX.confirm();
-    toggleAutoAdventure();
+    toggleAdventureAuto();
   });
 
   $('#stepBattleBtn').addEventListener('click', () => {
     SoundFX.cursor();
-    stopAutoAdventure();
-    stepAdventure();
+    stopAdventureAuto();
+    advanceAdventureStep();
   });
 
   $('#turnStepBtn').addEventListener('click', () => {
     SoundFX.confirm();
-    stopAutoAdventure();
-    stepOneFullTurn();
+    stopAdventureAuto();
+    executeOneFullTurnOrEncounter();
   });
 
   $('#backToStartBtn').addEventListener('click', () => {
     SoundFX.cursor();
-    stopAutoAdventure();
+    stopAdventureAuto();
     goToPhase(1);
   });
 
-  // 全画面の2コマ足踏みドット絵グローバルアニメーションタイマー
+  // 2コマ足踏みドット絵のグローバルアニメーションループ
   setInterval(() => {
-    state.spriteAnimFrame = 1 - state.spriteAnimFrame;
-    if (state.phase === 1 && !state.dataLoaded) {
-      drawTitleDemoCanvas();
-    } else if (state.phase === 1 || state.phase === 2) {
-      redrawAllSpriteCanvases();
-    } else if (state.phase === 3) {
-      if (state.adventure.mode === 'walk') {
-        renderFieldWalkCanvas();
-      } else if (state.adventure.mode === 'battle') {
-        renderBattleArena();
-        redrawAllSpriteCanvases();
-      }
+    state.spriteAnimFrame = state.spriteAnimFrame === 0 ? 1 : 0;
+    redrawAllSpriteCanvases();
+    if (state.phase === 3) {
+      if (state.adventure.mode === 'walk') renderFieldMapCanvas();
+      else if (state.adventure.mode === 'battle') renderClassicBattleUI();
     }
   }, 340);
 
+  renderPhase1Summary();
   drawTitleDemoCanvas();
   goToPhase(1);
 }
