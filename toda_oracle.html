@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    /* 基本リセット＆上下スクロール完全防止 */
+    /* 基本リセット＆上下・左右スクロール完全防止 */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -20,7 +20,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      max-width: 100vw;
+      max-width: 100%;
       height: 100dvh;
       overflow: hidden;
       background-color: #03050c;
@@ -46,8 +46,8 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 340px;
-      height: 340px;
+      width: 320px;
+      height: 320px;
       pointer-events: none;
       opacity: 0.07;
       animation: spinSlow 90s linear infinite;
@@ -91,10 +91,15 @@
       border-radius: 9999px;
     }
 
-    /* 日付ピッカーのアイコン色反転 */
+    /* 日付ピッカーのアイコン色反転＆狭幅iframe対応 */
+    input[type="date"] {
+      min-width: 0;
+    }
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(0.85) sepia(0.5) saturate(3) hue-rotate(10deg);
       cursor: pointer;
+      margin-left: 0;
+      padding: 0;
     }
 
     /* 広告枠内要素のはみ出し防止 */
@@ -107,7 +112,7 @@
 </head>
 <body class="bg-[#03050c]">
 
-  <!-- スマホ縦画面最適化コンテナ（mx-autoで中央配置し外部広告タグとの横並び干渉を防止） -->
+  <!-- スマホ縦画面＆iframe埋め込み最適化コンテナ -->
   <div id="app-shell" class="relative mx-auto w-full max-w-[520px] h-[100dvh] mystic-bg flex flex-col justify-between overflow-hidden shadow-2xl sm:border-x sm:border-amber-500/25">
 
     <!-- 背景装飾：星盤SVG -->
@@ -122,12 +127,12 @@
     </svg>
 
     <!-- ==================== 1. 上部コントロールバー ==================== -->
-    <header class="relative z-10 px-2.5 pt-2 pb-1.5 bg-[#080d22]/90 border-b border-amber-500/25 shrink-0">
+    <header class="relative z-10 px-2 min-[360px]:px-2.5 pt-2 pb-1.5 bg-[#080d22]/90 border-b border-amber-500/25 shrink-0">
       <!-- タイトル -->
       <div class="flex items-center justify-between gap-1.5 mb-1.5">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-amber-400 text-[21px] sm:text-[23px] leading-none">☯</span>
-          <h1 class="font-mincho text-[19px] sm:text-[22px] leading-tight font-bold tracking-wide gold-text truncate">
+        <div class="flex items-center gap-1.5 min-[360px]:gap-2 min-w-0">
+          <span class="text-amber-400 text-[19px] min-[360px]:text-[21px] sm:text-[23px] leading-none shrink-0">☯</span>
+          <h1 class="font-mincho text-[17px] min-[360px]:text-[19px] sm:text-[22px] leading-tight font-bold tracking-wide gold-text truncate">
             戸田占星術・六艇開運鑑定所
           </h1>
         </div>
@@ -142,22 +147,22 @@
         </div>
       </div>
 
-      <!-- 日付操作＋日盤運気サマリー -->
-      <div class="flex items-center justify-between gap-1.5 mb-1">
-        <div class="flex items-center bg-[#0d1533] rounded-lg border border-amber-500/30 p-0.5">
-          <button id="btn-prev-day" type="button" class="px-2 py-0.5 text-[13px] text-amber-300 hover:bg-amber-500/20 rounded active:scale-95 transition">◀</button>
-          <input id="input-date" type="date" class="bg-transparent text-amber-100 text-[14px] font-bold px-1 focus:outline-none w-[132px]" />
-          <button id="btn-next-day" type="button" class="px-2 py-0.5 text-[13px] text-amber-300 hover:bg-amber-500/20 rounded active:scale-95 transition">▶</button>
+      <!-- 日付操作＋日盤運気サマリー（狭幅iframeでも右端が切れない柔軟配置） -->
+      <div class="flex items-center justify-between gap-1 min-[360px]:gap-1.5 mb-1 min-w-0">
+        <div class="flex items-center bg-[#0d1533] rounded-lg border border-amber-500/30 p-0.5 shrink-0">
+          <button id="btn-prev-day" type="button" class="px-1.5 min-[360px]:px-2 py-0.5 text-[12px] min-[360px]:text-[13px] text-amber-300 hover:bg-amber-500/20 rounded active:scale-95 transition">◀</button>
+          <input id="input-date" type="date" class="bg-transparent text-amber-100 text-[12.5px] min-[360px]:text-[14px] font-bold px-0.5 min-[360px]:px-1 focus:outline-none w-[112px] min-[360px]:w-[130px]" />
+          <button id="btn-next-day" type="button" class="px-1.5 min-[360px]:px-2 py-0.5 text-[12px] min-[360px]:text-[13px] text-amber-300 hover:bg-amber-500/20 rounded active:scale-95 transition">▶</button>
         </div>
 
         <!-- 本日のラッキーカラー＆日盤九星バッジ -->
-        <div id="daily-omen-badge" class="flex-1 flex items-center justify-end gap-1.5 text-[13px] bg-[#0d1533]/90 border border-amber-500/20 rounded-lg px-2 py-1 truncate">
-          <span class="text-slate-400">日盤:</span>
-          <span id="daily-kyusei-label" class="font-bold text-amber-300">---</span>
-          <span class="text-slate-600">|</span>
-          <span class="text-slate-400">吉色:</span>
-          <span id="daily-color-dot" class="w-3 h-3 rounded-full inline-block border border-white/40 bg-amber-400"></span>
-          <span id="daily-color-label" class="font-bold text-amber-200">--</span>
+        <div id="daily-omen-badge" class="min-w-0 flex-1 flex items-center justify-end gap-1 min-[360px]:gap-1.5 text-[11.5px] min-[360px]:text-[13px] bg-[#0d1533]/90 border border-amber-500/20 rounded-lg px-1.5 min-[360px]:px-2 py-1 overflow-hidden">
+          <span class="text-slate-400 shrink-0">日盤</span>
+          <span id="daily-kyusei-label" class="font-bold text-amber-300 shrink-0">---</span>
+          <span class="text-slate-600 shrink-0">|</span>
+          <span class="text-slate-400 shrink-0">吉色</span>
+          <span id="daily-color-dot" class="w-2.5 h-2.5 min-[360px]:w-3 min-[360px]:h-3 rounded-full inline-block border border-white/40 bg-amber-400 shrink-0"></span>
+          <span id="daily-color-label" class="font-bold text-amber-200 shrink-0">--</span>
         </div>
       </div>
 
@@ -168,25 +173,25 @@
     </header>
 
     <!-- ==================== 2. 中央メイン表示エリア（タブ切替） ==================== -->
-    <main class="relative z-10 flex-1 flex flex-col min-h-0 px-2.5 py-1.5 overflow-hidden">
+    <main class="relative z-10 flex-1 flex flex-col min-h-0 px-2 min-[360px]:px-2.5 py-1.5 overflow-hidden">
 
       <!-- タブ切替ナビゲーション -->
       <nav class="grid grid-cols-3 gap-1 bg-[#080d22]/90 p-1 rounded-xl border border-amber-500/25 mb-1 shrink-0">
-        <button data-tab="ranking" class="tab-btn active py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500/30 to-yellow-600/30 text-amber-200 border border-amber-400/50">
-          <span>🔮</span><span>総合ランキング</span>
+        <button data-tab="ranking" class="tab-btn active py-1.5 px-0.5 rounded-lg text-[11.5px] min-[360px]:text-[13px] font-bold transition flex items-center justify-center gap-0.5 min-[360px]:gap-1 bg-gradient-to-r from-amber-500/30 to-yellow-600/30 text-amber-200 border border-amber-400/50 truncate">
+          <span>🔮</span><span class="truncate">総合ランキング</span>
         </button>
-        <button data-tab="matrix" class="tab-btn py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 text-slate-400 hover:text-amber-200">
-          <span>📊</span><span>5占術スコア</span>
+        <button data-tab="matrix" class="tab-btn py-1.5 px-0.5 rounded-lg text-[11.5px] min-[360px]:text-[13px] font-bold transition flex items-center justify-center gap-0.5 min-[360px]:gap-1 text-slate-400 hover:text-amber-200 truncate">
+          <span>📊</span><span class="truncate">5占術スコア</span>
         </button>
-        <button data-tab="tickets" class="tab-btn py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 text-slate-400 hover:text-amber-200">
-          <span>🎫</span><span>開運舟券</span>
+        <button data-tab="tickets" class="tab-btn py-1.5 px-0.5 rounded-lg text-[11.5px] min-[360px]:text-[13px] font-bold transition flex items-center justify-center gap-0.5 min-[360px]:gap-1 text-slate-400 hover:text-amber-200 truncate">
+          <span>🎫</span><span class="truncate">開運舟券</span>
         </button>
       </nav>
 
       <!-- サブ情報バー（レース名） -->
-      <div class="flex items-center justify-between text-[13px] text-slate-300 px-1 mb-1 shrink-0">
-        <div class="flex items-center gap-1.5 truncate">
-          <span id="race-title-badge" class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">戸田 1R</span>
+      <div class="flex items-center justify-between text-[12.5px] min-[360px]:text-[13px] text-slate-300 px-1 mb-1 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="race-title-badge" class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold shrink-0">戸田 1R</span>
           <span id="race-subtitle" class="text-slate-200 truncate">予選</span>
         </div>
         <div id="weather-info" class="hidden text-slate-300 truncate text-right">
@@ -200,8 +205,8 @@
         <!-- ローディング／エラー／非開催日オーバーレイ -->
         <div id="state-overlay" class="hidden absolute inset-0 z-20 bg-[#070b1e]/95 rounded-xl border border-amber-500/30 flex flex-col items-center justify-center p-4 text-center">
           <div id="overlay-spinner" class="w-11 h-11 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mb-3"></div>
-          <p id="overlay-title" class="font-mincho text-xl font-bold text-amber-300 mb-1.5">星盤を読み解いています…</p>
-          <p id="overlay-desc" class="text-[15px] text-slate-200 mb-4 leading-relaxed">六艇の星回りと運気を鑑定中</p>
+          <p id="overlay-title" class="font-mincho text-lg min-[360px]:text-xl font-bold text-amber-300 mb-1.5">星盤を読み解いています…</p>
+          <p id="overlay-desc" class="text-[14px] min-[360px]:text-[15px] text-slate-200 mb-4 leading-relaxed">六艇の星回りと運気を鑑定中</p>
           <div id="overlay-actions" class="hidden flex flex-col w-full max-w-[300px] gap-2.5">
             <button id="btn-auto-find" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-sm font-extrabold shadow-lg active:scale-95 transition">
               🔍 直近の戸田開催日を自動検索
@@ -226,9 +231,9 @@
         </section>
 
         <!-- ========== タブ2：5占術スコア（6艇×5項目マトリクス） ========== -->
-        <section id="panel-matrix" class="tab-panel hidden flex-1 flex flex-col justify-between min-h-0 bg-[#0a1026]/90 rounded-xl border border-amber-500/25 p-2">
+        <section id="panel-matrix" class="tab-panel hidden flex-1 flex flex-col justify-between min-h-0 bg-[#0a1026]/90 rounded-xl border border-amber-500/25 p-1.5 min-[360px]:p-2 overflow-hidden">
           <!-- マトリクスヘッダー -->
-          <div class="grid grid-cols-12 text-[13px] font-bold text-amber-300 border-b border-amber-500/25 pb-1 text-center shrink-0">
+          <div class="grid grid-cols-12 text-[11.5px] min-[360px]:text-[13px] font-bold text-amber-300 border-b border-amber-500/25 pb-1 text-center shrink-0">
             <div class="col-span-4 text-left pl-1">艇 / 選手</div>
             <div class="col-span-1">姓名</div>
             <div class="col-span-1">星座</div>
@@ -244,21 +249,21 @@
           </div>
 
           <!-- 占術凡例フッター -->
-          <div class="pt-1 border-t border-amber-500/20 flex items-center justify-between text-[12px] text-slate-300 shrink-0">
-            <span>※各100点(計500点)｜姓名下段は日運</span>
-            <span class="text-amber-300">枠色一致で「血×色」加点</span>
+          <div class="pt-1 border-t border-amber-500/20 flex items-center justify-between text-[11px] min-[360px]:text-[12px] text-slate-300 shrink-0 gap-1">
+            <span class="truncate">※各100点(計500点)｜姓名下段は日運</span>
+            <span class="text-amber-300 shrink-0">枠色一致で加点</span>
           </div>
         </section>
 
         <!-- ========== タブ3：開運舟券（買い目＆信託解説） ========== -->
-        <section id="panel-tickets" class="tab-panel hidden flex-1 flex flex-col justify-between gap-1.5 min-h-0">
+        <section id="panel-tickets" class="tab-panel hidden flex-1 flex flex-col justify-between gap-1.5 min-h-0 overflow-hidden">
           <!-- 本命3連単 -->
           <div class="bg-[#0b122b]/95 rounded-xl border border-amber-400/40 p-2 flex flex-col justify-center shrink-0">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[14px] font-bold text-amber-300 flex items-center gap-1">
-                <span>👑</span><span>王道本命 3連単（開運軸）</span>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[13px] min-[360px]:text-[14px] font-bold text-amber-300 flex items-center gap-1 truncate">
+                <span>👑</span><span class="truncate">王道本命 3連単（開運軸）</span>
               </span>
-              <span id="honmei-axis-label" class="text-[12px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30">軸: -</span>
+              <span id="honmei-axis-label" class="text-[11px] min-[360px]:text-[12px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30 shrink-0">軸: -</span>
             </div>
             <div id="tickets-honmei" class="grid grid-cols-3 gap-1">
               <!-- JSで買い目バッジ生成 -->
@@ -267,11 +272,11 @@
 
           <!-- 穴・波乱3連単 -->
           <div class="bg-[#0b122b]/95 rounded-xl border border-purple-400/35 p-2 flex flex-col justify-center shrink-0">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[14px] font-bold text-purple-300 flex items-center gap-1">
-                <span>⚡</span><span>星盤波乱 3連単（一発逆転）</span>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[13px] min-[360px]:text-[14px] font-bold text-purple-300 flex items-center gap-1 truncate">
+                <span>⚡</span><span class="truncate">星盤波乱 3連単（一発逆転）</span>
               </span>
-              <span id="ana-axis-label" class="text-[12px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30">穴星: -</span>
+              <span id="ana-axis-label" class="text-[11px] min-[360px]:text-[12px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30 shrink-0">穴星: -</span>
             </div>
             <div id="tickets-ana" class="grid grid-cols-3 gap-1">
               <!-- JSで買い目バッジ生成 -->
@@ -280,22 +285,22 @@
 
           <!-- 厳選2連単 ＆ 3連複 -->
           <div class="grid grid-cols-2 gap-1.5 shrink-0">
-            <div class="bg-[#0b122b]/95 rounded-xl border border-sky-400/30 p-2">
-              <div class="text-[13.5px] font-bold text-sky-300 mb-1">🎯 厳選 2連単</div>
+            <div class="bg-[#0b122b]/95 rounded-xl border border-sky-400/30 p-2 min-w-0">
+              <div class="text-[12.5px] min-[360px]:text-[13.5px] font-bold text-sky-300 mb-1 truncate">🎯 厳選 2連単</div>
               <div id="tickets-2tan" class="flex flex-wrap gap-1"></div>
             </div>
-            <div class="bg-[#0b122b]/95 rounded-xl border border-emerald-400/30 p-2">
-              <div class="text-[13.5px] font-bold text-emerald-300 mb-1">🍀 堅実 3連複</div>
+            <div class="bg-[#0b122b]/95 rounded-xl border border-emerald-400/30 p-2 min-w-0">
+              <div class="text-[12.5px] min-[360px]:text-[13.5px] font-bold text-emerald-300 mb-1 truncate">🍀 堅実 3連複</div>
               <div id="tickets-3puku" class="flex flex-wrap gap-1"></div>
             </div>
           </div>
 
           <!-- 開運の信託メッセージ -->
           <div class="flex-1 min-h-0 bg-gradient-to-br from-[#111936] to-[#090e24] rounded-xl border border-amber-500/30 p-2.5 flex flex-col justify-start overflow-y-auto thin-scroll">
-            <div class="text-[13.5px] font-bold text-amber-400 mb-1 flex items-center gap-1 shrink-0">
+            <div class="text-[13px] min-[360px]:text-[13.5px] font-bold text-amber-400 mb-1 flex items-center gap-1 shrink-0">
               <span>📜</span><span>星盤の信託・買い目選出理由</span>
             </div>
-            <p id="oracle-commentary" class="text-[14.5px] leading-[1.5] text-slate-100">
+            <p id="oracle-commentary" class="text-[13.5px] min-[360px]:text-[14.5px] leading-[1.5] text-slate-100">
               鑑定データを解析しています…
             </p>
           </div>
@@ -305,15 +310,15 @@
     </main>
 
     <!-- ==================== 3. 下部固定フッターバー（親指操作ドック） ==================== -->
-    <footer class="relative z-10 px-2.5 py-1.5 bg-[#070b1e]/95 border-t border-amber-500/30 shrink-0">
-      <div class="grid grid-cols-12 gap-1.5">
-        <button id="btn-prev-race" type="button" class="col-span-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-sm font-bold active:scale-95 transition flex items-center justify-center gap-1">
+    <footer class="relative z-10 px-2 min-[360px]:px-2.5 py-1.5 bg-[#070b1e]/95 border-t border-amber-500/30 shrink-0">
+      <div class="grid grid-cols-12 gap-1 min-[360px]:gap-1.5">
+        <button id="btn-prev-race" type="button" class="col-span-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-[13px] min-[360px]:text-sm font-bold active:scale-95 transition flex items-center justify-center gap-0.5 min-[360px]:gap-1">
           <span>◀</span><span>前R</span>
         </button>
-        <button id="btn-run-oracle" type="button" class="col-span-6 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-slate-950 text-[15px] font-extrabold tracking-wider shadow-lg shadow-amber-500/20 active:scale-95 transition flex items-center justify-center gap-1.5">
-          <span>🔮</span><span>星盤鑑定を再実行</span>
+        <button id="btn-run-oracle" type="button" class="col-span-6 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-slate-950 text-[13.5px] min-[360px]:text-[15px] font-extrabold tracking-wide shadow-lg shadow-amber-500/20 active:scale-95 transition flex items-center justify-center gap-1 truncate px-1">
+          <span>🔮</span><span class="truncate">星盤鑑定を再実行</span>
         </button>
-        <button id="btn-next-race" type="button" class="col-span-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-sm font-bold active:scale-95 transition flex items-center justify-center gap-1">
+        <button id="btn-next-race" type="button" class="col-span-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-[13px] min-[360px]:text-sm font-bold active:scale-95 transition flex items-center justify-center gap-0.5 min-[360px]:gap-1">
           <span>次R</span><span>▶</span>
         </button>
       </div>
@@ -321,41 +326,43 @@
 
     <!-- ==================== 4. 広告専用コンテナ（インライン／オーバーレイ両対応） ==================== -->
     <div id="admax-slot" class="relative z-10 w-full flex flex-col items-center justify-center bg-[#050814] shrink-0 overflow-hidden">
-      <!-- admax -->
-      <script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
-      <!-- admax -->
+      <div id="admax-inner" class="w-full flex justify-center origin-top">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+        <!-- admax -->
+      </div>
       <!-- 画面下部固定オーバーレイ広告が出現した場合に操作ボタンの隠れを防ぐ自動スペーサー -->
       <div id="admax-overlay-spacer" class="w-full shrink-0 transition-all duration-200" style="height: 0px;"></div>
     </div>
 
     <!-- ==================== 5. 選手個別・詳細鑑定ポップアップモーダル ==================== -->
-    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3">
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-2.5 min-[360px]:p-3">
       <div class="w-full max-w-[460px] bg-[#0b122b] border border-amber-400/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]">
         <!-- モーダルヘッダー -->
-        <div class="px-3.5 py-3 bg-gradient-to-r from-[#121c42] to-[#0c132e] border-b border-amber-500/30 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span id="modal-boat-badge" class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-base boat-1">1</span>
-            <div>
+        <div class="px-3 min-[360px]:px-3.5 py-2.5 min-[360px]:py-3 bg-gradient-to-r from-[#121c42] to-[#0c132e] border-b border-amber-500/30 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-[360px]:gap-2.5 min-w-0">
+            <span id="modal-boat-badge" class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-base boat-1 shrink-0">1</span>
+            <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <h2 id="modal-racer-name" class="font-mincho text-xl font-bold text-amber-200">選手名</h2>
-                <span id="modal-racer-class" class="text-[13px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold">A1</span>
+                <h2 id="modal-racer-name" class="font-mincho text-lg min-[360px]:text-xl font-bold text-amber-200 truncate">選手名</h2>
+                <span id="modal-racer-class" class="text-[12px] min-[360px]:text-[13px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold shrink-0">A1</span>
               </div>
-              <p id="modal-racer-meta" class="text-[13px] text-slate-300">登番: ---- / 支部: -- / 生年月日: ----</p>
+              <p id="modal-racer-meta" class="text-[12px] min-[360px]:text-[13px] text-slate-300 truncate">登番: ---- / 支部: -- / 生年月日: ----</p>
             </div>
           </div>
-          <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-base font-bold">✕</button>
+          <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-base font-bold shrink-0">✕</button>
         </div>
 
         <!-- モーダル本体 -->
-        <div class="p-3.5 overflow-y-auto thin-scroll space-y-2.5 text-[15px]">
+        <div class="p-3 min-[360px]:p-3.5 overflow-y-auto thin-scroll space-y-2.5 text-[14px] min-[360px]:text-[15px]">
           <!-- 総合スコアバー -->
-          <div class="bg-[#070b1e] rounded-xl p-2.5 border border-amber-500/25 flex items-center justify-between">
+          <div class="bg-[#070b1e] rounded-xl p-2.5 border border-amber-500/25 flex items-center justify-between gap-2">
             <div>
-              <div class="text-[13px] text-slate-300">五占術 総合開運値</div>
-              <div id="modal-total-score" class="text-[28px] leading-tight font-extrabold gold-text font-cinzel">420 <span class="text-[15px] text-slate-300 font-sans">/ 500pt</span></div>
+              <div class="text-[12px] min-[360px]:text-[13px] text-slate-300">五占術 総合開運値</div>
+              <div id="modal-total-score" class="text-[24px] min-[360px]:text-[28px] leading-tight font-extrabold gold-text font-cinzel">420 <span class="text-[14px] min-[360px]:text-[15px] text-slate-300 font-sans">/ 500pt</span></div>
             </div>
-            <div class="text-right">
-              <div id="modal-rank-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[13px] font-bold">開運 1位</div>
+            <div class="text-right shrink-0">
+              <div id="modal-rank-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[12px] min-[360px]:text-[13px] font-bold">開運 1位</div>
               <div id="modal-boat-stats" class="hidden text-[13px] text-slate-300"></div>
             </div>
           </div>
@@ -677,7 +684,6 @@
         let s = String(raw).trim().replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
         if (!s) return null;
 
-        // 和暦表記（S61.10.07 / H03-05-12 / R01/05/01 / 昭和61年...）
         const eraMatch = s.match(/^(S|H|R|昭和|平成|令和)\s*(\d{1,2})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/i);
         if (eraMatch) {
           const era = eraMatch[1].toUpperCase();
@@ -693,7 +699,6 @@
           }
         }
 
-        // 西暦区切り（1986-10-07 / 1986/10/7 / 1986年10月7日）
         const sepMatch = s.match(/(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
         if (sepMatch) {
           const y = Number(sepMatch[1]);
@@ -704,7 +709,6 @@
           }
         }
 
-        // 8桁連続数字（19861007）
         const compactMatch = s.match(/^(\d{4})(\d{2})(\d{2})$/);
         if (compactMatch) {
           const y = Number(compactMatch[1]);
@@ -1663,7 +1667,7 @@
           btn.type = 'button';
           btn.dataset.rno = String(r);
           btn.textContent = `${r}R`;
-          btn.className = 'rno-btn py-0.5 rounded-md text-[13px] font-bold transition active:scale-95 border';
+          btn.className = 'rno-btn py-0.5 rounded-md text-[12px] min-[360px]:text-[13px] font-bold transition active:scale-95 border';
           btn.addEventListener('click', () => {
             state.rno = r;
             updateRaceButtonStyles();
@@ -1678,9 +1682,9 @@
         document.querySelectorAll('.rno-btn').forEach(btn => {
           const r = Number(btn.dataset.rno);
           if (r === state.rno) {
-            btn.className = 'rno-btn py-0.5 rounded-md text-[13px] font-extrabold transition active:scale-95 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 border-amber-300 shadow-sm shadow-amber-500/30';
+            btn.className = 'rno-btn py-0.5 rounded-md text-[12px] min-[360px]:text-[13px] font-extrabold transition active:scale-95 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 border-amber-300 shadow-sm shadow-amber-500/30';
           } else {
-            btn.className = 'rno-btn py-0.5 rounded-md text-[13px] font-bold transition active:scale-95 bg-[#0d1533] text-slate-300 border-slate-700/80 hover:border-amber-500/40';
+            btn.className = 'rno-btn py-0.5 rounded-md text-[12px] min-[360px]:text-[13px] font-bold transition active:scale-95 bg-[#0d1533] text-slate-300 border-slate-700/80 hover:border-amber-500/40';
           }
         });
       }
@@ -1723,6 +1727,7 @@
         renderRankingPanel(result);
         renderMatrixPanel(result);
         renderTicketsPanel(result);
+        notifyParentFrameHeight();
       }
 
       // タブ1：総合ランキング描画（6艇・1画面完結）
@@ -1738,44 +1743,44 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className =
-            'w-full h-full px-2 py-0.5 rounded-xl bg-[#0b122b]/95 hover:bg-[#111b40] border ' +
+            'w-full h-full px-1.5 min-[360px]:px-2 py-0.5 rounded-xl bg-[#0b122b]/95 hover:bg-[#111b40] border ' +
             (rank === 1 ? 'border-amber-400/60 gold-glow' : 'border-slate-700/70') +
-            ' flex items-center justify-between gap-1.5 text-left transition active:scale-[0.99] min-h-0';
+            ' flex items-center justify-between gap-1 min-[360px]:gap-1.5 text-left transition active:scale-[0.99] min-h-0 overflow-hidden';
 
           card.innerHTML = `
-            <div class="flex items-center gap-1.5 min-w-0 flex-1">
-              <div class="w-8 text-center text-[14px] font-extrabold ${rank <= 3 ? 'text-amber-300' : 'text-slate-300'} shrink-0">
+            <div class="flex items-center gap-1 min-[360px]:gap-1.5 min-w-0 flex-1">
+              <div class="w-6 min-[360px]:w-8 text-center text-[12.5px] min-[360px]:text-[14px] font-extrabold ${rank <= 3 ? 'text-amber-300' : 'text-slate-300'} shrink-0">
                 ${rankCrown}
               </div>
-              <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-[15px] shrink-0 ${BOAT_COLORS[b.boatNo].cls}">
+              <span class="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 rounded-lg flex items-center justify-center font-extrabold text-[14px] min-[360px]:text-[15px] shrink-0 ${BOAT_COLORS[b.boatNo].cls}">
                 ${b.boatNo}
               </span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1">
-                  <span class="font-bold text-[17px] leading-tight text-slate-50 truncate">${escapeHtml(b.name)}</span>
-                  <span class="text-[12px] px-1 rounded bg-slate-800 text-amber-200 border border-slate-600/60 shrink-0">${escapeHtml(b.grade)}</span>
-                  <span class="text-[12px] px-1 rounded bg-indigo-950/90 text-indigo-200 border border-indigo-500/35 shrink-0">${escapeHtml(b.branch)}</span>
+                  <span class="font-bold text-[15px] min-[360px]:text-[17px] leading-tight text-slate-50 truncate">${escapeHtml(b.name)}</span>
+                  <span class="text-[11px] min-[360px]:text-[12px] px-1 rounded bg-slate-800 text-amber-200 border border-slate-600/60 shrink-0">${escapeHtml(b.grade)}</span>
+                  <span class="text-[11px] min-[360px]:text-[12px] px-1 rounded bg-indigo-950/90 text-indigo-200 border border-indigo-500/35 shrink-0">${escapeHtml(b.branch)}</span>
                 </div>
-                <div class="flex items-center gap-1 text-[13px] leading-tight text-slate-200 truncate mt-0.5">
-                  <span class="text-amber-300">${f.horoscope.zodiac.symbol}${f.horoscope.zodiac.name}</span>
-                  <span class="text-slate-500">•</span>
+                <div class="flex items-center gap-1 text-[11.5px] min-[360px]:text-[13px] leading-tight text-slate-200 truncate mt-0.5">
+                  <span class="text-amber-300 shrink-0">${f.horoscope.zodiac.symbol}${f.horoscope.zodiac.name}</span>
+                  <span class="text-slate-500 shrink-0">•</span>
                   <span class="text-sky-300 truncate">${f.kyusei.summary}</span>
-                  <span class="text-slate-500">•</span>
+                  <span class="text-slate-500 shrink-0">•</span>
                   <span class="text-pink-300 shrink-0">${b.blood}型</span>
                 </div>
               </div>
             </div>
 
             <!-- 5項目ミニバー＋総合点 -->
-            <div class="flex items-center gap-2 shrink-0">
-              <div class="flex items-end gap-[2px] h-6" title="姓名・星座・数秘・九星・血液カラー">
+            <div class="flex items-center gap-1.5 min-[360px]:gap-2 shrink-0">
+              <div class="flex items-end gap-[2px] h-5 min-[360px]:h-6" title="姓名・星座・数秘・九星・血液カラー">
                 ${[f.seimei.score, f.horoscope.score, f.numerology.score, f.kyusei.score, f.bloodColor.score]
-                  .map(s => `<span class="w-1.5 rounded-t-xs ${s >= 88 ? 'bg-amber-400' : s >= 75 ? 'bg-sky-400' : 'bg-slate-500'}" style="height:${Math.max(25, Math.round((s - 35) * 1.4))}%"></span>`)
+                  .map(s => `<span class="w-1 min-[360px]:w-1.5 rounded-t-xs ${s >= 88 ? 'bg-amber-400' : s >= 75 ? 'bg-sky-400' : 'bg-slate-500'}" style="height:${Math.max(25, Math.round((s - 35) * 1.4))}%"></span>`)
                   .join('')}
               </div>
-              <div class="text-right w-[54px]">
-                <div class="font-cinzel font-extrabold text-[19px] leading-none ${rank === 1 ? 'gold-text' : 'text-amber-200'}">${b.totalFortune}</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">/500pt</div>
+              <div class="text-right w-[46px] min-[360px]:w-[54px]">
+                <div class="font-cinzel font-extrabold text-[17px] min-[360px]:text-[19px] leading-none ${rank === 1 ? 'gold-text' : 'text-amber-200'}">${b.totalFortune}</div>
+                <div class="text-[10px] min-[360px]:text-[11px] text-slate-300 mt-0.5">/500pt</div>
               </div>
             </div>
           `;
@@ -1794,31 +1799,31 @@
           const f = b.fortunes;
           const scoreBadge = (s) => {
             const cls = s >= 85 ? 'text-amber-300 font-extrabold' : s >= 70 ? 'text-sky-300 font-bold' : s < 55 ? 'text-rose-300 font-bold' : 'text-slate-200';
-            return `<span class="${cls} text-[15.5px] leading-none">${s}</span>`;
+            return `<span class="${cls} text-[13.5px] min-[360px]:text-[15.5px] leading-none">${s}</span>`;
           };
           const dl = f.seimei.dailyLuck;
           const dlCls = dl > 0 ? 'text-cyan-300 font-bold' : (dl < 0 ? 'text-rose-400 font-bold' : 'text-slate-300');
 
           const row = document.createElement('button');
           row.type = 'button';
-          row.className = 'w-full grid grid-cols-12 items-center text-center hover:bg-slate-800/50 transition px-0.5';
+          row.className = 'w-full grid grid-cols-12 items-center text-center hover:bg-slate-800/50 transition px-0.5 min-w-0';
           row.innerHTML = `
-            <div class="col-span-4 flex items-center gap-1.5 text-left min-w-0">
-              <span class="w-6 h-6 rounded flex items-center justify-center font-extrabold text-[13px] shrink-0 ${BOAT_COLORS[b.boatNo].cls}">${b.boatNo}</span>
-              <span class="text-[14.5px] font-bold text-slate-50 truncate">${escapeHtml(b.name)}</span>
+            <div class="col-span-4 flex items-center gap-1 min-[360px]:gap-1.5 text-left min-w-0">
+              <span class="w-5 h-5 min-[360px]:w-6 min-[360px]:h-6 rounded flex items-center justify-center font-extrabold text-[12px] min-[360px]:text-[13px] shrink-0 ${BOAT_COLORS[b.boatNo].cls}">${b.boatNo}</span>
+              <span class="text-[13px] min-[360px]:text-[14.5px] font-bold text-slate-50 truncate">${escapeHtml(b.name)}</span>
             </div>
             <div class="col-span-1 flex flex-col items-center justify-center leading-tight">
               ${scoreBadge(f.seimei.score)}
-              <span class="text-[11px] ${dlCls} leading-none mt-0.5">${f.seimei.dailyLuckStr}</span>
+              <span class="text-[10px] min-[360px]:text-[11px] ${dlCls} leading-none mt-0.5">${f.seimei.dailyLuckStr}</span>
             </div>
             <div class="col-span-1">${scoreBadge(f.horoscope.score)}</div>
             <div class="col-span-1">${scoreBadge(f.numerology.score)}</div>
             <div class="col-span-1">${scoreBadge(f.kyusei.score)}</div>
             <div class="col-span-2 flex items-center justify-center gap-0.5">
               ${scoreBadge(f.bloodColor.score)}
-              <span class="text-[11.5px] text-slate-300">(${b.blood})</span>
+              <span class="text-[10.5px] min-[360px]:text-[11.5px] text-slate-300">(${b.blood})</span>
             </div>
-            <div class="col-span-2 text-right pr-1 font-cinzel font-bold text-[17px] ${b.fortuneRank === 1 ? 'text-amber-300' : 'text-amber-100'}">
+            <div class="col-span-2 text-right pr-1 font-cinzel font-bold text-[15px] min-[360px]:text-[17px] ${b.fortuneRank === 1 ? 'text-amber-300' : 'text-amber-100'}">
               ${b.totalFortune}
             </div>
           `;
@@ -1834,7 +1839,7 @@
         document.getElementById('ana-axis-label').textContent = `穴星: ${t.anaAxis}`;
 
         const renderTicketChip = (code, styleCls) => {
-          return `<div class="py-1 px-1.5 rounded-lg text-center font-mono font-extrabold text-[15.5px] tracking-wider ${styleCls}">${code}</div>`;
+          return `<div class="py-1 px-1 rounded-lg text-center font-mono font-extrabold text-[14px] min-[360px]:text-[15.5px] tracking-wider ${styleCls}">${code}</div>`;
         };
 
         document.getElementById('tickets-honmei').innerHTML = t.honmei3Tan
@@ -1859,7 +1864,7 @@
       // 選手個別・詳細鑑定モーダル表示
       function openDetailModal(boat) {
         const badge = document.getElementById('modal-boat-badge');
-        badge.className = `w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-base ${BOAT_COLORS[boat.boatNo].cls}`;
+        badge.className = `w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-base shrink-0 ${BOAT_COLORS[boat.boatNo].cls}`;
         badge.textContent = boat.boatNo;
 
         document.getElementById('modal-racer-name').textContent = boat.name;
@@ -1868,7 +1873,7 @@
           `登番:${boat.regNo || '----'} / 支部:${boat.branch}${boat.isEstimatedBranch ? '(推定)' : ''} / 生年月日:${boat.birth.str}${boat.isEstimatedBirth ? '(推定)' : ''}`;
 
         document.getElementById('modal-total-score').innerHTML =
-          `${boat.totalFortune} <span class="text-[15px] text-slate-300 font-sans">/ 500pt</span>`;
+          `${boat.totalFortune} <span class="text-[14px] min-[360px]:text-[15px] text-slate-300 font-sans">/ 500pt</span>`;
         document.getElementById('modal-rank-badge').textContent = `五占術 開運 ${boat.fortuneRank}位`;
 
         const f = boat.fortunes;
@@ -1889,13 +1894,13 @@
         document.getElementById('modal-fortune-list').innerHTML = items.map(it => `
           <div class="bg-[#080d22] rounded-xl p-2.5 border border-slate-700/70">
             <div class="flex items-center justify-between mb-1">
-              <span class="font-bold text-amber-200 text-[15.5px]">${it.icon} ${it.title}</span>
-              <span class="font-cinzel font-extrabold text-[18px] ${it.score >= 85 ? 'text-amber-300' : it.score < 55 ? 'text-rose-300' : 'text-sky-300'}">${it.score}<span class="text-[13px] text-slate-300 font-sans"> / 100点</span></span>
+              <span class="font-bold text-amber-200 text-[14.5px] min-[360px]:text-[15.5px]">${it.icon} ${it.title}</span>
+              <span class="font-cinzel font-extrabold text-[17px] min-[360px]:text-[18px] ${it.score >= 85 ? 'text-amber-300' : it.score < 55 ? 'text-rose-300' : 'text-sky-300'}">${it.score}<span class="text-[12px] min-[360px]:text-[13px] text-slate-300 font-sans"> / 100点</span></span>
             </div>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-1.5">
               <div class="h-full rounded-full ${it.score >= 85 ? 'bg-gradient-to-r from-amber-500 to-yellow-300' : it.score < 55 ? 'bg-rose-400' : 'bg-sky-400'}" style="width:${it.score}%"></div>
             </div>
-            <p class="text-[14.5px] leading-relaxed text-slate-100">${it.descHtml}</p>
+            <p class="text-[13.5px] min-[360px]:text-[14.5px] leading-relaxed text-slate-100">${it.descHtml}</p>
           </div>
         `).join('');
 
@@ -1908,6 +1913,14 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function notifyParentFrameHeight() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'resize-iframe', height: 800 }, '*');
+          }
+        } catch (_) {}
       }
 
       /* =====================================================================
@@ -2025,16 +2038,36 @@
       }
 
       /* =====================================================================
-         9. 広告オーバーレイ自動高さ調整（フッター操作ボタンの隠れ防止）
+         9. 広告オーバーレイ＆横幅自動スケール調整（狭幅iframeのはみ出し防止）
       ===================================================================== */
       function initAdmaxLayoutGuard() {
         const spacer = document.getElementById('admax-overlay-spacer');
-        if (!spacer) return;
+        const adInner = document.getElementById('admax-inner');
+        const shell = document.getElementById('app-shell');
+        if (!spacer || !shell) return;
 
-        const syncBottomAdOffset = () => {
+        const syncAdLayout = () => {
+          const shellWidth = shell.clientWidth || window.innerWidth;
+
+          // インライン広告の横幅がコンテナ幅を超える場合は自動縮小して見切れを防止
+          if (adInner) {
+            const adChild = adInner.querySelector('iframe, ins, img, div');
+            if (adChild) {
+              const adW = adChild.offsetWidth || adChild.getBoundingClientRect().width;
+              if (adW > shellWidth && shellWidth > 0) {
+                const scale = shellWidth / adW;
+                adInner.style.transform = `scale(${scale.toFixed(4)})`;
+                adInner.style.height = `${Math.ceil(adChild.offsetHeight * scale)}px`;
+              } else {
+                adInner.style.transform = '';
+                adInner.style.height = '';
+              }
+            }
+          }
+
+          // 画面下部固定オーバーレイ広告が出現した場合の高さ分スペーサー確保
           let maxFixedBottomHeight = 0;
           const vh = window.innerHeight;
-          // body直下や動的に生成された固定オーバーレイ広告要素の高さを検出
           document.querySelectorAll('body > div, body > iframe, body > ins').forEach(el => {
             if (el.id === 'app-shell') return;
             const style = window.getComputedStyle(el);
@@ -2050,12 +2083,12 @@
         };
 
         const observer = new MutationObserver(() => {
-          syncBottomAdOffset();
+          syncAdLayout();
         });
         observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
-        window.addEventListener('resize', syncBottomAdOffset);
-        setTimeout(syncBottomAdOffset, 800);
-        setTimeout(syncBottomAdOffset, 2500);
+        window.addEventListener('resize', syncAdLayout);
+        setTimeout(syncAdLayout, 800);
+        setTimeout(syncAdLayout, 2500);
       }
 
       /* =====================================================================
@@ -2136,8 +2169,8 @@
             document.querySelectorAll('.tab-btn').forEach(b => {
               const active = b.dataset.tab === target;
               b.className = active
-                ? 'tab-btn active py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500/30 to-yellow-600/30 text-amber-200 border border-amber-400/50'
-                : 'tab-btn py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 text-slate-400 hover:text-amber-200';
+                ? 'tab-btn active py-1.5 px-0.5 rounded-lg text-[11.5px] min-[360px]:text-[13px] font-bold transition flex items-center justify-center gap-0.5 min-[360px]:gap-1 bg-gradient-to-r from-amber-500/30 to-yellow-600/30 text-amber-200 border border-amber-400/50 truncate'
+                : 'tab-btn py-1.5 px-0.5 rounded-lg text-[11.5px] min-[360px]:text-[13px] font-bold transition flex items-center justify-center gap-0.5 min-[360px]:gap-1 text-slate-400 hover:text-amber-200 truncate';
             });
 
             document.getElementById('panel-ranking').classList.toggle('hidden', target !== 'ranking');
@@ -2160,6 +2193,7 @@
         initRaceButtons();
         bindEvents();
         initAdmaxLayoutGuard();
+        notifyParentFrameHeight();
         executeOraclePipeline(false);
       });
     })();
