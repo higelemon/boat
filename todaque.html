@@ -62,13 +62,13 @@
 
   .dq-window-title {
     position: absolute;
-    top: -11px;
+    top: -12px;
     left: 12px;
     background: #04060c;
     border: 2px solid var(--dq-border);
     border-radius: 5px;
-    padding: 0px 8px;
-    font-size: 11px;
+    padding: 1px 10px;
+    font-size: 13px;
     font-weight: bold;
     color: var(--dq-gold);
     letter-spacing: 0.06em;
@@ -85,7 +85,7 @@
     color: #ffffff;
     padding: 8px 12px;
     font-family: 'DotGothic16', monospace;
-    font-size: 13px;
+    font-size: 15px;
     cursor: pointer;
     position: relative;
     transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -230,7 +230,7 @@
     color: #ffffff;
     padding: 6px 8px;
     font-family: 'DotGothic16', monospace;
-    font-size: 13px;
+    font-size: 15px;
   }
   .dq-input:focus {
     outline: none;
@@ -238,13 +238,13 @@
   }
 </style>
 </head>
-<body class="flex flex-col items-center justify-center p-2 sm:p-3">
+<body class="flex flex-col items-center justify-center p-1.5 sm:p-2.5">
 
   <!-- モバイル縦画面（100dvh収まり・スクロールなし）メインコンテナ -->
-  <div id="appShell" class="w-full max-w-lg h-full flex flex-col justify-between gap-2 overflow-hidden">
+  <div id="appShell" class="w-full max-w-lg h-full flex flex-col justify-between gap-1.5 overflow-hidden">
 
     <!-- コンパクトヘッダー（全画面共通・高さ固定） -->
-    <header class="dq-window px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+    <header class="dq-window px-2.5 py-1 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <!-- 戸田クエ レトロRPGタイトルロゴSVG -->
         <svg viewBox="0 0 260 44" class="h-8 sm:h-9 w-auto select-none shrink-0 drop-shadow-[0_3px_4px_rgba(0,0,0,0.95)]" role="img" aria-label="戸田クエ">
@@ -273,12 +273,12 @@
           <text x="164" y="29" font-family="'Press Start 2P', monospace" font-size="7.5" fill="#38bdf8">QUEST</text>
           <polygon points="242,7 244,12 249,14 244,16 242,21 240,16 235,14 240,12" fill="#fef08a"/>
         </svg>
-        <span id="headerStepBadge" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-600 text-[10px] text-cyan-300 font-bold shrink-0">
+        <span id="headerStepBadge" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-600 text-xs text-cyan-300 font-bold shrink-0">
           1/2 出走＆編成
         </span>
       </div>
 
-      <button id="soundToggleBtn" type="button" class="dq-btn text-[11px] py-1 px-2 shrink-0" title="8bitサウンド切替">
+      <button id="soundToggleBtn" type="button" class="dq-btn text-xs py-1 px-2.5 shrink-0" title="8bitサウンド切替">
         🔊 ON
       </button>
     </header>
@@ -286,23 +286,23 @@
     <!-- ====================================================================
          PHASE 1: ぼうけんのしょ（データ取得＆パーティステータス・ドット絵一覧）
          ==================================================================== -->
-    <section id="phase1" class="phase-panel flex-1 min-h-0 flex flex-col justify-between gap-2 pt-2.5 overflow-visible">
-      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
+    <section id="phase1" class="phase-panel flex-1 min-h-0 flex flex-col justify-between gap-1.5 pt-2.5 overflow-visible">
+      <div class="dq-window p-2 pt-3.5 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
         <div class="dq-window-title">ぼうけんのしょ（データ取得＆つよさ）</div>
 
         <!-- 日付・レース選択＆取得ボタン -->
-        <div class="space-y-1.5 shrink-0">
+        <div class="space-y-1 shrink-0">
           <div class="grid grid-cols-12 gap-1.5 items-center">
-            <input type="date" id="dateInput" class="dq-input col-span-5 text-xs sm:text-sm py-1.5">
-            <select id="raceSelect" class="dq-input col-span-3 text-xs sm:text-sm py-1.5" aria-label="レース番号"></select>
-            <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary col-span-4 py-1.5 px-2 text-xs sm:text-sm">
-              <span class="cursor-blink">▶</span> データ取得
+            <input type="date" id="dateInput" class="dq-input col-span-5 text-sm py-1.5 px-1.5">
+            <select id="raceSelect" class="dq-input col-span-3 text-sm py-1.5 px-1.5" aria-label="レース番号"></select>
+            <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary col-span-4 py-1.5 px-1.5 text-sm">
+              <span class="cursor-blink">▶</span> 取得
             </button>
           </div>
 
           <!-- 3ソース取得ステータスバー -->
-          <div id="fetchStatusBar" class="px-2 py-1 rounded border border-slate-700 bg-slate-950/90 flex items-center justify-between gap-2 text-[10px]">
-            <span id="fetchStatusText" class="text-slate-300 truncate">日付とRを選んで「データ取得」を押してください</span>
+          <div id="fetchStatusBar" class="px-2 py-1 rounded border border-slate-700 bg-slate-950/90 flex items-center justify-between gap-2 text-xs">
+            <span id="fetchStatusText" class="text-slate-200 truncate">日付とRを選んで「取得」を押してください</span>
             <span id="weatherBadge" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300 shrink-0 hidden">
               北 3m
             </span>
@@ -310,34 +310,34 @@
         </div>
 
         <!-- 6選手ドット絵＆全ステータス表示（2列×3段グリッド・1画面収まり） -->
-        <div id="rosterPreviewSection" class="flex-1 min-h-0 flex flex-col justify-between my-1.5 hidden">
-          <div class="flex items-center justify-between text-[10px] px-0.5 mb-1 shrink-0">
-            <span class="text-yellow-300 font-bold">▼ パーティ編成（♀/♂タップで性別切替可）</span>
+        <div id="rosterPreviewSection" class="flex-1 min-h-0 flex flex-col justify-between my-1 hidden">
+          <div class="flex items-center justify-between text-xs px-0.5 mb-1 shrink-0">
+            <span class="text-yellow-300 font-bold">▼ パーティ編成（♀/♂で性別切替）</span>
             <span id="raceTitleDisplay" class="text-cyan-300 font-bold"></span>
           </div>
           <div id="phase1CompactList" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-1.5"></div>
         </div>
 
         <!-- 未取得時ガイド（Canvasミニデモ付き） -->
-        <div id="noDataNotice" class="flex-1 min-h-0 my-2 rounded-lg border border-dashed border-slate-600 bg-slate-950/75 flex flex-col items-center justify-center p-3 text-center gap-2">
-          <canvas id="titleDemoCanvas" width="192" height="40" class="w-48 h-10"></canvas>
-          <div class="text-yellow-300 font-bold text-xs sm:text-sm">＊ 戸田水面データ未読込 ＊</div>
-          <div class="text-[11px] text-slate-300 leading-relaxed">
-            ① 前日出走表JSON（toda_YYYYMMDD.json）<br>
-            ② 当日展示・オッズAPI（api/race）<br>
-            ③ 選手性別マスタCSV（racer.csv）<br>
-            を取得すると、ここに6人のドット絵と能力が表示されます！
+        <div id="noDataNotice" class="flex-1 min-h-0 my-1.5 rounded-lg border border-dashed border-slate-600 bg-slate-950/75 flex flex-col items-center justify-center p-3 text-center gap-2.5">
+          <canvas id="titleDemoCanvas" width="192" height="40" class="w-56 h-12"></canvas>
+          <div class="text-yellow-300 font-bold text-base">＊ 戸田水面データ未読込 ＊</div>
+          <div class="text-sm text-slate-200 leading-relaxed">
+            ① 前日出走表JSON<br>
+            ② 当日展示・オッズAPI<br>
+            ③ 選手性別マスタCSV<br>
+            を取得すると6人のドット絵と能力が表示されます！
           </div>
         </div>
 
         <!-- 下部アクション -->
-        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800 shrink-0">
-          <div id="sourceBadges" class="flex items-center gap-1 text-[10px] text-slate-400">
-            <span id="badgeJson" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">前日JSON</span>
-            <span id="badgeApi" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">当日API</span>
-            <span id="badgeCsv" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">性別CSV</span>
+        <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-800 shrink-0">
+          <div id="sourceBadges" class="flex items-center gap-1 text-xs text-slate-400">
+            <span id="badgeJson" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">JSON</span>
+            <span id="badgeApi" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">API</span>
+            <span id="badgeCsv" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900">CSV</span>
           </div>
-          <button id="toAdventureBtn" type="button" disabled class="dq-btn dq-btn-primary py-2 px-4 text-sm shrink-0">
+          <button id="toAdventureBtn" type="button" disabled class="dq-btn dq-btn-primary py-2 px-3.5 text-base shrink-0">
             <span class="cursor-blink">▶</span> ぼうけんに出発！
           </button>
         </div>
@@ -347,93 +347,93 @@
     <!-- ====================================================================
          PHASE 3: 冒険フィールド移動 ＆ 3連戦バトル ＆ 最終買い目結果
          ==================================================================== -->
-    <section id="phase3" class="phase-panel hidden flex-1 min-h-0 flex flex-col justify-between gap-2 pt-2.5 overflow-visible">
-      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
+    <section id="phase3" class="phase-panel hidden flex-1 min-h-0 flex flex-col justify-between gap-1.5 pt-2.5 overflow-visible">
+      <div class="dq-window p-2 pt-3.5 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
         <div class="dq-window-title" id="adventureStageTitle">戸田水面フィールド（隊列歩行中）</div>
 
         <!-- 3連戦プログレスバー -->
-        <div class="grid grid-cols-3 gap-1 text-[10px] text-center mb-1.5 shrink-0">
-          <div id="wavePill1" class="py-0.5 px-1 rounded border border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold truncate">
-            1戦目: 雑魚群①
+        <div class="grid grid-cols-3 gap-1 text-xs text-center mb-1 shrink-0">
+          <div id="wavePill1" class="py-1 px-1 rounded border border-yellow-400 bg-yellow-950/60 text-yellow-300 font-bold truncate">
+            1戦目: 雑魚①
           </div>
-          <div id="wavePill2" class="py-0.5 px-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">
-            2戦目: 雑魚群②
+          <div id="wavePill2" class="py-1 px-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">
+            2戦目: 雑魚②
           </div>
-          <div id="wavePill3" class="py-0.5 px-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">
-            3戦目: 魔王＆魔女王
+          <div id="wavePill3" class="py-1 px-1 rounded border border-slate-700 bg-slate-950 text-slate-400 truncate">
+            3戦目: 魔王戦
           </div>
         </div>
 
         <!-- メインステージ（見下ろしワールドマップ / 漆黒クラシックバトル画面 / 買い目リザルトを同一領域で完全切替） -->
         <div class="flex-1 min-h-0 flex flex-col justify-between overflow-hidden relative">
-
-          <!-- エンカウント時の画面フラッシュ演出オーバーレイ -->
+          <!-- エンカウント時の画面フラッシュ＆渦巻き暗転ワイプ演出オーバーレイ -->
           <div id="screenFlashOverlay" class="pointer-events-none hidden absolute inset-0 z-40 rounded-lg"></div>
+          <canvas id="encounterWipeCanvas" width="384" height="384" class="pointer-events-none hidden absolute inset-0 z-50 w-full h-full rounded-lg"></canvas>
 
           <!-- [A-1] 見下ろし広大フィールド探索ビュー（草原・森・山・海・橋・城＋6人隊列歩行） -->
           <div id="fieldMapContainer" class="relative w-full flex-1 min-h-0 rounded-lg border-2 border-white bg-black overflow-hidden">
             <canvas id="fieldWalkCanvas" width="384" height="384" class="w-full h-full block object-cover"></canvas>
             <!-- フィールド上のコンパクト現在地・所持G表示 -->
             <div class="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
-              <span id="fieldAreaLabel" class="px-2 py-0.5 rounded bg-black/85 border border-white text-[10px] text-yellow-300 font-bold">
+              <span id="fieldAreaLabel" class="px-2 py-0.5 rounded bg-black/85 border border-white text-xs text-yellow-300 font-bold">
                 戸田の草原・北岸
               </span>
-              <span id="fieldStepLabel" class="px-2 py-0.5 rounded bg-black/85 border border-white text-[10px] text-cyan-300 font-mono">
+              <span id="fieldStepLabel" class="px-2 py-0.5 rounded bg-black/85 border border-white text-xs text-cyan-300 font-mono">
                 索敵中...
               </span>
             </div>
             <!-- フィールド探索中の下部メッセージ窓 -->
-            <div class="absolute bottom-2 left-2 right-2 fc-battle-box px-2.5 py-1.5 text-[11px] sm:text-xs text-white pointer-events-none">
+            <div class="absolute bottom-2 left-2 right-2 fc-battle-box px-2.5 py-2 text-sm text-white pointer-events-none">
               <div id="fieldWalkMsg" class="truncate text-yellow-300">＊ 6人のパーティは 一列になって 荒川の大地を進む！</div>
             </div>
           </div>
 
           <!-- [A-2] FC版DQ3風 漆黒バトル画面（フィールドが消えてここに切り替わり、上部ステータス＋中央敵＋下部ログを内蔵） -->
-          <div id="battleArenaContainer" class="hidden w-full flex-1 min-h-0 rounded-lg border-2 border-white bg-black p-2 flex flex-col justify-between gap-1.5 overflow-hidden">
+          <div id="battleArenaContainer" class="hidden w-full flex-1 min-h-0 rounded-lg border-2 border-white bg-black p-1.5 flex flex-col justify-between gap-1 overflow-hidden">
 
-            <!-- バトル上部：6選手クラシックステータスウィンドウ（名前 / H / M / 職業） -->
-            <div class="fc-battle-box px-2 py-1.5 shrink-0">
-              <div id="battlePartyBar" class="grid grid-cols-6 gap-1 text-center font-mono"></div>
+            <!-- バトル上部：6選手クラシックステータスウィンドウ（名前 / H / M / G） -->
+            <div class="fc-battle-box px-1.5 py-1 shrink-0">
+              <div id="battlePartyBar" class="grid grid-cols-6 gap-0.5 text-center font-mono"></div>
             </div>
 
             <!-- バトル中央：漆黒背景にモンスター横並び -->
-            <div class="flex-1 min-h-0 flex items-center justify-around px-2 relative">
-              <div id="enemySlot0" class="relative flex flex-col items-center justify-center w-32 sm:w-36">
+            <div class="flex-1 min-h-0 flex items-center justify-around px-1 relative">
+              <div id="enemySlot0" class="relative flex flex-col items-center justify-center w-36 sm:w-40">
                 <canvas id="enemyCanvas0" width="64" height="64" class="w-24 h-24 sm:w-28 sm:h-28"></canvas>
-                <div id="enemyName0" class="text-[11px] sm:text-xs font-bold text-white truncate max-w-full mt-1"></div>
-                <div class="w-20 h-1.5 bg-slate-900 border border-slate-500 overflow-hidden mt-0.5">
+                <div id="enemyName0" class="text-sm font-bold text-white truncate max-w-full mt-0.5"></div>
+                <div class="w-24 h-2 bg-slate-900 border border-slate-500 overflow-hidden mt-0.5">
                   <div id="enemyHpBar0" class="h-full bg-rose-500 transition-all duration-200" style="width:100%"></div>
                 </div>
               </div>
-              <div id="enemySlot1" class="relative flex flex-col items-center justify-center w-32 sm:w-36">
+              <div id="enemySlot1" class="relative flex flex-col items-center justify-center w-36 sm:w-40">
                 <canvas id="enemyCanvas1" width="64" height="64" class="w-24 h-24 sm:w-28 sm:h-28"></canvas>
-                <div id="enemyName1" class="text-[11px] sm:text-xs font-bold text-white truncate max-w-full mt-1"></div>
-                <div class="w-20 h-1.5 bg-slate-900 border border-slate-500 overflow-hidden mt-0.5">
+                <div id="enemyName1" class="text-sm font-bold text-white truncate max-w-full mt-0.5"></div>
+                <div class="w-24 h-2 bg-slate-900 border border-slate-500 overflow-hidden mt-0.5">
                   <div id="enemyHpBar1" class="h-full bg-rose-500 transition-all duration-200" style="width:100%"></div>
                 </div>
               </div>
             </div>
 
-            <!-- バトル下部：バトル画面内蔵メッセージログウィンドウ -->
-            <div id="battleLog" class="fc-battle-box h-24 sm:h-28 px-2.5 py-1.5 overflow-hidden text-[11px] sm:text-xs leading-snug flex flex-col justify-start space-y-0.5 shrink-0">
+            <!-- バトル下部：バトル画面内蔵メッセージログウィンドウ（技名後に改行表示） -->
+            <div id="battleLog" class="fc-battle-box h-32 sm:h-36 px-2.5 py-1.5 overflow-hidden text-sm leading-snug flex flex-col justify-start space-y-1 shrink-0">
               <div class="text-yellow-300">＊ まもののむれが あらわれた！</div>
             </div>
           </div>
 
           <!-- [B] 最終結果＆3連単買い目表示（3戦目ボス討伐後に表示） -->
-          <div id="resultOverlayArea" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-1.5 overflow-hidden">
+          <div id="resultOverlayArea" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-1 overflow-hidden">
             <div class="px-2 py-1 rounded bg-yellow-950/50 border border-yellow-400 flex items-center justify-between text-xs shrink-0">
-              <span class="text-yellow-300 font-bold">★ 魔王＆魔女王 討伐完了！獲得G順ランキング</span>
-              <span id="formationStrategyTag" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-400 text-emerald-300">本線絞り型</span>
+              <span class="text-yellow-300 font-bold">★ 討伐完了！獲得G順ランキング</span>
+              <span id="formationStrategyTag" class="text-xs px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-400 text-emerald-300">本線絞り型</span>
             </div>
 
             <!-- 1位〜6位 獲得ゴールドランキング（コンパクト6行） -->
             <div id="goldRankingList" class="grid grid-rows-6 gap-1 shrink-0"></div>
 
             <!-- 推奨3連単フォーメーション＆買い目リスト -->
-            <div class="flex-1 min-h-0 p-2 rounded-lg border-2 border-yellow-400 bg-slate-950/95 flex flex-col justify-between overflow-hidden">
+            <div class="flex-1 min-h-0 p-1.5 rounded-lg border-2 border-yellow-400 bg-slate-950/95 flex flex-col justify-between overflow-hidden">
               <div class="flex items-center justify-between gap-1 border-b border-slate-700 pb-1 shrink-0">
-                <div class="text-xs sm:text-sm font-bold text-white truncate">
+                <div class="text-sm font-bold text-white truncate">
                   3連単：<span id="formationNotation" class="text-yellow-300 font-mono">1 - 23 - 2345</span>
                 </div>
                 <span id="ticketCountBadge" class="px-2 py-0.5 rounded bg-yellow-400 text-slate-950 font-bold text-xs shrink-0">
@@ -447,17 +447,17 @@
         </div>
 
         <!-- 下部固定コマンドバー（親指操作・スクロール不要） -->
-        <div id="phase3CommandBar" class="grid grid-cols-4 gap-1.5 pt-1.5 mt-1 border-t border-slate-800 shrink-0">
-          <button id="autoBattleBtn" type="button" class="dq-btn dq-btn-primary py-2 px-1 text-xs">
+        <div id="phase3CommandBar" class="grid grid-cols-4 gap-1 pt-1.5 mt-1 border-t border-slate-800 shrink-0">
+          <button id="autoBattleBtn" type="button" class="dq-btn dq-btn-primary py-2 px-1 text-sm">
             <span class="cursor-blink">▶</span> オート
           </button>
-          <button id="stepBattleBtn" type="button" class="dq-btn py-2 px-1 text-xs">
+          <button id="stepBattleBtn" type="button" class="dq-btn py-2 px-1 text-sm">
             <span>▶</span> 1行動
           </button>
-          <button id="turnStepBtn" type="button" class="dq-btn py-2 px-1 text-xs">
+          <button id="turnStepBtn" type="button" class="dq-btn py-2 px-1 text-sm">
             <span>⏩</span> 1ターン
           </button>
-          <button id="backToStartBtn" type="button" class="dq-btn py-2 px-1 text-xs">
+          <button id="backToStartBtn" type="button" class="dq-btn py-2 px-1 text-sm">
             <span>↺</span> 最初へ
           </button>
         </div>
@@ -1295,22 +1295,22 @@ function renderPhase1Summary() {
     const isF = p.gender === 'F';
     const exStr = p.ttime != null ? `展${Number(p.ttime).toFixed(2)}` : `ST${Number(p.p_st).toFixed(2)}`;
     return `<div class="p-1.5 rounded-lg border border-slate-600 bg-slate-950/95 flex flex-col justify-between overflow-hidden">
-      <div class="flex items-center justify-between gap-1 border-b border-slate-800 pb-1">
+      <div class="flex items-center justify-between gap-1 border-b border-slate-800 pb-0.5">
         <div class="flex items-center gap-1.5 min-w-0">
           <div class="relative shrink-0">
-            <canvas class="racer-sprite-canvas w-8 h-8" data-teiban="${p.teiban}" width="32" height="32"></canvas>
-            <span class="boat-badge boat-${p.teiban} !w-3.5 !h-3.5 !text-[9px] absolute -top-1 -left-1">${p.teiban}</span>
+            <canvas class="racer-sprite-canvas w-9 h-9" data-teiban="${p.teiban}" width="32" height="32"></canvas>
+            <span class="boat-badge boat-${p.teiban} !w-4 !h-4 !text-[10px] absolute -top-1 -left-1">${p.teiban}</span>
           </div>
           <div class="min-w-0 leading-tight">
-            <div class="font-bold text-[11px] text-white truncate">${esc(p.name)} <span class="text-[9px] text-yellow-300">${esc(p.kyu)}</span></div>
-            <div class="text-[9px] text-cyan-300 truncate">${esc(p.jobName)}</div>
+            <div class="font-bold text-xs sm:text-sm text-white truncate">${esc(p.name)} <span class="text-[11px] text-yellow-300">${esc(p.kyu)}</span></div>
+            <div class="text-[11px] text-cyan-300 truncate">${esc(p.jobName)}</div>
           </div>
         </div>
-        <button type="button" data-teiban="${p.teiban}" class="gender-toggle-btn px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${isF ? 'border-pink-400 bg-pink-950/60 text-pink-300' : 'border-sky-400 bg-sky-950/60 text-sky-300'}">
+        <button type="button" data-teiban="${p.teiban}" class="gender-toggle-btn px-1.5 py-0.5 rounded border text-xs font-bold shrink-0 ${isF ? 'border-pink-400 bg-pink-950/60 text-pink-300' : 'border-sky-400 bg-sky-950/60 text-sky-300'}">
           ${isF ? '♀' : '♂'}
         </button>
       </div>
-      <div class="grid grid-cols-3 gap-x-1 gap-y-0.5 text-[9px] font-mono pt-0.5 leading-tight">
+      <div class="grid grid-cols-3 gap-x-1 gap-y-0.5 text-xs font-mono pt-0.5 leading-tight">
         <div class="text-emerald-400">H:<span class="font-bold">${p.maxHp}</span></div>
         <div class="text-cyan-400">M:<span class="font-bold">${p.maxMp}</span></div>
         <div class="text-slate-300 text-right">${exStr}</div>
@@ -1318,7 +1318,7 @@ function renderPhase1Summary() {
         <div class="text-yellow-300">速:${p.spd}</div>
         <div class="text-orange-300 text-right">器:${p.dex}</div>
       </div>
-      <div class="text-[8.5px] text-amber-300/90 truncate border-t border-slate-800/80 pt-0.5">
+      <div class="text-[11px] text-amber-300/95 truncate border-t border-slate-800/80 pt-0.5">
         E:${esc(p.gear.name)}
       </div>
     </div>`;
@@ -1613,7 +1613,7 @@ function updateAdventureStageUI() {
 
 function advanceAdventureStep() {
   const adv = state.adventure;
-  if (adv.mode === 'result') return;
+  if (adv.mode === 'result' || adv.mode === 'encounter') return;
 
   if (adv.mode === 'walk') {
     if (adv.pathIndex < ADVENTURE_PATH.length - 1) {
@@ -1644,9 +1644,88 @@ function advanceAdventureStep() {
   }
 }
 
+function playDqEncounterTransition(enemyNamesText, onComplete) {
+  const wipeCvs = $('#encounterWipeCanvas');
+  const flash = $('#screenFlashOverlay');
+
+  if ($('#fieldWalkMsg')) {
+    $('#fieldWalkMsg').textContent = `！！ ${enemyNamesText}が あらわれた！！`;
+  }
+  if ($('#adventureStageTitle')) {
+    $('#adventureStageTitle').textContent = '！！ まものと そうぐう ！！';
+  }
+
+  SoundFX.encounter();
+
+  if (flash) {
+    flash.classList.remove('hidden', 'dq-encounter-flash');
+    void flash.offsetWidth;
+    flash.classList.add('dq-encounter-flash');
+  }
+
+  if (!wipeCvs) {
+    setTimeout(() => {
+      if (flash) flash.classList.add('hidden');
+      onComplete();
+    }, 650);
+    return;
+  }
+
+  const gridN = 12;
+  const spiralCells = [];
+  let top = 0, bottom = gridN - 1, left = 0, right = gridN - 1;
+  while (top <= bottom && left <= right) {
+    for (let x = left; x <= right; x++) spiralCells.push([x, top]);
+    top++;
+    for (let y = top; y <= bottom; y++) spiralCells.push([right, y]);
+    right--;
+    if (top <= bottom) {
+      for (let x = right; x >= left; x--) spiralCells.push([x, bottom]);
+      bottom--;
+    }
+    if (left <= right) {
+      for (let y = bottom; y >= top; y--) spiralCells.push([left, y]);
+      left++;
+    }
+  }
+
+  wipeCvs.classList.remove('hidden');
+  const ctx = wipeCvs.getContext('2d');
+  const cw = wipeCvs.width / gridN;
+  const ch = wipeCvs.height / gridN;
+  ctx.clearRect(0, 0, wipeCvs.width, wipeCvs.height);
+
+  let idx = 0;
+  const batchPerTick = 8;
+  const wipeTimer = setInterval(() => {
+    ctx.fillStyle = '#000000';
+    for (let i = 0; i < batchPerTick && idx < spiralCells.length; i++, idx++) {
+      const [gx, gy] = spiralCells[idx];
+      ctx.fillRect(Math.floor(gx * cw), Math.floor(gy * ch), Math.ceil(cw) + 1, Math.ceil(ch) + 1);
+    }
+
+    if (idx >= spiralCells.length) {
+      clearInterval(wipeTimer);
+      setTimeout(() => {
+        if (flash) flash.classList.add('hidden');
+        onComplete();
+        // バトル画面に切り替わったあと、黒幕をフェードアウトして戦闘開始
+        wipeCvs.style.transition = 'opacity 0.22s ease-out';
+        wipeCvs.style.opacity = '0';
+        setTimeout(() => {
+          wipeCvs.classList.add('hidden');
+          wipeCvs.style.transition = '';
+          wipeCvs.style.opacity = '1';
+          ctx.clearRect(0, 0, wipeCvs.width, wipeCvs.height);
+        }, 230);
+      }, 140);
+    }
+  }, 24);
+}
+
 function triggerEncounter(wave) {
   const adv = state.adventure;
-  adv.mode = 'battle';
+  adv.mode = 'encounter';
   adv.turn = 1;
   adv.queue = [];
   adv.lastActorTeiban = null;
@@ -1678,25 +1757,22 @@ function triggerEncounter(wave) {
     ];
   }
 
-  SoundFX.encounter();
-  const flash = $('#screenFlashOverlay');
-  if (flash) {
-    flash.classList.remove('hidden', 'dq-encounter-flash');
-    void flash.offsetWidth;
-    flash.classList.add('dq-encounter-flash');
-    setTimeout(() => flash.classList.add('hidden'), 560);
-  }
+  const enemyNamesText = `${adv.enemies[0].name}と ${adv.enemies[1].name}`;
 
-  // フィールド画面を完全に消し、漆黒バトル画面へ切り替え
-  $('#fieldMapContainer').classList.add('hidden');
-  $('#battleArenaContainer').classList.remove('hidden');
+  playDqEncounterTransition(enemyNamesText, () => {
+    adv.mode = 'battle';
 
-  $('#battleLog').innerHTML = '';
-  addBattleLog(`＊ ${adv.enemies[0].name}と ${adv.enemies[1].name}が あらわれた！`, 'text-yellow-300 font-bold');
+    // フィールド画面を完全に消し、漆黒バトル画面へ切り替え
+    $('#fieldMapContainer').classList.add('hidden');
+    $('#battleArenaContainer').classList.remove('hidden');
 
-  prepareBattleTurnQueue();
-  updateAdventureStageUI();
-  renderClassicBattleUI();
+    $('#battleLog').innerHTML = '';
+    addBattleLog(`＊ ${enemyNamesText}が あらわれた！`, 'text-yellow-300 font-bold');
+
+    prepareBattleTurnQueue();
+    updateAdventureStageUI();
+    renderClassicBattleUI();
+  });
 }
 
 function prepareBattleTurnQueue() {
@@ -1764,13 +1840,13 @@ function performRacerAttack(p) {
       p.mp = Math.max(0, p.mp - 24);
       fallen.hp = Math.round(fallen.maxHp * 0.6);
       SoundFX.spell();
-      addBattleLog(`▶ ${p.name}は ザオラルを となえた！ ${fallen.name}が いきかえった！`, 'text-emerald-300 font-bold');
+      addBattleLog(`▶ ${p.name}は ザオラルを となえた！\n${fallen.name}が いきかえった！`, 'text-emerald-300 font-bold');
       p.goldEarned += 180;
       return;
     } else if (injured.length >= 2 && nextRng() < 0.45) {
       p.mp = Math.max(0, p.mp - 24);
       SoundFX.spell();
-      addBattleLog(`▶ ${p.name}の ベホマラー！ なかまの きずが かいふくした！`, 'text-emerald-300');
+      addBattleLog(`▶ ${p.name}の ベホマラー！\nなかまの きずが かいふくした！`, 'text-emerald-300');
       state.party.forEach((m) => {
         if (m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + 70);
       });
@@ -1803,10 +1879,10 @@ function performRacerAttack(p) {
       p.critCount++;
       dmg = Math.round(dmg * 1.4);
       SoundFX.crit();
-      addBattleLog(`▶ ${p.name}の ${p.spellName}！ ${target.name}に 会心の一撃！ ${dmg}のダメージ！`, 'text-yellow-300 font-bold');
+      addBattleLog(`▶ ${p.name}の ${p.spellName}！\n${target.name}に 会心の一撃！ ${dmg}のダメージ！`, 'text-yellow-300 font-bold');
     } else {
       SoundFX.spell();
-      addBattleLog(`▶ ${p.name}は ${p.spellName}を となえた！ ${target.name}に ${dmg}のダメージ！`, 'text-cyan-300');
+      addBattleLog(`▶ ${p.name}の ${p.spellName}！\n${target.name}に ${dmg}のダメージ！`, 'text-cyan-300');
     }
     goldGain = Math.round(dmg * 1.22);
   } else {
@@ -1815,11 +1891,11 @@ function performRacerAttack(p) {
       p.critCount++;
       dmg = Math.round(dmg * 1.55);
       SoundFX.crit();
-      addBattleLog(`▶ 会心の一撃！ ${p.name}の ${p.normalAttack}！ ${target.name}に ${dmg}のダメージ！`, 'text-yellow-300 font-bold');
+      addBattleLog(`▶ ${p.name}の ${p.normalAttack}！\n${target.name}に 会心の一撃！ ${dmg}のダメージ！`, 'text-yellow-300 font-bold');
       goldGain = Math.round(dmg * 1.3);
     } else {
       SoundFX.attack();
-      addBattleLog(`▶ ${p.name}の ${p.normalAttack}！ ${target.name}に ${dmg}のダメージ！`, 'text-white');
+      addBattleLog(`▶ ${p.name}の ${p.normalAttack}！\n${target.name}に ${dmg}のダメージ！`, 'text-white');
       goldGain = Math.round(dmg * 1.05);
     }
   }
@@ -1833,7 +1909,7 @@ function performRacerAttack(p) {
 
   if (target.hp <= 0) {
     p.goldEarned += target.goldBonus;
-    addBattleLog(`★ ${target.name}を たおした！ ボーナス ${target.goldBonus}G かくとく！`, 'text-yellow-300 font-bold');
+    addBattleLog(`★ ${target.name}を たおした！\nボーナス ${target.goldBonus}G かくとく！`, 'text-yellow-300 font-bold');
   }
 }
 
@@ -1843,7 +1919,7 @@ function performEnemyAttack(en) {
 
   SoundFX.damageTaken();
   if (nextRng() < 0.35) {
-    addBattleLog(`◆ ${en.name}の 荒川うずしお攻撃！ パーティ全員に ダメージ！`, 'text-rose-400 font-bold');
+    addBattleLog(`◆ ${en.name}の 荒川うずしお攻撃！\nパーティ全員に ダメージ！`, 'text-rose-400 font-bold');
     alive.forEach((m) => {
       const taken = Math.max(8, Math.round(en.atk * 0.65 * (0.85 + nextRng() * 0.3)));
       m.hp = Math.max(0, m.hp - taken);
@@ -1856,7 +1932,7 @@ function performEnemyAttack(en) {
     const target = alive[Math.floor(nextRng() * alive.length)];
     const taken = Math.max(12, Math.round(en.atk * (0.85 + nextRng() * 0.35)));
     target.hp = Math.max(0, target.hp - taken);
-    addBattleLog(`◆ ${en.name}の こうげき！ ${target.name}は ${taken}の ダメージをうけた！`, 'text-rose-300');
+    addBattleLog(`◆ ${en.name}の こうげき！\n${target.name}は ${taken}の ダメージをうけた！`, 'text-rose-300');
     if (target.hp <= 0 && !target.koPenaltyApplied) {
       target.goldEarned = Math.floor(target.goldEarned * 0.7);
       target.koPenaltyApplied = true;
@@ -1905,10 +1981,10 @@ function renderClassicBattleUI() {
       const shortName = p.name.replace(/[\s　]+/g, '').slice(0, 4);
       const hpCls = dead ? 'text-rose-500' : (p.hp < p.maxHp * 0.35 ? 'text-yellow-300' : 'text-white');
       return `<div class="px-0.5 py-0.5 rounded ${acting ? 'dq-acting-card bg-yellow-950/50 border border-yellow-400' : ''} leading-tight">
-        <div class="text-[10px] font-bold truncate ${dead ? 'text-rose-400' : 'text-white'}">${p.teiban}${esc(shortName)}</div>
-        <div class="text-[10px] ${hpCls}">H${String(p.hp).padStart(3, ' ')}</div>
-        <div class="text-[10px] text-cyan-300">M${String(p.mp).padStart(3, ' ')}</div>
-        <div class="text-[9px] text-amber-300">${p.goldEarned}G</div>
+        <div class="text-xs font-bold truncate ${dead ? 'text-rose-400' : 'text-white'}">${p.teiban}${esc(shortName)}</div>
+        <div class="text-xs ${hpCls}">H${String(p.hp).padStart(3, ' ')}</div>
+        <div class="text-xs text-cyan-300">M${String(p.mp).padStart(3, ' ')}</div>
+        <div class="text-[11px] text-amber-300">${p.goldEarned}G</div>
       </div>`;
     }).join('');
   }
@@ -1952,10 +2028,10 @@ function addBattleLog(msg, cls = 'text-white') {
   const log = $('#battleLog');
   if (!log) return;
   const d = document.createElement('div');
-  d.className = `${cls} break-words`;
+  d.className = `${cls} break-words whitespace-pre-line`;
   d.textContent = msg;
   log.appendChild(d);
-  while (log.children.length > 5) {
+  while (log.children.length > 3) {
     log.removeChild(log.firstElementChild);
   }
 }
@@ -1987,7 +2063,7 @@ function stopAdventureAuto() {
 
 function executeOneFullTurnOrEncounter() {
   const adv = state.adventure;
-  if (adv.mode === 'result') return;
+  if (adv.mode === 'result' || adv.mode === 'encounter') return;
   if (adv.mode === 'walk') {
     let guard = 0;
     while (adv.mode === 'walk' && guard < 25) {
@@ -2070,17 +2146,17 @@ function renderResultAndTickets() {
   if (listEl) {
     listEl.innerHTML = ranked.map((p, idx) => {
       const pct = clamp(Math.round((p.goldEarned / maxGold) * 100), 12, 100);
-      return `<div class="px-2 py-0.5 rounded border ${idx === 0 ? 'border-yellow-400 bg-yellow-950/30' : 'border-slate-700 bg-slate-950/90'} flex items-center justify-between gap-2 text-[10px]">
+      return `<div class="px-2 py-0.5 rounded border ${idx === 0 ? 'border-yellow-400 bg-yellow-950/30' : 'border-slate-700 bg-slate-950/90'} flex items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="font-mono font-bold ${idx === 0 ? 'text-yellow-300' : 'text-slate-400'}">${idx + 1}位</span>
-          <span class="boat-badge boat-${p.teiban} !w-4 !h-4 !text-[10px]">${p.teiban}</span>
+          <span class="boat-badge boat-${p.teiban} !w-5 !h-5 !text-xs">${p.teiban}</span>
           <span class="font-bold text-white truncate">${esc(p.name)}</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <div class="w-16 h-1.5 bg-slate-900 rounded overflow-hidden border border-slate-700">
+          <div class="w-16 h-2 bg-slate-900 rounded overflow-hidden border border-slate-700">
             <div class="h-full ${idx === 0 ? 'bg-yellow-400' : 'bg-emerald-400'}" style="width:${pct}%"></div>
           </div>
-          <span class="font-mono font-bold text-yellow-300 w-14 text-right">${p.goldEarned.toLocaleString()}G</span>
+          <span class="font-mono font-bold text-yellow-300 w-16 text-right">${p.goldEarned.toLocaleString()}G</span>
         </div>
       </div>`;
     }).join('');
@@ -2097,13 +2173,13 @@ function renderResultAndTickets() {
       const key = combo.join('');
       const odd = state.oddsMap[key] || `${(11.8 + i * 4.5).toFixed(1)}倍`;
       const main = i < 2;
-      return `<div class="px-2 py-1 rounded border ${main ? 'border-yellow-400 bg-yellow-950/25' : 'border-slate-700 bg-slate-900/90'} flex items-center justify-between gap-1 text-[10px]">
+      return `<div class="px-2 py-1 rounded border ${main ? 'border-yellow-400 bg-yellow-950/25' : 'border-slate-700 bg-slate-900/90'} flex items-center justify-between gap-1 text-xs">
         <div class="flex items-center gap-0.5">
-          <span class="boat-badge boat-${combo[0]} !w-4 !h-4 !text-[9px]">${combo[0]}</span>
+          <span class="boat-badge boat-${combo[0]} !w-5 !h-5 !text-xs">${combo[0]}</span>
           <span class="text-slate-500">-</span>
-          <span class="boat-badge boat-${combo[1]} !w-4 !h-4 !text-[9px]">${combo[1]}</span>
+          <span class="boat-badge boat-${combo[1]} !w-5 !h-5 !text-xs">${combo[1]}</span>
           <span class="text-slate-500">-</span>
-          <span class="boat-badge boat-${combo[2]} !w-4 !h-4 !text-[9px]">${combo[2]}</span>
+          <span class="boat-badge boat-${combo[2]} !w-5 !h-5 !text-xs">${combo[2]}</span>
         </div>
         <span class="font-mono ${main ? 'text-yellow-300 font-bold' : 'text-cyan-200'}">${odd}</span>
       </div>`;
