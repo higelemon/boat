@@ -286,8 +286,8 @@
     <!-- ====================================================================
          PHASE 1: ぼうけんのしょ（レース選択＆3ソースデータ取得）
          ==================================================================== -->
-    <section id="phase1" class="phase-panel flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
-      <div class="dq-window p-3 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+    <section id="phase1" class="phase-panel flex-1 min-h-0 flex flex-col justify-between gap-2 pt-2.5 overflow-visible">
+      <div class="dq-window p-3 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
         <div class="dq-window-title">ぼうけんのしょ（データ取得）</div>
 
         <!-- 日付・レース選択＆取得ボタン -->
@@ -347,8 +347,8 @@
     <!-- ====================================================================
          PHASE 2: つよさ（Canvasドット絵グラフィック＆ステータス一覧）
          ==================================================================== -->
-    <section id="phase2" class="phase-panel hidden flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
-      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+    <section id="phase2" class="phase-panel hidden flex-1 min-h-0 flex flex-col justify-between gap-2 pt-2.5 overflow-visible">
+      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
         <div class="dq-window-title">パーティ＆つよさ（職業・性別ドット絵）</div>
 
         <div class="flex items-center justify-between text-[11px] text-slate-300 px-0.5 mb-1 shrink-0">
@@ -374,8 +374,8 @@
     <!-- ====================================================================
          PHASE 3: 冒険フィールド移動 ＆ 3連戦バトル ＆ 最終買い目結果
          ==================================================================== -->
-    <section id="phase3" class="phase-panel hidden flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
-      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+    <section id="phase3" class="phase-panel hidden flex-1 min-h-0 flex flex-col justify-between gap-2 pt-2.5 overflow-visible">
+      <div class="dq-window p-2.5 pt-4 flex-1 min-h-0 flex flex-col justify-between overflow-visible">
         <div class="dq-window-title" id="adventureStageTitle">戸田水面フィールド（隊列歩行中）</div>
 
         <!-- 3連戦プログレスバー -->
@@ -399,7 +399,7 @@
 
           <!-- [A-1] 見下ろし広大フィールド探索ビュー（草原・森・山・海・橋・城＋6人隊列歩行） -->
           <div id="fieldMapContainer" class="relative w-full flex-1 min-h-0 rounded-lg border-2 border-white bg-black overflow-hidden">
-            <canvas id="fieldWalkCanvas" width="320" height="320" class="w-full h-full block object-cover"></canvas>
+            <canvas id="fieldWalkCanvas" width="384" height="384" class="w-full h-full block object-cover"></canvas>
             <!-- フィールド上のコンパクト現在地・所持G表示 -->
             <div class="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
               <span id="fieldAreaLabel" class="px-2 py-0.5 rounded bg-black/85 border border-white text-[10px] text-yellow-300 font-bold">
@@ -1687,57 +1687,65 @@ function drawTitleDemoCanvas() {
 // ============================================================================
 // 8. 画面3: 見下ろし広大ワールドマップ探索 ＆ FC風漆黒バトル（3連戦）
 // ============================================================================
-// 広大な見下ろしワールドマップ（28x28タイル: W=海/川, G=草原, F=森, M=岩山, B=橋, S=ほこら, C=魔王城）
+// 広大な見下ろしワールドマップ（36x36タイル: W=海/川, G=草原, F=森, M=岩山, B=橋, S=ほこら, C=魔王城）
 const WORLD_MAP_GRID = [
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWFFFFGGGGGGWWWWFFFFFWWWWW',
-  'WWWFFFFFFGGGGWWWWWFFFFFFWWWW',
-  'WWFFFGGGGGGGGWWGGGGFFFFFFWWW',
-  'WWFFGGGGGGGGGBBGGGGGGGFFFWWW',
-  'WWFFGGGGGGGGGBBGGGGGGGGFFWWW',
-  'WWFFGGGGGGGGWWGGGGGGGGGFFWWW',
-  'WWWFFGGGGGGGWWGGGGGGGGFFFWWW',
-  'WWWWFFGGGGGGWWGGGGGGGMMFFWWW',
-  'WWWWWWGGGGGGWWGGGGGGMMMMFWWW',
-  'WWWWWWWGGGGWWWWGGGGMMMMMFWWW',
-  'WWWWWWGGGGWWWWWWGGGMMMMMFWWW',
-  'WWFFGGGGGGWWSSWWGGGGMMMMFWWW',
-  'WFFFFGGGGGGWWWWGGGGGGMMFFWWW',
-  'WFFFFGGGGGGGGGGGGGGGGGGFFWWW',
-  'WWFFGGGGGGGGGGGGGGGGGGGFFWWW',
-  'WWFFGGGGFFFFGGGGGGGGGGFFFWWW',
-  'WWWFFGGFFFFFFGGGGGGGGMMMMWWW',
-  'WWWFFGGFFFFFFGGGGGGGMMMMMWWW',
-  'WWWWFFGGFFFFGGGGGGGGMMMMMWWW',
-  'WWWWWWGGGGGGGGGGGGGBBMMMMWWW',
-  'WWWWWWWGGGGGGGGGGGGBBMMMMWWW',
-  'WWWWWWWWGGGGGGGGGGWWWWMMMWWW',
-  'WWWWWWWWWGGGGGGGGWWWWCCCMWWW',
-  'WWWWWWWWWWGGGGGGWWWWWCCCMWWW',
-  'WWWWWWWWWWWGGGGWWWWWWMMMWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWW',
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWW'
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWFFFFFFGGGGGGGGWWWWWFFFFFFFWWWWWW',
+  'WWWFFFFFFFFGGGGGGGWWWWWFFFFFFFFWWWWW',
+  'WWFFFFGGGGGGGGGGGGWWGGGGGGFFFFFFWWWW',
+  'WWFFFGGGGGGGGGGGGGBBGGGGGGGGFFFFFWWW',
+  'WWFFGGGGGGGGGGGGGBBGGGGGGGGGGGFFFWWW',
+  'WWFFGGGGGGGGGGGGGGWWGGGGGGGGGGGFFWWW',
+  'WWWFFGGGGGGGGGGGGGWWGGGGGGGGMMFFFWWW',
+  'WWWWFFGGGGGGGGGGGGWWGGGGGGGMMMMFFWWW',
+  'WWWWWWGGGGGGGGGGGGWWGGGGGGMMMMMMFWWW',
+  'WWWWWWWGGGGGGGGGGWWWWGGGGMMMMMMMFWWW',
+  'WWWWWWGGGGGGGGGGWWWWWWGGGMMMMMMMFWWW',
+  'WWFFGGGGGGGGGGGGWWSSWWGGGGMMMMMMFWWW',
+  'WFFFFGGGGGGGGGGGGWWWWGGGGGGMMMMFFWWW',
+  'WFFFFGGGGGGGGGGGGGGGGGGGGGGGMMFFFWWW',
+  'WWFFGGGGGGGGGGGGGGGGGGGGGGGGGGFFFWWW',
+  'WWFFGGGGGGFFFFFGGGGGGGGGGGGGGGFFFWWW',
+  'WWWFFGGGGFFFFFFFGGGGGGGGGGGGMMMMWWWW',
+  'WWWFFGGGGFFFFFFFGGGGGGGGGGGMMMMMWWWW',
+  'WWWWFFGGGGFFFFFGGGGGGGGGGGGMMMMMWWWW',
+  'WWWWWWGGGGGGGGGGGGGGGGGGGGBBMMMMWWWW',
+  'WWWWWWWGGGGGGGGGGGGGGGGGGBBMMMMMWWWW',
+  'WWWWWWWWGGGGGGGGGGGGGGGGWWWWMMMMWWWW',
+  'WWWWWWWWWGGGGGGGGGGGGGGWWWWCCCMMWWWW',
+  'WWWWWWWWWWGGGGGGGGGGGGWWWWWCCCMMWWWW',
+  'WWWWWWWWWWWGGGGGGGGGGWWWWWWMMMMWWWWW',
+  'WWWWWWWWWWWWGGGGGGGGWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWGGGGGGWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
 ];
 
 // 6選手がワールドマップ上を歩く探索ルート座標（草原→森抜け→北の橋横断→ほこら横→南の橋→魔王城）
 const WORLD_WALK_PATH = [
-  { x: 5, y: 5 }, { x: 6, y: 5 }, { x: 7, y: 5 }, { x: 8, y: 5 },
-  { x: 9, y: 5 }, { x: 10, y: 5 }, { x: 11, y: 5 },
+  { x: 7, y: 6 }, { x: 8, y: 6 }, { x: 9, y: 6 }, { x: 10, y: 6 },
+  { x: 11, y: 6 }, { x: 12, y: 6 }, { x: 13, y: 6 },
   // ★ 7歩目（index 6）で第1戦（雑魚グループ①）エンカウント！
-  { x: 12, y: 5 }, { x: 13, y: 5 }, { x: 14, y: 5 }, { x: 15, y: 5 },
-  { x: 16, y: 6 }, { x: 16, y: 7 }, { x: 16, y: 8 }, { x: 16, y: 9 },
-  { x: 16, y: 10 }, { x: 16, y: 11 }, { x: 16, y: 12 }, { x: 16, y: 13 },
-  // ★ 19歩目（index 18）で第2戦（雑魚グループ②）エンカウント！
-  { x: 16, y: 14 }, { x: 16, y: 15 }, { x: 17, y: 16 }, { x: 17, y: 17 },
-  { x: 18, y: 18 }, { x: 18, y: 19 }, { x: 19, y: 20 }, { x: 20, y: 20 },
-  { x: 21, y: 21 }, { x: 21, y: 22 }, { x: 21, y: 23 }
-  // ★ 30歩目（index 29）で第3戦（魔王ウインビー＆魔女王ウインク）エンカウント！
+  { x: 14, y: 6 }, { x: 15, y: 6 }, { x: 16, y: 6 }, { x: 17, y: 6 }, { x: 18, y: 6 },
+  { x: 19, y: 6 }, { x: 20, y: 7 }, { x: 20, y: 8 }, { x: 20, y: 9 }, { x: 20, y: 10 },
+  { x: 20, y: 11 }, { x: 20, y: 12 }, { x: 20, y: 13 }, { x: 20, y: 14 },
+  // ★ 21歩目（index 20）で第2戦（雑魚グループ②）エンカウント！
+  { x: 20, y: 15 }, { x: 20, y: 16 }, { x: 21, y: 17 }, { x: 21, y: 18 },
+  { x: 22, y: 19 }, { x: 22, y: 20 }, { x: 23, y: 21 }, { x: 24, y: 21 },
+  { x: 25, y: 21 }, { x: 26, y: 22 }, { x: 26, y: 23 }, { x: 26, y: 24 }
+  // ★ 33歩目（index 32）で第3戦（魔王ウインビー＆魔女王ウインク）エンカウント！
 ];
 
 const ENCOUNTER_STEP_INDICES = {
   1: 6,
-  2: 18,
-  3: 29
+  2: 20,
+  3: 32
 };
 
 const WAVE_CONFIGS = {
@@ -1810,8 +1818,8 @@ function startAdventure() {
     wave: 1,
     pathIndex: 0,
     trailHistory: [
-      { x: 5, y: 5 }, { x: 4, y: 5 }, { x: 4, y: 6 },
-      { x: 4, y: 7 }, { x: 3, y: 7 }, { x: 3, y: 8 }
+      { x: 7, y: 6 }, { x: 6, y: 6 }, { x: 6, y: 7 },
+      { x: 6, y: 8 }, { x: 5, y: 8 }, { x: 5, y: 9 }
     ],
     enemies: [],
     turn: 1,
@@ -1965,10 +1973,11 @@ function renderFieldWalkCanvas() {
 
   ctx.clearRect(0, 0, W, H);
 
-  const viewCols = 11;
-  const viewRows = 11;
+  // 広大な視界（17×17マス表示）で草原・森・山・海・橋・ほこら・魔王城を一望
+  const viewCols = 17;
+  const viewRows = 17;
   const tileSize = W / viewCols;
-  const leaderPos = adv.trailHistory[0] || { x: 5, y: 5 };
+  const leaderPos = adv.trailHistory[0] || { x: 7, y: 6 };
 
   const startCol = leaderPos.x - Math.floor(viewCols / 2);
   const startRow = leaderPos.y - Math.floor(viewRows / 2);
@@ -2068,7 +2077,7 @@ function stepAdventure() {
   if (adv.mode === 'result') return;
 
   if (adv.mode === 'walk') {
-    const targetStep = ENCOUNTER_STEP_INDICES[adv.wave] || 29;
+    const targetStep = ENCOUNTER_STEP_INDICES[adv.wave] || 32;
     if (adv.pathIndex < targetStep && adv.pathIndex < WORLD_WALK_PATH.length - 1) {
       adv.pathIndex++;
       const nextPos = WORLD_WALK_PATH[adv.pathIndex];
@@ -2141,7 +2150,7 @@ function stepOneFullTurn() {
   if (adv.mode === 'result') return;
 
   if (adv.mode === 'walk') {
-    const targetStep = ENCOUNTER_STEP_INDICES[adv.wave] || 29;
+    const targetStep = ENCOUNTER_STEP_INDICES[adv.wave] || 32;
     while (adv.mode === 'walk' && adv.pathIndex < targetStep) {
       adv.pathIndex++;
       const nextPos = WORLD_WALK_PATH[adv.pathIndex];
