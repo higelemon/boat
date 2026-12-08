@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>戸田占星術・六艇開運鑑定所（TODA ORACLE）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Shippori Mincho & Noto Sans JP & Cinzel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* 基本リセット＆上下スクロール完全防止 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #050814;
+      color: #f1f5f9;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    /* 背景の神秘的な星盤・陰陽グラデーション */
+    .mystic-bg {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(168, 85, 247, 0.09) 0%, transparent 45%),
+        linear-gradient(180deg, #070b1e 0%, #0b122b 50%, #060918 100%);
+    }
+
+    /* 回転する背景魔法陣SVG */
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .astrolabe-bg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 340px;
+      height: 340px;
+      pointer-events: none;
+      opacity: 0.07;
+      animation: spinSlow 90s linear infinite;
+      z-index: 0;
+    }
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', serif;
+    }
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* ゴールド枠線・光沢エフェクト */
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.38);
+    }
+    .gold-glow {
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.22);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fef08a 0%, #eab308 45%, #ca8a04 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 競艇 枠番カラー定義（1白・2黒・3赤・4青・5黄・6緑） */
+    .boat-1 { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+    .boat-2 { background: #1e293b; color: #f8fafc; border: 1px solid #64748b; }
+    .boat-3 { background: #dc2626; color: #ffffff; border: 1px solid #f87171; }
+    .boat-4 { background: #2563eb; color: #ffffff; border: 1px solid #60a5fa; }
+    .boat-5 { background: #eab308; color: #0f172a; border: 1px solid #fde047; }
+    .boat-6 { background: #16a34a; color: #ffffff; border: 1px solid #4ade80; }
+
+    /* カスタム極細スクロールバー（モーダル内部のみ必要時） */
+    .thin-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.4);
+      border-radius: 9999px;
+    }
+
+    /* 日付ピッカーのアイコン色反転 */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.5) saturate(3) hue-rotate(10deg);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center bg-[#03050c]">
+
+  <!-- スマホ縦画面最適化コンテナ（PCでも美しい中央フレーム表示） -->
+  <div id="app-shell" class="relative w-full max-w-[520px] h-[100dvh] mystic-bg flex flex-col justify-between overflow-hidden shadow-2xl sm:border-x sm:border-amber-500/25">
+
+    <!-- 背景装飾：星盤SVG -->
+    <svg class="astrolabe-bg" viewBox="0 0 200 200" fill="none" stroke="#eab308" stroke-width="0.6">
+      <circle cx="100" cy="100" r="95" />
+      <circle cx="100" cy="100" r="82" stroke-dasharray="3 3" />
+      <circle cx="100" cy="100" r="64" />
+      <polygon points="100,6 181,147 19,147" />
+      <polygon points="100,194 181,53 19,53" />
+      <circle cx="100" cy="100" r="30" />
+      <path d="M100 70 A15 15 0 0 1 100 100 A15 15 0 0 0 100 130" />
+    </svg>
+
+    <!-- ==================== 1. 上部コントロールバー ==================== -->
+    <header class="relative z-10 px-2.5 pt-2 pb-1.5 bg-[#080d22]/90 border-b border-amber-500/25 shrink-0">
+      <!-- タイトル -->
+      <div class="flex items-center justify-between gap-1.5 mb-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-amber-400 text-[21px] sm:text-[23px] leading-none">☯</span>
+          <h1 class="font-mincho text-[19px] sm:text-[22px] leading-tight font-bold tracking-wide gold-text truncate">
+            戸田占星術・六艇開運鑑定所
+          </h1>
+        </div>
+        <!-- 3種の取得ステータスバッジ＋診断ログボタン（非表示） -->
+        <div class="hidden items-center gap-1 shrink-0 text-[11.5px] font-medium">
+          <span id="status-card" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600/60">出走:待機</span>
+          <span id="status-tenji" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600/60">展示:待機</span>
+          <span id="status-racer" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600/60">DB:待機</span>
+          <button id="btn-open-diag" type="button" title="通信診断ログ" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-[10.5px] font-bold active:scale-95 transition">
+            診断
+          </button>
+        </div>
+      </div>
+
+      <!-- 日付操作＋日盤運気サマリー -->
+      <div class="flex items-center justify-between gap-1.5 mb-1">
+        <div class="flex items-center bg-[#0d1533] rounded-lg border border-amber-500/30 p-0.5">
+          <button id="btn-prev-day" type="button" class="px-2 py-0.5 text-[13px] text-amber-300 hover:bg-amber-500/20 rounded active:scale-95 transition">◀</button>
+          <input id="input-date" type="date" class="bg-transparent text-amber-100 text-[14px] font-bold px-1 focus:outline-none w-[132px]" />
+          <button id="btn-next-day" type="button" class="px-2 py-0.5 text-[13px] text-amber-300 hover:bg-amber-500/20 rounded active:scale-95 transition">▶</button>
+        </div>
+
+        <!-- 本日のラッキーカラー＆日盤九星バッジ -->
+        <div id="daily-omen-badge" class="flex-1 flex items-center justify-end gap-1.5 text-[13px] bg-[#0d1533]/90 border border-amber-500/20 rounded-lg px-2 py-1 truncate">
+          <span class="text-slate-400">日盤:</span>
+          <span id="daily-kyusei-label" class="font-bold text-amber-300">---</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">吉色:</span>
+          <span id="daily-color-dot" class="w-3 h-3 rounded-full inline-block border border-white/40 bg-amber-400"></span>
+          <span id="daily-color-label" class="font-bold text-amber-200">--</span>
+        </div>
+      </div>
+
+      <!-- 1R〜12R ワンタップ切替ボタン（2行×6列・スクロール不要） -->
+      <div id="race-grid" class="grid grid-cols-6 gap-1">
+        <!-- JSで1R〜12Rボタンを生成 -->
+      </div>
+    </header>
+
+    <!-- ==================== 2. 中央メイン表示エリア（タブ切替） ==================== -->
+    <main class="relative z-10 flex-1 flex flex-col min-h-0 px-2.5 py-1.5 overflow-hidden">
+
+      <!-- タブ切替ナビゲーション -->
+      <nav class="grid grid-cols-3 gap-1 bg-[#080d22]/90 p-1 rounded-xl border border-amber-500/25 mb-1 shrink-0">
+        <button data-tab="ranking" class="tab-btn active py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500/30 to-yellow-600/30 text-amber-200 border border-amber-400/50">
+          <span>🔮</span><span>総合ランキング</span>
+        </button>
+        <button data-tab="matrix" class="tab-btn py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 text-slate-400 hover:text-amber-200">
+          <span>📊</span><span>5占術スコア</span>
+        </button>
+        <button data-tab="tickets" class="tab-btn py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 text-slate-400 hover:text-amber-200">
+          <span>🎫</span><span>開運舟券</span>
+        </button>
+      </nav>
+
+      <!-- サブ情報バー（レース名） -->
+      <div class="flex items-center justify-between text-[13px] text-slate-300 px-1 mb-1 shrink-0">
+        <div class="flex items-center gap-1.5 truncate">
+          <span id="race-title-badge" class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">戸田 1R</span>
+          <span id="race-subtitle" class="text-slate-200 truncate">予選</span>
+        </div>
+        <div id="weather-info" class="hidden text-slate-300 truncate text-right">
+          直前情報: 待機中
+        </div>
+      </div>
+
+      <!-- コンテンツ切替コンテナ（残り高さを100%使用・スクロールなし） -->
+      <div class="relative flex-1 min-h-0 flex flex-col">
+
+        <!-- ローディング／エラー／非開催日オーバーレイ -->
+        <div id="state-overlay" class="hidden absolute inset-0 z-20 bg-[#070b1e]/95 rounded-xl border border-amber-500/30 flex flex-col items-center justify-center p-4 text-center">
+          <div id="overlay-spinner" class="w-11 h-11 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+          <p id="overlay-title" class="font-mincho text-xl font-bold text-amber-300 mb-1.5">星盤を読み解いています…</p>
+          <p id="overlay-desc" class="text-[15px] text-slate-200 mb-4 leading-relaxed">六艇の星回りと運気を鑑定中</p>
+          <div id="overlay-actions" class="hidden flex flex-col w-full max-w-[300px] gap-2.5">
+            <button id="btn-auto-find" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-sm font-extrabold shadow-lg active:scale-95 transition">
+              🔍 直近の戸田開催日を自動検索
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-retry" type="button" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/40 text-xs font-bold active:scale-95">
+                🔄 再取得
+              </button>
+              <button id="btn-sample" type="button" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-200 border border-sky-400/40 text-xs font-bold active:scale-95">
+                ✨ サンプル試用
+              </button>
+            </div>
+            <button id="btn-overlay-diag" type="button" class="hidden text-xs text-amber-300/90 underline pt-1">
+              📡 通信診断ログを確認する
+            </button>
+          </div>
+        </div>
+
+        <!-- ========== タブ1：総合ランキング（6艇一覧・一画面完結） ========== -->
+        <section id="panel-ranking" class="tab-panel flex-1 grid grid-rows-6 gap-1 min-h-0">
+          <!-- JSで6艇カードを生成 -->
+        </section>
+
+        <!-- ========== タブ2：5占術スコア（6艇×5項目マトリクス） ========== -->
+        <section id="panel-matrix" class="tab-panel hidden flex-1 flex flex-col justify-between min-h-0 bg-[#0a1026]/90 rounded-xl border border-amber-500/25 p-2">
+          <!-- マトリクスヘッダー -->
+          <div class="grid grid-cols-12 text-[13px] font-bold text-amber-300 border-b border-amber-500/25 pb-1 text-center shrink-0">
+            <div class="col-span-4 text-left pl-1">艇 / 選手</div>
+            <div class="col-span-1">姓名</div>
+            <div class="col-span-1">星座</div>
+            <div class="col-span-1">数秘</div>
+            <div class="col-span-1">九星</div>
+            <div class="col-span-2">血×色</div>
+            <div class="col-span-2 text-right pr-1">合計</div>
+          </div>
+
+          <!-- 6艇スコア行 -->
+          <div id="matrix-rows" class="flex-1 grid grid-rows-6 divide-y divide-slate-800/80 min-h-0">
+            <!-- JSで6行生成 -->
+          </div>
+
+          <!-- 占術凡例フッター -->
+          <div class="pt-1 border-t border-amber-500/20 flex items-center justify-between text-[12px] text-slate-300 shrink-0">
+            <span>※各100点(計500点)｜姓名下段は日運</span>
+            <span class="text-amber-300">枠色一致で「血×色」加点</span>
+          </div>
+        </section>
+
+        <!-- ========== タブ3：開運舟券（買い目＆信託解説） ========== -->
+        <section id="panel-tickets" class="tab-panel hidden flex-1 flex flex-col justify-between gap-1.5 min-h-0">
+          <!-- 本命3連単 -->
+          <div class="bg-[#0b122b]/95 rounded-xl border border-amber-400/40 p-2 flex flex-col justify-center shrink-0">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[14px] font-bold text-amber-300 flex items-center gap-1">
+                <span>👑</span><span>王道本命 3連単（開運軸）</span>
+              </span>
+              <span id="honmei-axis-label" class="text-[12px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30">軸: -</span>
+            </div>
+            <div id="tickets-honmei" class="grid grid-cols-3 gap-1">
+              <!-- JSで買い目バッジ生成 -->
+            </div>
+          </div>
+
+          <!-- 穴・波乱3連単 -->
+          <div class="bg-[#0b122b]/95 rounded-xl border border-purple-400/35 p-2 flex flex-col justify-center shrink-0">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[14px] font-bold text-purple-300 flex items-center gap-1">
+                <span>⚡</span><span>星盤波乱 3連単（一発逆転）</span>
+              </span>
+              <span id="ana-axis-label" class="text-[12px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30">穴星: -</span>
+            </div>
+            <div id="tickets-ana" class="grid grid-cols-3 gap-1">
+              <!-- JSで買い目バッジ生成 -->
+            </div>
+          </div>
+
+          <!-- 厳選2連単 ＆ 3連複 -->
+          <div class="grid grid-cols-2 gap-1.5 shrink-0">
+            <div class="bg-[#0b122b]/95 rounded-xl border border-sky-400/30 p-2">
+              <div class="text-[13.5px] font-bold text-sky-300 mb-1">🎯 厳選 2連単</div>
+              <div id="tickets-2tan" class="flex flex-wrap gap-1"></div>
+            </div>
+            <div class="bg-[#0b122b]/95 rounded-xl border border-emerald-400/30 p-2">
+              <div class="text-[13.5px] font-bold text-emerald-300 mb-1">🍀 堅実 3連複</div>
+              <div id="tickets-3puku" class="flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+
+          <!-- 開運の信託メッセージ -->
+          <div class="flex-1 min-h-0 bg-gradient-to-br from-[#111936] to-[#090e24] rounded-xl border border-amber-500/30 p-2.5 flex flex-col justify-start overflow-y-auto thin-scroll">
+            <div class="text-[13.5px] font-bold text-amber-400 mb-1 flex items-center gap-1 shrink-0">
+              <span>📜</span><span>星盤の信託・買い目選出理由</span>
+            </div>
+            <p id="oracle-commentary" class="text-[14.5px] leading-[1.5] text-slate-100">
+              鑑定データを解析しています…
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ==================== 3. 下部固定フッターバー（親指操作ドック） ==================== -->
+    <footer class="relative z-10 px-2.5 py-1.5 bg-[#070b1e]/95 border-t border-amber-500/30 shrink-0">
+      <div class="grid grid-cols-12 gap-1.5">
+        <button id="btn-prev-race" type="button" class="col-span-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-sm font-bold active:scale-95 transition flex items-center justify-center gap-1">
+          <span>◀</span><span>前R</span>
+        </button>
+        <button id="btn-run-oracle" type="button" class="col-span-6 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-slate-950 text-[15px] font-extrabold tracking-wider shadow-lg shadow-amber-500/20 active:scale-95 transition flex items-center justify-center gap-1.5">
+          <span>🔮</span><span>星盤鑑定を再実行</span>
+        </button>
+        <button id="btn-next-race" type="button" class="col-span-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-sm font-bold active:scale-95 transition flex items-center justify-center gap-1">
+          <span>次R</span><span>▶</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- ==================== 4. 選手個別・詳細鑑定ポップアップモーダル ==================== -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3">
+      <div class="w-full max-w-[460px] bg-[#0b122b] border border-amber-400/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]">
+        <!-- モーダルヘッダー -->
+        <div class="px-3.5 py-3 bg-gradient-to-r from-[#121c42] to-[#0c132e] border-b border-amber-500/30 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span id="modal-boat-badge" class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-base boat-1">1</span>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h2 id="modal-racer-name" class="font-mincho text-xl font-bold text-amber-200">選手名</h2>
+                <span id="modal-racer-class" class="text-[13px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold">A1</span>
+              </div>
+              <p id="modal-racer-meta" class="text-[13px] text-slate-300">登番: ---- / 支部: -- / 生年月日: ----</p>
+            </div>
+          </div>
+          <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-base font-bold">✕</button>
+        </div>
+
+        <!-- モーダル本体 -->
+        <div class="p-3.5 overflow-y-auto thin-scroll space-y-2.5 text-[15px]">
+          <!-- 総合スコアバー -->
+          <div class="bg-[#070b1e] rounded-xl p-2.5 border border-amber-500/25 flex items-center justify-between">
+            <div>
+              <div class="text-[13px] text-slate-300">五占術 総合開運値</div>
+              <div id="modal-total-score" class="text-[28px] leading-tight font-extrabold gold-text font-cinzel">420 <span class="text-[15px] text-slate-300 font-sans">/ 500pt</span></div>
+            </div>
+            <div class="text-right">
+              <div id="modal-rank-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[13px] font-bold">開運 1位</div>
+              <div id="modal-boat-stats" class="hidden text-[13px] text-slate-300"></div>
+            </div>
+          </div>
+
+          <!-- 5占術の個別内訳 -->
+          <div id="modal-fortune-list" class="space-y-2">
+            <!-- JSで5項目カード生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. 通信診断ログモーダル ==================== -->
+    <div id="diag-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3">
+      <div class="w-full max-w-[460px] bg-[#0b122b] border border-amber-400/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh]">
+        <div class="px-3.5 py-2.5 bg-gradient-to-r from-[#121c42] to-[#0c132e] border-b border-amber-500/30 flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span>📡</span>
+            <h2 class="font-mincho text-lg font-bold text-amber-200">データ取得・通信診断ログ</h2>
+          </div>
+          <button id="btn-close-diag" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div class="p-3 overflow-y-auto thin-scroll space-y-2.5 text-sm">
+          <div id="diag-summary-cards" class="space-y-2">
+            <!-- JSで3エンドポイントの診断カード生成 -->
+          </div>
+          <div class="bg-[#060918] rounded-xl p-2.5 border border-slate-700/80">
+            <div class="text-[13.5px] font-bold text-amber-300 mb-1">実行トレースログ</div>
+            <pre id="diag-log-text" class="text-[13px] text-slate-200 whitespace-pre-wrap break-all font-mono leading-relaxed max-h-[160px] overflow-y-auto thin-scroll">待機中...</pre>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-diag-autofind" type="button" class="py-2.5 px-2 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-extrabold text-xs active:scale-95">
+              🔍 直近開催日を自動検索
+            </button>
+            <button id="btn-diag-sample" type="button" class="py-2.5 px-2 rounded-lg bg-slate-800 text-amber-200 border border-amber-500/40 font-bold text-xs active:scale-95">
+              ✨ サンプルモード切替
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== メインロジック（JavaScript） ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. 定数・マスターデータ定義
+      ===================================================================== */
+      const BOAT_COLORS = {
+        1: { name: '白', en: 'White', hex: '#f8fafc', element: '金', cls: 'boat-1' },
+        2: { name: '黒', en: 'Black', hex: '#1e293b', element: '水', cls: 'boat-2' },
+        3: { name: '赤', en: 'Red',   hex: '#dc2626', element: '火', cls: 'boat-3' },
+        4: { name: '青', en: 'Blue',  hex: '#2563eb', element: '木', cls: 'boat-4' },
+        5: { name: '黄', en: 'Yellow',hex: '#eab308', element: '土', cls: 'boat-5' },
+        6: { name: '緑', en: 'Green', hex: '#16a34a', element: '木', cls: 'boat-6' }
+      };
+
+      // 姓名判断：吉数テーブル（81画理論ベース）
+      const LUCKY_STROKES = new Set([
+        1, 3, 5, 6, 7, 8, 11, 13, 15, 16, 17, 18, 21, 23, 24, 25,
+        29, 31, 32, 33, 35, 37, 39, 41, 45, 47, 48, 52, 61, 63, 65, 67, 68, 81
+      ]);
+      const SEMI_LUCKY_STROKES = new Set([
+        2, 12, 14, 19, 22, 26, 27, 28, 30, 36, 38, 40, 42, 43, 49, 50, 51, 53, 55, 57, 58, 71, 73, 75
+      ]);
+
+      // 競艇選手名で頻出する漢字の標準画数辞書（康熙字典・姓名判断基準）
+      const KANJI_STROKES = {
+        '一':1,'乙':1,'二':2,'十':2,'人':2,'入':2,'八':2,'力':2,'九':2,'七':2,'乃':2,
+        '三':3,'上':3,'下':3,'大':3,'小':3,'山':3,'川':3,'千':3,'久':3,'丸':3,'口':3,'土':3,'子':3,'己':3,'工':3,'弓':3,'才':3,
+        '中':4,'井':4,'今':4,'元':4,'公':4,'内':4,'友':4,'太':4,'天':4,'心':4,'手':4,'文':4,'日':4,'月':4,'木':4,'水':4,'火':4,'王':4,'片':4,'戸':4,'仁':4,'介':4,'斗':4,
+        '世':5,'代':5,'北':5,'半':5,'古':5,'右':5,'左':5,'四':5,'平':5,'広':5,'弘':5,'本':5,'正':5,'民':5,'永':5,'玉':5,'生':5,'田':5,'白':5,'目':5,'石':5,'立':5,'矢':5,'加':5,'司':5,'功':5,'史':5,'市':5,'出':5,'申':5,'由':5,
+        '伊':6,'光':6,'全':6,'共':6,'吉':6,'同':6,'名':6,'向':6,'合':6,'地':6,'多':6,'好':6,'安':6,'守':6,'寺':6,'年':6,'成':6,'早':6,'有':6,'次':6,'池':6,'江':6,'竹':6,'米':6,'羽':6,'西':6,'行':6,'宇':6,'庄':6,'仲':6,'任':6,'圭':6,'帆':6,'百':6,
+        '佐':7,'作':7,'住':7,'何':7,'余':7,'作':7,'利':7,'助':7,'努':7,'君':7,'吾':7,'坂':7,'均':7,'壮':7,'孝':7,'宏':7,'寿':7,'尾':7,'局':7,'岡':7,'島':7,'杉':7,'村':7,'来':7,'沢':7,'沖':7,'沙':7,'良':7,'花':7,'芳':7,'見':7,'角':7,'谷':7,'赤':7,'足':7,'車':7,'近':7,'里':7,'邦':7,'辰':7,'秀':7,'亜':7,'亨':7,'佑':7,'克':7,
+        '京':8,'佳':8,'依':8,'卓':8,'協':8,'和':8,'周':8,'坪':8,'奈':8,'妹':8,'宗':8,'定':8,'実':8,'宝':8,'尚':8,'岸':8,'岩':8,'岳':8,'幸':8,'延':8,'忠':8,'房':8,'拓':8,'明':8,'昇':8,'昌':8,'星':8,'春':8,'東':8,'松':8,'林':8,'枝':8,'武':8,'河':8,'波':8,'治':8,'法':8,'牧':8,'直':8,'知':8,'空':8,'金':8,'長':8,'門':8,'青':8,'斉':8,'典':8,'朋':8,'虎':8,
+        '亮':9,'信':9,'保':9,'俊':9,'南':9,'厚':9,'咲':9,'品':9,'城':9,'垣':9,'室':9,'宣':9,'屋':9,'山':9,'帝':9,'建':9,'彦':9,'待':9,'律':9,'後':9,'政':9,'星':9,'春':9,'昭':9,'栄':9,'柏':9,'柳':9,'柴':9,'泉':9,'津':9,'浅':9,'海':9,'洋':9,'浩':9,'神':9,'秋':9,'科':9,'美':9,'胡':9,'草':9,'荒':9,'重':9,'風':9,'香':9,'首':9,'飛':9,'俊':9,'勇':9,'勁':9,'軌':9,'要':9,
+        '修':10,'倉':10,'原':10,'哲':10,'夏':10,'宮':10,'家':10,'容':10,'峰':10,'島':10,'師':10,'座':10,'庭':10,'恩':10,'恵':10,'悦':10,'悟':10,'恭':10,'振':10,'敏':10,'時':10,'晃':10,'晋':10,'桐':10,'桑':10,'梅':10,'桜':10,'泰':10,'浦':10,'浜':10,'浮':10,'流':10,'烈':10,'真':10,'祐':10,'祥':10,'竜':10,'笑':10,'純':10,'耕':10,'能':10,'脇':10,'航':10,'華':10,'萩':10,'藤':10,'高':10,'鬼':10,'馬':10,'剛':10,'将':10,'展':10,'朗':10,'浩':10,'隼':10,
+        '健':11,'側':11,'副':11,'動':11,'勘':11,'務':11,'勝':11,'啓':11,'喜':11,'国':11,'堀':11,'堂':11,'基':11,'埼':11,'塚':11,'奥':11,'好':11,'子':11,'密':11,'富':11,'寒':11,'崎':11,'川':11,'常':11,'康':11,'張':11,'強':11,'得':11,'従':11,'彩':11,'彬':11,'悠':11,'情':11,'惟':11,'教':11,'斎':11,'新':11,'望':11,'朝':11,'木':11,'条':11,'梨':11,'梶':11,'森':11,'植':11,'清':11,'渋':11,'深':11,'淳':11,'渕':11,'混':11,'添':11,'猛':11,'理':11,'球':11,'産':11,'盛':11,'眼':11,'研':11,'章':11,'笹':11,'細':11,'終':11,'組':11,'紺':11,'習':11,'船':11,'菊':11,'菅':11,'菜':11,'菱':11,'虚':11,'蛇':11,'術':11,'規':11,'視':11,'許':11,'設':11,'貫':11,'速':11,'造':11,'連':11,'部':11,'野':11,'釣':11,'閉':11,'陸':11,'隆':11,'雪':11,'魚':11,'鳥':11,'鹿':11,'麻':11,'黒':11,'崇':11,'啓':11,
+        '偉':12,'博':12,'善':12,'喜':12,'場':12,'報':12,'尊':12,'就':12,'属':12,'嵐':12,'幅':12,'帽':12,'幾':12,'弾':12,'復':12,'循':12,'悲':12,'惑':12,'敞':12,'敦':12,'敬':12,'智':12,'暁':12,'暑':12,'期':12,'朝':12,'森':12,'植':12,'椎':12,'検':12,'極':12,'楽':12,'満':12,'準':12,'溝':12,'溪':12,'滋':12,'無':12,'然':12,'焼':12,'猶':12,'琴':12,'番':12,'発':12,'登':12,'短':12,'程':12,'税':12,'童':12,'筆':12,'等':12,'筋':12,'筒':12,'答':12,'策':12,'粟':12,'精':12,'緑':12,'綿':12,'勝':12,'菊':12,'落':12,'葉':12,'葛':12,'裕':12,'覚':12,'証':12,'象':12,'貴':12,'賀':12,'超':12,'越':12,'輝':12,'達':12,'道':12,'遠':12,'郡':12,'都':12,'量':12,'鈍':12,'開':12,'間':12,'陽':12,'雄':12,'集':12,'雲':12,'須':12,'順':12,'飯':12,'飲':12,'黒':12,'龍':12,
+        '愛':13,'意':13,'感':13,'慎':13,'新':13,'暗':13,'暖':13,'業':13,'楠':13,'源':13,'準':13,'溝':13,'滅':13,'滑':13,'滝':13,'照':13,'愛':13,'福':13,'稔':13,'稚':13,'稜':13,'節':13,'絹':13,'続':13,'罪':13,'置':13,'群':13,'義':13,'聖':13,'腰':13,'腹':13,'落':13,'葉':13,'号':13,'蜂':13,'豊':13,'資':13,'路':13,'跳':13,'践':13,'農':13,'運':13,'遊':13,'過':13,'道':13,'達':13,'違':13,'鈴':13,'鉄':13,'鉛':13,'鉢':13,'雷':13,'電':13,'靖':13,'預':13,'頑':13,'飼':13,'飾':13,'馳':13,'鼓':13,
+        '僕':14,'嘉':14,'増':14,'墨':14,'夢':14,'奨':14,'寧':14,'実':14,'察':14,'対':14,'寿':14,'幕':14,'彰':14,'徳':14,'徴':14,'態':14,'慕':14,'慣':14,'構':14,'様':14,'模':14,'権':14,'歌':14,'歴':14,'演':14,'漆':14,'漫':14,'漁':14,'熊':14,'爾':14,'瑠':14,'暢':14,'疑':14,'碧':14,'碩':14,'福':14,'種':14,'稲':14,'穀':14,'端':14,'管':14,'算':14,'精':14,'紋':14,'綱':14,'網':14,'維':14,'綿':14,'総':14,'緑':14,'緒':14,'練':14,'罰':14,'聞':14,'聚':14,'肇':14,'舞':14,'蔵':14,'蒲':14,'蒼':14,'蓉':14,'製':14,'複':14,'語':14,'誤':14,'説':14,'読':14,'豪':14,'貌':14,'踊':14,'適':14,'遭':14,'銀':14,'銃':14,'銅':14,'銘':14,'関':14,'閣':14,'隠':14,'際':14,'障':14,'需':14,'静':14,'領':14,'颯':14,'鳴':14,'齊':14,
+        '儀':15,'億':15,'劇':15,'力':15,'勲':15,'厳':15,'喜':15,'器':15,'増':15,'墨':15,'寛':15,'審':15,'写':15,'層':15,'履':15,'幣':15,'広':15,'慶':15,'憂':15,'慰':15,'慶':15,'憲':15,'憤':15,'憧':15,'撮':15,'撰':15,'播':15,'撃':15,'撤':15,'敷':15,'数':15,'暮':15,'暴':15,'横':15,'槽':15,'標':15,'権':15,'欧':15,'歓':15,'毅':15,'潔':15,'潜':15,'潤':15,'潮':15,'澄':15,'潟':15,'熱':15,'燃':15,'熟':15,'盤':15,'目':15,'確':15,'磁':15,'磐':15,'磨':15,'稽':15,'稿':15,'穂':15,'箱':15,'節':15,'範':15,'篇':15,'築':15,'緊':15,'線':15,'締':15,'編':15,'緩':15,'緯':15,'縁':15,'縄':15,'罷':15,'羯':15,'賢':15,'質':15,'趣':15,'踏':15,'輝':15,'輩':15,'輪':15,'適':15,'遅':15,'遵':15,'遷':15,'選':15,'遺':15,'鋭':15,'鋳':15,'閲':15,'震':15,'霊':15,'霜':15,'霞':15,'養':15,'餓':15,'駒':15,'駐':15,'駕':15,'魅':15,'魚':15,'魯':15,'黎':15,'歯':15,
+        '儒':16,'興':16,'凝':16,'叡':16,'壁':16,'壇':16,'壊':16,'奮':16,'学':16,'導':16,'憲':16,'憶':16,'憾':16,'懐':16,'操':16,'整':16,'暦':16,'暁':16,'曇':16,'機':16,'橋':16,'樹':16,'橘':16,'横':16,'沢':16,'激':16,'濁':16,'濃':16,'灯':16,'燃':16,'燕':16,'独':16,'獣':16,'環':16,'生':16,'磨':16,'積':16,'穏':16,'篤':16,'築':16,'篩':16,'糖':16,'緯':16,'縫':16,'縮':16,'縦':16,'繁':16,'繊':16,'膳':16,'興':16,'舘':16,'薫':16,'薬':16,'薮':16,'藤':16,'藩':16,'藻':16,'衛':16,'衡':16,'親':16,'諦':16,'諫':16,'諧':16,'諭':16,'諮':16,'諸':16,'賢':16,'頼':16,'贈':16,'蹄':16,'輸':16,'辨':16,'達':16,'還':16,'邦':16,'酒':16,'醒':16,'錠':16,'錦':16,'鋼':16,'録':16,'錐':16,'錘':16,'錯':16,'鍛':16,'闊':16,'陽':16,'隅':16,'隆':16,'隊':16,'階':16,'随':16,'隔':16,'隙':16,'際':16,'隠':16,'隷':16,'雅':16,'集':16,'雇':16,'雌':16,'双':16,'雑':16,'離':16,'難':16,'雨':16,'雪':16,'雲':16,'零':16,'雷':16,'電':16,'需':16,'震':16,'霊':16,'霜':16,'霞':16,'霧':16,'露':16,'青':16,'靖':16,'静':16,'非':16,'面':16,'革':16,'靴':16,'韓':16,'音':16,'韻':16,'響':16,'頂':16,'頃':16,'項':16,'順':16,'須':16,'頌':16,'預':16,'頑':16,'頒':16,'頓':16,'頗':16,'領':16,'頭':16,'頻':16,'頼':16,'題':16,'額':16,'顎':16,'顔':16,'願':16,'類':16,'顧':16,'顕':16,'風':16,'飛':16,'食':16,'飢':16,'飯':16,'飲':16,'飼':16,'飽':16,'飾':16,'餅':16,'養':16,'餌':16,'餓':16,'館':16,'首':16,'香':16,'馬':16,'駄':16,'駅':16,'駆':16,'駐':16,'駒':16,'騎':16,'騒':16,'験':16,'騰':16,'驚':16,'骨':16,'高':16,'髪':16,'魂':16,'魅':16,'魔':16,'魚':16,'鮮':16,'鯨':16,'鳥':16,'鳴':16,'鶏':16,'鶴':16,'鷲':16,'鷹':16,'鹿':16,'麗':16,'麦':16,'麺':16,'麻':16,'黄':16,'黒':16,'黙':16,'点':16,'党':16,'鼓':16,'鼻':16,'齊':16,'齋':16,'歯':16,'齢':16,'龍':16,'亀':16,
+        '優':17,'翼':17,'駿':17,'齋':17,'謙':17,'講':17,'謝':17,'瞳':17,'磯':17,'濱':17,'澤':17,'篠':17,'聰':17,'聯':17,'藤':18,'鎌':18,'織':18,'瀬':19,'藤':18,'鏡':19,'鵬':19,'鶴':21,'露':21,'櫻':21,'艦':21,'鐵':21,'響':20,'競':20,'厳':20,'懸':20,'耀':20,'譲':20,'醸':20,'鐘':20,'露':21,'魔':21,'轟':21,'顧':21,'鶴':21,'鷹':24,'麟':24,'籠':22,'驚':22,'鑑':23,'顕':18,'鷲':23,'鹽':24
+      };
+
+      // ひらがな画数マップ
+      const HIRAGANA_STROKES = {
+        'あ':3,'い':2,'う':2,'え':2,'お':3,'か':3,'き':4,'く':1,'け':3,'こ':2,
+        'さ':3,'し':1,'す':2,'せ':3,'そ':1,'た':4,'ち':2,'つ':1,'て':1,'と':2,
+        'な':4,'に':3,'ぬ':2,'ね':2,'の':1,'は':3,'ひ':1,'ふ':4,'へ':1,'ほ':4,
+        'ま':3,'み':2,'む':3,'め':2,'も':3,'や':3,'ゆ':2,'よ':2,'ら':2,'り':2,
+        'る':1,'れ':2,'ろ':1,'わ':2,'を':3,'ん':1,
+        'が':5,'ぎ':6,'ぐ':3,'げ':5,'ご':4,'ざ':5,'じ':3,'ず':4,'ぜ':5,'ぞ':3,
+        'だ':6,'ぢ':4,'づ':3,'で':3,'ど':4,'ば':5,'び':3,'ぶ':6,'べ':3,'ぼ':6,
+        'ぱ':4,'ぴ':2,'ぷ':5,'ぺ':2,'ぽ':5,'ゃ':3,'ゅ':2,'ょ':2,'っ':1,'ぁ':3,'ぃ':2,'ぅ':2,'ぇ':2,'ぉ':3
+      };
+
+      // カタカナ画数マップ
+      const KATAKANA_STROKES = {
+        'ア':2,'イ':2,'ウ':3,'エ':3,'オ':3,'カ':2,'キ':3,'ク':2,'ケ':3,'コ':2,
+        'サ':3,'シ':3,'ス':2,'セ':2,'ソ':2,'タ':3,'チ':3,'ツ':3,'テ':3,'ト':2,
+        'ナ':2,'ニ':2,'ヌ':2,'ネ':4,'ノ':1,'ハ':2,'ヒ':2,'フ':1,'ヘ':1,'ホ':4,
+        'マ':2,'ミ':3,'ム':2,'メ':2,'モ':3,'ヤ':2,'ユ':2,'ヨ':3,'ラ':2,'リ':2,
+        'ル':2,'レ':1,'ロ':3,'ワ':2,'ヲ':3,'ン':2,'ー':1,
+        'ガ':4,'ギ':5,'グ':4,'ゲ':5,'ゴ':4,'ザ':5,'ジ':5,'ズ':4,'ゼ':4,'ゾ':4,
+        'ダ':5,'ヂ':5,'ヅ':5,'デ':5,'ド':4,'バ':4,'ビ':4,'ブ':3,'ベ':3,'ボ':6,
+        'パ':3,'ピ':3,'プ':2,'ペ':2,'ポ':5,'ャ':2,'ュ':2,'ョ':3,'ッ':3,'ァ':2,'ィ':2,'ゥ':3,'ェ':3,'ォ':3
+      };
+
+      // 12星座データ
+      const ZODIACS = [
+        { id: 0,  name: '牡羊座', symbol: '♈', element: '火', start: [3, 21], end: [4, 19] },
+        { id: 1,  name: '牡牛座', symbol: '♉', element: '地', start: [4, 20], end: [5, 20] },
+        { id: 2,  name: '双子座', symbol: '♊', element: '風', start: [5, 21], end: [6, 21] },
+        { id: 3,  name: '蟹座',   symbol: '♋', element: '水', start: [6, 22], end: [7, 22] },
+        { id: 4,  name: '獅子座', symbol: '♌', element: '火', start: [7, 23], end: [8, 22] },
+        { id: 5,  name: '乙女座', symbol: '♍', element: '地', start: [8, 23], end: [9, 22] },
+        { id: 6,  name: '天秤座', symbol: '♎', element: '風', start: [9, 23], end: [10, 23] },
+        { id: 7,  name: '蠍座',   symbol: '♏', element: '水', start: [10, 24], end: [11, 22] },
+        { id: 8,  name: '射手座', symbol: '♐', element: '火', start: [11, 23], end: [12, 21] },
+        { id: 9,  name: '山羊座', symbol: '♑', element: '地', start: [12, 22], end: [1, 19] },
+        { id: 10, name: '水瓶座', symbol: '♒', element: '風', start: [1, 20], end: [2, 18] },
+        { id: 11, name: '魚座',   symbol: '♓', element: '水', start: [2, 19], end: [3, 20] }
+      ];
+
+      // 九星気学データ（1〜9）
+      const KYUSEI_INFO = {
+        1: { name: '一白水星', short: '一白', element: '水' },
+        2: { name: '二黒土星', short: '二黒', element: '土' },
+        3: { name: '三碧木星', short: '三碧', element: '木' },
+        4: { name: '四緑木星', short: '四緑', element: '木' },
+        5: { name: '五黄土星', short: '五黄', element: '土' },
+        6: { name: '六白金星', short: '六白', element: '金' },
+        7: { name: '七赤金星', short: '七赤', element: '金' },
+        8: { name: '八白土星', short: '八白', element: '土' },
+        9: { name: '九紫火星', short: '九紫', element: '火' }
+      };
+
+      // 五行の相生・相剋関係
+      // 木→火→土→金→水→木
+      const GOGYO_GENERATE = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+      const GOGYO_CONTROL  = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+
+      // 姓名判断：画数1の位から導く五行（1・2木, 3・4火, 5・6土, 7・8金, 9・0水）
+      const STROKE_GOGYO = ['水', '木', '木', '火', '火', '土', '土', '金', '金', '水'];
+
+      // 十干データ（六十干支・日干の五行・陰陽判定用）
+      const JIKKAN_INFO = [
+        { name: '甲', element: '木', yinYang: '陽' },
+        { name: '乙', element: '木', yinYang: '陰' },
+        { name: '丙', element: '火', yinYang: '陽' },
+        { name: '丁', element: '火', yinYang: '陰' },
+        { name: '戊', element: '土', yinYang: '陽' },
+        { name: '己', element: '土', yinYang: '陰' },
+        { name: '庚', element: '金', yinYang: '陽' },
+        { name: '辛', element: '金', yinYang: '陰' },
+        { name: '壬', element: '水', yinYang: '陽' },
+        { name: '癸', element: '水', yinYang: '陰' }
+      ];
+
+      // 6枠カラーをラッキーカラー候補として対応
+      const LUCKY_PALETTE = [
+        { boat: 1, name: '白', hex: '#f8fafc', element: '金' },
+        { boat: 2, name: '黒', hex: '#1e293b', element: '水' },
+        { boat: 3, name: '赤', hex: '#dc2626', element: '火' },
+        { boat: 4, name: '青', hex: '#2563eb', element: '木' },
+        { boat: 5, name: '黄', hex: '#eab308', element: '土' },
+        { boat: 6, name: '緑', hex: '#16a34a', element: '木' }
+      ];
+
+      // ボートレース戸田（埼玉県戸田市）座標＆全国支部座標
+      const TODA_COORD = { lat: 35.8058, lon: 139.6606 };
+      const BRANCH_COORDS = {
+        '埼玉': { lat: 35.8058, lon: 139.6606, isLocal: true },
+        '群馬': { lat: 36.3911, lon: 139.0608 },
+        '東京': { lat: 35.6895, lon: 139.6917 },
+        '千葉': { lat: 35.6074, lon: 140.1065 },
+        '神奈川': { lat: 35.4437, lon: 139.6380 },
+        '茨城': { lat: 36.3418, lon: 140.4468 },
+        '栃木': { lat: 36.5657, lon: 139.8836 },
+        '静岡': { lat: 34.9756, lon: 138.3828 },
+        '愛知': { lat: 35.1802, lon: 136.9066 },
+        '三重': { lat: 34.7303, lon: 136.5086 },
+        '福井': { lat: 36.0652, lon: 136.2216 },
+        '石川': { lat: 36.5947, lon: 136.6256 },
+        '富山': { lat: 36.6953, lon: 137.2113 },
+        '長野': { lat: 36.6513, lon: 138.1810 },
+        '新潟': { lat: 37.9026, lon: 139.0232 },
+        '滋賀': { lat: 35.0045, lon: 135.8686 },
+        '京都': { lat: 35.0211, lon: 135.7556 },
+        '大阪': { lat: 34.6863, lon: 135.5200 },
+        '兵庫': { lat: 34.6913, lon: 135.1830 },
+        '奈良': { lat: 34.6851, lon: 135.8327 },
+        '和歌山': { lat: 34.2260, lon: 135.1675 },
+        '岡山': { lat: 34.6618, lon: 133.9344 },
+        '広島': { lat: 34.3966, lon: 132.4596 },
+        '山口': { lat: 34.1858, lon: 131.4714 },
+        '鳥取': { lat: 35.5039, lon: 134.2377 },
+        '島根': { lat: 35.4723, lon: 133.0505 },
+        '徳島': { lat: 34.0658, lon: 134.5593 },
+        '香川': { lat: 34.3401, lon: 134.0434 },
+        '愛媛': { lat: 33.8416, lon: 132.7657 },
+        '高知': { lat: 33.5597, lon: 133.5311 },
+        '福岡': { lat: 33.6064, lon: 130.4183 },
+        '佐賀': { lat: 33.2494, lon: 130.2988 },
+        '長崎': { lat: 32.7448, lon: 129.8737 },
+        '熊本': { lat: 32.7898, lon: 130.7417 },
+        '大分': { lat: 33.2382, lon: 131.6126 },
+        '宮崎': { lat: 31.9111, lon: 131.4239 },
+        '鹿児島': { lat: 31.5602, lon: 130.5581 },
+        '沖縄': { lat: 26.2124, lon: 127.6809 },
+        '北海道': { lat: 43.0642, lon: 141.3469 },
+        '青森': { lat: 40.8244, lon: 140.7400 },
+        '岩手': { lat: 39.7036, lon: 141.1527 },
+        '宮城': { lat: 38.2688, lon: 140.8721 },
+        '秋田': { lat: 39.7186, lon: 140.1024 },
+        '山形': { lat: 38.2404, lon: 140.3633 },
+        '福島': { lat: 37.7503, lon: 140.4676 }
+      };
+
+      // 後天定位盤による8方位飛泊オフセット
+      const DIRECTION_OFFSETS = {
+        '北西': 1,
+        '西': 2,
+        '北東': 3,
+        '南': 4,
+        '北': 5,
+        '南西': 6,
+        '東': 7,
+        '南東': 8
+      };
+
+      // 十二支（子〜亥）に対応する8方位＆対冲方位（日破判定用）
+      const JUNISHI_DIR = ['北', '北東', '北東', '東', '南東', '南東', '南', '南西', '南西', '西', '北西', '北西'];
+      const OPPOSITE_DIR = {
+        '北': '南', '南': '北', '東': '西', '西': '東',
+        '北東': '南西', '南西': '北東', '南東': '北西', '北西': '南東', '地元': '地元'
+      };
+
+      /* =====================================================================
+         2. アプリケーション状態管理
+      ===================================================================== */
+      function getTodayLocalStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const state = {
+        dateStr: getTodayLocalStr(),
+        rno: 1,
+        activeTab: 'ranking',
+        isSampleMode: false,
+        racerDb: null,
+        cardCache: new Map(),
+        tenjiCache: new Map(),
+        currentResults: null,
+        diagnostics: {
+          card:  { status: '待機', url: '-', detail: '未実行' },
+          tenji: { status: '待機', url: '-', detail: '未実行' },
+          racer: { status: '待機', url: '-', detail: '未実行' },
+          logs: []
+        }
+      };
+
+      function addDiagLog(msg) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        state.diagnostics.logs.unshift(`[${ts}] ${msg}`);
+        if (state.diagnostics.logs.length > 60) state.diagnostics.logs.pop();
+      }
+
+      function setBadge(id, text, level = 'idle') {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        const styles = {
+          idle: 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600/60',
+          ok:   'px-1.5 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/40',
+          warn: 'px-1.5 py-0.5 rounded bg-amber-950/90 text-amber-300 border border-amber-500/40',
+          err:  'px-1.5 py-0.5 rounded bg-rose-950/90 text-rose-300 border border-rose-500/40'
+        };
+        el.className = styles[level] || styles.idle;
+      }
+
+      function toYYYYMMDD(dateStr) {
+        return String(dateStr || '').replace(/[^0-9]/g, '').slice(0, 8);
+      }
+
+      /* =====================================================================
+         3. データ取得・正規化パーサー（出走表 / 展示API / racer.csv）
+      ===================================================================== */
+      function normalizeRegNo(raw) {
+        const half = String(raw ?? '').replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+        const digits = half.replace(/[^0-9]/g, '');
+        return digits.length >= 4 ? digits.slice(-4) : '';
+      }
+
+      function normalizeBranch(raw) {
+        const s = String(raw ?? '').trim().replace(/[\s　]+/g, '');
+        if (!s) return '';
+        const cleaned = s.replace(/(支部|都|府|県)$/, '');
+        return BRANCH_COORDS[cleaned] ? cleaned : cleaned;
+      }
+
+      function normalizeBlood(raw) {
+        const s = String(raw ?? '').toUpperCase().replace(/[^ABO]/g, '');
+        if (s === 'AB' || s === 'A' || s === 'B' || s === 'O') return s;
+        return '';
+      }
+
+      function parseBirthdayFlexible(raw) {
+        if (!raw) return null;
+        let s = String(raw).trim().replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+        if (!s) return null;
+
+        // 和暦表記（S61.10.07 / H03-05-12 / R01/05/01 / 昭和61年...）
+        const eraMatch = s.match(/^(S|H|R|昭和|平成|令和)\s*(\d{1,2})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/i);
+        if (eraMatch) {
+          const era = eraMatch[1].toUpperCase();
+          const ey = Number(eraMatch[2]);
+          const m = Number(eraMatch[3]);
+          const d = Number(eraMatch[4]);
+          let y = ey;
+          if (era === 'S' || era === '昭和') y = 1925 + ey;
+          else if (era === 'H' || era === '平成') y = 1988 + ey;
+          else if (era === 'R' || era === '令和') y = 2018 + ey;
+          if (y > 1940 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return { year: y, month: m, day: d, str: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+          }
+        }
+
+        // 西暦区切り（1986-10-07 / 1986/10/7 / 1986年10月7日）
+        const sepMatch = s.match(/(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
+        if (sepMatch) {
+          const y = Number(sepMatch[1]);
+          const m = Number(sepMatch[2]);
+          const d = Number(sepMatch[3]);
+          if (y > 1940 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return { year: y, month: m, day: d, str: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+          }
+        }
+
+        // 8桁連続数字（19861007）
+        const compactMatch = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+        if (compactMatch) {
+          const y = Number(compactMatch[1]);
+          const m = Number(compactMatch[2]);
+          const d = Number(compactMatch[3]);
+          if (y > 1940 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return { year: y, month: m, day: d, str: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+          }
+        }
+        return null;
+      }
+
+      function parseCsvLine(line) {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            result.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur.trim());
+        return result;
+      }
+
+      async function loadRacerCSV() {
+        if (state.racerDb && state.racerDb.size > 0) return state.racerDb;
+
+        const url = 'https://higelemon.github.io/boat/racer/racer.csv';
+        state.diagnostics.racer.url = url;
+        setBadge('status-racer', '選手DB:取得中', 'warn');
+
+        try {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const buf = await res.arrayBuffer();
+          let encoding = 'utf-8';
+          let text = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+          // 文字化け判定（置換文字 U+FFFD が多い場合は Shift_JIS で再デコード）
+          const badCount = (text.match(/\uFFFD/g) || []).length;
+          if (badCount > 3) {
+            encoding = 'shift-jis';
+            text = new TextDecoder('shift-jis', { fatal: false }).decode(buf);
+          }
+          text = text.replace(/^\uFEFF/, '');
+
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) throw new Error('CSV行数が不足');
+
+          const headerCols = parseCsvLine(lines[0]);
+          const findCol = (patterns) => headerCols.findIndex(h => patterns.some(p => p.test(h)));
+
+          const idxReg    = findCol([/登録番号/, /登番/, /reg/i, /racer_?id/i, /^id$/i]);
+          const idxName   = findCol([/レーサー名/, /選手名/, /氏名/, /name/i]);
+          const idxBranch = findCol([/支部/, /branch/i, /shibu/i]);
+          const idxBirth  = findCol([/生年月日/, /誕生/, /birth/i]);
+          const idxBlood  = findCol([/血液型/, /血液/, /blood/i]);
+
+          const hasHeader = idxReg !== -1 || idxName !== -1 || idxBranch !== -1;
+          const startRow = hasHeader ? 1 : 0;
+
+          const db = new Map();
+          let branchCount = 0;
+
+          for (let i = startRow; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            if (cols.length < 2) continue;
+
+            // 登録番号抽出（指定列優先、なければ先頭付近の4桁数字を探索）
+            let regNo = idxReg >= 0 ? normalizeRegNo(cols[idxReg]) : '';
+            if (!regNo) {
+              for (let c = 0; c < Math.min(3, cols.length); c++) {
+                const cand = normalizeRegNo(cols[c]);
+                if (cand && Number(cand) >= 2000 && Number(cand) <= 6000) {
+                  regNo = cand;
+                  break;
+                }
+              }
+            }
+            if (!regNo) continue;
+
+            const name = (idxName >= 0 ? cols[idxName] : cols[1] || '').replace(/[\s　]+/g, ' ').trim();
+
+            // 支部抽出（指定列優先、なければ全列から都道府県・支部名をスキャン）
+            let branch = idxBranch >= 0 ? normalizeBranch(cols[idxBranch]) : '';
+            if (!branch || !BRANCH_COORDS[branch]) {
+              for (const cell of cols) {
+                const norm = normalizeBranch(cell);
+                if (norm && BRANCH_COORDS[norm]) {
+                  branch = norm;
+                  break;
+                }
+              }
+            }
+            if (branch) branchCount++;
+
+            // 生年月日抽出
+            let birth = idxBirth >= 0 ? parseBirthdayFlexible(cols[idxBirth]) : null;
+            if (!birth) {
+              for (const cell of cols) {
+                const parsed = parseBirthdayFlexible(cell);
+                if (parsed) {
+                  birth = parsed;
+                  break;
+                }
+              }
+            }
+
+            // 血液型抽出
+            let blood = idxBlood >= 0 ? normalizeBlood(cols[idxBlood]) : '';
+            if (!blood) {
+              for (const cell of cols) {
+                const b = normalizeBlood(cell);
+                if (b) {
+                  blood = b;
+                  break;
+                }
+              }
+            }
+
+            db.set(regNo, { regNo, name, branch, birth, blood });
+          }
+
+          state.racerDb = db;
+          const detailMsg = `${db.size}名取得 (${encoding}, 支部:${branchCount}名)`;
+          state.diagnostics.racer = { status: `OK (${db.size}名)`, url, detail: detailMsg };
+          setBadge('status-racer', `DB:${db.size}`, 'ok');
+          addDiagLog(`racer.csv 読込成功: ${detailMsg}`);
+          return db;
+        } catch (err) {
+          state.diagnostics.racer = { status: `ERR (${err.message})`, url, detail: err.message };
+          setBadge('status-racer', 'DB:失敗', 'err');
+          addDiagLog(`racer.csv 読込失敗: ${err.message}`);
+          return null;
+        }
+      }
+
+      async function loadRaceCard(yyyymmdd) {
+        if (state.cardCache.has(yyyymmdd)) return state.cardCache.get(yyyymmdd);
+
+        const url = `https://higelemon.github.io/boat/data/toda_${yyyymmdd}.json`;
+        state.diagnostics.card.url = url;
+        setBadge('status-card', '出走:取得中', 'warn');
+
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (!res.ok) {
+          state.diagnostics.card = { status: `HTTP ${res.status}`, url, detail: `出走表未公開または非開催日 (${res.status})` };
+          setBadge('status-card', `出走:${res.status}`, 'err');
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const json = await res.json();
+        state.cardCache.set(yyyymmdd, json);
+        state.diagnostics.card = { status: 'OK (200)', url, detail: `${yyyymmdd} 出走表JSON取得完了` };
+        setBadge('status-card', '出走:OK', 'ok');
+        addDiagLog(`出走表JSON 取得成功: toda_${yyyymmdd}.json`);
+        return json;
+      }
+
+      function extractRaceFromCard(rawCard, targetRno) {
+        if (!rawCard) return null;
+
+        let raceList = [];
+        if (Array.isArray(rawCard)) {
+          raceList = rawCard;
+        } else if (Array.isArray(rawCard.races)) {
+          raceList = rawCard.races;
+        } else if (rawCard.races && typeof rawCard.races === 'object') {
+          raceList = Object.entries(rawCard.races).map(([k, v]) => ({ rno: Number(k.replace(/[^0-9]/g, '')) || v?.rno, ...v }));
+        } else if (rawCard.data && Array.isArray(rawCard.data.races)) {
+          raceList = rawCard.data.races;
+        } else if (rawCard.data && typeof rawCard.data === 'object') {
+          raceList = Object.entries(rawCard.data).map(([k, v]) => ({ rno: Number(k.replace(/[^0-9]/g, '')) || v?.rno, ...v }));
+        }
+
+        if (!raceList.length) return null;
+
+        let found = raceList.find(r => {
+          const rn = Number(r?.rno ?? r?.race_no ?? r?.raceNo ?? r?.race_number ?? r?.no);
+          return rn === Number(targetRno);
+        });
+        if (!found && raceList[targetRno - 1]) {
+          found = raceList[targetRno - 1];
+        }
+        if (!found) return null;
+
+        let rawEntries = found.entries || found.boats || found.racers || found.players || found.members || found.list || [];
+        if (!Array.isArray(rawEntries) && typeof rawEntries === 'object') {
+          rawEntries = Object.entries(rawEntries).map(([k, v]) => ({ boatNo: Number(k.replace(/[^0-9]/g, '')), ...v }));
+        }
+
+        const boats = rawEntries.slice(0, 6).map((item, idx) => {
+          const boatNo = Number(item.boatNo ?? item.boat_no ?? item.waku ?? item.wakuban ?? item.lane ?? item.teiban) || (idx + 1);
+          const regNo = normalizeRegNo(item.racer_id ?? item.racerId ?? item.regNo ?? item.reg_no ?? item.toban ?? item.id);
+          const name = String(item.name ?? item.racer_name ?? item.racerName ?? item.player_name ?? `選手${boatNo}`).replace(/[\s　]+/g, ' ').trim();
+          const grade = String(item.grade ?? item.class ?? item.kyu ?? item.rank ?? 'B1').trim();
+          const branch = normalizeBranch(item.branch ?? item.shibu ?? item.area ?? '');
+          const age = Number(item.age ?? item.nenrei) || 35;
+          const weight = Number(item.weight ?? item.taiju) || 52;
+          const avgSt = String(item.avgSt ?? item.avg_st ?? item.st ?? '0.16');
+          const winRate = Number(item.winRate ?? item.win_rate ?? item.zenkoku_shoritsu ?? item.shoritsu) || 5.20;
+          const motorRate = Number(item.motorRate ?? item.motor_rate ?? item.motor_2ren ?? item.motor) || 33.0;
+          const boatRate = Number(item.boatRate ?? item.boat_rate ?? item.boat_2ren ?? item.boat) || 33.0;
+          const rawBirth = item.birth ?? item.birthday ?? item.birth_date ?? '';
+          const rawBlood = item.blood ?? item.blood_type ?? item.bloodType ?? '';
+
+          return { boatNo, regNo, name, grade, branch, age, weight, avgSt, winRate, motorRate, boatRate, rawBirth, rawBlood };
+        }).sort((a, b) => a.boatNo - b.boatNo);
+
+        return {
+          rno: Number(targetRno),
+          title: String(found.title ?? found.race_name ?? found.raceName ?? found.sub_title ?? `戸田 ${targetRno}R 予選`).trim(),
+          boats
+        };
+      }
+
+      async function loadTenjiData(yyyymmdd, rno) {
+        const key = `${yyyymmdd}_${rno}`;
+        if (state.tenjiCache.has(key)) return state.tenjiCache.get(key);
+
+        const url = `https://boat-e3w2111hq-higelemon.vercel.app/api/race?date=${yyyymmdd}&rno=${rno}`;
+        state.diagnostics.tenji.url = url;
+        setBadge('status-tenji', '展示:取得中', 'warn');
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+
+        try {
+          const res = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const data = await res.json();
+          const boatsMap = {};
+          const list = data.boats || data.entries || data.tenji || data.racers || (data.data && (data.data.boats || data.data.entries)) || [];
+
+          if (Array.isArray(list)) {
+            list.forEach((b, i) => {
+              const no = Number(b.boatNo ?? b.boat_no ?? b.waku ?? b.wakuban ?? b.lane) || (i + 1);
+              const ex = Number(b.exTime ?? b.ex_time ?? b.tenji ?? b.exhibition ?? b.exhibitionTime);
+              boatsMap[no] = {
+                exTime: !isNaN(ex) && ex > 0 ? ex : null,
+                stTime: String(b.stTime ?? b.st_time ?? b.st ?? b.startTiming ?? ''),
+                tilt: String(b.tilt ?? '')
+              };
+            });
+          } else if (list && typeof list === 'object') {
+            Object.entries(list).forEach(([k, b]) => {
+              const no = Number(k.replace(/[^0-9]/g, ''));
+              if (no >= 1 && no <= 6 && b) {
+                const ex = Number(b.exTime ?? b.ex_time ?? b.tenji ?? b.exhibition);
+                boatsMap[no] = {
+                  exTime: !isNaN(ex) && ex > 0 ? ex : null,
+                  stTime: String(b.stTime ?? b.st_time ?? b.st ?? ''),
+                  tilt: String(b.tilt ?? '')
+                };
+              }
+            });
+          }
+
+          const weatherObj = data.weather && typeof data.weather === 'object' ? data.weather : data;
+          const normalized = {
+            weather: String(weatherObj.weather ?? weatherObj.tenko ?? '').trim(),
+            windDir: String(weatherObj.windDir ?? weatherObj.wind_dir ?? weatherObj.kazamuki ?? '').trim(),
+            windSpeed: String(weatherObj.windSpeed ?? weatherObj.wind_speed ?? weatherObj.fusoku ?? '').trim(),
+            wave: String(weatherObj.wave ?? weatherObj.hako ?? '').trim(),
+            boats: boatsMap
+          };
+
+          state.tenjiCache.set(key, normalized);
+          state.diagnostics.tenji = { status: 'OK (200)', url, detail: `${rno}R 直前・展示情報取得完了` };
+          setBadge('status-tenji', '展示:OK', 'ok');
+          addDiagLog(`展示API 取得成功: ${yyyymmdd} ${rno}R`);
+          return normalized;
+        } catch (err) {
+          clearTimeout(timer);
+          state.diagnostics.tenji = { status: `未取得 (${err.name === 'AbortError' ? 'Timeout' : err.message})`, url, detail: '展示未公開のため出走表のみで鑑定' };
+          setBadge('status-tenji', '展示:未公開', 'warn');
+          addDiagLog(`展示API スキップ: ${err.message}`);
+          return null;
+        }
+      }
+
+      /* =====================================================================
+         4. 五占術・精密評価エンジン（各100点満点）
+      ===================================================================== */
+      function deterministicHash(str) {
+        let h = 2166136261;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function splitFullName(fullName) {
+        const cleaned = String(fullName || '').trim();
+        const parts = cleaned.split(/[\s　]+/).filter(Boolean);
+        if (parts.length >= 2) {
+          return { sei: parts[0], mei: parts.slice(1).join('') };
+        }
+        const chars = [...cleaned];
+        if (chars.length <= 1) return { sei: chars[0] || '艇', mei: '王' };
+        if (chars.length === 2) return { sei: chars[0], mei: chars[1] };
+        if (chars.length === 3) return { sei: chars.slice(0, 2).join(''), mei: chars[2] };
+        return { sei: chars.slice(0, 2).join(''), mei: chars.slice(2).join('') };
+      }
+
+      function getCharStroke(ch) {
+        if (KANJI_STROKES[ch] !== undefined) return KANJI_STROKES[ch];
+        if (HIRAGANA_STROKES[ch] !== undefined) return HIRAGANA_STROKES[ch];
+        if (KATAKANA_STROKES[ch] !== undefined) return KATAKANA_STROKES[ch];
+        const code = ch.codePointAt(0) || 0;
+        return 5 + (code % 11);
+      }
+
+      // 【占術1】姓名判断（100点満点：五格ベース52〜76点 ＋ 日運変動-22〜+24点）
+      function evaluateSeimei(name, dateParts) {
+        const { sei, mei } = splitFullName(name);
+        const seiStrokes = [...sei].map(getCharStroke);
+        const meiStrokes = [...mei].map(getCharStroke);
+
+        const tenkaku = seiStrokes.reduce((a, b) => a + b, 0);
+        const chikaku = meiStrokes.reduce((a, b) => a + b, 0);
+        const soukaku = tenkaku + chikaku;
+        const jinkaku = seiStrokes[seiStrokes.length - 1] + meiStrokes[0];
+        const gaikaku = Math.max(2, soukaku - jinkaku + (seiStrokes.length === 1 ? 1 : 0) + (meiStrokes.length === 1 ? 1 : 0));
+
+        // 五格の伝統的吉凶評価（0〜6点ずつ）
+        const evalNum = (n) => {
+          const mod = ((n - 1) % 81) + 1;
+          if (LUCKY_STROKES.has(mod)) return 6;
+          if (SEMI_LUCKY_STROKES.has(mod)) return 3;
+          return 0;
+        };
+
+        // 五格基礎点（52〜76点の範囲に正規化）
+        const rawGokaku =
+          evalNum(jinkaku) * 1.15 +
+          evalNum(soukaku) * 1.15 +
+          evalNum(chikaku) * 0.7 +
+          evalNum(gaikaku) * 0.6 +
+          (LUCKY_STROKES.has(((tenkaku - 1) % 81) + 1) ? 2.4 : 1.0);
+        const baseScore = Math.max(52, Math.min(76, Math.round(52 + rawGokaku)));
+
+        // (a) 五格×開催日数の五行相生・相剋（-12〜+14点）
+        const jinkakuElem = STROKE_GOGYO[jinkaku % 10];
+        const soukakuElem = STROKE_GOGYO[soukaku % 10];
+        const dateSum = dateParts.year + dateParts.month * 3 + dateParts.day * 5;
+        const dateElem = STROKE_GOGYO[dateSum % 10];
+
+        let elemDelta = 0;
+        let elemReason = '';
+        if (GOGYO_GENERATE[dateElem] === soukakuElem && GOGYO_GENERATE[dateElem] === jinkakuElem) {
+          elemDelta = 14;
+          elemReason = `総格・人格×日盤大吉(${dateElem}生${soukakuElem})`;
+        } else if (GOGYO_GENERATE[dateElem] === soukakuElem || GOGYO_GENERATE[dateElem] === jinkakuElem) {
+          elemDelta = 10;
+          elemReason = `五格×日盤相生(${dateElem}→${soukakuElem})`;
+        } else if (soukakuElem === dateElem || jinkakuElem === dateElem) {
+          elemDelta = 6;
+          elemReason = `五格×日盤比和(${dateElem}気共鳴)`;
+        } else if (GOGYO_GENERATE[soukakuElem] === dateElem) {
+          elemDelta = 2;
+          elemReason = `五格気放出(${soukakuElem}→${dateElem})`;
+        } else if (GOGYO_CONTROL[dateElem] === soukakuElem && GOGYO_CONTROL[dateElem] === jinkakuElem) {
+          elemDelta = -12;
+          elemReason = `総格・人格ダブル相剋(${dateElem}剋${soukakuElem})`;
+        } else if (GOGYO_CONTROL[dateElem] === soukakuElem || GOGYO_CONTROL[dateElem] === jinkakuElem) {
+          elemDelta = -8;
+          elemReason = `五格×日盤相剋(${dateElem}剋${soukakuElem})`;
+        } else {
+          elemDelta = -3;
+          elemReason = `五格克制(${soukakuElem}制${dateElem})`;
+        }
+
+        // (b) 姓名陰陽配列×日干支波動（-10〜+10点）
+        const jd = Math.floor(toJulianDay(dateParts.year, dateParts.month, dateParts.day));
+        const jikkan = JIKKAN_INFO[((jd + 9) % 10 + 10) % 10];
+        const allStrokes = [...seiStrokes, ...meiStrokes];
+        const yangCount = allStrokes.filter(s => s % 2 === 1).length;
+        const yinCount = allStrokes.length - yangCount;
+        const dominantYinYang = yangCount > yinCount ? '陽' : (yinCount > yangCount ? '陰' : '中庸');
+        const gaikakuYinYang = (gaikaku % 2 === 1) ? '陽' : '陰';
+
+        let kanshiDelta = 0;
+        let kanshiReason = '';
+        if (dominantYinYang === '中庸') {
+          kanshiDelta = 6;
+          kanshiReason = `陰陽均衡×日干(${jikkan.name})`;
+        } else if (dominantYinYang !== jikkan.yinYang && gaikakuYinYang !== jikkan.yinYang) {
+          kanshiDelta = 10;
+          kanshiReason = `陰陽和合(${dominantYinYang}×日干${jikkan.name}${jikkan.yinYang})`;
+        } else if (dominantYinYang !== jikkan.yinYang) {
+          kanshiDelta = 4;
+          kanshiReason = `日干(${jikkan.name}${jikkan.yinYang})調和`;
+        } else if (dominantYinYang === jikkan.yinYang && gaikakuYinYang === jikkan.yinYang) {
+          kanshiDelta = -10;
+          kanshiReason = `陰陽偏重相剋(${dominantYinYang}過多×${jikkan.name})`;
+        } else {
+          kanshiDelta = -5;
+          kanshiReason = `陰陽反発(同${jikkan.yinYang}衝突)`;
+        }
+
+        // 合計日運（-22〜+24点にクランプ）
+        const dailyLuck = Math.max(-22, Math.min(24, elemDelta + kanshiDelta));
+        const score = Math.max(15, Math.min(100, baseScore + dailyLuck));
+        const dailyLuckStr = dailyLuck > 0 ? `+${dailyLuck}` : (dailyLuck === 0 ? '±0' : `${dailyLuck}`);
+        const primaryReason = Math.abs(elemDelta) >= Math.abs(kanshiDelta) ? elemReason : kanshiReason;
+
+        return {
+          score,
+          baseScore,
+          dailyLuck,
+          dailyLuckStr,
+          primaryReason,
+          strokesText: `${sei}・${mei}｜天${tenkaku}/人${jinkaku}/地${chikaku}/外${gaikaku}/総${soukaku}画`,
+          summary: `総${soukaku}画(日運${dailyLuckStr})`,
+          detail: `${sei}・${mei}｜天${tenkaku}/人${jinkaku}/地${chikaku}/外${gaikaku}/総${soukaku}画｜日運 ${dailyLuckStr}（${primaryReason}）`
+        };
+      }
+
+      // 12星座判定
+      function getZodiac(month, day) {
+        for (const z of ZODIACS) {
+          const [sm, sd] = z.start;
+          const [em, ed] = z.end;
+          if (sm <= em) {
+            if ((month === sm && day >= sd) || (month === em && day <= ed)) return z;
+          } else {
+            // 山羊座 (12/22〜1/19)
+            if ((month === sm && day >= sd) || (month === em && day <= ed)) return z;
+          }
+        }
+        return ZODIACS[0];
+      }
+
+      // 【占術2】12星座占い（100点満点）
+      function evaluateHoroscope(birth, dateParts) {
+        const racerZ = getZodiac(birth.month, birth.day);
+        const dayZ = getZodiac(dateParts.month, dateParts.day);
+
+        // エレメント相性（火・地・風・水）
+        let elementBonus = 0;
+        const e1 = racerZ.element;
+        const e2 = dayZ.element;
+        if (e1 === e2) {
+          elementBonus = 24; // 同エレメント共鳴
+        } else if ((e1 === '火' && e2 === '風') || (e1 === '風' && e2 === '火') ||
+                   (e1 === '水' && e2 === '地') || (e1 === '地' && e2 === '水')) {
+          elementBonus = 20; // セクスタイル調和
+        } else if ((e1 === '水' || e2 === '水')) {
+          elementBonus = 15; // 水上競技補正
+        } else {
+          elementBonus = 11;
+        }
+
+        // 月齢リズム（ユリウス日ベース29.53日周期）
+        const jd = toJulianDay(dateParts.year, dateParts.month, dateParts.day);
+        const moonPhase = ((jd - 2451550.1) % 29.530588853 + 29.530588853) % 29.530588853;
+        const phaseAngle = ((racerZ.id * 30 - (moonPhase / 29.53) * 360) + 360) % 360;
+        const transitWave = Math.round(16 * Math.cos((phaseAngle * Math.PI) / 180));
+
+        const score = Math.max(45, Math.min(99, 60 + elementBonus + transitWave));
+        return {
+          score,
+          zodiac: racerZ,
+          summary: `${racerZ.symbol}${racerZ.name}(${racerZ.element})`,
+          detail: `${racerZ.name} [${racerZ.element}宮] × 太陽${dayZ.name} [${dayZ.element}宮]`
+        };
+      }
+
+      // ライフパスナンバー算出（1〜9, 11, 22, 33）
+      function calcLifePath(y, m, d) {
+        const sumDigits = (n) => String(n).split('').reduce((a, b) => a + Number(b), 0);
+        let total = sumDigits(y) + sumDigits(m) + sumDigits(d);
+        while (total > 9 && total !== 11 && total !== 22 && total !== 33) {
+          total = sumDigits(total);
+        }
+        return total;
+      }
+
+      // 【占術3】数秘術（100点満点）
+      function evaluateNumerology(birth, dateParts, rno) {
+        const lp = calcLifePath(birth.year, birth.month, birth.day);
+        const univDay = calcLifePath(dateParts.year, dateParts.month, dateParts.day);
+
+        const lpBase = lp > 9 ? lp % 9 || 9 : lp;
+        const udBase = univDay > 9 ? univDay % 9 || 9 : univDay;
+
+        // 相性マトリクス（決定論的）
+        const diff = Math.abs(lpBase - udBase);
+        let compat = 72;
+        if (diff === 0) compat = 92;
+        else if (diff === 3 || diff === 6) compat = 88; // 3-6-9 トライン共鳴
+        else if (diff === 2 || diff === 4) compat = 81;
+        else if (diff === 1 || diff === 5) compat = 74;
+        else compat = 66;
+
+        // マスターナンバー＆レース番号波動補正
+        const masterBonus = (lp === 11 || lp === 22 || lp === 33) ? 4 : 0;
+        const rnoBonus = ((lpBase + rno) % 4 === 0) ? 4 : (((lpBase + rno) % 2 === 0) ? 1 : -2);
+
+        const score = Math.max(44, Math.min(99, compat + masterBonus + rnoBonus));
+        return {
+          score,
+          lp,
+          summary: `LP${lp} × 日運${univDay}`,
+          detail: `誕生数[${lp}] × レース日ユニバーサル数[${univDay}]・${rno}R波動`
+        };
+      }
+
+      // ユリウス日算出
+      function toJulianDay(y, m, d) {
+        let yy = y;
+        let mm = m;
+        if (mm <= 2) {
+          yy -= 1;
+          mm += 12;
+        }
+        const A = Math.floor(yy / 100);
+        const B = 2 - A + Math.floor(A / 4);
+        return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + B - 1524.5;
+      }
+
+      // 本命星算出（2月4日立春基準）
+      function calcHonmeiStar(y, m, d) {
+        let kYear = y;
+        if (m === 1 || (m === 2 && d < 4)) {
+          kYear -= 1;
+        }
+        const sum = String(kYear).split('').reduce((a, b) => a + Number(b), 0);
+        let rem = sum % 9;
+        if (rem === 0) rem = 9;
+        let star = 11 - rem;
+        if (star > 9) star -= 9;
+        if (star <= 0) star += 9;
+        return star;
+      }
+
+      // 日盤中宮星（ユリウス日ベース9日サイクル）
+      function calcDayKyuseiStar(y, m, d) {
+        const jd = Math.floor(toJulianDay(y, m, d));
+        // 基準日（2026-01-01 = 陰遁/陽遁基準）からの9日循環
+        const star = ((jd + 2) % 9) + 1;
+        return star;
+      }
+
+      // 選手の所属支部から見たボートレース戸田（埼玉県戸田市）の8方位を算出
+      function getDirectionToToda(branchName) {
+        const clean = normalizeBranch(branchName);
+        if (!clean || !BRANCH_COORDS[clean]) {
+          return { dir: '地元', isLocal: true, branchLabel: clean || '埼玉' };
+        }
+        const origin = BRANCH_COORDS[clean];
+        if (origin.isLocal) {
+          return { dir: '地元', isLocal: true, branchLabel: clean };
+        }
+
+        // 緯度経度から真方位角（北=0°, 東=90°, 南=180°, 西=270°）を計算
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const toDeg = (rad) => (rad * 180) / Math.PI;
+        const lat1 = toRad(origin.lat);
+        const lat2 = toRad(TODA_COORD.lat);
+        const dLon = toRad(TODA_COORD.lon - origin.lon);
+
+        const y = Math.sin(dLon) * Math.cos(lat2);
+        const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+        const bearing = (toDeg(Math.atan2(y, x)) + 360) % 360;
+
+        const dirs = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+        const idx = Math.floor(((bearing + 22.5) % 360) / 45);
+        return { dir: dirs[idx], isLocal: false, branchLabel: clean };
+      }
+
+      // 日盤中宮星から指定8方位に飛泊する九星（1〜9）を算出
+      function getStarAtDirection(dayCenterStar, dir) {
+        if (dir === '地元') return dayCenterStar;
+        const offset = DIRECTION_OFFSETS[dir] ?? 0;
+        return ((dayCenterStar - 1 + offset) % 9) + 1;
+      }
+
+      // 【占術4】九星気学・方位学（100点満点・支部→戸田の方位吉凶判定統合）
+      function evaluateKyusei(birth, dateParts, branchName) {
+        const honmeiNum = calcHonmeiStar(birth.year, birth.month, birth.day);
+        const dayNum = calcDayKyuseiStar(dateParts.year, dateParts.month, dateParts.day);
+
+        const honmei = KYUSEI_INFO[honmeiNum];
+        const dayStar = KYUSEI_INFO[dayNum];
+
+        // 選手支部から見たボートレース戸田の方位と日盤配置星を算出
+        const dirInfo = getDirectionToToda(branchName);
+        const targetStarNum = getStarAtDirection(dayNum, dirInfo.dir);
+        const targetStar = KYUSEI_INFO[targetStarNum];
+
+        const eRacer = honmei.element;
+        const eTarget = targetStar.element;
+
+        // 1. 基本五行相性（本命星 × 戸田方位の星）
+        let baseScore = 70;
+        let gogyoTag = '比和';
+        if (eRacer === eTarget) {
+          baseScore = 82;
+          gogyoTag = '比和';
+        } else if (GOGYO_GENERATE[eTarget] === eRacer) {
+          baseScore = 89; // 方位星が本命星を生じる（最大吉方位）
+          gogyoTag = '最大吉方(生気)';
+        } else if (GOGYO_GENERATE[eRacer] === eTarget) {
+          baseScore = 80; // 本命星が方位星を生じる（退気吉方）
+          gogyoTag = '吉方(退気)';
+        } else if (GOGYO_CONTROL[eTarget] === eRacer) {
+          baseScore = 62; // 方位星が本命星を剋す
+          gogyoTag = '相剋';
+        } else {
+          baseScore = 72; // 本命星が方位星を剋す（財方）
+          gogyoTag = '攻勢(財方)';
+        }
+
+        // 2. 九星気学・五大凶殺＆地元水面の利判定
+        let dirEffectLabel = '';
+        let dirDelta = 0;
+
+        if (dirInfo.isLocal) {
+          dirDelta = +8;
+          dirEffectLabel = '地元戸田水面の利(中宮)';
+        } else {
+          // 日の十二支から日破方位を算出
+          const jd = Math.floor(toJulianDay(dateParts.year, dateParts.month, dateParts.day));
+          const dayBranchIdx = (jd + 1) % 12;
+          const dayBranchDir = JUNISHI_DIR[dayBranchIdx];
+          const nippaDir = OPPOSITE_DIR[dayBranchDir];
+
+          // 五黄殺（日盤で5が巡る方位）とその対冲である暗剣殺
+          let goouDir = '';
+          for (const d of Object.keys(DIRECTION_OFFSETS)) {
+            if (getStarAtDirection(dayNum, d) === 5) {
+              goouDir = d;
+              break;
+            }
+          }
+          const ankenDir = goouDir ? OPPOSITE_DIR[goouDir] : '';
+
+          // 本命殺（日盤で自分の本命星が巡る方位）とその対冲である本命的殺
+          let honmeiDir = '';
+          for (const d of Object.keys(DIRECTION_OFFSETS)) {
+            if (getStarAtDirection(dayNum, d) === honmeiNum) {
+              honmeiDir = d;
+              break;
+            }
+          }
+          const tekisatsuDir = honmeiDir ? OPPOSITE_DIR[honmeiDir] : '';
+
+          if (dirInfo.dir === goouDir) {
+            dirDelta = -16;
+            dirEffectLabel = '凶方位(五黄殺)';
+          } else if (dirInfo.dir === ankenDir) {
+            dirDelta = -14;
+            dirEffectLabel = '凶方位(暗剣殺)';
+          } else if (dirInfo.dir === honmeiDir) {
+            dirDelta = -12;
+            dirEffectLabel = '凶方位(本命殺)';
+          } else if (dirInfo.dir === tekisatsuDir) {
+            dirDelta = -11;
+            dirEffectLabel = '凶方位(本命的殺)';
+          } else if (dirInfo.dir === nippaDir) {
+            dirDelta = -9;
+            dirEffectLabel = '注意方位(日破)';
+          } else if (baseScore >= 80) {
+            dirDelta = +7;
+            dirEffectLabel = `吉方位(${gogyoTag})`;
+          } else {
+            dirDelta = +1;
+            dirEffectLabel = `平穏方位(${gogyoTag})`;
+          }
+        }
+
+        // 水上競技（競艇）特有の水気・金気ボーナス
+        let waterBonus = 0;
+        if (honmeiNum === 1) waterBonus = 4;
+        else if (honmeiNum === 6 || honmeiNum === 7) waterBonus = 2;
+
+        const score = Math.max(42, Math.min(99, baseScore + dirDelta + waterBonus));
+        const dirShort = dirInfo.isLocal ? '地元' : `${dirInfo.dir}方`;
+
+        return {
+          score,
+          honmei,
+          dayStar,
+          dirInfo,
+          targetStar,
+          dirEffectLabel,
+          summary: `${honmei.short}・${dirShort}(${dirEffectLabel.split('(')[0]})`,
+          detail: `${dirInfo.branchLabel}支部 → 戸田は[${dirInfo.isLocal ? '地元・中宮' : dirInfo.dir}]（日盤:${targetStar.name}）｜${dirEffectLabel}`
+        };
+      }
+
+      // 本日のラッキーカラー導出（開催日ベース・6枠色から選出）
+      function getDailyLuckyColor(dateParts) {
+        const idx = (dateParts.year * 3 + dateParts.month * 7 + dateParts.day * 11) % LUCKY_PALETTE.length;
+        return LUCKY_PALETTE[idx];
+      }
+
+      // 【占術5】血液型×ラッキーカラー（100点満点・実際の枠番カラーとの一致度評価）
+      function evaluateBloodAndColor(bloodType, isEstimatedBlood, boatNo, dateParts) {
+        const dailyColor = getDailyLuckyColor(dateParts);
+        const boatColor = BOAT_COLORS[boatNo];
+
+        // 血液型別の本日パーソナルカラー導出
+        const bloodOffset = { 'A': 0, 'B': 2, 'O': 4, 'AB': 5 }[bloodType] ?? 1;
+        const personalColor = LUCKY_PALETTE[(dailyColor.boat - 1 + bloodOffset) % LUCKY_PALETTE.length];
+
+        let score = 62;
+        let matchNote = '通常波動';
+
+        if (boatColor.name === dailyColor.name && boatColor.name === personalColor.name) {
+          score = 98;
+          matchNote = `日運＆個人吉色(${boatColor.name})W完全一致！`;
+        } else if (boatColor.name === dailyColor.name) {
+          score = 94;
+          matchNote = `本日吉色「${dailyColor.name}」と枠番色完全一致！`;
+        } else if (boatColor.name === personalColor.name) {
+          score = 89;
+          matchNote = `${bloodType}型吉色「${personalColor.name}」と枠番一致`;
+        } else if (GOGYO_GENERATE[dailyColor.element] === boatColor.element || GOGYO_GENERATE[boatColor.element] === dailyColor.element) {
+          score = 79;
+          matchNote = `吉色(${dailyColor.name})と枠色(${boatColor.name})が五行相生`;
+        } else if (dailyColor.element === boatColor.element) {
+          score = 76;
+          matchNote = `吉色(${dailyColor.name})と同五行(${boatColor.element})`;
+        } else {
+          score = 60 + ((boatNo * 3 + bloodOffset * 2) % 13);
+          matchNote = `枠色:${boatColor.name} / 個人吉色:${personalColor.name}`;
+        }
+
+        return {
+          score: Math.max(45, Math.min(99, score)),
+          bloodType,
+          isEstimatedBlood,
+          dailyColor,
+          personalColor,
+          boatColor,
+          summary: `${bloodType}型×${boatColor.name}枠`,
+          detail: `${bloodType}型${isEstimatedBlood ? '(推定)' : ''}｜${matchNote}`
+        };
+      }
+
+      /* =====================================================================
+         5. 統合鑑定・舟券買い目生成エンジン
+      ===================================================================== */
+      function runDivinationAnalysis(raceData, tenjiData) {
+        const [y, m, d] = state.dateStr.split('-').map(Number);
+        const dateParts = { year: y, month: m, day: d };
+        const dailyColor = getDailyLuckyColor(dateParts);
+        const dayKyusei = KYUSEI_INFO[calcDayKyuseiStar(y, m, d)];
+
+        const evaluatedBoats = raceData.boats.map((boat) => {
+          const csvProfile = (boat.regNo && state.racerDb) ? state.racerDb.get(boat.regNo) : null;
+
+          // 生年月日の確定（CSV > 出走表JSON > 登録番号からの決定論的推定）
+          let birth = csvProfile?.birth || parseBirthdayFlexible(boat.rawBirth);
+          let isEstimatedBirth = false;
+          if (!birth) {
+            isEstimatedBirth = true;
+            const seed = deterministicHash(boat.regNo || boat.name || String(boat.boatNo));
+            const estAge = Number(boat.age) || (24 + (seed % 28));
+            const estYear = y - estAge;
+            const estMonth = (seed % 12) + 1;
+            const estDay = ((seed >> 4) % 28) + 1;
+            birth = {
+              year: estYear,
+              month: estMonth,
+              day: estDay,
+              str: `${estYear}-${String(estMonth).padStart(2, '0')}-${String(estDay).padStart(2, '0')}`
+            };
+          }
+
+          // 血液型の確定
+          let blood = csvProfile?.blood || normalizeBlood(boat.rawBlood);
+          let isEstimatedBlood = false;
+          if (!blood) {
+            isEstimatedBlood = true;
+            const bloods = ['A', 'O', 'B', 'AB'];
+            const seed = deterministicHash((boat.regNo || boat.name) + '_blood');
+            blood = bloods[seed % 4];
+          }
+
+          // 支部の確定（CSV > 出走表JSON > 登録番号からの決定論的推定）
+          let branch = csvProfile?.branch || boat.branch || '';
+          let isEstimatedBranch = false;
+          if (!branch) {
+            isEstimatedBranch = true;
+            const majorBranches = ['埼玉', '東京', '群馬', '愛知', '静岡', '三重', '福井', '滋賀', '大阪', '兵庫', '徳島', '香川', '岡山', '広島', '山口', '福岡', '佐賀', '長崎'];
+            const seed = deterministicHash((boat.regNo || boat.name) + '_branch');
+            branch = majorBranches[seed % majorBranches.length];
+          }
+
+          const displayName = (csvProfile?.name && csvProfile.name.length >= 2) ? csvProfile.name : boat.name;
+          const tenji = tenjiData?.boats?.[boat.boatNo] || null;
+
+          // 5項目の占術評価を実行
+          const seimei = evaluateSeimei(displayName, dateParts);
+          const horoscope = evaluateHoroscope(birth, dateParts);
+          const numerology = evaluateNumerology(birth, dateParts, raceData.rno);
+          const kyusei = evaluateKyusei(birth, dateParts, branch);
+          const bloodColor = evaluateBloodAndColor(blood, isEstimatedBlood, boat.boatNo, dateParts);
+
+          const scores = [seimei.score, horoscope.score, numerology.score, kyusei.score, bloodColor.score];
+          const totalFortune = scores.reduce((a, b) => a + b, 0); // 500点満点
+          const maxSingleScore = Math.max(...scores);
+
+          // 競艇の枠番有利度（戸田はインもセンターも効く特性）と勝率・展示の軽微補正
+          const laneBonus = [14, 7, 8, 6, 3, 1][boat.boatNo - 1] || 0;
+          const winBonus = Math.min(15, Math.round(boat.winRate * 2));
+          let tenjiBonus = 0;
+          if (tenji?.exTime) {
+            // 展示タイム6.60〜6.95を0〜12点に換算
+            tenjiBonus = Math.max(0, Math.min(12, Math.round((7.00 - tenji.exTime) * 35)));
+          }
+
+          // 総合開運指数（舟券期待値算出用）
+          const powerIndex = totalFortune + laneBonus + winBonus + tenjiBonus;
+
+          // 一発穴指数（特定占術が90点超かつ外枠〜中枠）
+          const darkHorseIndex = maxSingleScore * 2.5 + bloodColor.score * 1.4 + kyusei.score * 1.1 + (boat.boatNo >= 3 ? 25 : 0);
+
+          return {
+            ...boat,
+            name: displayName,
+            branch,
+            isEstimatedBranch,
+            birth,
+            isEstimatedBirth,
+            blood,
+            isEstimatedBlood,
+            tenji,
+            fortunes: { seimei, horoscope, numerology, kyusei, bloodColor },
+            totalFortune,
+            maxSingleScore,
+            powerIndex,
+            darkHorseIndex
+          };
+        });
+
+        // 占い合計点ランキング
+        const byFortune = [...evaluatedBoats].sort((a, b) => b.totalFortune - a.totalFortune || a.boatNo - b.boatNo);
+        byFortune.forEach((b, idx) => { b.fortuneRank = idx + 1; });
+
+        // 舟券総合期待値ランキング
+        const byPower = [...evaluatedBoats].sort((a, b) => b.powerIndex - a.powerIndex || a.boatNo - b.boatNo);
+
+        // 穴・波乱ランキング（本命1位以外の突出艇）
+        const byDark = [...evaluatedBoats]
+          .filter(b => b.boatNo !== byPower[0].boatNo)
+          .sort((a, b) => b.darkHorseIndex - a.darkHorseIndex);
+
+        const p1 = byPower[0].boatNo;
+        const p2 = byPower[1].boatNo;
+        const p3 = byPower[2].boatNo;
+        const p4 = byPower[3].boatNo;
+
+        const d1 = byDark[0].boatNo;
+        const d2 = byDark[1]?.boatNo || p3;
+
+        // 重複排除付きフォーメーション生成
+        const uniqueList = (arr) => [...new Set(arr)];
+
+        // 王道本命 3連単（6点）
+        const honmei3Tan = uniqueList([
+          `${p1}-${p2}-${p3}`,
+          `${p1}-${p2}-${p4}`,
+          `${p1}-${p3}-${p2}`,
+          `${p1}-${p3}-${p4}`,
+          `${p2}-${p1}-${p3}`,
+          `${p2}-${p1}-${p4}`
+        ]).slice(0, 6);
+
+        // 星盤波乱 3連単（6点）
+        const ana3Tan = uniqueList([
+          `${d1}-${p1}-${p2}`,
+          `${d1}-${p1}-${p3}`,
+          `${d1}-${p2}-${p1}`,
+          `${p1}-${d1}-${p2}`,
+          `${p1}-${d1}-${d2}`,
+          `${d2}-${p1}-${d1}`
+        ]).filter(t => !honmei3Tan.includes(t)).slice(0, 6);
+
+        // 厳選 2連単（3点）
+        const tan2 = uniqueList([
+          `${p1}-${p2}`,
+          `${p1}-${p3}`,
+          `${p2}-${p1}`
+        ]).slice(0, 3);
+
+        // 堅実 3連複（3点）
+        const sortComb = (a, b, c) => [a, b, c].sort((x, y) => x - y).join('=');
+        const puku3 = uniqueList([
+          sortComb(p1, p2, p3),
+          sortComb(p1, p2, d1),
+          sortComb(p1, p3, d1)
+        ]).slice(0, 3);
+
+        // 選出理由テキストの自動生成
+        const topF = byFortune[0];
+        const darkF = byDark[0];
+        const bestColorBoat = [...evaluatedBoats].sort((a, b) => b.fortunes.bloodColor.score - a.fortunes.bloodColor.score)[0];
+        const topSeimeiLuck = topF.fortunes.seimei.dailyLuck >= 0
+          ? `姓名の日運も${topF.fortunes.seimei.dailyLuckStr}と後押しし`
+          : `姓名の日運(${topF.fortunes.seimei.dailyLuckStr})を他占術で補い`;
+
+        const commentary =
+          `本日の日盤は「${dayKyusei.name}」、開運吉色は「${dailyColor.name}」。` +
+          `五占術総合1位は${topF.boatNo}号艇・${topF.name}（${topF.branch}支部／${topF.totalFortune}/500pt）で${topSeimeiLuck}${topF.fortunes.kyusei.dirEffectLabel}の好気配。` +
+          `また${bestColorBoat.boatNo}号艇・${bestColorBoat.name}は${bestColorBoat.fortunes.bloodColor.detail}（${bestColorBoat.fortunes.bloodColor.score}点）。` +
+          `波乱の使者は${darkF.boatNo}号艇・${darkF.name}（${darkF.branch}支部）の一撃に要注意。`;
+
+        return {
+          raceTitle: raceData.title,
+          rno: raceData.rno,
+          dailyColor,
+          dayKyusei,
+          boats: evaluatedBoats, // 1〜6号艇順
+          byFortune,
+          byPower,
+          byDark,
+          tickets: {
+            honmei3Tan,
+            ana3Tan,
+            tan2,
+            puku3,
+            honmeiAxis: `${p1}号艇・${p2}号艇`,
+            anaAxis: `${d1}号艇`
+          },
+          commentary,
+          tenjiData
+        };
+      }
+
+      /* =====================================================================
+         6. サンプルデータ生成（非開催日・オフライン動作確認用）
+      ===================================================================== */
+      function buildSampleRace(rno) {
+        const sampleRacers = [
+          { boatNo: 1, regNo: '4444', name: '桐生 順平', grade: 'A1', branch: '埼玉', age: 39, weight: 52, avgSt: '0.13', winRate: 7.82, motorRate: 42.5, boatRate: 38.1, rawBirth: '1986-10-07', rawBlood: 'A' },
+          { boatNo: 2, regNo: '4238', name: '毒島 誠',   grade: 'A1', branch: '群馬', age: 42, weight: 52, avgSt: '0.14', winRate: 7.65, motorRate: 36.8, boatRate: 41.2, rawBirth: '1984-01-13', rawBlood: 'O' },
+          { boatNo: 3, regNo: '4320', name: '峰 竜太',   grade: 'A1', branch: '佐賀', age: 41, weight: 52, avgSt: '0.12', winRate: 8.15, motorRate: 39.4, boatRate: 35.7, rawBirth: '1985-03-30', rawBlood: 'B' },
+          { boatNo: 4, regNo: '4502', name: '遠藤 エミ', grade: 'A1', branch: '滋賀', age: 38, weight: 47, avgSt: '0.14', winRate: 7.24, motorRate: 44.1, boatRate: 36.0, rawBirth: '1988-02-19', rawBlood: 'AB' },
+          { boatNo: 5, regNo: '4831', name: '羽野 直也', grade: 'A1', branch: '福岡', age: 31, weight: 52, avgSt: '0.15', winRate: 7.10, motorRate: 33.9, boatRate: 39.5, rawBirth: '1995-03-29', rawBlood: 'A' },
+          { boatNo: 6, regNo: '5084', name: '末永 和也', grade: 'A1', branch: '佐賀', age: 27, weight: 52, avgSt: '0.14', winRate: 7.35, motorRate: 37.2, boatRate: 34.8, rawBirth: '1999-02-10', rawBlood: 'O' }
+        ];
+        // レース番号ごとに枠番をローテーションして変化を演出
+        const rotated = sampleRacers.map((_, idx) => {
+          const src = sampleRacers[(idx + rno - 1) % 6];
+          return { ...src, boatNo: idx + 1 };
+        });
+
+        return {
+          race: {
+            rno,
+            title: rno === 12 ? '戸田ドリーム特別(サンプル)' : `戸田予選特賞(サンプル)`,
+            boats: rotated
+          },
+          tenji: {
+            weather: '晴',
+            windDir: '北西',
+            windSpeed: '2m',
+            wave: '2cm',
+            boats: {
+              1: { exTime: 6.72, stTime: '.11', tilt: '-0.5' },
+              2: { exTime: 6.75, stTime: '.14', tilt: '-0.5' },
+              3: { exTime: 6.68, stTime: '.09', tilt: '0.0' },
+              4: { exTime: 6.71, stTime: '.13', tilt: '-0.5' },
+              5: { exTime: 6.78, stTime: '.16', tilt: '0.0' },
+              6: { exTime: 6.74, stTime: '.12', tilt: '-0.5' }
+            }
+          }
+        };
+      }
+
+      /* =====================================================================
+         7. UI描画・インタラクション制御
+      ===================================================================== */
+      function initRaceButtons() {
+        const grid = document.getElementById('race-grid');
+        grid.innerHTML = '';
+        for (let r = 1; r <= 12; r++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.rno = String(r);
+          btn.textContent = `${r}R`;
+          btn.className = 'rno-btn py-0.5 rounded-md text-[13px] font-bold transition active:scale-95 border';
+          btn.addEventListener('click', () => {
+            state.rno = r;
+            updateRaceButtonStyles();
+            executeOraclePipeline();
+          });
+          grid.appendChild(btn);
+        }
+        updateRaceButtonStyles();
+      }
+
+      function updateRaceButtonStyles() {
+        document.querySelectorAll('.rno-btn').forEach(btn => {
+          const r = Number(btn.dataset.rno);
+          if (r === state.rno) {
+            btn.className = 'rno-btn py-0.5 rounded-md text-[13px] font-extrabold transition active:scale-95 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 border-amber-300 shadow-sm shadow-amber-500/30';
+          } else {
+            btn.className = 'rno-btn py-0.5 rounded-md text-[13px] font-bold transition active:scale-95 bg-[#0d1533] text-slate-300 border-slate-700/80 hover:border-amber-500/40';
+          }
+        });
+      }
+
+      function showOverlay(title, desc, showSpinner = true, showActions = false) {
+        const ov = document.getElementById('state-overlay');
+        document.getElementById('overlay-title').textContent = title;
+        document.getElementById('overlay-desc').textContent = desc;
+        document.getElementById('overlay-spinner').classList.toggle('hidden', !showSpinner);
+        document.getElementById('overlay-actions').classList.toggle('hidden', !showActions);
+        ov.classList.remove('hidden');
+      }
+
+      function hideOverlay() {
+        document.getElementById('state-overlay').classList.add('hidden');
+      }
+
+      function renderAll(result) {
+        state.currentResults = result;
+
+        // 上部日盤・ラッキーカラー更新
+        document.getElementById('daily-kyusei-label').textContent = result.dayKyusei.short;
+        document.getElementById('daily-color-label').textContent = result.dailyColor.name;
+        const dot = document.getElementById('daily-color-dot');
+        dot.style.backgroundColor = result.dailyColor.hex;
+
+        // レースタイトル＆気象/展示表示
+        document.getElementById('race-title-badge').textContent = `戸田 ${result.rno}R`;
+        document.getElementById('race-subtitle').textContent = result.raceTitle;
+
+        const wEl = document.getElementById('weather-info');
+        if (result.tenjiData) {
+          const t = result.tenjiData;
+          const parts = [t.weather, t.windDir ? `${t.windDir}${t.windSpeed}` : t.windSpeed, t.wave ? `波${t.wave}` : ''].filter(Boolean);
+          wEl.textContent = parts.length ? `直前: ${parts.join(' ')}` : '直前情報: 取得済';
+          wEl.className = 'text-emerald-300 truncate text-right';
+        } else {
+          wEl.textContent = '直前情報: 未公開（出走表で鑑定）';
+          wEl.className = 'text-amber-300/90 truncate text-right';
+        }
+
+        renderRankingPanel(result);
+        renderMatrixPanel(result);
+        renderTicketsPanel(result);
+      }
+
+      // タブ1：総合ランキング描画（6艇・1画面完結）
+      function renderRankingPanel(result) {
+        const container = document.getElementById('panel-ranking');
+        container.innerHTML = '';
+
+        // 鑑定順位順に並べ替え
+        result.byFortune.forEach((b, idx) => {
+          const rank = idx + 1;
+          const rankCrown = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}位`;
+          const f = b.fortunes;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className =
+            'w-full h-full px-2 py-0.5 rounded-xl bg-[#0b122b]/95 hover:bg-[#111b40] border ' +
+            (rank === 1 ? 'border-amber-400/60 gold-glow' : 'border-slate-700/70') +
+            ' flex items-center justify-between gap-1.5 text-left transition active:scale-[0.99] min-h-0';
+
+          card.innerHTML = `
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              <div class="w-8 text-center text-[14px] font-extrabold ${rank <= 3 ? 'text-amber-300' : 'text-slate-300'} shrink-0">
+                ${rankCrown}
+              </div>
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-[15px] shrink-0 ${BOAT_COLORS[b.boatNo].cls}">
+                ${b.boatNo}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1">
+                  <span class="font-bold text-[17px] leading-tight text-slate-50 truncate">${escapeHtml(b.name)}</span>
+                  <span class="text-[12px] px-1 rounded bg-slate-800 text-amber-200 border border-slate-600/60 shrink-0">${escapeHtml(b.grade)}</span>
+                  <span class="text-[12px] px-1 rounded bg-indigo-950/90 text-indigo-200 border border-indigo-500/35 shrink-0">${escapeHtml(b.branch)}</span>
+                </div>
+                <div class="flex items-center gap-1 text-[13px] leading-tight text-slate-200 truncate mt-0.5">
+                  <span class="text-amber-300">${f.horoscope.zodiac.symbol}${f.horoscope.zodiac.name}</span>
+                  <span class="text-slate-500">•</span>
+                  <span class="text-sky-300 truncate">${f.kyusei.summary}</span>
+                  <span class="text-slate-500">•</span>
+                  <span class="text-pink-300 shrink-0">${b.blood}型</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5項目ミニバー＋総合点 -->
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-end gap-[2px] h-6" title="姓名・星座・数秘・九星・血液カラー">
+                ${[f.seimei.score, f.horoscope.score, f.numerology.score, f.kyusei.score, f.bloodColor.score]
+                  .map(s => `<span class="w-1.5 rounded-t-xs ${s >= 88 ? 'bg-amber-400' : s >= 75 ? 'bg-sky-400' : 'bg-slate-500'}" style="height:${Math.max(25, Math.round((s - 35) * 1.4))}%"></span>`)
+                  .join('')}
+              </div>
+              <div class="text-right w-[54px]">
+                <div class="font-cinzel font-extrabold text-[19px] leading-none ${rank === 1 ? 'gold-text' : 'text-amber-200'}">${b.totalFortune}</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">/500pt</div>
+              </div>
+            </div>
+          `;
+
+          card.addEventListener('click', () => openDetailModal(b));
+          container.appendChild(card);
+        });
+      }
+
+      // タブ2：5占術スコア（6艇×5項目マトリクス）描画
+      function renderMatrixPanel(result) {
+        const rowsEl = document.getElementById('matrix-rows');
+        rowsEl.innerHTML = '';
+
+        // 枠番順（1〜6号艇）で表示
+        result.boats.forEach((b) => {
+          const f = b.fortunes;
+          const scoreBadge = (s) => {
+            const cls = s >= 85 ? 'text-amber-300 font-extrabold' : s >= 70 ? 'text-sky-300 font-bold' : s < 55 ? 'text-rose-300 font-bold' : 'text-slate-200';
+            return `<span class="${cls} text-[15.5px] leading-none">${s}</span>`;
+          };
+          const dl = f.seimei.dailyLuck;
+          const dlCls = dl > 0 ? 'text-cyan-300 font-bold' : (dl < 0 ? 'text-rose-400 font-bold' : 'text-slate-300');
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full grid grid-cols-12 items-center text-center hover:bg-slate-800/50 transition px-0.5';
+          row.innerHTML = `
+            <div class="col-span-4 flex items-center gap-1.5 text-left min-w-0">
+              <span class="w-6 h-6 rounded flex items-center justify-center font-extrabold text-[13px] shrink-0 ${BOAT_COLORS[b.boatNo].cls}">${b.boatNo}</span>
+              <span class="text-[14.5px] font-bold text-slate-50 truncate">${escapeHtml(b.name)}</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center justify-center leading-tight">
+              ${scoreBadge(f.seimei.score)}
+              <span class="text-[11px] ${dlCls} leading-none mt-0.5">${f.seimei.dailyLuckStr}</span>
+            </div>
+            <div class="col-span-1">${scoreBadge(f.horoscope.score)}</div>
+            <div class="col-span-1">${scoreBadge(f.numerology.score)}</div>
+            <div class="col-span-1">${scoreBadge(f.kyusei.score)}</div>
+            <div class="col-span-2 flex items-center justify-center gap-0.5">
+              ${scoreBadge(f.bloodColor.score)}
+              <span class="text-[11.5px] text-slate-300">(${b.blood})</span>
+            </div>
+            <div class="col-span-2 text-right pr-1 font-cinzel font-bold text-[17px] ${b.fortuneRank === 1 ? 'text-amber-300' : 'text-amber-100'}">
+              ${b.totalFortune}
+            </div>
+          `;
+          row.addEventListener('click', () => openDetailModal(b));
+          rowsEl.appendChild(row);
+        });
+      }
+
+      // タブ3：開運舟券描画
+      function renderTicketsPanel(result) {
+        const t = result.tickets;
+        document.getElementById('honmei-axis-label').textContent = `軸: ${t.honmeiAxis}`;
+        document.getElementById('ana-axis-label').textContent = `穴星: ${t.anaAxis}`;
+
+        const renderTicketChip = (code, styleCls) => {
+          return `<div class="py-1 px-1.5 rounded-lg text-center font-mono font-extrabold text-[15.5px] tracking-wider ${styleCls}">${code}</div>`;
+        };
+
+        document.getElementById('tickets-honmei').innerHTML = t.honmei3Tan
+          .map(c => renderTicketChip(c, 'bg-amber-500/15 text-amber-200 border border-amber-400/40'))
+          .join('');
+
+        document.getElementById('tickets-ana').innerHTML = t.ana3Tan
+          .map(c => renderTicketChip(c, 'bg-purple-500/15 text-purple-200 border border-purple-400/40'))
+          .join('');
+
+        document.getElementById('tickets-2tan').innerHTML = t.tan2
+          .map(c => renderTicketChip(c, 'flex-1 bg-sky-500/15 text-sky-200 border border-sky-400/35'))
+          .join('');
+
+        document.getElementById('tickets-3puku').innerHTML = t.puku3
+          .map(c => renderTicketChip(c, 'flex-1 bg-emerald-500/15 text-emerald-200 border border-emerald-400/35'))
+          .join('');
+
+        document.getElementById('oracle-commentary').textContent = result.commentary;
+      }
+
+      // 選手個別・詳細鑑定モーダル表示
+      function openDetailModal(boat) {
+        const badge = document.getElementById('modal-boat-badge');
+        badge.className = `w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-base ${BOAT_COLORS[boat.boatNo].cls}`;
+        badge.textContent = boat.boatNo;
+
+        document.getElementById('modal-racer-name').textContent = boat.name;
+        document.getElementById('modal-racer-class').textContent = boat.grade;
+        document.getElementById('modal-racer-meta').textContent =
+          `登番:${boat.regNo || '----'} / 支部:${boat.branch}${boat.isEstimatedBranch ? '(推定)' : ''} / 生年月日:${boat.birth.str}${boat.isEstimatedBirth ? '(推定)' : ''}`;
+
+        document.getElementById('modal-total-score').innerHTML =
+          `${boat.totalFortune} <span class="text-[15px] text-slate-300 font-sans">/ 500pt</span>`;
+        document.getElementById('modal-rank-badge').textContent = `五占術 開運 ${boat.fortuneRank}位`;
+
+        const f = boat.fortunes;
+        const dl = f.seimei.dailyLuck;
+        const dlBadgeCls = dl > 0
+          ? 'text-cyan-300 font-extrabold'
+          : (dl < 0 ? 'text-rose-400 font-extrabold' : 'text-slate-300 font-bold');
+        const seimeiDescHtml = `${escapeHtml(f.seimei.strokesText)}｜<span class="${dlBadgeCls}">日運 ${escapeHtml(f.seimei.dailyLuckStr)}（${escapeHtml(f.seimei.primaryReason)}）</span>`;
+
+        const items = [
+          { icon: '✍️', title: '① 姓名判断', score: f.seimei.score, descHtml: seimeiDescHtml },
+          { icon: '♈', title: '② 12星座占い', score: f.horoscope.score, descHtml: escapeHtml(f.horoscope.detail) },
+          { icon: '🔢', title: '③ 数秘術', score: f.numerology.score, descHtml: escapeHtml(f.numerology.detail) },
+          { icon: '🧭', title: '④ 九星気学・方位学', score: f.kyusei.score, descHtml: escapeHtml(f.kyusei.detail) },
+          { icon: '🎨', title: '⑤ 血液型×ラッキーカラー', score: f.bloodColor.score, descHtml: escapeHtml(f.bloodColor.detail) }
+        ];
+
+        document.getElementById('modal-fortune-list').innerHTML = items.map(it => `
+          <div class="bg-[#080d22] rounded-xl p-2.5 border border-slate-700/70">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-amber-200 text-[15.5px]">${it.icon} ${it.title}</span>
+              <span class="font-cinzel font-extrabold text-[18px] ${it.score >= 85 ? 'text-amber-300' : it.score < 55 ? 'text-rose-300' : 'text-sky-300'}">${it.score}<span class="text-[13px] text-slate-300 font-sans"> / 100点</span></span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-1.5">
+              <div class="h-full rounded-full ${it.score >= 85 ? 'bg-gradient-to-r from-amber-500 to-yellow-300' : it.score < 55 ? 'bg-rose-400' : 'bg-sky-400'}" style="width:${it.score}%"></div>
+            </div>
+            <p class="text-[14.5px] leading-relaxed text-slate-100">${it.descHtml}</p>
+          </div>
+        `).join('');
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* =====================================================================
+         8. メイン実行パイプライン（データ取得 → 占術評価 → UI描画）
+      ===================================================================== */
+      // 直近の戸田開催日を自動検索（現在選択日から前後・過去最大14日間探索）
+      async function autoDiscoverRaceDate() {
+        showOverlay('戸田の直近開催日を探索中…', '出走表アーカイブ（最大14日間）をスキャンしています', true, false);
+        addDiagLog(`直近開催日の自動検索を開始（基準日: ${state.dateStr}）`);
+
+        const [y, m, d] = state.dateStr.split('-').map(Number);
+        const candidates = [];
+        for (let offset = 0; offset <= 14; offset++) {
+          const dt = new Date(Date.UTC(y, m - 1, d - offset));
+          const ny = dt.getUTCFullYear();
+          const nm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const nd = String(dt.getUTCDate()).padStart(2, '0');
+          candidates.push(`${ny}-${nm}-${nd}`);
+        }
+
+        for (const candDate of candidates) {
+          const ymd = toYYYYMMDD(candDate);
+          try {
+            const raw = await loadRaceCard(ymd);
+            const race = extractRaceFromCard(raw, state.rno) || extractRaceFromCard(raw, 1);
+            if (race && race.boats && race.boats.length === 6) {
+              state.dateStr = candDate;
+              document.getElementById('input-date').value = candDate;
+              addDiagLog(`開催日を発見: ${candDate}`);
+              await executeOraclePipeline(false);
+              return;
+            }
+          } catch (_) {
+            // 次の候補日へ
+          }
+        }
+
+        addDiagLog('直近14日間の開催データが見つかりませんでした');
+        showOverlay(
+          '直近14日間の出走表が見つかりませんでした',
+          'オフライン環境またはデータサーバーへのアクセスが制限されている可能性があります。サンプルデータで全機能をご確認いただけます。',
+          false,
+          true
+        );
+      }
+
+      // 通信診断モーダル描画
+      function openDiagnosticsModal() {
+        const d = state.diagnostics;
+        const items = [
+          { label: '① 出走表 JSON', info: d.card },
+          { label: '② 展示・直前 API', info: d.tenji },
+          { label: '③ 選手マスタ CSV', info: d.racer }
+        ];
+        document.getElementById('diag-summary-cards').innerHTML = items.map(it => {
+          const isOk = it.info.status.startsWith('OK');
+          const badgeCls = isOk ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40' : 'bg-amber-950 text-amber-300 border-amber-500/40';
+          return `
+            <div class="bg-[#080d22] rounded-xl p-2.5 border border-slate-700/80">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-amber-200 text-[14px]">${it.label}</span>
+                <span class="px-1.5 py-0.5 rounded border text-[12px] font-bold ${badgeCls}">${escapeHtml(it.info.status)}</span>
+              </div>
+              <div class="text-[12px] text-slate-400 break-all mb-0.5">${escapeHtml(it.info.url)}</div>
+              <div class="text-[13.5px] text-slate-100">${escapeHtml(it.info.detail)}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('diag-log-text').textContent = d.logs.length ? d.logs.join('\n') : 'まだ通信ログはありません。';
+        document.getElementById('diag-modal').classList.remove('hidden');
+      }
+
+      async function executeOraclePipeline(forceSample = false) {
+        const yyyymmdd = toYYYYMMDD(state.dateStr);
+
+        if (forceSample) {
+          state.isSampleMode = true;
+          setBadge('status-card', '出走表:サンプル', 'warn');
+          setBadge('status-tenji', '展示:サンプル', 'warn');
+          addDiagLog(`サンプルモードで ${state.rno}R を鑑定`);
+          const sample = buildSampleRace(state.rno);
+          const result = runDivinationAnalysis(sample.race, sample.tenji);
+          hideOverlay();
+          renderAll(result);
+          return;
+        }
+
+        state.isSampleMode = false;
+        showOverlay('星盤を読み解いています…', `${state.dateStr} ボートレース戸田 ${state.rno}R の六艇の星回りを鑑定中`, true, false);
+
+        try {
+          // 1. 選手CSVと出走表JSONを並列取得（展示APIも同時リクエスト）
+          const [_, rawCard, tenjiData] = await Promise.all([
+            loadRacerCSV(),
+            loadRaceCard(yyyymmdd),
+            loadTenjiData(yyyymmdd, state.rno)
+          ]);
+
+          const raceData = extractRaceFromCard(rawCard, state.rno);
+          if (!raceData || !raceData.boats || raceData.boats.length < 6) {
+            throw new Error('RACE_NOT_FOUND');
+          }
+
+          const result = runDivinationAnalysis(raceData, tenjiData);
+          hideOverlay();
+          renderAll(result);
+        } catch (err) {
+          console.warn('データ取得エラー:', err.message);
+          const isNotHeld = err.message.includes('404') || err.message === 'RACE_NOT_FOUND';
+          showOverlay(
+            isNotHeld ? '指定日の戸田出走表が見つかりません' : 'データの取得に失敗しました',
+            isNotHeld
+              ? `${state.dateStr} はボートレース戸田の非開催日、または出走表データが未公開です。「直近の戸田開催日を自動検索」を押すと開催日を自動取得します。`
+              : `通信環境またはサーバー応答を確認できませんでした（${err.message}）。再取得するかサンプルデータでお試しください。`,
+            false,
+            true
+          );
+        }
+      }
+
+      /* =====================================================================
+         9. イベントリスナー登録＆初期化
+      ===================================================================== */
+      function bindEvents() {
+        const dateInput = document.getElementById('input-date');
+        dateInput.value = state.dateStr;
+
+        dateInput.addEventListener('change', (e) => {
+          if (e.target.value) {
+            state.dateStr = e.target.value;
+            executeOraclePipeline(false);
+          }
+        });
+
+        const shiftDay = (delta) => {
+          const [y, m, d] = state.dateStr.split('-').map(Number);
+          const dt = new Date(Date.UTC(y, m - 1, d + delta));
+          const ny = dt.getUTCFullYear();
+          const nm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const nd = String(dt.getUTCDate()).padStart(2, '0');
+          state.dateStr = `${ny}-${nm}-${nd}`;
+          dateInput.value = state.dateStr;
+          executeOraclePipeline(false);
+        };
+
+        document.getElementById('btn-prev-day').addEventListener('click', () => shiftDay(-1));
+        document.getElementById('btn-next-day').addEventListener('click', () => shiftDay(1));
+
+        // 下部固定フッター操作
+        document.getElementById('btn-prev-race').addEventListener('click', () => {
+          state.rno = state.rno > 1 ? state.rno - 1 : 12;
+          updateRaceButtonStyles();
+          executeOraclePipeline(state.isSampleMode);
+        });
+
+        document.getElementById('btn-next-race').addEventListener('click', () => {
+          state.rno = state.rno < 12 ? state.rno + 1 : 1;
+          updateRaceButtonStyles();
+          executeOraclePipeline(state.isSampleMode);
+        });
+
+        document.getElementById('btn-run-oracle').addEventListener('click', () => {
+          // キャッシュクリアして再鑑定
+          const yyyymmdd = toYYYYMMDD(state.dateStr);
+          state.cardCache.delete(yyyymmdd);
+          state.tenjiCache.delete(`${yyyymmdd}_${state.rno}`);
+          executeOraclePipeline(false);
+        });
+
+        // オーバーレイボタン
+        document.getElementById('btn-auto-find').addEventListener('click', () => autoDiscoverRaceDate());
+        document.getElementById('btn-retry').addEventListener('click', () => executeOraclePipeline(false));
+        document.getElementById('btn-sample').addEventListener('click', () => executeOraclePipeline(true));
+        document.getElementById('btn-overlay-diag').addEventListener('click', () => openDiagnosticsModal());
+
+        // 診断ログモーダル操作
+        document.getElementById('btn-open-diag').addEventListener('click', () => openDiagnosticsModal());
+        document.getElementById('btn-close-diag').addEventListener('click', () => {
+          document.getElementById('diag-modal').classList.add('hidden');
+        });
+        document.getElementById('diag-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'diag-modal') {
+            document.getElementById('diag-modal').classList.add('hidden');
+          }
+        });
+        document.getElementById('btn-diag-autofind').addEventListener('click', () => {
+          document.getElementById('diag-modal').classList.add('hidden');
+          autoDiscoverRaceDate();
+        });
+        document.getElementById('btn-diag-sample').addEventListener('click', () => {
+          document.getElementById('diag-modal').classList.add('hidden');
+          executeOraclePipeline(true);
+        });
+
+        // タブ切替
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            state.activeTab = target;
+
+            document.querySelectorAll('.tab-btn').forEach(b => {
+              const active = b.dataset.tab === target;
+              b.className = active
+                ? 'tab-btn active py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500/30 to-yellow-600/30 text-amber-200 border border-amber-400/50'
+                : 'tab-btn py-1.5 px-1 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 text-slate-400 hover:text-amber-200';
+            });
+
+            document.getElementById('panel-ranking').classList.toggle('hidden', target !== 'ranking');
+            document.getElementById('panel-matrix').classList.toggle('hidden', target !== 'matrix');
+            document.getElementById('panel-tickets').classList.toggle('hidden', target !== 'tickets');
+          });
+        });
+
+        // モーダル閉じる
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+          document.getElementById('detail-modal').classList.add('hidden');
+        });
+        document.getElementById('detail-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'detail-modal') {
+            document.getElementById('detail-modal').classList.add('hidden');
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initRaceButtons();
+        bindEvents();
+        executeOraclePipeline(false);
+      });
+    })();
+  </script>
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+<!-- admax -->
+</body>
+</html>
