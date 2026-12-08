@@ -63,42 +63,16 @@
         </span>
       </div>
 
-      <!-- 日付・レース選択フォーム -->
-      <div class="grid grid-cols-12 gap-1.5 items-center">
-        <div class="col-span-6">
+      <!-- 日付選択＆1日分取得フォーム -->
+      <div class="flex items-end gap-1.5">
+        <div class="w-36 shrink-0">
           <label for="fetchDateInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">開催日</label>
           <input type="date" id="fetchDateInput" class="w-full text-xs font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 focus:bg-white focus:border-teal-600 outline-none">
         </div>
-        <div class="col-span-3">
-          <label for="fetchRaceSelect" class="block text-[10px] font-bold text-slate-500 mb-0.5">レース</label>
-          <select id="fetchRaceSelect" class="w-full text-xs font-bold border border-slate-300 rounded-lg px-1.5 py-1.5 bg-slate-50 focus:bg-white focus:border-teal-600 outline-none">
-            <option value="1">1R</option>
-            <option value="2">2R</option>
-            <option value="3">3R</option>
-            <option value="4">4R</option>
-            <option value="5">5R</option>
-            <option value="6">6R</option>
-            <option value="7">7R</option>
-            <option value="8">8R</option>
-            <option value="9">9R</option>
-            <option value="10">10R</option>
-            <option value="11">11R</option>
-            <option value="12" selected>12R</option>
-          </select>
-        </div>
-        <div class="col-span-3 pt-4">
-          <button id="fetchSingleBtn" class="w-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold py-1.5 px-2 rounded-lg shadow-sm transition active:scale-95">
-            1R取得
-          </button>
-        </div>
-      </div>
-
-      <!-- 一括取得＆フォールバック操作 -->
-      <div class="flex items-center gap-1.5">
-        <button id="fetchAllDayBtn" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
-          <span>⚡ 全12R一括取得（日次バックテスト蓄積）</span>
+        <button id="fetchAllDayBtn" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold py-2 px-2.5 rounded-lg shadow-sm transition active:scale-95 flex items-center justify-center gap-1">
+          <span>⚡ 1日分を取得 (1R〜12R)</span>
         </button>
-        <button id="toggleFallbackBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold py-2 px-2.5 rounded-lg border border-slate-200 transition" title="通信エラー時の手動ファイル読込">
+        <button id="toggleFallbackBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold py-2 px-2.5 rounded-lg border border-slate-200 transition shrink-0" title="通信エラー時の手動ファイル読込">
           📂 手動
         </button>
       </div>
@@ -131,13 +105,22 @@
       </div>
     </section>
 
-    <!-- 1. 現在表示中の対象レースバー -->
-    <section class="bg-white rounded-xl px-3 py-2.5 shadow-sm border border-slate-200 flex items-center justify-between">
-      <div class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-teal-600" id="activeRaceDot"></span>
-        <span class="text-[11px] font-bold text-slate-500">分析対象:</span>
+    <!-- 1. 現在表示中の対象レースバー＆1R〜12R切替タブ -->
+    <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-300" id="activeRaceDot"></span>
+          <span class="text-[11px] font-bold text-slate-500">分析対象:</span>
+        </div>
+        <span id="currentRaceLabel" class="text-xs font-extrabold text-teal-800">データ未取得（上のパネルから1日分を取得してください）</span>
       </div>
-      <span id="currentRaceLabel" class="text-xs font-extrabold text-teal-800">データ未取得（上のパネルから取得してください）</span>
+
+      <!-- 1R〜12R レース切替タブ -->
+      <div id="raceTabsContainer" class="hidden pt-1.5 border-t border-slate-100">
+        <div class="grid grid-cols-6 gap-1" id="raceTabsGrid">
+          <!-- JSで1R〜12Rタブを生成 -->
+        </div>
+      </div>
     </section>
 
     <!-- 2. 手動データ編集パネル（折りたたみ式） -->
@@ -326,7 +309,7 @@
           <tbody id="backtestHistoryBody" class="divide-y divide-slate-100 text-[11px]">
             <tr>
               <td colspan="5" class="py-4 text-slate-400 text-[11px]">
-                上のパネルから「1R取得」または「全12R一括取得」を実行すると検証結果が蓄積されます
+                上のパネルから開催日を選択し「⚡ 1日分を取得」を実行すると検証結果が蓄積されます
               </td>
             </tr>
           </tbody>
@@ -435,6 +418,12 @@
 
     // 取得済み前日JSONキャッシュ（yyyymmdd -> parsed data）
     const preRaceCache = new Map();
+
+    // 取得済みの日次全レースデータ（yyyymmdd -> Map(rno -> { raceState, analysis })）
+    const dailyRacesMap = new Map();
+
+    // 現在タブ表示中の開催日（yyyymmdd）
+    let activeDayYYYYMMDD = '';
 
     // バックテスト履歴（raceId -> record）
     const backtestHistoryMap = new Map();
@@ -685,7 +674,85 @@
       const analysis = analyzeRace(raceState);
       recordBacktestEntry(raceState, analysis);
 
+      // 日次レースマップへ保持
+      if (!dailyRacesMap.has(yyyymmdd)) {
+        dailyRacesMap.set(yyyymmdd, new Map());
+      }
+      dailyRacesMap.get(yyyymmdd).set(rno, { raceState, analysis });
+
       return { raceState, analysis };
+    }
+
+    /**
+     * 1R〜12R レース切替タブの描画＆レース切替処理
+     */
+    function renderRaceTabs(yyyymmdd, activeRno) {
+      const container = document.getElementById('raceTabsContainer');
+      const grid = document.getElementById('raceTabsGrid');
+      const dayMap = dailyRacesMap.get(yyyymmdd);
+
+      if (!dayMap || dayMap.size === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      const tabsHtml = [];
+
+      for (let rno = 1; rno <= 12; rno++) {
+        const entry = dayMap.get(rno);
+        const isActive = rno === activeRno;
+
+        if (!entry) {
+          tabsHtml.push(`
+            <button disabled class="py-1.5 px-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-300 border border-slate-200/70 cursor-not-allowed">
+              ${rno}R
+            </button>
+          `);
+          continue;
+        }
+
+        const vType = entry.analysis.verdictType;
+        const dotColor = vType === 'KEN'
+          ? 'bg-rose-500'
+          : vType === 'CAUTION'
+            ? 'bg-amber-400'
+            : 'bg-emerald-500';
+
+        const btnClass = isActive
+          ? 'bg-teal-700 text-white border-teal-700 shadow-sm ring-2 ring-teal-500/30'
+          : 'bg-slate-50 hover:bg-teal-50 text-slate-700 border-slate-200';
+
+        tabsHtml.push(`
+          <button data-tab-rno="${rno}" class="race-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-extrabold border transition flex items-center justify-center gap-1 ${btnClass}">
+            <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+            <span>${rno}R</span>
+          </button>
+        `);
+      }
+
+      grid.innerHTML = tabsHtml.join('');
+
+      grid.querySelectorAll('.race-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetRno = parseInt(btn.dataset.tabRno, 10);
+          selectRaceFromTab(yyyymmdd, targetRno);
+        });
+      });
+    }
+
+    function selectRaceFromTab(yyyymmdd, rno) {
+      const dayMap = dailyRacesMap.get(yyyymmdd);
+      if (!dayMap) return;
+      const entry = dayMap.get(rno);
+      if (!entry) return;
+
+      activeDayYYYYMMDD = yyyymmdd;
+      currentState = JSON.parse(JSON.stringify(entry.raceState));
+      document.getElementById('currentRaceLabel').textContent = currentState.label;
+      renderRaceTabs(yyyymmdd, rno);
+      buildEditorForms();
+      renderAll();
     }
 
     /**
@@ -779,7 +846,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="5" class="py-4 text-slate-400 text-[11px]">
-              上のパネルから「1R取得」または「全12R一括取得」を実行すると検証結果が蓄積されます
+              上のパネルから開催日を選択し「⚡ 1日分を取得」を実行すると検証結果が蓄積されます
             </td>
           </tr>
         `;
@@ -826,8 +893,10 @@
           const id = row.dataset.historyId;
           const found = backtestHistoryMap.get(id);
           if (found) {
+            activeDayYYYYMMDD = found.yyyymmdd;
             currentState = JSON.parse(JSON.stringify(found.raceState));
             document.getElementById('currentRaceLabel').textContent = currentState.label;
+            renderRaceTabs(found.yyyymmdd, found.rno);
             buildEditorForms();
             renderAll();
             showToast(`${currentState.label} を表示しました`);
@@ -1379,6 +1448,18 @@
       // オッズ順に自動ソートして人気順を再構築
       currentState.oddsList.sort((a, b) => a.odds - b.odds);
       document.getElementById('currentRaceLabel').textContent = currentState.label || 'カスタム編集データ';
+
+      // タブ・日次マップ側も編集内容で同期
+      if (currentState.yyyymmdd && currentState.rno && dailyRacesMap.has(currentState.yyyymmdd)) {
+        const updatedAnalysis = analyzeRace(currentState);
+        dailyRacesMap.get(currentState.yyyymmdd).set(currentState.rno, {
+          raceState: JSON.parse(JSON.stringify(currentState)),
+          analysis: updatedAnalysis
+        });
+        recordBacktestEntry(currentState, updatedAnalysis);
+        renderRaceTabs(currentState.yyyymmdd, currentState.rno);
+      }
+
       buildEditorForms();
       renderAll();
       showToast('条件を更新して再判定しました');
@@ -1405,39 +1486,6 @@
       progEl.textContent = progress;
     }
 
-    document.getElementById('fetchSingleBtn').addEventListener('click', async () => {
-      const yyyymmdd = getSelectedYYYYMMDD();
-      const rno = parseInt(document.getElementById('fetchRaceSelect').value, 10);
-      if (!yyyymmdd) {
-        showToast('開催日を選択してください');
-        return;
-      }
-
-      const btn = document.getElementById('fetchSingleBtn');
-      btn.disabled = true;
-      btn.textContent = '取得中';
-      setFetchStatus(`${yyyymmdd} ${rno}R のデータを取得中...`, '1 / 1');
-
-      try {
-        const res = await fetchAndProcessRace(yyyymmdd, rno, false);
-        if (res) {
-          currentState = JSON.parse(JSON.stringify(res.raceState));
-          document.getElementById('currentRaceLabel').textContent = currentState.label;
-          buildEditorForms();
-          renderAll();
-          setFetchStatus(`取得完了: ${currentState.label}`, 'OK');
-          showToast(`${rno}R の実データを反映しました`);
-        }
-      } catch (err) {
-        setFetchStatus(err.message, 'ERR', true);
-        document.getElementById('fallbackPanel').classList.remove('hidden');
-        showToast('取得エラー：手動読込パネルを開きました');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '1R取得';
-      }
-    });
-
     document.getElementById('fetchAllDayBtn').addEventListener('click', async () => {
       const yyyymmdd = getSelectedYYYYMMDD();
       if (!yyyymmdd) {
@@ -1448,25 +1496,24 @@
       const btn = document.getElementById('fetchAllDayBtn');
       btn.disabled = true;
       let successCount = 0;
-      let lastSuccess = null;
+      let firstSuccessRno = null;
 
       for (let rno = 1; rno <= 12; rno++) {
-        setFetchStatus(`${yyyymmdd} 全レース一括取得中...`, `${rno} / 12R`);
+        setFetchStatus(`${yyyymmdd} 1日分を取得中...`, `${rno} / 12R`);
         const res = await fetchAndProcessRace(yyyymmdd, rno, true);
         if (res) {
           successCount++;
-          lastSuccess = res;
+          if (firstSuccessRno === null) firstSuccessRno = rno;
+          // 取得できたレースからリアルタイムにタブを更新
+          selectRaceFromTab(yyyymmdd, firstSuccessRno);
         }
       }
 
       btn.disabled = false;
-      if (successCount > 0 && lastSuccess) {
-        currentState = JSON.parse(JSON.stringify(lastSuccess.raceState));
-        document.getElementById('currentRaceLabel').textContent = currentState.label;
-        buildEditorForms();
-        renderAll();
-        setFetchStatus(`${yyyymmdd} の ${successCount}レースをバックテストに追加しました`, `${successCount}/12R`);
-        showToast(`${successCount}レース分の検証データを蓄積しました`);
+      if (successCount > 0 && firstSuccessRno !== null) {
+        selectRaceFromTab(yyyymmdd, firstSuccessRno);
+        setFetchStatus(`${yyyymmdd} の ${successCount}レースを取得しました（下のタブで切替可）`, `${successCount}/12R`);
+        showToast(`${successCount}レース分を取得しました（1R〜12Rタブで切替できます）`);
       } else {
         setFetchStatus(`${yyyymmdd} のデータを取得できませんでした（非開催日またはCORS制限）`, '0/12R', true);
         document.getElementById('fallbackPanel').classList.remove('hidden');
@@ -1483,8 +1530,14 @@
 
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
       backtestHistoryMap.clear();
+      dailyRacesMap.clear();
+      activeDayYYYYMMDD = '';
+      currentState = createEmptyRaceState();
+      document.getElementById('currentRaceLabel').textContent = currentState.label;
+      document.getElementById('raceTabsContainer').classList.add('hidden');
       renderBacktestSummary();
-      showToast('バックテスト履歴をクリアしました');
+      renderAll();
+      showToast('履歴とタブデータをクリアしました');
     });
 
     // 手動racer.csvフォールバック
@@ -1514,9 +1567,13 @@
           const dateMatch = file.name.match(/(\d{8})/);
           const yyyymmdd = dateMatch ? dateMatch[1] : (getSelectedYYYYMMDD() || '20250101');
 
+          if (!dailyRacesMap.has(yyyymmdd)) {
+            dailyRacesMap.set(yyyymmdd, new Map());
+          }
+
           // 単一レースAPI形式か、12Rまとめた前日JSON形式かを判定
           if (json.odds || json.trifectaOdds || json.boats || json.racers) {
-            const rno = parseInt(String(json.rno ?? json.raceNo ?? document.getElementById('fetchRaceSelect').value), 10) || 1;
+            const rno = parseInt(String(json.rno ?? json.raceNo ?? 1), 10) || 1;
             const boats = normalizeBoatsData(null, json);
             const oddsList = normalizeOddsList(json, null);
             const actualResult = normalizeRaceResult(json, null);
@@ -1532,7 +1589,8 @@
               };
               const analysis = analyzeRace(st);
               recordBacktestEntry(st, analysis);
-              latestState = st;
+              dailyRacesMap.get(yyyymmdd).set(rno, { raceState: st, analysis });
+              if (!latestState) latestState = st;
               loadedRaces++;
             }
           } else {
@@ -1556,7 +1614,8 @@
                 };
                 const analysis = analyzeRace(st);
                 recordBacktestEntry(st, analysis);
-                latestState = st;
+                dailyRacesMap.get(yyyymmdd).set(rno, { raceState: st, analysis });
+                if (!latestState) latestState = st;
                 loadedRaces++;
               }
             }
@@ -1567,10 +1626,7 @@
       }
 
       if (loadedRaces > 0 && latestState) {
-        currentState = JSON.parse(JSON.stringify(latestState));
-        document.getElementById('currentRaceLabel').textContent = currentState.label;
-        buildEditorForms();
-        renderAll();
+        selectRaceFromTab(latestState.yyyymmdd, latestState.rno);
         showToast(`手動JSONから ${loadedRaces}レース を反映しました`);
       } else {
         showToast('前日出走表JSONをキャッシュしました（当日API JSONと組み合わせて使用可能）');
