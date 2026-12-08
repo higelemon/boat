@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>戸田オッズ歪みチェッカー（人気順×見判定）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* ボートレース枠番カラー */
+    .boat-1 { background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
+    .boat-2 { background-color: #1e293b; color: #ffffff; }
+    .boat-3 { background-color: #dc2626; color: #ffffff; }
+    .boat-4 { background-color: #2563eb; color: #ffffff; }
+    .boat-5 { background-color: #eab308; color: #0f172a; }
+    .boat-6 { background-color: #16a34a; color: #ffffff; }
+
+    /* カスタムスクロールバー非表示（横タブ用） */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* メーターアニメーション */
+    .meter-fill {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-teal-800 to-teal-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded">戸田専用</span>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight">オッズ歪みチェッカー</h1>
+        </div>
+        <p class="text-[11px] text-teal-100 mt-0.5">人気順×過剰人気「見（ケン）」判定ツール</p>
+      </div>
+      <button id="toggleEditBtn" class="bg-teal-900/70 hover:bg-teal-900 text-white border border-teal-500/40 text-xs font-bold px-2.5 py-1.5 rounded-lg transition active:scale-95">
+        ✏️ データ編集
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-3 pt-3 space-y-3">
+
+    <!-- 0. 📡 実データ取得＆過去検証パネル -->
+    <section class="bg-white rounded-xl p-3 shadow-sm border border-teal-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm">📡</span>
+          <h2 class="text-xs font-extrabold text-teal-900">実データ取得＆過去検証パネル</h2>
+        </div>
+        <span id="racerMasterStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+          性別マスター読込中...
+        </span>
+      </div>
+
+      <!-- 日付・レース選択フォーム -->
+      <div class="grid grid-cols-12 gap-1.5 items-center">
+        <div class="col-span-6">
+          <label for="fetchDateInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">開催日</label>
+          <input type="date" id="fetchDateInput" class="w-full text-xs font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 focus:bg-white focus:border-teal-600 outline-none">
+        </div>
+        <div class="col-span-3">
+          <label for="fetchRaceSelect" class="block text-[10px] font-bold text-slate-500 mb-0.5">レース</label>
+          <select id="fetchRaceSelect" class="w-full text-xs font-bold border border-slate-300 rounded-lg px-1.5 py-1.5 bg-slate-50 focus:bg-white focus:border-teal-600 outline-none">
+            <option value="1">1R</option>
+            <option value="2">2R</option>
+            <option value="3">3R</option>
+            <option value="4">4R</option>
+            <option value="5">5R</option>
+            <option value="6">6R</option>
+            <option value="7">7R</option>
+            <option value="8">8R</option>
+            <option value="9">9R</option>
+            <option value="10">10R</option>
+            <option value="11">11R</option>
+            <option value="12" selected>12R</option>
+          </select>
+        </div>
+        <div class="col-span-3 pt-4">
+          <button id="fetchSingleBtn" class="w-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold py-1.5 px-2 rounded-lg shadow-sm transition active:scale-95">
+            1R取得
+          </button>
+        </div>
+      </div>
+
+      <!-- 一括取得＆フォールバック操作 -->
+      <div class="flex items-center gap-1.5">
+        <button id="fetchAllDayBtn" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+          <span>⚡ 全12R一括取得（日次バックテスト蓄積）</span>
+        </button>
+        <button id="toggleFallbackBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold py-2 px-2.5 rounded-lg border border-slate-200 transition" title="通信エラー時の手動ファイル読込">
+          📂 手動
+        </button>
+      </div>
+
+      <!-- 通信ステータス表示 -->
+      <div id="fetchStatusBox" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-between">
+        <span id="fetchStatusText">待機中</span>
+        <span id="fetchProgressText" class="font-mono font-bold text-teal-700"></span>
+      </div>
+
+      <!-- CORS・通信エラー時の手動JSON/CSVフォールバックパネル -->
+      <div id="fallbackPanel" class="hidden bg-amber-50/90 border border-amber-200 rounded-lg p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-amber-900">手動JSON / CSVフォールバック読込</span>
+          <button id="closeFallbackBtn" class="text-xs text-amber-700 font-bold">✕</button>
+        </div>
+        <p class="text-[10px] text-amber-800 leading-relaxed">
+          ローカル実行やCORS制限で自動取得できない場合は、ダウンロード済みの <code class="bg-white px-1 rounded">toda_YYYYMMDD.json</code> / 当日API JSON / <code class="bg-white px-1 rounded">racer.csv</code> を選択してください。
+        </p>
+        <div class="grid grid-cols-2 gap-1.5">
+          <label class="bg-white border border-amber-300 text-amber-900 text-[11px] font-bold py-1.5 px-2 rounded text-center cursor-pointer hover:bg-amber-100/50">
+            📄 JSONファイル選択
+            <input type="file" id="manualJsonInput" accept=".json" multiple class="hidden">
+          </label>
+          <label class="bg-white border border-amber-300 text-amber-900 text-[11px] font-bold py-1.5 px-2 rounded text-center cursor-pointer hover:bg-amber-100/50">
+            👩 racer.csv選択
+            <input type="file" id="manualRacerCsvInput" accept=".csv" class="hidden">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. プリセット切替バー（スクロール不要でワンタップ比較） -->
+    <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
+      <div class="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center justify-between">
+        <span>サンプルレース切替（タップで即判定）</span>
+        <span id="currentPresetLabel" class="text-teal-700 font-extrabold">① 適正オッズ</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-preset="go" class="preset-btn active-preset bg-emerald-600 text-white text-xs font-bold py-2 px-1.5 rounded-lg shadow-sm transition active:scale-95 leading-tight">
+          ① 適正オッズ<br><span class="text-[10px] font-normal opacity-90">GO判定モデル</span>
+        </button>
+        <button data-preset="gap" class="preset-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-1.5 rounded-lg transition active:scale-95 leading-tight">
+          ② 過剰人気<br><span class="text-[10px] font-normal text-slate-500">断層＆4.2倍被り</span>
+        </button>
+        <button data-preset="trap" class="preset-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-1.5 rounded-lg transition active:scale-95 leading-tight">
+          ③ イン危険罠<br><span class="text-[10px] font-normal text-slate-500">1枠低機力被り</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 手動データ編集パネル（折りたたみ式） -->
+    <section id="editorPanel" class="hidden bg-white rounded-xl p-3 shadow-sm border border-teal-300 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h2 class="text-xs font-extrabold text-teal-800">出走艇パラメータ＆オッズ編集</h2>
+        <button id="closeEditBtn" class="text-xs text-slate-400 hover:text-slate-600 font-bold px-2 py-0.5">閉じる ✕</button>
+      </div>
+
+      <!-- 6艇パラメータ入力 -->
+      <div>
+        <div class="text-[11px] font-bold text-slate-600 mb-1">各艇の条件（理論勝率の算出に使用）</div>
+        <div class="grid grid-cols-3 gap-1.5" id="boatsFormGrid">
+          <!-- JSで1〜6号艇フォームを生成 -->
+        </div>
+      </div>
+
+      <!-- 1〜15番人気オッズ入力 -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold text-slate-600">1〜15番人気 買い目＆オッズ</span>
+          <button id="togglePasteBtn" class="text-[11px] text-teal-700 underline font-bold">テキスト一括貼付</button>
+        </div>
+
+        <!-- 一括貼り付けエリア -->
+        <div id="pasteBox" class="hidden mb-2 bg-slate-50 p-2 rounded-lg border border-slate-200">
+          <p class="text-[10px] text-slate-500 mb-1">「買い目,オッズ」の形式で1行ずつ貼り付け（例: 1-2-3, 8.5）</p>
+          <textarea id="bulkPasteInput" rows="4" class="w-full text-xs p-1.5 border border-slate-300 rounded font-mono" placeholder="1-2-3, 8.5&#10;1-3-2, 10.2&#10;..."></textarea>
+          <button id="applyPasteBtn" class="mt-1 w-full bg-slate-700 text-white text-xs font-bold py-1.5 rounded">貼り付けデータを反映</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 max-h-48 overflow-y-auto p-1 bg-slate-50 rounded-lg border border-slate-200" id="oddsFormGrid">
+          <!-- JSで1〜15番人気入力欄を生成 -->
+        </div>
+      </div>
+
+      <button id="recalcBtn" class="w-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold py-2.5 rounded-lg shadow transition active:scale-95">
+        この条件で再判定する
+      </button>
+    </section>
+
+    <!-- 3. 総合判定バナー＆オッズ歪みメーター -->
+    <section id="verdictCard" class="rounded-2xl p-4 shadow-md border-2 transition-all duration-300 bg-white">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="verdictBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+            判定中...
+          </span>
+          <h2 id="verdictTitle" class="text-xl sm:text-2xl font-black tracking-tight leading-snug">
+            -
+          </h2>
+        </div>
+        <div class="text-right shrink-0 bg-white/80 backdrop-blur px-2.5 py-1.5 rounded-xl border border-black/5">
+          <div class="text-[10px] font-bold text-slate-500">歪み危険度</div>
+          <div class="text-lg font-black leading-none mt-0.5"><span id="riskScoreText">0</span><span class="text-xs font-bold">%</span></div>
+        </div>
+      </div>
+
+      <!-- オッズ歪みメーター -->
+      <div class="mt-3">
+        <div class="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden p-0.5">
+          <div id="riskMeterBar" class="meter-fill h-full rounded-full" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1">
+          <span>適正 (GO)</span>
+          <span>やや偏り (慎重)</span>
+          <span>過剰人気警報 (見)</span>
+        </div>
+      </div>
+
+      <!-- 4ロジックの判定ステータスチップ -->
+      <div class="grid grid-cols-2 gap-1.5 mt-3" id="logicChips">
+        <!-- JSで4判定のステータスを表示 -->
+      </div>
+
+      <!-- 判定理由サマリー -->
+      <div class="mt-3 bg-white/90 rounded-xl p-2.5 border border-black/5">
+        <div class="text-[11px] font-extrabold text-slate-700 mb-1">📋 診断ポイント</div>
+        <ul id="verdictReasons" class="text-xs text-slate-700 space-y-1 list-disc list-inside">
+          <!-- JSで箇条書き生成 -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. 出走艇ミニバー（現在の条件確認用） -->
+    <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
+      <div class="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span>出走メンバー機力・展示サマリー</span>
+          <span id="raceGenderBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">混合/一般</span>
+        </div>
+        <span class="text-[10px] text-slate-400">戸田平均イン勝率: 約44%</span>
+      </div>
+      <div class="grid grid-cols-6 gap-1 text-center" id="boatSummaryBar">
+        <!-- JSで1〜6号艇のコンパクトカードを表示 -->
+      </div>
+    </section>
+
+    <!-- 5. 1〜15番人気 期待値＆推奨リスト -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-3 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-800">1〜15番人気 歪み＆期待値リスト</h3>
+          <p class="text-[10px] text-slate-500">期待値指数 1.00以上＝理論値より美味しいオッズ</p>
+        </div>
+        <span id="recommendedCountBadge" class="bg-teal-100 text-teal-800 text-[11px] font-extrabold px-2 py-0.5 rounded-md">
+          狙い目: 0点
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-center border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 text-[10px] font-bold text-slate-600 border-b border-slate-200">
+              <th class="py-2 px-1 w-11">人気</th>
+              <th class="py-2 px-1 w-16">買い目</th>
+              <th class="py-2 px-1">市場<br>オッズ</th>
+              <th class="py-2 px-1">理論<br>適正</th>
+              <th class="py-2 px-1">期待値<br>指数</th>
+              <th class="py-2 px-1 w-20">判定</th>
+            </tr>
+          </thead>
+          <tbody id="ninkiTableBody" class="divide-y divide-slate-100 text-xs">
+            <!-- JSで行生成 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5.5 📊 過去データ検証（バックテスト）結果セクション -->
+    <section id="backtestSection" class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-800">📊 実データ蓄積バックテスト検証</h3>
+          <p class="text-[10px] text-slate-500">取得したレース群に対する「GO vs 見」回収率・回避実績</p>
+        </div>
+        <button id="clearHistoryBtn" class="text-[10px] font-bold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-2 py-1 rounded transition">
+          履歴クリア
+        </button>
+      </div>
+
+      <!-- KPIサマリー4カード -->
+      <div class="grid grid-cols-2 gap-1.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+          <div class="text-[10px] font-bold text-slate-500">検証レース数（GO / 見）</div>
+          <div class="text-sm font-black text-slate-800 mt-0.5">
+            <span id="btTotalCount">0</span>R
+            <span class="text-[11px] font-bold text-teal-700 ml-1">(GO:<span id="btGoCount">0</span> / 見:<span id="btKenCount">0</span>)</span>
+          </div>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-2">
+          <div class="text-[10px] font-bold text-emerald-800">GO判定レース回収率</div>
+          <div class="text-sm font-black text-emerald-700 mt-0.5">
+            <span id="btGoRoi">0.0%</span>
+            <span class="text-[10px] font-bold text-emerald-600 ml-1">(的中 <span id="btGoHitRate">0.0%</span>)</span>
+          </div>
+        </div>
+        <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-2">
+          <div class="text-[10px] font-bold text-rose-800">「見」判定で回避した不的中</div>
+          <div class="text-sm font-black text-rose-700 mt-0.5">
+            <span id="btAvoidedCount">0</span>R 回避
+            <span class="text-[10px] font-bold text-rose-600 ml-1">(見側回収 <span id="btKenRoi">0.0%</span>)</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 text-white rounded-lg p-2">
+          <div class="text-[10px] font-bold text-slate-300">見送りフィルター改善効果</div>
+          <div class="text-sm font-black text-amber-300 mt-0.5">
+            <span id="btDiffRoi">+0.0%</span>
+            <span class="text-[10px] font-normal text-slate-400 ml-1">vs全R買い</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- レースごとの判定一覧テーブル（行クリックで詳細分析へ切替） -->
+      <div class="overflow-x-auto max-h-60 overflow-y-auto border border-slate-200 rounded-lg">
+        <table class="w-full text-center border-collapse">
+          <thead class="sticky top-0 bg-slate-100 text-[10px] font-bold text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="py-1.5 px-1">日付/R</th>
+              <th class="py-1.5 px-1">判定</th>
+              <th class="py-1.5 px-1">1人気</th>
+              <th class="py-1.5 px-1">結果・払戻</th>
+              <th class="py-1.5 px-1">収支</th>
+            </tr>
+          </thead>
+          <tbody id="backtestHistoryBody" class="divide-y divide-slate-100 text-[11px]">
+            <tr>
+              <td colspan="5" class="py-4 text-slate-400 text-[11px]">
+                上のパネルから「1R取得」または「全12R一括取得」を実行すると検証結果が蓄積されます
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. 過去データ（全11,634レース）簡易バックテスト・シミュレーター -->
+    <section class="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-800">📊 戸田11,634R「見」フィルター効果検証</h3>
+          <p class="text-[10px] text-slate-500">条件ON/OFFで1〜15番人気の想定回収率をシミュレーション</p>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 mb-3 text-xs">
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="font-semibold text-slate-700">① 過剰人気の「3番人気(期待値65.9円)」をカット</span>
+          <input type="checkbox" id="simCut3rd" checked class="w-4 h-4 accent-teal-600 rounded">
+        </label>
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="font-semibold text-slate-700">② 1番人気が4.5倍以下のレースを「見（ケン）」</span>
+          <input type="checkbox" id="simSkipLow1st" checked class="w-4 h-4 accent-teal-600 rounded">
+        </label>
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="font-semibold text-slate-700">③ 1号艇低機力(モーター30%未満)の人気被りを「見」</span>
+          <input type="checkbox" id="simSkipWeak1" checked class="w-4 h-4 accent-teal-600 rounded">
+        </label>
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="font-semibold text-slate-700">④ 期待値指数1.05以上の「美味しい目」のみ厳選</span>
+          <input type="checkbox" id="simOnlyValue" class="w-4 h-4 accent-teal-600 rounded">
+        </label>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-900 text-white p-2.5 rounded-xl text-center">
+        <div>
+          <div class="text-[10px] text-slate-400">参戦レース率</div>
+          <div id="simParticipation" class="text-sm font-extrabold text-slate-100 mt-0.5">100%</div>
+        </div>
+        <div class="border-x border-slate-700">
+          <div class="text-[10px] text-slate-400">ベース回収率</div>
+          <div class="text-sm font-extrabold text-slate-300 mt-0.5">76.1%</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-teal-300 font-bold">フィルター後回収率</div>
+          <div id="simRoi" class="text-base font-black text-emerald-400 mt-0.5">86.4%</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- トースト通知用（alert不使用） -->
+  <div id="toastMsg" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    メッセージをここに表示
+  </div>
+
+  <script>
+    /**
+     * 外部データソースURL定義
+     */
+    const URL_PRE_RACE_JSON = (yyyymmdd) => `https://higelemon.github.io/boat/data/toda_${yyyymmdd}.json`;
+    const URL_LIVE_RACE_API = (yyyymmdd, rno) => `https://boat-e3w2111hq-higelemon.vercel.app/api/race?date=${yyyymmdd}&rno=${rno}`;
+    const URL_RACER_MASTER_CSV = 'https://higelemon.github.io/boat/racer/racer.csv';
+
+    /**
+     * 戸田の過去実績データに基づく人気別ベース期待値（円 / 100円あたり）
+     * 1〜15番人気の実測傾向を反映（3番人気が65.9円と低く、4,6,9,12〜15番人気が高い）
+     */
+    const TODA_BASE_EV = {
+      1: 73.8, 2: 75.0, 3: 65.9, 4: 78.4, 5: 74.2,
+      6: 79.1, 7: 73.5, 8: 75.8, 9: 80.4, 10: 76.2,
+      11: 77.5, 12: 81.2, 13: 80.6, 14: 82.8, 15: 81.5
+    };
+
+    /**
+     * 3パターンのプリセットレースデータ
+     */
+    const PRESETS = {
+      go: {
+        label: '① 適正オッズ',
+        boats: [
+          { boat: 1, regNo: '4444', name: 'サンプル1号艇', gender: 'M', grade: 'A2', motor: 41.5, tenji: 2 },
+          { boat: 2, regNo: '4555', name: 'サンプル2号艇', gender: 'M', grade: 'A1', motor: 44.0, tenji: 1 },
+          { boat: 3, regNo: '4666', name: 'サンプル3号艇', gender: 'F', grade: 'B1', motor: 35.2, tenji: 4 },
+          { boat: 4, regNo: '4777', name: 'サンプル4号艇', gender: 'M', grade: 'A2', motor: 39.8, tenji: 3 },
+          { boat: 5, regNo: '4888', name: 'サンプル5号艇', gender: 'F', grade: 'B1', motor: 31.0, tenji: 5 },
+          { boat: 6, regNo: '4999', name: 'サンプル6号艇', gender: 'M', grade: 'B2', motor: 28.5, tenji: 6 }
+        ],
+        // オッズが滑らかに推移し、4〜15番人気に理論値より美味しいオッズが残る状態
+        oddsList: [
+          { comb: '1-2-4', odds: 7.4 },
+          { comb: '1-2-3', odds: 8.6 },
+          { comb: '1-4-2', odds: 10.2 },
+          { comb: '2-1-4', odds: 12.8 },
+          { comb: '1-3-2', odds: 14.5 },
+          { comb: '2-1-3', odds: 16.4 },
+          { comb: '1-2-5', odds: 18.2 },
+          { comb: '1-4-3', odds: 20.5 },
+          { comb: '2-4-1', odds: 23.0 },
+          { comb: '1-3-4', odds: 25.8 },
+          { comb: '4-1-2', odds: 28.4 },
+          { comb: '2-3-1', odds: 31.5 },
+          { comb: '1-4-5', odds: 34.2 },
+          { comb: '2-1-5', odds: 37.8 },
+          { comb: '4-2-1', odds: 41.0 }
+        ]
+      },
+      gap: {
+        label: '② 過剰人気（断層）',
+        boats: [
+          { boat: 1, regNo: '4111', name: 'サンプル1号艇', gender: 'M', grade: 'A1', motor: 42.0, tenji: 1 },
+          { boat: 2, regNo: '4222', name: 'サンプル2号艇', gender: 'M', grade: 'B1', motor: 34.5, tenji: 3 },
+          { boat: 3, regNo: '4333', name: 'サンプル3号艇', gender: 'M', grade: 'B1', motor: 36.0, tenji: 2 },
+          { boat: 4, regNo: '4445', name: 'サンプル4号艇', gender: 'M', grade: 'B1', motor: 33.0, tenji: 4 },
+          { boat: 5, regNo: '4556', name: 'サンプル5号艇', gender: 'M', grade: 'B2', motor: 29.0, tenji: 5 },
+          { boat: 6, regNo: '4667', name: 'サンプル6号艇', gender: 'M', grade: 'B2', motor: 27.5, tenji: 6 }
+        ],
+        // 1番人気4.2倍＆3→4番人気で断層発生＋1-2系の合成オッズねじれ
+        oddsList: [
+          { comb: '1-2-3', odds: 4.2 },
+          { comb: '1-3-2', odds: 5.8 },
+          { comb: '1-2-4', odds: 6.4 },
+          { comb: '1-3-4', odds: 13.8 },
+          { comb: '1-4-2', odds: 16.5 },
+          { comb: '1-4-3', odds: 19.2 },
+          { comb: '1-2-5', odds: 22.0 },
+          { comb: '2-1-3', odds: 25.4 },
+          { comb: '3-1-2', odds: 28.0 },
+          { comb: '1-3-5', odds: 31.5 },
+          { comb: '1-2-6', odds: 35.0 },
+          { comb: '2-1-4', odds: 39.2 },
+          { comb: '1-5-2', odds: 44.0 },
+          { comb: '3-1-4', odds: 48.5 },
+          { comb: '1-4-5', odds: 53.0 }
+        ]
+      },
+      trap: {
+        label: '③ イン危険トラップ',
+        boats: [
+          { boat: 1, regNo: '4001', name: 'サンプル1号艇', gender: 'M', grade: 'A1', motor: 26.4, tenji: 5 }, // A1だがモーター30%未満＆展示5位
+          { boat: 2, regNo: '4002', name: 'サンプル2号艇', gender: 'F', grade: 'B1', motor: 35.0, tenji: 3 },
+          { boat: 3, regNo: '4003', name: 'サンプル3号艇', gender: 'F', grade: 'A2', motor: 45.8, tenji: 1 }, // 3号艇が好機力・展示1位
+          { boat: 4, regNo: '4004', name: 'サンプル4号艇', gender: 'F', grade: 'A2', motor: 43.2, tenji: 2 }, // 4号艇も好機力・展示2位
+          { boat: 5, regNo: '4005', name: 'サンプル5号艇', gender: 'M', grade: 'B1', motor: 33.1, tenji: 4 },
+          { boat: 6, regNo: '4006', name: 'サンプル6号艇', gender: 'M', grade: 'B2', motor: 28.0, tenji: 6 }
+        ],
+        // 知名度だけの1号艇A1に資金が集まり、1-2-3等が10倍以下に被っている
+        oddsList: [
+          { comb: '1-2-3', odds: 6.1 },
+          { comb: '1-3-2', odds: 7.3 },
+          { comb: '1-3-4', odds: 8.5 },
+          { comb: '1-2-4', odds: 9.8 },
+          { comb: '1-4-3', odds: 11.4 },
+          { comb: '3-1-4', odds: 14.2 },
+          { comb: '3-4-1', odds: 16.8 },
+          { comb: '1-4-2', odds: 18.5 },
+          { comb: '3-1-2', odds: 20.4 },
+          { comb: '3-4-2', odds: 23.6 },
+          { comb: '4-3-1', odds: 26.5 },
+          { comb: '4-1-3', odds: 29.0 },
+          { comb: '3-2-4', odds: 32.8 },
+          { comb: '1-3-5', odds: 36.0 },
+          { comb: '4-3-2', odds: 39.5 }
+        ]
+      }
+    };
+
+    // 現在の編集用ステート
+    let currentState = JSON.parse(JSON.stringify(PRESETS.go));
+
+    // 選手性別マスター（登録番号 -> { gender: 'M'|'F', name: string }）
+    const racerGenderMap = new Map();
+
+    // 取得済み前日JSONキャッシュ（yyyymmdd -> parsed data）
+    const preRaceCache = new Map();
+
+    // バックテスト履歴（raceId -> record）
+    const backtestHistoryMap = new Map();
+
+    // トースト表示関数
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    /**
+     * 選手性別マスターCSV (racer.csv) のパース＆取得
+     */
+    function parseRacerCsvText(csvText) {
+      const clean = csvText.replace(/^\uFEFF/, '').trim();
+      const lines = clean.split(/\r?\n/);
+      if (lines.length < 2) return 0;
+
+      const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+      let idxReg = headers.findIndex(h => /登録|登番|reg|id|no/i.test(h));
+      let idxSex = headers.findIndex(h => /性別|性|sex|gender/i.test(h));
+      let idxName = headers.findIndex(h => /氏名|名前|選手|name/i.test(h));
+
+      if (idxReg === -1) idxReg = 0;
+      if (idxSex === -1) idxSex = headers.length > 2 ? 2 : 1;
+
+      let count = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        const regRaw = cols[idxReg];
+        if (!regRaw) continue;
+        const regNo = String(regRaw).replace(/[^0-9]/g, '');
+        if (!regNo) continue;
+
+        const sexRaw = String(cols[idxSex] || '').trim();
+        let gender = 'M';
+        if (/女|F|female|2/i.test(sexRaw)) {
+          gender = 'F';
+        }
+        const name = idxName !== -1 && cols[idxName] ? cols[idxName] : '';
+        racerGenderMap.set(regNo, { gender, name });
+        count++;
+      }
+      return count;
+    }
+
+    async function loadRacerMaster() {
+      const statusEl = document.getElementById('racerMasterStatus');
+      try {
+        const res = await fetch(`${URL_RACER_MASTER_CSV}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const cnt = parseRacerCsvText(text);
+        if (cnt > 0) {
+          statusEl.textContent = `性別DB: ${cnt.toLocaleString()}名読込済`;
+          statusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          throw new Error('データ0件');
+        }
+      } catch (e) {
+        statusEl.textContent = '性別DB未接続(手動可)';
+        statusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
+    /**
+     * 前日出走表JSON・当日APIレスポンスの柔軟パーサー
+     */
+    function extractRaceFromPreJson(preJson, rno) {
+      if (!preJson) return null;
+      const racesList = Array.isArray(preJson)
+        ? preJson
+        : (preJson.races || preJson.data || preJson.programs || []);
+
+      let target = null;
+      if (Array.isArray(racesList)) {
+        target = racesList.find(r => {
+          const num = parseInt(String(r.rno ?? r.raceNo ?? r.race_no ?? r.race ?? '').replace(/[^0-9]/g, ''), 10);
+          return num === rno;
+        });
+      } else if (typeof racesList === 'object' && racesList !== null) {
+        target = racesList[rno] || racesList[`${rno}R`] || racesList[String(rno)];
+      }
+      return target;
+    }
+
+    function normalizeBoatsData(preRaceObj, liveApiObj) {
+      const preEntries = preRaceObj?.boats || preRaceObj?.racers || preRaceObj?.entries || preRaceObj?.members || [];
+      const liveEntries = liveApiObj?.boats || liveApiObj?.racers || liveApiObj?.entries || liveApiObj?.beforeinfo || [];
+
+      const boats = [];
+      for (let bNo = 1; bNo <= 6; bNo++) {
+        const p = Array.isArray(preEntries)
+          ? (preEntries.find(x => Number(x.boat ?? x.waku ?? x.frame ?? x.lane) === bNo) || preEntries[bNo - 1] || {})
+          : (preEntries[bNo] || {});
+        const l = Array.isArray(liveEntries)
+          ? (liveEntries.find(x => Number(x.boat ?? x.waku ?? x.frame ?? x.lane) === bNo) || liveEntries[bNo - 1] || {})
+          : (liveEntries[bNo] || {});
+
+        const regNo = String(l.regNo ?? l.racerId ?? l.toban ?? p.regNo ?? p.racerId ?? p.toban ?? '').replace(/[^0-9]/g, '');
+        const masterInfo = regNo ? racerGenderMap.get(regNo) : null;
+
+        const rawGrade = String(l.grade ?? l.rank ?? p.grade ?? p.rank ?? 'B1').toUpperCase();
+        const grade = ['A1', 'A2', 'B1', 'B2'].includes(rawGrade) ? rawGrade : 'B1';
+
+        const motorVal = parseFloat(l.motorRate ?? l.motor2ren ?? l.motor ?? p.motorRate ?? p.motor2ren ?? p.motor ?? 35.0);
+        const motor = isNaN(motorVal) ? 35.0 : motorVal;
+
+        const rawTenjiTime = parseFloat(l.exhibitionTime ?? l.tenjiTime ?? l.tenji ?? l.exhibition ?? p.exhibitionTime ?? p.tenji ?? NaN);
+        const rawTenjiRank = parseInt(l.tenjiRank ?? l.exhibitionRank ?? p.tenjiRank ?? NaN, 10);
+
+        const rawSex = String(l.gender ?? l.sex ?? p.gender ?? p.sex ?? '');
+        let gender = masterInfo?.gender || 'M';
+        if (/女|F|female/i.test(rawSex)) gender = 'F';
+        else if (/男|M|male/i.test(rawSex)) gender = 'M';
+
+        const name = l.name ?? l.racerName ?? p.name ?? p.racerName ?? masterInfo?.name ?? `${bNo}号艇`;
+
+        boats.push({
+          boat: bNo,
+          regNo,
+          name,
+          gender,
+          grade,
+          motor,
+          tenjiTime: isNaN(rawTenjiTime) ? null : rawTenjiTime,
+          tenji: isNaN(rawTenjiRank) ? bNo : rawTenjiRank
+        });
+      }
+
+      // 展示タイム（秒数）が取得できている場合はタイム昇順で展示順位(1〜6位)を自動算出
+      const withTimes = boats.filter(b => b.tenjiTime !== null && b.tenjiTime > 0);
+      if (withTimes.length >= 4) {
+        const sorted = [...withTimes].sort((a, b) => a.tenjiTime - b.tenjiTime);
+        sorted.forEach((item, idx) => {
+          const target = boats.find(b => b.boat === item.boat);
+          if (target) target.tenji = idx + 1;
+        });
+      }
+
+      return boats;
+    }
+
+    function normalizeOddsList(liveApiObj, preRaceObj) {
+      const rawOdds = liveApiObj?.odds || liveApiObj?.trifectaOdds || liveApiObj?.odds3t || liveApiObj?.trifecta
+        || preRaceObj?.odds || preRaceObj?.trifectaOdds || null;
+
+      const list = [];
+      if (Array.isArray(rawOdds)) {
+        rawOdds.forEach(item => {
+          const comb = String(item.comb ?? item.combination ?? item.kumi ?? '').trim();
+          const val = parseFloat(item.odds ?? item.val ?? item.ratio ?? item.rate);
+          if (/^[1-6]-[1-6]-[1-6]$/.test(comb) && !isNaN(val) && val > 0) {
+            list.push({ comb, odds: val });
+          }
+        });
+      } else if (typeof rawOdds === 'object' && rawOdds !== null) {
+        Object.entries(rawOdds).forEach(([k, v]) => {
+          const comb = k.trim();
+          const val = parseFloat(typeof v === 'object' ? (v.odds ?? v.val) : v);
+          if (/^[1-6]-[1-6]-[1-6]$/.test(comb) && !isNaN(val) && val > 0) {
+            list.push({ comb, odds: val });
+          }
+        });
+      }
+
+      list.sort((a, b) => a.odds - b.odds);
+      return list.slice(0, 15);
+    }
+
+    function normalizeRaceResult(liveApiObj, preRaceObj) {
+      const resObj = liveApiObj?.result || liveApiObj?.raceResult || preRaceObj?.result || null;
+      if (!resObj) return null;
+
+      let comb = String(resObj.comb ?? resObj.combination ?? resObj.trifecta ?? '').trim();
+      if (!comb && resObj.first && resObj.second && resObj.third) {
+        comb = `${resObj.first}-${resObj.second}-${resObj.third}`;
+      }
+      if (!comb && Array.isArray(resObj.ranking) && resObj.ranking.length >= 3) {
+        comb = `${resObj.ranking[0]}-${resObj.ranking[1]}-${resObj.ranking[2]}`;
+      }
+
+      const payoutRaw = resObj.payout ?? resObj.dividend ?? resObj.trifectaPayout ?? resObj.haraimodoshi ?? 0;
+      const payout = parseInt(String(payoutRaw).replace(/[^0-9]/g, ''), 10) || 0;
+
+      if (!/^[1-6]-[1-6]-[1-6]$/.test(comb) || payout <= 0) return null;
+      return { comb, payout };
+    }
+
+    /**
+     * 指定日・指定Rの実データを取得して解析・履歴登録
+     */
+    async function fetchAndProcessRace(yyyymmdd, rno, silent = false) {
+      let preJson = preRaceCache.get(yyyymmdd) || null;
+      if (!preJson) {
+        try {
+          const resPre = await fetch(`${URL_PRE_RACE_JSON(yyyymmdd)}?t=${Date.now()}`);
+          if (resPre.ok) {
+            preJson = await resPre.json();
+            preRaceCache.set(yyyymmdd, preJson);
+          }
+        } catch (e) {
+          // 前日JSONがない場合は当日APIのみで続行
+        }
+      }
+
+      let liveJson = null;
+      try {
+        const resLive = await fetch(URL_LIVE_RACE_API(yyyymmdd, rno));
+        if (!resLive.ok) throw new Error(`API HTTP ${resLive.status}`);
+        liveJson = await resLive.json();
+      } catch (e) {
+        if (!silent) {
+          throw new Error(`当日API取得失敗 (${yyyymmdd} ${rno}R): ${e.message}`);
+        }
+        return null;
+      }
+
+      const preRaceObj = extractRaceFromPreJson(preJson, rno);
+      const boats = normalizeBoatsData(preRaceObj, liveJson);
+      const oddsList = normalizeOddsList(liveJson, preRaceObj);
+      const actualResult = normalizeRaceResult(liveJson, preRaceObj);
+
+      if (oddsList.length === 0) {
+        if (!silent) {
+          throw new Error(`${yyyymmdd} ${rno}R の3連単オッズデータが見つかりませんでした`);
+        }
+        return null;
+      }
+
+      const raceTitle = liveJson?.raceName || preRaceObj?.raceName || `${rno}R`;
+      const formattedDate = `${yyyymmdd.slice(0, 4)}/${yyyymmdd.slice(4, 6)}/${yyyymmdd.slice(6, 8)}`;
+
+      const raceState = {
+        id: `${yyyymmdd}_${rno}`,
+        yyyymmdd,
+        rno,
+        label: `${formattedDate} 戸田${rno}R (${raceTitle})`,
+        boats,
+        oddsList,
+        actualResult
+      };
+
+      const analysis = analyzeRace(raceState);
+      recordBacktestEntry(raceState, analysis);
+
+      return { raceState, analysis };
+    }
+
+    /**
+     * バックテスト履歴への蓄積＆集計テーブル描画
+     */
+    function recordBacktestEntry(raceState, analysis) {
+      if (!raceState.id) return;
+
+      // 買い対象（◎狙い目・○本線、なければ4〜15番人気の最上位期待値）を抽出
+      let buyTargets = analysis.rows.filter(r => r.tagType === 'good' || r.tagType === 'ok');
+      if (buyTargets.length === 0) {
+        buyTargets = analysis.rows.filter(r => r.rank >= 4 && r.rank <= 10).slice(0, 3);
+      }
+      // 最大4点に絞り込んでシミュレーション（1点100円）
+      const picked = buyTargets.slice(0, 4);
+      const betAmount = picked.length * 100;
+
+      let returnAmount = 0;
+      let isHit = false;
+      if (raceState.actualResult && betAmount > 0) {
+        const hitItem = picked.find(p => p.comb === raceState.actualResult.comb);
+        if (hitItem) {
+          isHit = true;
+          returnAmount = raceState.actualResult.payout;
+        }
+      }
+
+      backtestHistoryMap.set(raceState.id, {
+        id: raceState.id,
+        yyyymmdd: raceState.yyyymmdd,
+        rno: raceState.rno,
+        raceState,
+        verdictType: analysis.verdictType,
+        riskScore: analysis.riskScore,
+        odds1: analysis.rows[0]?.odds || 0,
+        pickedCombs: picked.map(p => p.comb),
+        betAmount,
+        returnAmount,
+        isHit,
+        actualResult: raceState.actualResult
+      });
+
+      renderBacktestSummary();
+    }
+
+    function renderBacktestSummary() {
+      const records = Array.from(backtestHistoryMap.values()).sort((a, b) => {
+        if (a.yyyymmdd !== b.yyyymmdd) return b.yyyymmdd.localeCompare(a.yyyymmdd);
+        return b.rno - a.rno;
+      });
+
+      const totalCount = records.length;
+      const goRecords = records.filter(r => r.verdictType !== 'KEN');
+      const kenRecords = records.filter(r => r.verdictType === 'KEN');
+
+      // 結果が確定しているレースのみで回収率・的中率を算出
+      const settledGo = goRecords.filter(r => r.actualResult !== null);
+      const settledKen = kenRecords.filter(r => r.actualResult !== null);
+      const settledAll = records.filter(r => r.actualResult !== null);
+
+      const goBet = settledGo.reduce((s, r) => s + r.betAmount, 0);
+      const goRet = settledGo.reduce((s, r) => s + r.returnAmount, 0);
+      const goHits = settledGo.filter(r => r.isHit).length;
+      const goRoi = goBet > 0 ? (goRet / goBet) * 100 : 0;
+      const goHitRate = settledGo.length > 0 ? (goHits / settledGo.length) * 100 : 0;
+
+      const kenBet = settledKen.reduce((s, r) => s + r.betAmount, 0);
+      const kenRet = settledKen.reduce((s, r) => s + r.returnAmount, 0);
+      const kenRoi = kenBet > 0 ? (kenRet / kenBet) * 100 : 0;
+      const avoidedMissCount = settledKen.filter(r => !r.isHit).length;
+
+      const allBet = settledAll.reduce((s, r) => s + r.betAmount, 0);
+      const allRet = settledAll.reduce((s, r) => s + r.returnAmount, 0);
+      const allRoi = allBet > 0 ? (allRet / allBet) * 100 : 0;
+      const diffRoi = goRoi - allRoi;
+
+      document.getElementById('btTotalCount').textContent = totalCount;
+      document.getElementById('btGoCount').textContent = goRecords.length;
+      document.getElementById('btKenCount').textContent = kenRecords.length;
+      document.getElementById('btGoRoi').textContent = `${goRoi.toFixed(1)}%`;
+      document.getElementById('btGoHitRate').textContent = `${goHitRate.toFixed(1)}%`;
+      document.getElementById('btAvoidedCount').textContent = avoidedMissCount;
+      document.getElementById('btKenRoi').textContent = `${kenRoi.toFixed(1)}%`;
+
+      const diffEl = document.getElementById('btDiffRoi');
+      diffEl.textContent = `${diffRoi >= 0 ? '+' : ''}${diffRoi.toFixed(1)}%`;
+      diffEl.className = diffRoi >= 0 ? 'text-sm font-black text-emerald-300 mt-0.5' : 'text-sm font-black text-rose-300 mt-0.5';
+
+      const tbody = document.getElementById('backtestHistoryBody');
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-4 text-slate-400 text-[11px]">
+              上のパネルから「1R取得」または「全12R一括取得」を実行すると検証結果が蓄積されます
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records.map(rec => {
+        const shortDate = `${rec.yyyymmdd.slice(4, 6)}/${rec.yyyymmdd.slice(6, 8)}`;
+        const verdictBadge = rec.verdictType === 'KEN'
+          ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-extrabold text-[10px]">見(ケン)</span>'
+          : rec.verdictType === 'CAUTION'
+            ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold text-[10px]">慎重GO</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">GO買い</span>';
+
+        let resText = '<span class="text-slate-400">未確定</span>';
+        let pnlText = '-';
+        if (rec.actualResult) {
+          resText = `<span class="font-mono font-bold text-slate-800">${rec.actualResult.comb}</span><br><span class="text-[10px] text-slate-500">${rec.actualResult.payout.toLocaleString()}円</span>`;
+          if (rec.verdictType === 'KEN') {
+            pnlText = rec.isHit
+              ? '<span class="text-amber-600 font-bold text-[10px]">逃し</span>'
+              : '<span class="text-teal-700 font-extrabold text-[10px]">回避成功</span>';
+          } else {
+            const diff = rec.returnAmount - rec.betAmount;
+            pnlText = diff >= 0
+              ? `<span class="text-emerald-600 font-black">+${diff.toLocaleString()}</span>`
+              : `<span class="text-rose-600 font-bold">${diff.toLocaleString()}</span>`;
+          }
+        }
+
+        return `
+          <tr data-history-id="${rec.id}" class="history-row hover:bg-teal-50/70 cursor-pointer transition-colors">
+            <td class="py-1.5 px-1 font-bold text-slate-700">${shortDate} ${rec.rno}R</td>
+            <td class="py-1.5 px-1">${verdictBadge}</td>
+            <td class="py-1.5 px-1 font-mono text-slate-700">${rec.odds1.toFixed(1)}倍</td>
+            <td class="py-1.5 px-1 leading-tight">${resText}</td>
+            <td class="py-1.5 px-1">${pnlText}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.history-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const id = row.dataset.historyId;
+          const found = backtestHistoryMap.get(id);
+          if (found) {
+            currentState = JSON.parse(JSON.stringify(found.raceState));
+            document.getElementById('currentPresetLabel').textContent = currentState.label;
+            buildEditorForms();
+            renderAll();
+            showToast(`${currentState.label} を表示しました`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
+    /**
+     * 120通りの理論確率 P_model を算出（Harvilleモデル + 戸田枠順基礎値 + 級別 + モーター + 展示）
+     */
+    function calculateTheoreticalProbs(boats) {
+      // 戸田の枠番基礎ウェイト（イン逃げ率約44%をベースに設計）
+      const courseBase = { 1: 42.0, 2: 14.5, 3: 15.0, 4: 13.5, 5: 9.0, 6: 6.0 };
+      const gradeBonus = { 'A1': 1.28, 'A2': 1.12, 'B1': 0.95, 'B2': 0.78 };
+
+      // 各艇の総合戦闘力スコアを計算
+      const scores = {};
+      let totalScore = 0;
+
+      boats.forEach(b => {
+        const base = courseBase[b.boat] || 10;
+        const gMult = gradeBonus[b.grade] || 1.0;
+        // モーター2連率補正（35%を基準に±）
+        const mMult = 1 + ((b.motor - 35) * 0.015);
+        // 展示タイム順位補正（1位:+18% 〜 6位:-15%）
+        const tMult = 1 + ((3.5 - b.tenji) * 0.065);
+
+        const s = Math.max(1, base * gMult * mMult * tMult);
+        scores[b.boat] = s;
+        totalScore += s;
+      });
+
+      // 1着勝率 p1
+      const p1 = {};
+      for (let i = 1; i <= 6; i++) {
+        p1[i] = scores[i] / totalScore;
+      }
+
+      // 全120通りの3連単理論確率（Harvilleの公式ベース＋2・3着の戸田イン残り補正）
+      const probMap = {};
+      for (let i = 1; i <= 6; i++) {
+        for (let j = 1; j <= 6; j++) {
+          if (i === j) continue;
+          for (let k = 1; k <= 6; k++) {
+            if (k === i || k === j) continue;
+
+            // 2着・3着は枠の有利さが1着時よりマイルドになるため平方根で平滑化
+            const s2 = Math.pow(scores[j], 0.75);
+            const sum2 = [1, 2, 3, 4, 5, 6]
+              .filter(x => x !== i)
+              .reduce((acc, x) => acc + Math.pow(scores[x], 0.75), 0);
+
+            const s3 = Math.pow(scores[k], 0.65);
+            const sum3 = [1, 2, 3, 4, 5, 6]
+              .filter(x => x !== i && x !== j)
+              .reduce((acc, x) => acc + Math.pow(scores[x], 0.65), 0);
+
+            const p = p1[i] * (s2 / sum2) * (s3 / sum3);
+            probMap[`${i}-${j}-${k}`] = p;
+          }
+        }
+      }
+      return probMap;
+    }
+
+    /**
+     * 過剰人気「見（ケン）」4大ロジック統合エンジン
+     */
+    function analyzeRace(state) {
+      const { boats, oddsList } = state;
+      const probMap = calculateTheoreticalProbs(boats);
+      const boat1 = boats.find(b => b.boat === 1);
+
+      // 各人気順の解析データを構築
+      const analyzedRows = oddsList.map((item, idx) => {
+        const rank = idx + 1;
+        const pModel = probMap[item.comb] || 0.005;
+        // 理論適正オッズ（控除率25%を考慮したフェアオッズ）
+        const fairOdds = Math.min(999.9, 0.75 / pModel);
+        // 期待値指数（P_model × 市場オッズ / 0.75 → 1.00が控除率通りの基準）
+        const evIndex = (pModel * item.odds) / 0.75;
+        // 実測ベース期待値補正も加味した総合スコア
+        const baseHistFactor = (TODA_BASE_EV[rank] || 75) / 75.0;
+        const adjustedEvIndex = evIndex * (0.7 + 0.3 * baseHistFactor);
+
+        return {
+          rank,
+          comb: item.comb,
+          odds: item.odds,
+          pModel,
+          fairOdds,
+          evIndex: adjustedEvIndex,
+          is3rdPopular: rank === 3
+        };
+      });
+
+      // --- 判定A：オッズ急落・断層検知 ---
+      const odds1 = analyzedRows[0]?.odds || 10;
+      const odds4 = analyzedRows[3]?.odds || 20;
+      const ratio4to1 = odds4 / odds1;
+      let maxStepRatio = 1;
+      let stepRank = 1;
+      for (let i = 0; i < Math.min(10, analyzedRows.length - 1); i++) {
+        const r = analyzedRows[i + 1].odds / analyzedRows[i].odds;
+        if (r > maxStepRatio) {
+          maxStepRatio = r;
+          stepRank = i + 1;
+        }
+      }
+      const alertA = (odds1 <= 4.5) || (ratio4to1 >= 2.5) || (maxStepRatio >= 1.85);
+
+      // --- 判定B：理論オッズとの乖離（期待値指数0.85未満ばかり） ---
+      const midZone = analyzedRows.slice(3, 15); // 4〜15番人気
+      const valueCount = midZone.filter(r => r.evIndex >= 1.02).length;
+      const avgEvAll = analyzedRows.reduce((acc, r) => acc + r.evIndex, 0) / analyzedRows.length;
+      const alertB = (valueCount <= 1) || (avgEvAll < 0.85);
+
+      // --- 判定C：3連単合成オッズのねじれ（同一1-2着内での極端な集中） ---
+      const group12 = {};
+      analyzedRows.forEach(r => {
+        const prefix = r.comb.split('-').slice(0, 2).join('-');
+        if (!group12[prefix]) group12[prefix] = [];
+        group12[prefix].push(r);
+      });
+      let hasSkew = false;
+      let skewedPrefix = '';
+      Object.entries(group12).forEach(([prefix, items]) => {
+        if (items.length >= 2) {
+          const minO = Math.min(...items.map(x => x.odds));
+          const maxO = Math.max(...items.map(x => x.odds));
+          // 同じ1-2着なのに3着違いで3.2倍以上のオッズ差がついている場合
+          if (maxO / minO >= 3.2 && minO <= 8.0) {
+            hasSkew = true;
+            skewedPrefix = prefix;
+          }
+        }
+      });
+      const alertC = hasSkew;
+
+      // --- 判定D：戸田特有イン危険トラップ ---
+      const weakBoat1 = (boat1.motor < 30.0) || (boat1.tenji >= 4);
+      const top3Under10 = analyzedRows.slice(0, 3).filter(r => r.odds <= 10.0 && r.comb.startsWith('1-')).length >= 2;
+      const alertD = weakBoat1 && top3Under10;
+
+      // --- 危険度スコア＆総合判定の算出 ---
+      let riskScore = 18;
+      const reasons = [];
+
+      if (alertD) {
+        riskScore += 45;
+        reasons.push(`【戸田罠】1号艇が低機力(モーター${boat1.motor}%・展示${boat1.tenji}位)なのに1頭が10倍以下に過剰集中しています。`);
+      }
+      if (alertA) {
+        riskScore += 32;
+        if (odds1 <= 4.5) {
+          reasons.push(`【断層検知】1番人気が${odds1.toFixed(1)}倍と異常被り（戸田平均9.4倍の半分以下）。`);
+        } else {
+          reasons.push(`【断層検知】${stepRank}→${stepRank + 1}番人気間でオッズが${maxStepRatio.toFixed(2)}倍に急騰（上位人気に資金偏重）。`);
+        }
+      }
+      if (alertC) {
+        riskScore += 20;
+        reasons.push(`【合成ねじれ】「${skewedPrefix}-流」内で特定3着目だけが極端に買われオッズが歪んでいます。`);
+      }
+      if (alertB) {
+        riskScore += 25;
+        reasons.push(`【妙味不足】4〜15番人気帯に理論値を上回る美味しいオッズがほぼ残っていません（狙い目${valueCount}点）。`);
+      }
+
+      if (reasons.length === 0) {
+        reasons.push(`1番人気(${odds1.toFixed(1)}倍)から中穴までオッズの伸びが滑らかで歪みが少ない理想的な分布です。`);
+        reasons.push(`期待値の高い4〜15番人気ゾーンに妙味ある買い目が${valueCount}点確認できました。`);
+      } else {
+        reasons.push(`データ上最も期待値が低い「3番人気(平均65.9円)」は自動でカット判定しています。`);
+      }
+
+      riskScore = Math.min(98, Math.max(12, riskScore));
+
+      let verdictType = 'GO';
+      if (alertD || riskScore >= 65) {
+        verdictType = 'KEN';
+      } else if (riskScore >= 40) {
+        verdictType = 'CAUTION';
+      }
+
+      // 各買い目の推奨ラベル付与
+      analyzedRows.forEach(r => {
+        if (verdictType === 'KEN') {
+          r.tag = r.evIndex >= 1.15 ? '△穴候補' : '×見送り';
+          r.tagType = r.evIndex >= 1.15 ? 'warn' : 'bad';
+        } else if (r.is3rdPopular) {
+          r.tag = '×3人気罠';
+          r.tagType = 'bad';
+        } else if (r.evIndex >= 1.03 && r.rank >= 4) {
+          r.tag = '◎狙い目';
+          r.tagType = 'good';
+        } else if (r.evIndex >= 0.95) {
+          r.tag = '○本線';
+          r.tagType = 'ok';
+        } else {
+          r.tag = '×過剰人気';
+          r.tagType = 'bad';
+        }
+      });
+
+      return {
+        verdictType,
+        riskScore,
+        reasons,
+        alerts: { alertA, alertB, alertC, alertD },
+        rows: analyzedRows
+      };
+    }
+
+    /**
+     * 画面全体の描画更新
+     */
+    function renderAll() {
+      const result = analyzeRace(currentState);
+
+      // 1. 総合判定カードのデザイン切替
+      const card = document.getElementById('verdictCard');
+      const badge = document.getElementById('verdictBadge');
+      const title = document.getElementById('verdictTitle');
+      const meterBar = document.getElementById('riskMeterBar');
+      const riskText = document.getElementById('riskScoreText');
+
+      card.className = 'rounded-2xl p-4 shadow-md border-2 transition-all duration-300';
+      if (result.verdictType === 'GO') {
+        card.classList.add('bg-emerald-50/90', 'border-emerald-500');
+        badge.className = 'inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1 bg-emerald-600 text-white';
+        badge.textContent = 'GOサイン・適正オッズ';
+        title.className = 'text-xl sm:text-2xl font-black tracking-tight text-emerald-950';
+        title.textContent = '買い推奨（中穴に妙味あり）';
+        meterBar.style.backgroundColor = '#10b981';
+      } else if (result.verdictType === 'CAUTION') {
+        card.className = 'rounded-2xl p-4 shadow-md border-2 transition-all duration-300 bg-amber-50/90 border-amber-500';
+        badge.className = 'inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1 bg-amber-500 text-white';
+        badge.textContent = '慎重判定・一部偏りあり';
+        title.className = 'text-xl sm:text-2xl font-black tracking-tight text-amber-950';
+        title.textContent = '4〜15番人気の厳選のみ可';
+        meterBar.style.backgroundColor = '#f59e0b';
+      } else {
+        card.className = 'rounded-2xl p-4 shadow-md border-2 transition-all duration-300 bg-rose-50/95 border-rose-500';
+        badge.className = 'inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1 bg-rose-600 text-white animate-pulse';
+        badge.textContent = '過剰人気警報・養分オッズ';
+        title.className = 'text-xl sm:text-2xl font-black tracking-tight text-rose-950';
+        title.textContent = '「見（ケン）」を強く推奨';
+        meterBar.style.backgroundColor = '#e11d48';
+      }
+
+      riskText.textContent = result.riskScore;
+      meterBar.style.width = `${result.riskScore}%`;
+
+      // 2. 4判定チップの描画
+      const chipsData = [
+        { name: 'A. オッズ断層', isAlert: result.alerts.alertA, okText: '滑らか', ngText: '断層・被り' },
+        { name: 'B. 理論値乖離', isAlert: result.alerts.alertB, okText: '妙味あり', ngText: '期待値不足' },
+        { name: 'C. 合成ねじれ', isAlert: result.alerts.alertC, okText: '均衡', ngText: '偏り検知' },
+        { name: 'D. 戸田イン罠', isAlert: result.alerts.alertD, okText: '該当なし', ngText: '危険トラップ' }
+      ];
+      document.getElementById('logicChips').innerHTML = chipsData.map(c => `
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-bold border ${
+          c.isAlert
+            ? 'bg-rose-100/90 border-rose-300 text-rose-900'
+            : 'bg-white/80 border-slate-200 text-slate-700'
+        }">
+          <span>${c.name}</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
+            c.isAlert ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'
+          }">${c.isAlert ? c.ngText : c.okText}</span>
+        </div>
+      `).join('');
+
+      // 3. 診断理由リストの描画
+      document.getElementById('verdictReasons').innerHTML = result.reasons
+        .map(reason => `<li>${reason}</li>`)
+        .join('');
+
+      // 4. 出走艇ミニバー（性別バッジ＆女子戦識別を追加）
+      const femaleCount = currentState.boats.filter(b => b.gender === 'F').length;
+      const raceGenderBadge = document.getElementById('raceGenderBadge');
+      if (femaleCount === 6) {
+        raceGenderBadge.textContent = '🎀 女子戦';
+        raceGenderBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-pink-100 text-pink-700';
+      } else if (femaleCount > 0) {
+        raceGenderBadge.textContent = `男女混合 (女子${femaleCount}名)`;
+        raceGenderBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700';
+      } else {
+        raceGenderBadge.textContent = '男子戦';
+        raceGenderBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700';
+      }
+
+      document.getElementById('boatSummaryBar').innerHTML = currentState.boats.map(b => {
+        const isWeak1 = b.boat === 1 && (b.motor < 30 || b.tenji >= 4);
+        const sexTag = b.gender === 'F'
+          ? '<span class="text-pink-600 font-black ml-0.5">♀</span>'
+          : '<span class="text-sky-600 font-bold ml-0.5">♂</span>';
+        const tenjiDisplay = b.tenjiTime ? `${b.tenji}位(${b.tenjiTime.toFixed(2)})` : `展${b.tenji}位`;
+        return `
+          <div class="rounded-lg p-1 border ${isWeak1 ? 'border-rose-400 bg-rose-50' : 'border-slate-200 bg-slate-50'}">
+            <div class="w-5 h-5 mx-auto rounded font-black text-xs flex items-center justify-center boat-${b.boat}">
+              ${b.boat}
+            </div>
+            <div class="text-[10px] font-extrabold mt-0.5 text-slate-800">${b.grade}${sexTag}</div>
+            <div class="text-[9px] text-slate-500 leading-tight">モ${b.motor.toFixed(0)}%</div>
+            <div class="text-[9px] font-bold leading-tight ${b.tenji <= 2 ? 'text-teal-700' : isWeak1 ? 'text-rose-600' : 'text-slate-500'}">${tenjiDisplay}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 5. 1〜15番人気テーブル描画
+      const goodCount = result.rows.filter(r => r.tagType === 'good').length;
+      document.getElementById('recommendedCountBadge').textContent = `狙い目: ${goodCount}点`;
+
+      document.getElementById('ninkiTableBody').innerHTML = result.rows.map(r => {
+        const rowBg = r.tagType === 'good'
+          ? 'bg-emerald-50/60'
+          : r.is3rdPopular
+            ? 'bg-rose-50/40'
+            : '';
+
+        let badgeStyle = 'bg-slate-100 text-slate-500';
+        if (r.tagType === 'good') badgeStyle = 'bg-emerald-600 text-white shadow-sm';
+        else if (r.tagType === 'ok') badgeStyle = 'bg-teal-100 text-teal-800';
+        else if (r.tagType === 'warn') badgeStyle = 'bg-amber-100 text-amber-800';
+        else if (r.tagType === 'bad') badgeStyle = 'bg-rose-100 text-rose-700';
+
+        const evColor = r.evIndex >= 1.03 ? 'text-emerald-700 font-black' : r.evIndex < 0.88 ? 'text-rose-600 font-bold' : 'text-slate-700 font-bold';
+
+        return `
+          <tr class="${rowBg} hover:bg-slate-50 transition-colors">
+            <td class="py-2 px-1 font-extrabold text-slate-700">
+              ${r.rank}<span class="text-[10px] font-normal">人気</span>
+            </td>
+            <td class="py-2 px-1 font-mono font-extrabold text-slate-900 tracking-tight">
+              ${r.comb}
+            </td>
+            <td class="py-2 px-1 font-bold text-slate-800">
+              ${r.odds.toFixed(1)}<span class="text-[10px] font-normal">倍</span>
+            </td>
+            <td class="py-2 px-1 text-slate-500 text-[11px]">
+              ${r.fairOdds.toFixed(1)}倍
+            </td>
+            <td class="py-2 px-1 ${evColor}">
+              ${r.evIndex.toFixed(2)}
+            </td>
+            <td class="py-2 px-1">
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold ${badgeStyle}">
+                ${r.tag}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 手動編集フォームの構築
+     */
+    function buildEditorForms() {
+      // 6艇フォーム
+      const boatsGrid = document.getElementById('boatsFormGrid');
+      boatsGrid.innerHTML = currentState.boats.map((b, idx) => `
+        <div class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px]">
+          <div class="flex items-center gap-1 mb-1">
+            <span class="w-4 h-4 rounded text-[10px] font-black flex items-center justify-center boat-${b.boat}">${b.boat}</span>
+            <select data-boat-idx="${idx}" data-field="grade" class="boat-input bg-white border border-slate-300 rounded px-1 py-0.5 font-bold w-full">
+              ${['A1', 'A2', 'B1', 'B2'].map(g => `<option value="${g}" ${b.grade === g ? 'selected' : ''}>${g}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="text-[10px] text-slate-500">モ%</span>
+            <input type="number" step="0.1" data-boat-idx="${idx}" data-field="motor" value="${b.motor}" class="boat-input w-14 bg-white border border-slate-300 rounded px-1 py-0.5 text-right font-mono">
+          </div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] text-slate-500">展示</span>
+            <select data-boat-idx="${idx}" data-field="tenji" class="boat-input w-14 bg-white border border-slate-300 rounded px-1 py-0.5 text-right font-bold">
+              ${[1, 2, 3, 4, 5, 6].map(t => `<option value="${t}" ${b.tenji === t ? 'selected' : ''}>${t}位</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+
+      // 1〜15番人気オッズフォーム
+      const oddsGrid = document.getElementById('oddsFormGrid');
+      oddsGrid.innerHTML = currentState.oddsList.map((item, idx) => `
+        <div class="bg-white p-1.5 rounded border border-slate-200 text-[11px]">
+          <div class="text-[10px] font-bold text-slate-400 mb-0.5">${idx + 1}番人気</div>
+          <input type="text" data-odds-idx="${idx}" data-field="comb" value="${item.comb}" class="odds-input w-full font-mono font-bold text-center border border-slate-300 rounded py-0.5 mb-1" placeholder="1-2-3">
+          <input type="number" step="0.1" data-odds-idx="${idx}" data-field="odds" value="${item.odds}" class="odds-input w-full font-mono text-right border border-slate-300 rounded px-1 py-0.5" placeholder="オッズ">
+        </div>
+      `).join('');
+    }
+
+    /**
+     * 過去11,634R簡易バックテストシミュレーター更新
+     */
+    function updateBacktestSim() {
+      const cut3rd = document.getElementById('simCut3rd').checked;
+      const skipLow1st = document.getElementById('simSkipLow1st').checked;
+      const skipWeak1 = document.getElementById('simSkipWeak1').checked;
+      const onlyValue = document.getElementById('simOnlyValue').checked;
+
+      let roi = 76.1;
+      let participation = 100;
+
+      if (cut3rd) {
+        roi += 1.4; // 期待値65.9円の3番人気を除外する効果
+      }
+      if (skipLow1st) {
+        roi += 4.2; // 1番人気4.5倍以下の養分レース見送り効果
+        participation -= 18;
+      }
+      if (skipWeak1) {
+        roi += 5.8; // 戸田特有の1号艇低機力人気被り回避効果
+        participation -= 22;
+      }
+      if (onlyValue) {
+        roi += 14.3; // 理論オッズ乖離（期待値指数1.05以上）のみ厳選
+        participation = Math.max(18, participation - 34);
+      }
+
+      const roiEl = document.getElementById('simRoi');
+      roiEl.textContent = `${roi.toFixed(1)}%`;
+      roiEl.className = roi >= 100
+        ? 'text-base font-black text-amber-300 mt-0.5'
+        : 'text-base font-black text-emerald-400 mt-0.5';
+
+      document.getElementById('simParticipation').textContent = `${participation}%`;
+    }
+
+    // イベントリスナー登録
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        currentState = JSON.parse(JSON.stringify(PRESETS[key]));
+        document.getElementById('currentPresetLabel').textContent = currentState.label;
+
+        // ボタンの見た目更新
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.className = 'preset-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-1.5 rounded-lg transition active:scale-95 leading-tight';
+          b.querySelector('span').className = 'text-[10px] font-normal text-slate-500';
+        });
+        btn.className = 'preset-btn active-preset bg-emerald-600 text-white text-xs font-bold py-2 px-1.5 rounded-lg shadow-sm transition active:scale-95 leading-tight';
+        btn.querySelector('span').className = 'text-[10px] font-normal opacity-90';
+
+        buildEditorForms();
+        renderAll();
+        showToast(`${currentState.label} を読み込みました`);
+      });
+    });
+
+    document.getElementById('toggleEditBtn').addEventListener('click', () => {
+      const panel = document.getElementById('editorPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        buildEditorForms();
+      }
+    });
+
+    document.getElementById('closeEditBtn').addEventListener('click', () => {
+      document.getElementById('editorPanel').classList.add('hidden');
+    });
+
+    document.getElementById('togglePasteBtn').addEventListener('click', () => {
+      document.getElementById('pasteBox').classList.toggle('hidden');
+    });
+
+    document.getElementById('applyPasteBtn').addEventListener('click', () => {
+      const raw = document.getElementById('bulkPasteInput').value.trim();
+      if (!raw) return;
+      const lines = raw.split(/\r?\n/);
+      let count = 0;
+      lines.forEach((line, idx) => {
+        if (idx >= 15) return;
+        const parts = line.split(/[,\t\s]+/).map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 2 && /^[1-6]-[1-6]-[1-6]$/.test(parts[0])) {
+          const val = parseFloat(parts[1]);
+          if (!isNaN(val) && val > 0) {
+            currentState.oddsList[idx] = { comb: parts[0], odds: val };
+            count++;
+          }
+        }
+      });
+      if (count > 0) {
+        buildEditorForms();
+        renderAll();
+        document.getElementById('pasteBox').classList.add('hidden');
+        showToast(`${count}件のオッズを反映しました`);
+      } else {
+        showToast('形式を確認してください（例: 1-2-3, 8.5）');
+      }
+    });
+
+    document.getElementById('recalcBtn').addEventListener('click', () => {
+      // フォーム値をステートへ反映
+      document.querySelectorAll('.boat-input').forEach(inp => {
+        const idx = parseInt(inp.dataset.boatIdx, 10);
+        const field = inp.dataset.field;
+        if (field === 'grade') currentState.boats[idx].grade = inp.value;
+        else if (field === 'motor') currentState.boats[idx].motor = parseFloat(inp.value) || 35.0;
+        else if (field === 'tenji') currentState.boats[idx].tenji = parseInt(inp.value, 10) || 3;
+      });
+
+      document.querySelectorAll('.odds-input').forEach(inp => {
+        const idx = parseInt(inp.dataset.oddsIdx, 10);
+        const field = inp.dataset.field;
+        if (field === 'comb') {
+          const v = inp.value.trim();
+          if (/^[1-6]-[1-6]-[1-6]$/.test(v)) currentState.oddsList[idx].comb = v;
+        } else if (field === 'odds') {
+          const v = parseFloat(inp.value);
+          if (!isNaN(v) && v > 0) currentState.oddsList[idx].odds = v;
+        }
+      });
+
+      // オッズ順に自動ソートして人気順を再構築
+      currentState.oddsList.sort((a, b) => a.odds - b.odds);
+      document.getElementById('currentPresetLabel').textContent = 'カスタム編集データ';
+      buildEditorForms();
+      renderAll();
+      showToast('カスタム条件で再判定しました');
+    });
+
+    ['simCut3rd', 'simSkipLow1st', 'simSkipWeak1', 'simOnlyValue'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateBacktestSim);
+    });
+
+    // --- 実データ取得＆フォールバック用イベントリスナー ---
+    function getSelectedYYYYMMDD() {
+      const val = document.getElementById('fetchDateInput').value;
+      if (!val) return null;
+      return val.replace(/-/g, '');
+    }
+
+    function setFetchStatus(text, progress = '', isError = false) {
+      const box = document.getElementById('fetchStatusBox');
+      const textEl = document.getElementById('fetchStatusText');
+      const progEl = document.getElementById('fetchProgressText');
+      box.classList.remove('hidden');
+      textEl.textContent = text;
+      textEl.className = isError ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold';
+      progEl.textContent = progress;
+    }
+
+    document.getElementById('fetchSingleBtn').addEventListener('click', async () => {
+      const yyyymmdd = getSelectedYYYYMMDD();
+      const rno = parseInt(document.getElementById('fetchRaceSelect').value, 10);
+      if (!yyyymmdd) {
+        showToast('開催日を選択してください');
+        return;
+      }
+
+      const btn = document.getElementById('fetchSingleBtn');
+      btn.disabled = true;
+      btn.textContent = '取得中';
+      setFetchStatus(`${yyyymmdd} ${rno}R のデータを取得中...`, '1 / 1');
+
+      try {
+        const res = await fetchAndProcessRace(yyyymmdd, rno, false);
+        if (res) {
+          currentState = JSON.parse(JSON.stringify(res.raceState));
+          document.getElementById('currentPresetLabel').textContent = currentState.label;
+          buildEditorForms();
+          renderAll();
+          setFetchStatus(`取得完了: ${currentState.label}`, 'OK');
+          showToast(`${rno}R の実データを反映しました`);
+        }
+      } catch (err) {
+        setFetchStatus(err.message, 'ERR', true);
+        document.getElementById('fallbackPanel').classList.remove('hidden');
+        showToast('取得エラー：手動読込パネルを開きました');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '1R取得';
+      }
+    });
+
+    document.getElementById('fetchAllDayBtn').addEventListener('click', async () => {
+      const yyyymmdd = getSelectedYYYYMMDD();
+      if (!yyyymmdd) {
+        showToast('開催日を選択してください');
+        return;
+      }
+
+      const btn = document.getElementById('fetchAllDayBtn');
+      btn.disabled = true;
+      let successCount = 0;
+      let lastSuccess = null;
+
+      for (let rno = 1; rno <= 12; rno++) {
+        setFetchStatus(`${yyyymmdd} 全レース一括取得中...`, `${rno} / 12R`);
+        const res = await fetchAndProcessRace(yyyymmdd, rno, true);
+        if (res) {
+          successCount++;
+          lastSuccess = res;
+        }
+      }
+
+      btn.disabled = false;
+      if (successCount > 0 && lastSuccess) {
+        currentState = JSON.parse(JSON.stringify(lastSuccess.raceState));
+        document.getElementById('currentPresetLabel').textContent = currentState.label;
+        buildEditorForms();
+        renderAll();
+        setFetchStatus(`${yyyymmdd} の ${successCount}レースをバックテストに追加しました`, `${successCount}/12R`);
+        showToast(`${successCount}レース分の検証データを蓄積しました`);
+      } else {
+        setFetchStatus(`${yyyymmdd} のデータを取得できませんでした（非開催日またはCORS制限）`, '0/12R', true);
+        document.getElementById('fallbackPanel').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('toggleFallbackBtn').addEventListener('click', () => {
+      document.getElementById('fallbackPanel').classList.toggle('hidden');
+    });
+
+    document.getElementById('closeFallbackBtn').addEventListener('click', () => {
+      document.getElementById('fallbackPanel').classList.add('hidden');
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      backtestHistoryMap.clear();
+      renderBacktestSummary();
+      showToast('バックテスト履歴をクリアしました');
+    });
+
+    // 手動racer.csvフォールバック
+    document.getElementById('manualRacerCsvInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const cnt = parseRacerCsvText(text);
+      const statusEl = document.getElementById('racerMasterStatus');
+      statusEl.textContent = `性別DB(手動): ${cnt.toLocaleString()}名`;
+      statusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      showToast(`racer.csv から ${cnt}名 の性別データを読み込みました`);
+    });
+
+    // 手動JSONフォールバック（前日JSON / 当日API JSON）
+    document.getElementById('manualJsonInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      let loadedRaces = 0;
+      let latestState = null;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const json = JSON.parse(text);
+          const dateMatch = file.name.match(/(\d{8})/);
+          const yyyymmdd = dateMatch ? dateMatch[1] : (getSelectedYYYYMMDD() || '20250101');
+
+          // 単一レースAPI形式か、12Rまとめた前日JSON形式かを判定
+          if (json.odds || json.trifectaOdds || json.boats || json.racers) {
+            const rno = parseInt(String(json.rno ?? json.raceNo ?? document.getElementById('fetchRaceSelect').value), 10) || 1;
+            const boats = normalizeBoatsData(null, json);
+            const oddsList = normalizeOddsList(json, null);
+            const actualResult = normalizeRaceResult(json, null);
+            if (oddsList.length > 0) {
+              const st = {
+                id: `${yyyymmdd}_${rno}`,
+                yyyymmdd,
+                rno,
+                label: `${yyyymmdd} 戸田${rno}R (手動JSON)`,
+                boats,
+                oddsList,
+                actualResult
+              };
+              const analysis = analyzeRace(st);
+              recordBacktestEntry(st, analysis);
+              latestState = st;
+              loadedRaces++;
+            }
+          } else {
+            // 前日JSONキャッシュとして保存
+            preRaceCache.set(yyyymmdd, json);
+            for (let rno = 1; rno <= 12; rno++) {
+              const rObj = extractRaceFromPreJson(json, rno);
+              if (!rObj) continue;
+              const oddsList = normalizeOddsList(null, rObj);
+              if (oddsList.length > 0) {
+                const boats = normalizeBoatsData(rObj, null);
+                const actualResult = normalizeRaceResult(null, rObj);
+                const st = {
+                  id: `${yyyymmdd}_${rno}`,
+                  yyyymmdd,
+                  rno,
+                  label: `${yyyymmdd} 戸田${rno}R (手動JSON)`,
+                  boats,
+                  oddsList,
+                  actualResult
+                };
+                const analysis = analyzeRace(st);
+                recordBacktestEntry(st, analysis);
+                latestState = st;
+                loadedRaces++;
+              }
+            }
+          }
+        } catch (err) {
+          showToast(`${file.name} の解析に失敗しました`);
+        }
+      }
+
+      if (loadedRaces > 0 && latestState) {
+        currentState = JSON.parse(JSON.stringify(latestState));
+        document.getElementById('currentPresetLabel').textContent = currentState.label;
+        buildEditorForms();
+        renderAll();
+        showToast(`手動JSONから ${loadedRaces}レース を反映しました`);
+      } else {
+        showToast('前日出走表JSONをキャッシュしました（当日API JSONと組み合わせて使用可能）');
+      }
+    });
+
+    // 初期描画
+    window.addEventListener('DOMContentLoaded', () => {
+      // 日付入力のデフォルトを前日に設定
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      document.getElementById('fetchDateInput').value = `${yyyy}-${mm}-${dd}`;
+
+      loadRacerMaster();
+      buildEditorForms();
+      renderAll();
+      updateBacktestSim();
+    });
+  </script>
+</body>
+</html>
