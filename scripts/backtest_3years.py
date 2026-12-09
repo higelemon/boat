@@ -64,9 +64,9 @@ def run_3year_backtest_v3(csv_dir="demetodadata", data_dir="data", output_txt="d
     df["race_day"] = calc_race_days(df["日付"])
     day_table = {1: 0.15, 2: -0.10, 3: -0.35, 4: 0.15, 5: 0.35, 6: 0.75}
 
-    # 当日内のフライング(F)発生累積フラグを計算
+    # 当日内のフライング(F)発生累積フラグを計算（str(val)で安全に判定）
     st_cols = [f"{i}コースST" for i in range(1, 7)]
-    df["has_f"] = df[st_cols].astype(str).apply(lambda r: any(val.strip().startswith("F") for val in r), axis=1)
+    df["has_f"] = df[st_cols].apply(lambda r: any(str(val).strip().startswith("F") for val in r), axis=1)
     df["prior_f_count"] = df.groupby("日付")["has_f"].cumsum() - df["has_f"].astype(int)
 
     probs, actuals, has_json_flags = [], [], []
@@ -84,7 +84,6 @@ def run_3year_backtest_v3(csv_dir="demetodadata", data_dir="data", output_txt="d
             x1 = wins[0] - sum(wins[1:]) / 5.0
             x2 = ((wins[1] * 0.4 + wins[2] * 0.6) - 5.50) + (sts[3] - min(sts[1], sts[2])) * 10.0
             x3 = (0.16 - sts[0]) * 10.0
-            # 新理論 x6: モーター機力スコア（1号艇モーターと4号艇カドモーターの差）
             x6_motor = ((motors[0] - 35.0) - max(0.0, motors[3] - 40.0)) / 15.0
             delta = (0.25 if info["ex_rank"] == 1 else (-0.35 if info["ex_rank"] >= 5 else 0.0))
             if info["r4_tilt"] >= 0.5:
@@ -94,7 +93,7 @@ def run_3year_backtest_v3(csv_dir="demetodadata", data_dir="data", output_txt="d
             x1, x2, x3, x6_motor, delta = 0.0, 0.0, 0.0, 0.0, 0.0
             has_json_flags.append(0)
 
-        # 新理論: 前半レースでF発生済みの場合、以降のレースのイン慎重化ペナルティ
+        # 前半レースでF発生済みの場合、以降のレースのイン慎重化ペナルティ
         if prior_f > 0:
             delta -= min(0.30, prior_f * 0.15)
 
@@ -155,7 +154,6 @@ def run_3year_backtest_v3(csv_dir="demetodadata", data_dir="data", output_txt="d
             fest_rate = (sub["actual_wins"] >= 7).mean() * 100
             lines.append(f"・{label}: {len(sub)}日 | 実績平均 {sub['actual_wins'].mean():.2f}本 | 実際7本以上達成率 {fest_rate:.1f}%")
 
-    # 出走表JSONあり（フルスペック予測日）だけの精度検証
     json_days = daily[daily["json_avail"] == 1]
     if len(json_days) > 0:
         lines.append(f"\n--- 出走表JSON結合済み {len(json_days)}日間のフルスペック精度 ---")
@@ -169,7 +167,6 @@ def run_3year_backtest_v3(csv_dir="demetodadata", data_dir="data", output_txt="d
             if len(sub) > 0:
                 lines.append(f"  ・{label}: {len(sub)}日 | 実績平均 {sub['actual_wins'].mean():.2f}本 | 7本以上達成率 {(sub['actual_wins'] >= 7).mean()*100:.1f}%")
 
-    # F発生日のイン逃げ推移検証
     lines.append("\n--- 当日F（フライング）発生有無によるイン逃げ本数の違い ---")
     for has_f_day, grp in daily.groupby(daily["f_total"] > 0):
         tag = "F発生あり日" if has_f_day else "F発生なし日"
