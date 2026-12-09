@@ -35,6 +35,11 @@ jobs:
         run: |
           python update_racer.py
 
+      # ▼ ここに追加 ▼
+      - name: Add racer registration IDs to demetodadata
+        run: |
+          python add_racer_ids.py
+
       - name: Commit and push updated CSV
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
