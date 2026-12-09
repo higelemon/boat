@@ -2,6 +2,7 @@ import os
 import glob
 import json
 import math
+import re
 from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
@@ -18,6 +19,16 @@ SUJI_SECOND_BONUS = {
 TODA_WIN_LOGIT = {1: 1.32, 2: 0.34, 3: 0.28, 4: 0.16, 5: -0.34, 6: -1.16}
 TODA_PLACE_LOGIT = {1: 0.95, 2: 0.56, 3: 0.45, 4: 0.34, 5: -0.12, 6: -0.65}
 TODA_THIRD_LOGIT = {1: 0.72, 2: 0.52, 3: 0.46, 4: 0.38, 5: 0.08, 6: -0.30}
+
+
+def parse_num(val, fallback: float = 0.0) -> float:
+    """'4m' や '3.5m/s'、None などの値から安全に数値だけを抽出する"""
+    if val is None:
+        return fallback
+    if isinstance(val, (int, float)):
+        return fallback if math.isnan(float(val)) else float(val)
+    m = re.search(r"-?\d+(?:\.\d+)?", str(val))
+    return float(m.group(0)) if m else fallback
 
 
 def detect_columns(df: pd.DataFrame) -> dict:
@@ -50,9 +61,9 @@ def load_syussou_races(data_dir: str = "data") -> dict:
                 if len(racers) >= 6:
                     race_map[(date_fmt, int(rno_str))] = {
                         "racers": racers[:6],
-                        "weather": r_data.get("weather", {}),
-                        "odds3t": r_data.get("odds3t", {}),
-                        "result": r_data.get("result", {}),
+                        "weather": r_data.get("weather") or {},
+                        "odds3t": r_data.get("odds3t") or {},
+                        "result": r_data.get("result") or {},
                     }
         except Exception:
             continue
@@ -61,25 +72,25 @@ def load_syussou_races(data_dir: str = "data") -> dict:
 
 def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind_spd_csv: float) -> list:
     """todasta_v2.html と同一の戸田v4理論評価モデルを再現"""
-    avg_win = np.mean([float(r.get("natWinRate", 5.0)) for r in racers])
-    avg_two = np.mean([float(r.get("nat2Rate", 34.0)) for r in racers])
-    avg_motor = np.mean([float(r.get("motor2Rate", 34.0)) for r in racers])
-    avg_boat = np.mean([float(r.get("boat2Rate", 33.5)) for r in racers])
+    avg_win = np.mean([parse_num(r.get("natWinRate"), 5.0) for r in racers])
+    avg_two = np.mean([parse_num(r.get("nat2Rate"), 34.0) for r in racers])
+    avg_motor = np.mean([parse_num(r.get("motor2Rate"), 34.0) for r in racers])
+    avg_boat = np.mean([parse_num(r.get("boat2Rate"), 33.5) for r in racers])
 
     w_dir = str(weather.get("windDir") or wind_dir_csv or "無風").strip()
-    w_spd = float(weather.get("windSpeed", wind_spd_csv)) if weather.get("windSpeed") is not None else wind_spd_csv
+    w_spd = parse_num(weather.get("windSpeed"), wind_spd_csv)
     is_headwind = ("向" in w_dir) and (w_spd >= 3.0)
     is_tailwind = ("追" in w_dir) and (w_spd >= 3.0)
     strong_wind = max(0.0, (w_spd - 2.0) * 0.14)
 
     def skill_idx(r):
-        nat = float(r.get("natWinRate", 5.0))
-        loc = float(r.get("locWinRate", 0.0)) or nat
+        nat = parse_num(r.get("natWinRate"), 5.0)
+        loc = parse_num(r.get("locWinRate"), 0.0) or nat
         w = (nat * 0.6 + loc * 0.4) - avg_win
-        m = (float(r.get("motor2Rate", 34.0)) - avg_motor) * 0.04
-        f_cnt = int(str(r.get("fCount", "0")).replace("F", "") or 0)
-        l_cnt = int(str(r.get("lCount", "0")).replace("L", "") or 0)
-        st_val = float(r.get("avgST", 0.16) or 0.16)
+        m = (parse_num(r.get("motor2Rate"), 34.0) - avg_motor) * 0.04
+        f_cnt = int(parse_num(r.get("fCount"), 0))
+        l_cnt = int(parse_num(r.get("lCount"), 0))
+        st_val = parse_num(r.get("avgST"), 0.16)
         st = (0.16 - st_val) * 6.5 if 0 < st_val < 1 else 0.0
         return w * 0.55 + m + (f_cnt * -0.55 + l_cnt * -0.35) + st
 
@@ -90,11 +101,11 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
     boat2_wall = max(-1.2, min(1.2, s2))
     boat3_attack = max(-0.8, min(1.4, s3 - boat2_wall * 0.45))
     r1_raw = racers[0]
-    r1_f = int(str(r1_raw.get("fCount", "0")).replace("F", "") or 0)
+    r1_f = int(parse_num(r1_raw.get("fCount"), 0))
     r1_rank = str(r1_raw.get("rank", "B1"))
     boat1_weak = max(
         0.0,
-        (avg_win - float(r1_raw.get("natWinRate", 5.0))) * 0.45
+        (avg_win - parse_num(r1_raw.get("natWinRate"), 5.0)) * 0.45
         + r1_f * 0.55
         + (0.55 if r1_rank == "B2" else (0.15 if r1_rank == "B1" else 0.0)),
     )
@@ -102,10 +113,10 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
     models = []
     for idx, r in enumerate(racers):
         boat = int(r.get("boat", idx + 1))
-        nat = float(r.get("natWinRate", 5.0))
-        loc = float(r.get("locWinRate", 0.0)) or nat
-        nat2 = float(r.get("nat2Rate", 34.0))
-        loc2 = float(r.get("loc2Rate", 0.0)) or nat2
+        nat = parse_num(r.get("natWinRate"), 5.0)
+        loc = parse_num(r.get("locWinRate"), 0.0) or nat
+        nat2 = parse_num(r.get("nat2Rate"), 34.0)
+        loc2 = parse_num(r.get("loc2Rate"), 0.0) or nat2
 
         blended_win = nat * 0.60 + loc * 0.40
         blended_two = nat2 * 0.60 + loc2 * 0.40
@@ -117,21 +128,21 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
         rk = str(r.get("rank", "B1"))
         rank_adj = 0.38 if rk == "A1" else (0.16 if rk == "A2" else (-0.06 if rk == "B1" else -0.45))
 
-        rel_motor = (float(r.get("motor2Rate", 34.0)) - avg_motor) / 12.0
-        rel_boat = (float(r.get("boat2Rate", 33.5)) - avg_boat) / 20.0
+        rel_motor = (parse_num(r.get("motor2Rate"), 34.0) - avg_motor) / 12.0
+        rel_boat = (parse_num(r.get("boat2Rate"), 33.5) - avg_boat) / 20.0
 
-        f_cnt = int(str(r.get("fCount", "0")).replace("F", "") or 0)
-        l_cnt = int(str(r.get("lCount", "0")).replace("L", "") or 0)
+        f_cnt = int(parse_num(r.get("fCount"), 0))
+        l_cnt = int(parse_num(r.get("lCount"), 0))
         fl_pen = f_cnt * -0.48 + l_cnt * -0.30
 
-        st_val = float(r.get("avgST", 0.16) or 0.16)
+        st_val = parse_num(r.get("avgST"), 0.16)
         st_score = max(-0.6, min(0.6, (0.16 - st_val) * 8.0)) if 0 < st_val < 1 else 0.0
 
         s_ranks = r.get("seriesRanks", [])
         series_adj = 0.0
         if isinstance(s_ranks, list) and len(s_ranks) > 0:
-            avg_r = np.mean([float(x) for x in s_ranks])
-            rec_r = float(s_ranks[-1])
+            avg_r = np.mean([parse_num(x, 3.5) for x in s_ranks])
+            rec_r = parse_num(s_ranks[-1], 3.5)
             trend = (3.5 - avg_r) * 0.75 + (avg_r - rec_r) * 0.45
             series_adj = max(-0.4, min(0.4, trend * 0.20))
 
@@ -189,7 +200,7 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
 
 
 def generate_bets_v1_and_v2(models: list, iron_th: float = 0.58, skip_ken: bool = True):
-    """旧版(v1: 12点固定均等) と 改善版(v2: 4戦術圧縮＋傾斜配分) の両方の買い目を生成"""
+    """旧版(v1: 10点固定均等) と 改善版(v2: 4戦術圧縮＋傾斜配分) の両方の買い目を生成"""
     boat_map = {m["boat"]: m for m in models}
     max_wp = max(m["winPower"] for m in models)
     exp_w = {m["boat"]: math.exp((m["winPower"] - max_wp) * 0.92) for m in models}
@@ -198,11 +209,11 @@ def generate_bets_v1_and_v2(models: list, iron_th: float = 0.58, skip_ken: bool 
 
     in_prob = win_prob[1]
     r2, r3, r4 = boat_map[2]["_raw"], boat_map[3]["_raw"], boat_map[4]["_raw"]
-    b2_w = float(r2.get("natWinRate", 5.0)) * 0.6 + (float(r2.get("locWinRate", 0.0)) or float(r2.get("natWinRate", 5.0))) * 0.4
-    b3_w = float(r3.get("natWinRate", 5.0)) * 0.6 + (float(r3.get("locWinRate", 0.0)) or float(r3.get("natWinRate", 5.0))) * 0.4
-    st2 = float(r2.get("avgST", 0.16) or 0.16)
-    st3 = float(r3.get("avgST", 0.16) or 0.16)
-    st4 = float(r4.get("avgST", 0.16) or 0.16)
+    b2_w = parse_num(r2.get("natWinRate"), 5.0) * 0.6 + (parse_num(r2.get("locWinRate"), 0.0) or parse_num(r2.get("natWinRate"), 5.0)) * 0.4
+    b3_w = parse_num(r3.get("natWinRate"), 5.0) * 0.6 + (parse_num(r3.get("locWinRate"), 0.0) or parse_num(r3.get("natWinRate"), 5.0)) * 0.4
+    st2 = parse_num(r2.get("avgST"), 0.16)
+    st3 = parse_num(r3.get("avgST"), 0.16)
+    st4 = parse_num(r4.get("avgST"), 0.16)
     wall_score = ((b2_w * 0.4 + b3_w * 0.6) - 5.50) + (st4 - min(st2, st3)) * 10.0
 
     def place_sc(ax, tg):
@@ -221,7 +232,7 @@ def generate_bets_v1_and_v2(models: list, iron_th: float = 0.58, skip_ken: bool 
         p3 = math.exp(third_sc(f, t) * 0.75) / t_sum
         return p1 * p2 * p3
 
-    # --- 旧版 v1 (2頭軸 12点固定均等買い) ---
+    # --- 旧版 v1 (2頭軸 10点固定均等買い) ---
     w_sorted = sorted(range(1, 7), key=lambda b: win_prob[b], reverse=True)
     v1_first = w_sorted[:2]
     v1_sec_sorted = sorted(range(1, 7), key=lambda b: (place_sc(v1_first[0], b) + place_sc(v1_first[1], b)) / 2, reverse=True)
@@ -291,7 +302,6 @@ def generate_bets_v1_and_v2(models: list, iron_th: float = 0.58, skip_ken: bool 
     if not uniq:
         return mode, in_prob, wall_score, v1_bets, {}
 
-    # 理論確率（オッズ逆数相当）による傾斜資金配分（予算3,000円）
     budget = 3000
     sum_p = sum(u[1] for u in uniq)
     stakes = [max(100, int((budget * (u[1] / sum_p)) // 100) * 100) for u in uniq]
@@ -324,7 +334,6 @@ def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt
         d_str = str(row["日付"]).strip()
         rno = int(row["レース番号"])
 
-        # 確定3連単組番と払戻金の取得
         actual_combo = ""
         if col_info["combo"] and pd.notna(row[col_info["combo"]]):
             actual_combo = str(row[col_info["combo"]]).strip()
@@ -345,7 +354,6 @@ def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt
         if not actual_combo or payout_100 <= 0:
             continue
 
-        # 出走表JSONがある場合はフルスペック、ない場合はJSON内のresult等を確認
         s_info = syussou_map.get((d_str, rno))
         if not s_info:
             continue
@@ -354,7 +362,7 @@ def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt
             s_info["racers"],
             s_info["weather"],
             str(row.get("風向", "無風")),
-            float(row["風速"]) if pd.notna(row.get("風速")) else 2.0,
+            parse_num(row.get("風速"), 2.0),
         )
         mode, in_prob, wall_sc, v1_bets, v2_bets = generate_bets_v1_and_v2(models, iron_th=0.58, skip_ken=True)
 
@@ -407,8 +415,7 @@ def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt
             m_roi = (mr / mc * 100) if mc > 0 else 0.0
             lines.append(f"  ・{m_name:12s} ({len(grp):3d}R): 的中 {grp['v2_hit'].sum():2d}R | 投資 {mc:7,d}円 -> 回収 {mr:7,d}円 | 収支 {mr - mc:+8,d}円 (回収率 {m_roi:.1f}%)")
 
-        # 収益最大化のための大穴カット・閾値フィルター感度分析
-        lines.append("\n--- 3. 収益最大化フィルター検証（高配当ノイズ除外・モード厳選） ---")
+        lines.append("\n--- 3. 収益最大化フィルター検証（モード厳選） ---")
         for f_label, cond in [
             ("①②③のみ購入（④混戦見ケン・標準）", res_df["v2_played"] == 1),
             ("①鉄板イン＋②壁薄ヒモ荒れのみ（イン逃げ特化）", res_df["mode"].isin(["①鉄板イン圧縮", "②壁薄ヒモ荒れ"])),
