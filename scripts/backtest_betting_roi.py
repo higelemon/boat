@@ -208,8 +208,8 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
     return models
 
 
-def generate_v5_vs_v6(models: list, odds3t: dict):
-    """v5.5(旧カドロジック) と v6.0(展開スジ連動・4-5復活＆3着残し) を直接比較する"""
+def generate_hybrid_v65(models: list, odds3t: dict, max_pts: int = 8):
+    """v5.5の2頭軸候補 ＋ v6.0のスジ連動候補(4-5-3等)を統合したハイブリッド買い目"""
     boat_map = {m["boat"]: m for m in models}
     max_wp = max(m["winPower"] for m in models)
     exp_w = {m["boat"]: math.exp((m["winPower"] - max_wp) * 0.92) for m in models}
@@ -239,20 +239,51 @@ def generate_v5_vs_v6(models: list, odds3t: dict):
         p3 = math.exp(third_sc(f, t) * 0.75) / t_sum
         return p1 * p2 * p3
 
-    def pack_bets(raw_list, max_pts=6, min_odds=8.0):
+    rank_n1_t = sorted([2, 3, 4, 5, 6], key=lambda b: third_sc(1, b), reverse=True)
+
+    # モード判定
+    if 0.48 <= in_prob <= 0.66 and wall_score < 0.25:
+        mode = "②壁薄ヒモ荒れ"
+        outer2 = sorted([3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)[:2]
+        thd = list(dict.fromkeys(outer2 + rank_n1_t[:4]))[:4]
+        raw_cands = [(1, s, t) for s in outer2 for t in thd if s != t and not (s == 2 and t == 3)]
+    elif in_prob <= 0.30 and (models[0]["is_headwind"] or parse_num(r4.get("motor2Rate"), 33) >= 43 or st4 <= 0.14):
+        mode = "③厳選カドまくり"
+        heads = sorted([3, 4, 2, 5], key=lambda b: win_prob[b], reverse=True)[:2]
+        raw_cands = []
+        # v5.5の2頭軸候補
+        for f in heads:
+            cands = [b for b in range(1, 7) if b != f and not (f >= 4 and b == 3)]
+            for s in cands[:2]:
+                for t in cands[:3]:
+                    if s != t:
+                        raw_cands.append((f, s, t))
+        # v6.0のスジ連動候補（4頭なら5枠2着、3頭なら4枠2着＋3着残し）を追加合体
+        lead = heads[0]
+        suji = 5 if lead == 4 else (4 if lead == 3 else (3 if lead == 2 else 4))
+        sec2 = [suji, 1 if lead != 1 else 2]
+        thd4 = [b for b in sorted([1, 2, 3, 4, 5, 6], key=lambda x: third_sc(lead, x), reverse=True) if b != lead][:4]
+        for s in sec2:
+            for t in thd4:
+                if s != t:
+                    raw_cands.append((lead, s, t))
+    else:
+        return "④見(ケン)", {}, {}
+
+    def build_budgeted(cand_list, limit_pts):
         uniq = []
         seen = set()
-        for f, s, t in raw_list:
+        for f, s, t in cand_list:
             code = f"{f}-{s}-{t}"
             if code in seen:
                 continue
             seen.add(code)
             real_o = parse_num(odds3t.get(code), 0.0)
-            if real_o > 0 and (real_o < min_odds or real_o > 160.0):
+            if real_o > 0 and (real_o < 8.0 or real_o > 160.0):
                 continue
             uniq.append((code, combo_prob(f, s, t), real_o))
         uniq.sort(key=lambda x: x[1], reverse=True)
-        picked = uniq[:max_pts]
+        picked = uniq[:limit_pts]
         if not picked:
             return {}
         budget = 3000
@@ -267,65 +298,10 @@ def generate_v5_vs_v6(models: list, odds3t: dict):
             i += 1
         return {picked[idx][0]: stakes[idx] for idx in range(len(picked))}
 
-    rank_n1_p = sorted([2, 3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)
-    rank_n1_t = sorted([2, 3, 4, 5, 6], key=lambda b: third_sc(1, b), reverse=True)
-
-    # --- v5.5 買い目 ---
-    v5_raw = []
-    if in_prob >= 0.48 and in_prob <= 0.66 and wall_score < 0.25:
-        mode = "②壁薄ヒモ荒れ"
-        outer2 = sorted([3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)[:2]
-        thd = list(dict.fromkeys(outer2 + rank_n1_t[:4]))[:4]
-        for s in outer2:
-            for t in thd:
-                if s != t and not (s == 2 and t == 3):
-                    v5_raw.append((1, s, t))
-    elif in_prob <= 0.30 and (models[0]["is_headwind"] or parse_num(r4.get("motor2Rate"), 33) >= 43 or st4 <= 0.14):
-        mode = "③厳選カドまくり"
-        heads = sorted([3, 4, 2, 5], key=lambda b: win_prob[b], reverse=True)[:2]
-        for f in heads:
-            cands = [b for b in range(1, 7) if b != f and not (f >= 4 and b == 3)]
-            for s in cands[:2]:
-                for t in cands[:3]:
-                    if s != t:
-                        v5_raw.append((f, s, t))
-    else:
-        mode = "④見(ケン)"
-
-    # --- v6.0 展開スジ連動・的中底上げ版 ---
-    v6_raw = []
-    if mode == "②壁薄ヒモ荒れ":
-        # 2着は外攻め上位2艇、3着は2〜6枠上位4艇へ拡張（1-2-3のみ除外）
-        outer2 = sorted([3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)[:2]
-        thd = list(dict.fromkeys(outer2 + rank_n1_t[:5]))[:5]
-        for s in outer2:
-            for t in thd:
-                if s != t and not (s == 2 and t == 3):
-                    v6_raw.append((1, s, t))
-    elif mode == "③厳選カドまくり":
-        # 攻め頭は最強の1艇に絞り、2着は「スジ連動艇（4頭なら5枠、3頭なら4枠）＋1枠残し」を優先！
-        lead_head = sorted([3, 4, 2, 5], key=lambda b: win_prob[b], reverse=True)[0]
-        suji_partner = 5 if lead_head == 4 else (4 if lead_head == 3 else (3 if lead_head == 2 else 4))
-        sec_pool = [suji_partner] + [
-            b for b in sorted([1, 2, 3, 4, 5, 6], key=lambda x: place_sc(lead_head, x), reverse=True)
-            if b not in (lead_head, suji_partner)
-        ]
-        sec2 = sec_pool[:2]  # 例: 4頭なら [5, 1]（4-5スジを確実に確保）
-        # 3着は3号艇のイン小回り残しも復活させ、全残艇の3着適性上位4艇までカバー
-        thd_pool = [
-            b for b in sorted([1, 2, 3, 4, 5, 6], key=lambda x: third_sc(lead_head, x), reverse=True)
-            if b != lead_head
-        ]
-        thd4 = list(dict.fromkeys(sec2 + thd_pool))[:4]
-        for s in sec2:
-            for t in thd4:
-                if s != t:
-                    v6_raw.append((lead_head, s, t))
-
-    return mode, pack_bets(v5_raw, max_pts=6), pack_bets(v6_raw, max_pts=6)
+    return mode, build_budgeted(raw_cands, 6), build_budgeted(raw_cands, max_pts)
 
 
-def run_v6_comparison(csv_dir="demetodadata", data_dir="data", output_txt="data/betting_roi_report.txt"):
+def run_v65_optimization(csv_dir="demetodadata", data_dir="data", output_txt="data/betting_roi_report.txt"):
     all_csvs = sorted(glob.glob(os.path.join(csv_dir, "demetodadata_*.csv")), reverse=True)
     df = pd.concat([pd.read_csv(f) for f in sorted(all_csvs[:4])], ignore_index=True)
     df["dt"] = pd.to_datetime(df["日付"])
@@ -361,54 +337,41 @@ def run_v6_comparison(csv_dir="demetodadata", data_dir="data", output_txt="data/
             str(row.get("風向", "無風")),
             parse_num(row.get("風速"), 2.0),
         )
-        mode, b5, b6 = generate_v5_vs_v6(models, s_info["odds3t"])
-        if not b5 and not b6:
+        mode, b6, b8 = generate_hybrid_v65(models, s_info["odds3t"], max_pts=8)
+        if not b6 and not b8:
             continue
 
-        c5, r5 = sum(b5.values()), int((b5.get(actual_combo, 0) / 100) * payout_100)
         c6, r6 = sum(b6.values()), int((b6.get(actual_combo, 0) / 100) * payout_100)
+        c8, r8 = sum(b8.values()), int((b8.get(actual_combo, 0) / 100) * payout_100)
 
         rows.append({
             "date": d_str, "rno": rno, "mode": mode, "actual": actual_combo, "payout": payout_100,
-            "c5": c5, "r5": r5, "h5": 1 if r5 > 0 else 0,
             "c6": c6, "r6": r6, "h6": 1 if r6 > 0 else 0,
+            "c8": c8, "r8": r8, "h8": 1 if r8 > 0 else 0,
         })
 
     res_df = pd.DataFrame(rows)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = [
-        "=== 戸田スタリオン v5.5 vs v6.0（展開スジ連動・4-5＆3着復活）比較レポート ===",
-        f"実行日時: {now_str} | 厳選対象レース数: {len(res_df)} レース（全 {res_df['date'].nunique()} 開催日）\n",
+        "=== 戸田スタリオン v6.5 ハイブリッド最適化レポート（v5.5＋v6.0統合） ===",
+        f"実行日時: {now_str} | 対象レース数: {len(res_df)} レース（全 {res_df['date'].nunique()} 開催日）\n",
     ]
 
-    if len(res_df) > 0:
-        for ver, c_col, r_col, h_col, label in [
-            ("v5.5", "c5", "r5", "h5", "v5.5 (旧カド2頭・枠順2着)"),
-            ("v6.0", "c6", "r6", "h6", "v6.0 (展開スジ連動・4-5＆3着復活)"),
-        ]:
-            tc, tr, th = res_df[c_col].sum(), res_df[r_col].sum(), res_df[h_col].sum()
-            roi = (tr / tc * 100) if tc > 0 else 0.0
-            hit_rate = (th / len(res_df) * 100)
-            lines.append(
-                f"【{label}】的中 {th:2d}/{len(res_df)}R ({hit_rate:4.1f}%) | 投資 {tc:7,d}円 -> 回収 {tr:7,d}円 | 収支 {tr - tc:+8,d}円 (回収率 {roi:5.1f}%)"
-            )
-
-        lines.append("\n--- 戦術モード別の改善効果 ---")
-        for m_name, grp in res_df.groupby("mode"):
-            h5, r5, c5 = grp["h5"].sum(), grp["r5"].sum(), grp["c5"].sum()
-            h6, r6, c6 = grp["h6"].sum(), grp["r6"].sum(), grp["c6"].sum()
-            roi5 = (r5 / c5 * 100) if c5 > 0 else 0.0
-            roi6 = (r6 / c6 * 100) if c6 > 0 else 0.0
-            lines.append(
-                f"  ・{m_name:14s} ({len(grp):3d}R): 的中 {h5:2d}R -> {h6:2d}R ({h6-h5:+d}本) | 回収率 {roi5:5.1f}% -> {roi6:5.1f}% (収支差 {(r6-c6)-(r5-c5):+8,d}円)"
-            )
-
-        # v6で新たに拾えた「惜しい的中」の実例を最大10件表示
-        rescued = res_df[(res_df["h5"] == 0) & (res_df["h6"] == 1)]
-        if len(rescued) > 0:
-            lines.append(f"\n--- v6.0で新たに救済・的中したレース例（計 {len(rescued)} 本増加） ---")
-            for _, rr in rescued.head(10).iterrows():
-                lines.append(f"  ・{rr['date']} {rr['rno']:2d}R [{rr['mode']}] 結果 {rr['actual']} (配当 {rr['payout']:,}円 -> 払戻 {rr['r6']:,}円)")
+    for label, sub in [
+        ("① ハイブリッド6点（全勝負R）", res_df),
+        ("② ハイブリッド8点（全勝負R）", res_df),
+        ("③ 【厳選カドまくり特化】6点", res_df[res_df["mode"] == "③厳選カドまくり"]),
+        ("④ 【厳選カドまくり特化】8点", res_df[res_df["mode"] == "③厳選カドまくり"]),
+    ]:
+        c_col = "c6" if "6点" in label else "c8"
+        r_col = "r6" if "6点" in label else "r8"
+        h_col = "h6" if "6点" in label else "h8"
+        tc, tr, th = sub[c_col].sum(), sub[r_col].sum(), sub[h_col].sum()
+        roi = (tr / tc * 100) if tc > 0 else 0.0
+        hit_rate = (th / len(sub) * 100) if len(sub) > 0 else 0.0
+        lines.append(
+            f"・{label:28s} | 購入 {len(sub):3d}R | 的中 {th:2d}R ({hit_rate:4.1f}%) | 収支 {tr - tc:+8,d}円 | 回収率 {roi:5.1f}%"
+        )
 
     report_text = "\n".join(lines)
     abs_out = os.path.abspath(output_txt)
@@ -420,4 +383,4 @@ def run_v6_comparison(csv_dir="demetodadata", data_dir="data", output_txt="data/
 
 
 if __name__ == "__main__":
-    run_v6_comparison()
+    run_v65_optimization()
