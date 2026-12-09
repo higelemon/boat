@@ -7,7 +7,6 @@ import pandas as pd
 from scipy.optimize import minimize
 
 def calc_race_days(dates: pd.Series) -> pd.Series:
-    """連続開催日をカウント（最大6日でキャップし、別節の連続開催による7日目以上を防止）"""
     unique_dates = pd.Series(sorted(dates.unique()))
     dt = pd.to_datetime(unique_dates)
     is_new_series = (dt.diff().dt.days > 2).fillna(True)
@@ -15,8 +14,7 @@ def calc_race_days(dates: pd.Series) -> pd.Series:
     day_num = (series_id.groupby(series_id).cumcount() % 6) + 1
     return dates.map(dict(zip(unique_dates, day_num)))
 
-def try_merge_syussou_json(df: pd.DataFrame, data_dir: str = "data") -> pd.DataFrame:
-    """data/toda_YYYYMMDD.json から勝率・平均ST・モーター2連対率を結合する"""
+def try_merge_syussou_json_v4(df: pd.DataFrame, data_dir: str = "data") -> pd.DataFrame:
     json_files = glob.glob(os.path.join(data_dir, "toda_*.json"))
     if not json_files:
         return df
@@ -33,16 +31,26 @@ def try_merge_syussou_json(df: pd.DataFrame, data_dir: str = "data") -> pd.DataF
             for rno_str, r_data in raw.get("races", {}).items():
                 racers = sorted(r_data.get("racers", []), key=lambda x: int(x.get("boat", 9)))
                 if len(racers) >= 6:
-                    win_rates = [float(b.get("natWinRate", 5.5)) for b in racers[:6]]
+                    eff_wins = []
+                    for b in racers[:6]:
+                        nat = float(b.get("natWinRate", 5.5))
+                        loc = float(b.get("locWinRate", 0.0))
+                        eff_wins.append(nat * 0.6 + loc * 0.4 if loc > 0.5 else nat)
                     sts = [float(b.get("avgST", 0.16)) for b in racers[:6]]
                     motors = [float(b.get("motor2Rate", 33.0)) for b in racers[:6]]
+                    r1 = racers[0]
+                    s_ranks = r1.get("seriesRanks", [])
+                    series_avg = float(np.mean(s_ranks)) if len(s_ranks) > 0 else 3.5
+
                     records.append({
                         "日付": date_fmt,
                         "レース番号": int(rno_str),
-                        "r1_win": win_rates[0], "r2_win": win_rates[1], "r3_win": win_rates[2],
-                        "r4_win": win_rates[3], "r5_win": win_rates[4], "r6_win": win_rates[5],
+                        "r1_win": eff_wins[0], "r2_win": eff_wins[1], "r3_win": eff_wins[2],
+                        "r4_win": eff_wins[3], "r5_win": eff_wins[4], "r6_win": eff_wins[5],
                         "r1_avg_st": sts[0], "r2_avg_st": sts[1], "r3_avg_st": sts[2], "r4_avg_st": sts[3],
-                        "r1_motor": motors[0], "r4_motor": motors[3]
+                        "r1_motor": motors[0], "r4_motor": motors[3],
+                        "r1_series_avg": series_avg,
+                        "r1_has_parts": 1.0 if len(r1.get("partsChanged", [])) > 0 else 0.0
                     })
         except Exception:
             continue
@@ -51,10 +59,7 @@ def try_merge_syussou_json(df: pd.DataFrame, data_dir: str = "data") -> pd.DataF
         df = pd.merge(df, pd.DataFrame(records), on=["日付", "レース番号"], how="left")
     return df
 
-def extract_features_v3(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, bool]:
-    """
-    v3.1 理論特徴量（x1〜x6）＋ 当日先行Fペナルティ（固定オフセット）を計算する
-    """
+def extract_features_v4(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, bool]:
     has_syussou = "r1_win" in df.columns and df["r1_win"].notna().sum() > 50
 
     if has_syussou:
@@ -75,14 +80,14 @@ def extract_features_v3(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, bool]
         m1 = df["r1_motor"].fillna(35.0)
         m4 = df["r4_motor"].fillna(35.0)
         x6_motor = ((m1 - 35.0) - np.maximum(0.0, m4 - 40.0)) / 15.0
+
+        s_avg = df["r1_series_avg"].fillna(3.5)
+        h_parts = df["r1_has_parts"].fillna(0.0)
+        x7_form = (3.5 - s_avg) * 0.5 - (0.5 * h_parts)
     else:
         n = len(df)
-        x1_in_power = np.zeros(n)
-        x2_wall = np.zeros(n)
-        x3_in_st = np.zeros(n)
-        x6_motor = np.zeros(n)
+        x1_in_power, x2_wall, x3_in_st, x6_motor, x7_form = [np.zeros(n) for _ in range(5)]
 
-    # x4: v3.1 風向・風速スコア
     wind_speed = pd.to_numeric(df["風速"], errors="coerce").fillna(2.0)
     wind_dir = df["風向"].astype(str).str.strip()
 
@@ -93,21 +98,19 @@ def extract_features_v3(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, bool]
     wind_score = np.where(wind_dir.isin(["南東", "北", "左横風", "向かい風"]), wind_score - 0.25, wind_score)
     x4_env = wind_score
 
-    # x5: 開催日目U字カーブ
     race_days = calc_race_days(df["日付"])
     day_map = {1: 0.15, 2: -0.10, 3: -0.35, 4: 0.15, 5: 0.35, 6: 0.75}
     x5_day = race_days.map(day_map).fillna(0.0).values
 
-    # 当日先行Fペナルティ（固定オフセット項）
     st_cols = [f"{i}コースST" for i in range(1, 7)]
     has_f = df[st_cols].apply(lambda r: any(str(val).strip().startswith("F") for val in r), axis=1)
     prior_f = df.assign(has_f=has_f).groupby("日付")["has_f"].cumsum() - has_f.astype(int)
     f_offset = np.where(prior_f > 0, -np.minimum(0.45, prior_f * 0.22), 0.0)
 
-    X = np.column_stack([x1_in_power, x2_wall, x3_in_st, x4_env, x5_day, x6_motor])
+    X = np.column_stack([x1_in_power, x2_wall, x3_in_st, x4_env, x5_day, x6_motor, x7_form])
     return X, f_offset, has_syussou
 
-def train_theoretical_model_v3(
+def train_theoretical_model_v4(
     csv_dir: str = "demetodadata",
     output_json: str = "data/model_weights.json",
     years: int = 3
@@ -122,10 +125,10 @@ def train_theoretical_model_v3(
     df["dt"] = pd.to_datetime(df["日付"])
     cutoff_date = datetime.now() - timedelta(days=365 * years)
     df = df[df["dt"] >= cutoff_date].sort_values(["dt", "レース番号"]).reset_index(drop=True)
-    df = try_merge_syussou_json(df)
+    df = try_merge_syussou_json_v4(df)
 
     y = (pd.to_numeric(df["1着"], errors="coerce") == 1).astype(int).values
-    X, f_offset, has_syussou = extract_features_v3(df)
+    X, f_offset, has_syussou = extract_features_v4(df)
     X_bias = np.column_stack([np.ones(len(X)), X])
 
     def loss_func(weights):
@@ -133,19 +136,21 @@ def train_theoretical_model_v3(
         preds = np.clip(1.0 / (1.0 + np.exp(-z)), 1e-15, 1.0 - 1e-15)
         return -np.mean(y * np.log(preds) + (1 - y) * np.log(1 - preds))
 
-    # 理論保護のため各特徴量の重みは下限0.10以上で最適化
-    bounds = [(None, None), (0.10, 1.5), (0.10, 1.5), (0.05, 1.5), (0.10, 1.5), (0.10, 1.5), (0.05, 1.0)]
-    init_weights = [-0.42, 0.42, 0.38, 0.25, 0.45, 0.35, 0.20]
+    bounds = [
+        (None, None),
+        (0.10, 1.5), (0.10, 1.5), (0.05, 1.5),
+        (0.10, 1.5), (0.10, 1.5), (0.05, 1.0), (0.05, 1.0)
+    ]
+    init_weights = [-0.42, 0.44, 0.38, 0.25, 0.45, 0.35, 0.20, 0.18]
 
     res = minimize(loss_func, init_weights, method="L-BFGS-B", bounds=bounds)
     w = res.x
 
-    # 出走表JSONの結合数がまだ少ない初期段階は、勝率・ST・モーターの重みは理論基準値を維持
     json_days = int(df.loc[df["r1_win"].notna(), "日付"].nunique()) if "r1_win" in df.columns else 0
     use_trained_syussou = has_syussou and json_days >= 100
 
     model_data = {
-        "version": "v3_calibrated",
+        "version": "v4_calibrated",
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "period": f"{df['日付'].min()} ~ {df['日付'].max()}",
         "trained_races": int(len(df)),
@@ -153,12 +158,13 @@ def train_theoretical_model_v3(
         "actual_in_nige_rate": round(float(y.mean() * 100), 2),
         "intercept": round(float(w[0]), 4),
         "weights": {
-            "in_power": round(float(w[1]), 4) if use_trained_syussou else 0.42,
+            "in_power": round(float(w[1]), 4) if use_trained_syussou else 0.44,
             "wall_strength": round(float(w[2]), 4) if use_trained_syussou else 0.38,
             "in_st": round(float(w[3]), 4) if use_trained_syussou else 0.25,
             "env": round(float(w[4]), 4),
             "day": round(float(w[5]), 4),
-            "motor": round(float(w[6]), 4) if use_trained_syussou else 0.20
+            "motor": round(float(w[6]), 4) if use_trained_syussou else 0.20,
+            "series_form": round(float(w[7]), 4) if use_trained_syussou else 0.18
         },
         "adj": {
             "top1": 0.25,
@@ -170,8 +176,8 @@ def train_theoretical_model_v3(
     os.makedirs(os.path.dirname(output_json), exist_ok=True)
     with open(output_json, "w", encoding="utf-8") as f:
         json.dump(model_data, f, ensure_ascii=False, indent=2)
-    print(f"最適化完了 ({output_json} に保存しました):")
+    print(f"v4モデル最適化完了 ({output_json} に保存しました):")
     print(json.dumps(model_data, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
-    train_theoretical_model_v3()
+    train_theoretical_model_v4()
