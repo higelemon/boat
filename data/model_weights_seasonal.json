@@ -1,0 +1,67 @@
+{
+  "version": "v4.5_seasonal",
+  "updated_at": "2026-12-09 10:01:49",
+  "seasons": {
+    "Q1_winter": {
+      "races": 1849,
+      "actual_in_rate": 42.56,
+      "intercept": -0.3625,
+      "weights": {
+        "in_power": 0.42,
+        "wall_strength": 0.38,
+        "in_st": 0.25,
+        "env": 0.3208,
+        "day": 0.3969,
+        "motor": 0.2,
+        "series_form": 0.18
+      }
+    },
+    "Q2_spring": {
+      "races": 1702,
+      "actual_in_rate": 42.13,
+      "intercept": -0.3614,
+      "weights": {
+        "in_power": 0.48,
+        "wall_strength": 0.38,
+        "in_st": 0.25,
+        "env": 0.2405,
+        "day": 0.3739,
+        "motor": 0.22,
+        "series_form": 0.22
+      }
+    },
+    "Q3_summer": {
+      "races": 1594,
+      "actual_in_rate": 42.1,
+      "intercept": -0.3803,
+      "weights": {
+        "in_power": 0.44,
+        "wall_strength": 0.4,
+        "in_st": 0.25,
+        "env": 0.2718,
+        "day": 0.3136,
+        "motor": 0.1,
+        "series_form": 0.18
+      }
+    },
+    "Q4_autumn": {
+      "races": 1896,
+      "actual_in_rate": 42.67,
+      "intercept": -0.3924,
+      "weights": {
+        "in_power": 0.44,
+        "wall_strength": 0.42,
+        "in_st": 0.25,
+        "env": 0.2775,
+        "day": 0.406,
+        "motor": 0.22,
+        "series_form": 0.18
+      }
+    }
+  },
+  "adj": {
+    "top1": 0.25,
+    "worst": -0.35,
+    "tilt": -0.4
+  }
+}
