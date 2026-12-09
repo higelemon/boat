@@ -84,6 +84,19 @@
       font-weight: 600;
     }
 
+    .debug-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 10px;
+      margin: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      text-align: left;
+      word-break: break-all;
+    }
+
     .btn-upload-group {
       display: flex;
       flex-wrap: wrap;
@@ -125,7 +138,7 @@
       flex-wrap: wrap;
     }
 
-    select, button.tab-btn {
+    select {
       padding: 7px 10px;
       font-size: 0.84rem;
       border: 1px solid #cbd5e1;
@@ -133,13 +146,6 @@
       background: #fff;
       color: var(--text);
       cursor: pointer;
-    }
-
-    button.tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      font-weight: 600;
     }
 
     .status-bar {
@@ -244,11 +250,6 @@
       color: var(--primary);
     }
 
-    .count-cell {
-      font-weight: 600;
-      color: #1e293b;
-    }
-
     .sub-info {
       display: block;
       font-size: 0.72rem;
@@ -279,7 +280,7 @@
       header { padding: 14px 8px; }
       header h1 { font-size: 1.05rem; }
       .controls { padding: 8px 10px; }
-      select, button.tab-btn { padding: 5px 6px; font-size: 0.75rem; }
+      select { padding: 5px 6px; font-size: 0.75rem; }
       th { font-size: 0.68rem; padding: 7px 2px; }
       td { padding: 8px 2px; font-size: 0.82rem; }
       .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
@@ -295,8 +296,10 @@
     <div id="latestDateBadge" class="latest-date-badge">データ読み込み中...</div>
   </header>
 
+  <div id="debugBox" class="debug-box"></div>
+
   <div id="localLoader" class="local-loader">
-    <p>ローカル環境のため、「demetodadata」フォルダ（および必要に応じてracer.csv）を選択してください</p>
+    <p id="loaderMsg">データを読み込めませんでした。手動で選択する場合は以下から指定してください</p>
     <div class="btn-upload-group">
       <label class="file-btn">
         📁 demetodadataフォルダを選択
@@ -387,7 +390,7 @@
   </div>
 
   <footer>
-    ※レーサー情報（racer.csv）の登録番号とレース結果の着順データを突合して算出しています。<br>
+    ※レーサー情報（racer.csv）の登録番号とレース結果データを突合して算出しています。<br>
     ※データ未登録の引退選手などは「不明(引退等)」として集計されます。
   </footer>
 </div>
@@ -395,12 +398,16 @@
 <script>
   const DATA_DIR = './demetodadata';
   const FILE_PREFIX = 'demetodadata_';
-  const RACER_CSV_URL = 'https://higelemon.github.io/boat/racer/racer.csv';
+  const RACER_CSV_URLS = [
+    './racer/racer.csv',
+    'https://higelemon.github.io/boat/racer/racer.csv'
+  ];
   const START_YEAR = 2017;
   const END_YEAR = new Date().getFullYear() + 1;
 
   let allRawRecords = [];
-  let racerBranchMap = new Map(); // 登録番号(文字列) -> 支部名
+  let racerBranchMap = new Map();
+  let sampleDebugText = '';
 
   function formatJpDate(dateObj) {
     const y = dateObj.getFullYear();
@@ -419,7 +426,13 @@
     return new Date(y, m, d);
   }
 
-  // レーサーCSVのパース
+  // 文字列から4桁の登録番号を抽出（例: "4320" や "4320 峰竜太" -> "4320"）
+  function extractRegNo(val) {
+    if (!val) return '';
+    const match = String(val).match(/\b(\d{4})\b/) || String(val).match(/(\d{4})/);
+    return match ? match[1] : '';
+  }
+
   function parseRacerCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
@@ -439,7 +452,7 @@
       const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
       if (cols.length <= Math.max(idxRegNo, idxBranch)) continue;
 
-      const regNo = cols[idxRegNo];
+      const regNo = extractRegNo(cols[idxRegNo]);
       const branch = cols[idxBranch];
       if (regNo && branch) {
         racerBranchMap.set(regNo, branch);
@@ -449,35 +462,36 @@
     return count;
   }
 
-  // レースデータCSVのパース（1〜6号艇の登録番号と着順を抽出）
   function parseRaceCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
     if (lines.length < 2) return [];
 
+    if (!sampleDebugText) {
+      sampleDebugText = `ヘッダー: ${lines[0]}<br>2行目例: ${lines[1]}`;
+    }
+
     const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
     let idxDate = headers.indexOf('日付');
     if (idxDate === -1) idxDate = 0;
-
-    // 1号艇〜6号艇の登録番号列を特定
-    // 想定されるヘッダー名（「1号艇登録番号」「1枠登録番号」「1号艇」など）を探索
-    const boatRegIndices = [];
-    for (let b = 1; b <= 6; b++) {
-      let idx = headers.findIndex(h => h.includes(`${b}号艇`) && (h.includes('登録') || h.includes('選手') || h.includes('登番')));
-      if (idx === -1) idx = headers.indexOf(`${b}号艇`);
-      if (idx === -1) idx = headers.indexOf(`${b}枠`);
-      // デフォルト列配置のフォールバック（日付, レース番号 の次から6列が1〜6号艇登番の場合: index 2〜7）
-      if (idx === -1 && headers.length >= 14) idx = 1 + b;
-      boatRegIndices.push(idx);
-    }
 
     // 1着・2着・3着の艇番列を特定
     let idxB1 = headers.indexOf('1着');
     let idxB2 = headers.indexOf('2着');
     let idxB3 = headers.indexOf('3着');
-    if (idxB1 === -1) idxB1 = headers.length >= 15 ? 11 : 8;
-    if (idxB2 === -1) idxB2 = headers.length >= 15 ? 12 : 9;
-    if (idxB3 === -1) idxB3 = headers.length >= 15 ? 13 : 10;
+    if (idxB1 === -1) idxB1 = headers.length >= 15 ? 11 : 2;
+    if (idxB2 === -1) idxB2 = headers.length >= 15 ? 12 : 3;
+    if (idxB3 === -1) idxB3 = headers.length >= 15 ? 13 : 4;
+
+    // 1〜6号艇の選手列（登録番号が入っている列）を特定
+    const boatColIndices = [];
+    for (let b = 1; b <= 6; b++) {
+      let idx = headers.findIndex(h => h.includes(`${b}号艇`) && (h.includes('登録') || h.includes('登番') || h.includes('選手')));
+      if (idx === -1) idx = headers.indexOf(`${b}号艇`);
+      if (idx === -1) idx = headers.indexOf(`${b}枠`);
+      if (idx === -1 && headers.length >= 15) idx = 1 + b; // index 2〜7
+      boatColIndices.push(idx);
+    }
 
     const records = [];
     for (let i = 1; i < lines.length; i++) {
@@ -494,21 +508,38 @@
       if (isNaN(b1) || isNaN(b2) || isNaN(b3)) continue;
 
       const boats = [];
+      let foundCount = 0;
       for (let b = 1; b <= 6; b++) {
-        const regIdx = boatRegIndices[b - 1];
-        const regNo = regIdx >= 0 && cols[regIdx] ? cols[regIdx] : '';
+        const colIdx = boatColIndices[b - 1];
+        const regNo = (colIdx >= 0 && cols[colIdx]) ? extractRegNo(cols[colIdx]) : '';
         boats.push(regNo);
+        if (regNo) foundCount++;
       }
 
-      // 登録番号が取得できているか確認（4桁の数字が入っているか）
-      if (!boats[0] || boats[0].length < 4) continue;
+      // もし指定列から登録番号が取れなかった場合、行全体から4桁数字（年以外）をスキャンして補完
+      if (foundCount < 6) {
+        const fallbackRegs = [];
+        for (let c = 1; c < cols.length; c++) {
+          if (c === idxB1 || c === idxB2 || c === idxB3) continue;
+          const r = extractRegNo(cols[c]);
+          if (r && r !== String(dateObj.getFullYear())) {
+            fallbackRegs.push(r);
+          }
+        }
+        if (fallbackRegs.length >= 6) {
+          for (let b = 0; b < 6; b++) boats[b] = fallbackRegs[b];
+          foundCount = 6;
+        }
+      }
+
+      if (foundCount === 0) continue;
 
       records.push({
         year: String(dateObj.getFullYear()),
         month: dateObj.getMonth() + 1,
         dateStr: `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`,
         dateObj: dateObj,
-        boats: boats, // [1号艇登番, 2号艇登番, ..., 6号艇登番]
+        boats: boats,
         rank1: b1,
         rank2: b2,
         rank3: b3
@@ -553,13 +584,11 @@
       `集計対象: ${heldDaysCount.toLocaleString()} 開催日（計 ${totalRaces.toLocaleString()} レース）`;
 
     if (totalRaces === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">該当するデータがありません（CSVの列構成もご確認ください）</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">該当するデータがありません</td></tr>';
       return;
     }
 
-    // 支部ごとの成績集計
     const branchStats = new Map();
-
     const getBranchObj = (branchName) => {
       if (!branchStats.has(branchName)) {
         branchStats.set(branchName, {
@@ -601,15 +630,9 @@
       const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
       const quinellaRate = st.starts > 0 ? (st.top2 / st.starts) * 100 : 0;
       const trioRate = st.starts > 0 ? (st.top3 / st.starts) * 100 : 0;
-      return {
-        ...st,
-        winRate,
-        quinellaRate,
-        trioRate
-      };
+      return { ...st, winRate, quinellaRate, trioRate };
     });
 
-    // ソート処理
     rankingList.sort((a, b) => {
       if (sortMetric === 'winRate') {
         if (b.winRate !== a.winRate) return b.winRate - a.winRate;
@@ -683,17 +706,24 @@
   }
 
   async function fetchRacerMaster() {
-    try {
-      const res = await fetch(`${RACER_CSV_URL}?t=${new Date().getTime()}`);
-      if (!res.ok) throw new Error('HTTP error');
-      const text = await res.text();
-      const count = parseRacerCSV(text);
-      document.getElementById('racerStatusInfo').textContent = `レーサー情報: ${count.toLocaleString()}名 読込済`;
-      return true;
-    } catch (e) {
-      document.getElementById('racerStatusInfo').textContent = 'レーサー情報: 自動取得失敗（手動選択可）';
-      return false;
+    const cacheBuster = new Date().getTime();
+    for (const url of RACER_CSV_URLS) {
+      try {
+        const res = await fetch(`${url}?t=${cacheBuster}`);
+        if (!res.ok) continue;
+        const text = await res.text();
+        if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) continue;
+        const count = parseRacerCSV(text);
+        if (count > 0) {
+          document.getElementById('racerStatusInfo').textContent = `レーサー情報: ${count.toLocaleString()}名 読込済`;
+          return true;
+        }
+      } catch (e) {
+        // 次のURLを試す
+      }
     }
+    document.getElementById('racerStatusInfo').textContent = 'レーサー情報: 読込失敗';
+    return false;
   }
 
   async function handleLocalFiles(fileList) {
@@ -703,7 +733,6 @@
       return;
     }
 
-    // racer.csvが含まれていれば先に読み込む
     const racerFile = allCsv.find(f => f.name.toLowerCase() === 'racer.csv');
     if (racerFile) {
       const rText = await racerFile.text();
@@ -725,6 +754,8 @@
     }
 
     if (validFiles.length > 0) {
+      document.getElementById('localLoader').classList.remove('visible');
+      document.getElementById('debugBox').style.display = 'none';
       processAndRender(validFiles);
     } else if (!racerFile) {
       alert('有効なレースデータが含まれるCSVが見つかりませんでした。');
@@ -734,21 +765,13 @@
   }
 
   async function initAutoFetch() {
-    // まずレーサー情報(racer.csv)を取得
     await fetchRacerMaster();
 
     if (window.location.protocol === 'file:') {
       document.getElementById('localLoader').classList.add('visible');
-      document.getElementById('latestDateBadge').textContent = 'ローカル実行モード（フォルダを選択してください）';
+      document.getElementById('loaderMsg').textContent = 'ローカル環境のため、「demetodadata」フォルダを選択してください';
+      document.getElementById('latestDateBadge').textContent = 'ローカル実行モード';
       document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
-      document.getElementById('rankingBody').innerHTML = `
-        <tr>
-          <td colspan="5" class="guide-msg">
-            上の黄色い枠内の<strong>「📁 demetodadataフォルダを選択」</strong>ボタンを押すか、<br>
-            CSVファイルをこの画面にドラッグ＆ドロップしてください。
-          </td>
-        </tr>
-      `;
       return;
     }
 
@@ -758,6 +781,8 @@
     }
 
     const cacheBuster = new Date().getTime();
+    let fetchedFileCount = 0;
+
     const fetchPromises = years.map(async (year) => {
       const filename = `${FILE_PREFIX}${year}.csv`;
       const url = `${DATA_DIR}/${filename}?t=${cacheBuster}`;
@@ -766,6 +791,7 @@
         if (!res.ok) return null;
         const text = await res.text();
         if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return null;
+        fetchedFileCount++;
         return { year, filename, records: parseRaceCSV(text) };
       } catch (e) {
         return null;
@@ -777,16 +803,12 @@
 
     if (validFiles.length === 0) {
       document.getElementById('localLoader').classList.add('visible');
-      document.getElementById('latestDateBadge').textContent = 'データ未検出';
-      document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
-      document.getElementById('rankingBody').innerHTML = `
-        <tr>
-          <td colspan="5" class="guide-msg">
-            データが自動検出できませんでした。<br>
-            上のボタンからフォルダまたはCSVファイルを読み込んでください。
-          </td>
-        </tr>
-      `;
+      document.getElementById('latestDateBadge').textContent = 'データ解析エラー';
+      document.getElementById('loadedFilesInfo').textContent = `CSV取得数: ${fetchedFileCount}件 / 有効データ: 0件`;
+
+      const debugBox = document.getElementById('debugBox');
+      debugBox.style.display = 'block';
+      debugBox.innerHTML = `<strong>【診断情報】</strong> CSVファイルは ${fetchedFileCount}件 取得できましたが、選手登録番号の列を特定できませんでした。<br>${sampleDebugText || 'CSVの中身が空です'}`;
       return;
     }
 
