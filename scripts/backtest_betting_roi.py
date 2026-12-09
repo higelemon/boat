@@ -11,7 +11,7 @@ SUJI_SECOND_BONUS = {
     1: {2: 0.44, 3: 0.35, 4: 0.25, 5: 0.08, 6: -0.06},
     2: {1: 0.45, 3: 0.30, 4: 0.22, 5: 0.06, 6: -0.06},
     3: {4: 0.44, 1: 0.35, 2: 0.16, 5: 0.22, 6: 0.00},
-    4: {5: 0.42, 1: 0.30, 2: 0.18, 3: 0.14, 6: 0.14},
+    4: {5: 0.48, 1: 0.32, 2: 0.14, 3: 0.10, 6: 0.18},
     5: {1: 0.28, 4: 0.30, 6: 0.26, 2: 0.16, 3: 0.14},
     6: {1: 0.24, 5: 0.26, 4: 0.22, 2: 0.14, 3: 0.12},
 }
@@ -22,7 +22,6 @@ TODA_THIRD_LOGIT = {1: 0.72, 2: 0.52, 3: 0.46, 4: 0.38, 5: 0.08, 6: -0.30}
 
 
 def parse_num(val, fallback: float = 0.0) -> float:
-    """'4m' や '3.5m/s'、None などの値から安全に数値だけを抽出する"""
     if val is None:
         return fallback
     if isinstance(val, (int, float)):
@@ -32,7 +31,6 @@ def parse_num(val, fallback: float = 0.0) -> float:
 
 
 def detect_columns(df: pd.DataFrame) -> dict:
-    """CSVの列名ゆれ（3連単/三連単、払戻/配当など）を自動検出する"""
     cols = list(df.columns)
     combo_col = next((c for c in cols if ("3連単" in c or "三連単" in c) and ("組" in c or "結果" in c or "出目" in c)), None)
     payout_col = next((c for c in cols if ("3連単" in c or "三連単" in c) and ("払" in c or "配" in c or "金" in c)), None)
@@ -46,7 +44,6 @@ def detect_columns(df: pd.DataFrame) -> dict:
 
 
 def load_syussou_races(data_dir: str = "data") -> dict:
-    """data/toda_YYYYMMDD.json から全出走表データを読み込む"""
     race_map = {}
     for fp in glob.glob(os.path.join(data_dir, "toda_*.json")):
         try:
@@ -71,11 +68,14 @@ def load_syussou_races(data_dir: str = "data") -> dict:
 
 
 def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind_spd_csv: float) -> list:
-    """todasta_v2.html と同一の戸田v4理論評価モデルを再現"""
     avg_win = np.mean([parse_num(r.get("natWinRate"), 5.0) for r in racers])
     avg_two = np.mean([parse_num(r.get("nat2Rate"), 34.0) for r in racers])
     avg_motor = np.mean([parse_num(r.get("motor2Rate"), 34.0) for r in racers])
     avg_boat = np.mean([parse_num(r.get("boat2Rate"), 33.5) for r in racers])
+
+    ex_times = [parse_num(r.get("exhibitionTime"), 0.0) for r in racers]
+    valid_ex = [t for t in ex_times if t > 0]
+    avg_ex = np.mean(valid_ex) if len(valid_ex) == 6 else 0.0
 
     w_dir = str(weather.get("windDir") or wind_dir_csv or "無風").strip()
     w_spd = parse_num(weather.get("windSpeed"), wind_spd_csv)
@@ -138,6 +138,14 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
         st_val = parse_num(r.get("avgST"), 0.16)
         st_score = max(-0.6, min(0.6, (0.16 - st_val) * 8.0)) if 0 < st_val < 1 else 0.0
 
+        before_adj = 0.0
+        ex_t = parse_num(r.get("exhibitionTime"), 0.0)
+        if avg_ex > 0 and ex_t > 0:
+            before_adj += max(-0.45, min(0.45, (avg_ex - ex_t) * 3.5))
+        tilt_v = parse_num(r.get("tilt"), 0.0)
+        if boat >= 4 and tilt_v >= 0.5:
+            before_adj += 0.25
+
         s_ranks = r.get("seriesRanks", [])
         series_adj = 0.0
         if isinstance(s_ranks, list) and len(s_ranks) > 0:
@@ -182,10 +190,10 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
 
         win_p = (TODA_WIN_LOGIT[boat] + rel_win * 0.56 + rel_two * 0.22 + rank_adj
                  + rel_motor * 0.42 + rel_boat * 0.10 + fl_pen + st_score * 0.65
-                 + series_adj + parts_adj + wind_adj + flow_win)
+                 + series_adj + parts_adj + before_adj + wind_adj + flow_win)
         place_p = (TODA_PLACE_LOGIT[boat] + rel_win * 0.42 + rel_two * 0.44 + rank_adj * 0.75
                    + rel_motor * 0.46 + rel_boat * 0.14 + fl_pen * 0.65 + st_score * 0.35
-                   + series_adj * 0.8 + flow_place)
+                   + series_adj * 0.8 + before_adj * 0.6 + flow_place)
         third_p = (TODA_THIRD_LOGIT[boat] + rel_win * 0.32 + rel_two * 0.32 + rel_three * 0.42
                    + rank_adj * 0.55 + rel_motor * 0.38 + rel_boat * 0.16 + series_adj * 0.6 + flow_place * 0.85)
 
@@ -194,26 +202,25 @@ def evaluate_toda_v4_models(racers: list, weather: dict, wind_dir_csv: str, wind
             "winPower": win_p,
             "placePower": place_p,
             "thirdPower": third_p,
+            "is_headwind": is_headwind,
             "_raw": r,
         })
     return models
 
 
-def generate_bets_v1_and_v2(models: list, iron_th: float = 0.58, skip_ken: bool = True):
-    """旧版(v1: 10点固定均等) と 改善版(v2: 4戦術圧縮＋傾斜配分) の両方の買い目を生成"""
+def generate_v5_vs_v6(models: list, odds3t: dict):
+    """v5.5(旧カドロジック) と v6.0(展開スジ連動・4-5復活＆3着残し) を直接比較する"""
     boat_map = {m["boat"]: m for m in models}
     max_wp = max(m["winPower"] for m in models)
     exp_w = {m["boat"]: math.exp((m["winPower"] - max_wp) * 0.92) for m in models}
     sum_w = sum(exp_w.values())
     win_prob = {b: v / sum_w for b, v in exp_w.items()}
-
     in_prob = win_prob[1]
+
     r2, r3, r4 = boat_map[2]["_raw"], boat_map[3]["_raw"], boat_map[4]["_raw"]
     b2_w = parse_num(r2.get("natWinRate"), 5.0) * 0.6 + (parse_num(r2.get("locWinRate"), 0.0) or parse_num(r2.get("natWinRate"), 5.0)) * 0.4
     b3_w = parse_num(r3.get("natWinRate"), 5.0) * 0.6 + (parse_num(r3.get("locWinRate"), 0.0) or parse_num(r3.get("natWinRate"), 5.0)) * 0.4
-    st2 = parse_num(r2.get("avgST"), 0.16)
-    st3 = parse_num(r3.get("avgST"), 0.16)
-    st4 = parse_num(r4.get("avgST"), 0.16)
+    st2, st3, st4 = parse_num(r2.get("avgST"), 0.16), parse_num(r3.get("avgST"), 0.16), parse_num(r4.get("avgST"), 0.16)
     wall_score = ((b2_w * 0.4 + b3_w * 0.6) - 5.50) + (st4 - min(st2, st3)) * 10.0
 
     def place_sc(ax, tg):
@@ -232,107 +239,108 @@ def generate_bets_v1_and_v2(models: list, iron_th: float = 0.58, skip_ken: bool 
         p3 = math.exp(third_sc(f, t) * 0.75) / t_sum
         return p1 * p2 * p3
 
-    # --- 旧版 v1 (2頭軸 10点固定均等買い) ---
-    w_sorted = sorted(range(1, 7), key=lambda b: win_prob[b], reverse=True)
-    v1_first = w_sorted[:2]
-    v1_sec_sorted = sorted(range(1, 7), key=lambda b: (place_sc(v1_first[0], b) + place_sc(v1_first[1], b)) / 2, reverse=True)
-    v1_sec = list(dict.fromkeys(v1_first + v1_sec_sorted))[:3]
-    v1_thd_sorted = sorted(range(1, 7), key=lambda b: boat_map[b]["thirdPower"], reverse=True)
-    v1_thd = list(dict.fromkeys(v1_sec + v1_thd_sorted))[:4]
-    v1_combos = []
-    for f in v1_first:
-        for s in v1_sec:
-            if f == s:
+    def pack_bets(raw_list, max_pts=6, min_odds=8.0):
+        uniq = []
+        seen = set()
+        for f, s, t in raw_list:
+            code = f"{f}-{s}-{t}"
+            if code in seen:
                 continue
-            for t in v1_thd:
-                if t not in (f, s) and f"{f}-{s}-{t}" not in v1_combos:
-                    v1_combos.append(f"{f}-{s}-{t}")
-    v1_bets = {c: 300 for c in v1_combos[:10]}  # 1点300円均等（計3,000円）
+            seen.add(code)
+            real_o = parse_num(odds3t.get(code), 0.0)
+            if real_o > 0 and (real_o < min_odds or real_o > 160.0):
+                continue
+            uniq.append((code, combo_prob(f, s, t), real_o))
+        uniq.sort(key=lambda x: x[1], reverse=True)
+        picked = uniq[:max_pts]
+        if not picked:
+            return {}
+        budget = 3000
+        weights = [(1.0 / x[2] if x[2] > 0 else x[1]) for x in picked]
+        sum_wt = sum(weights)
+        stakes = [max(100, int((budget * (wt / sum_wt)) // 100) * 100) for wt in weights]
+        rem = budget - sum(stakes)
+        i = 0
+        while rem >= 100:
+            stakes[i % len(stakes)] += 100
+            rem -= 100
+            i += 1
+        return {picked[idx][0]: stakes[idx] for idx in range(len(picked))}
 
-    # --- 改善版 v2 (4戦術圧縮 + 確率傾斜配分 計3,000円) ---
     rank_n1_p = sorted([2, 3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)
     rank_n1_t = sorted([2, 3, 4, 5, 6], key=lambda b: third_sc(1, b), reverse=True)
-    raw_v2 = []
 
-    if in_prob >= iron_th and wall_score >= 0.35:
-        mode = "①鉄板イン圧縮"
-        sec = rank_n1_p[:2]
-        thd = list(dict.fromkeys(sec + rank_n1_t[:3]))[:3]
-        for s in sec:
-            for t in thd:
-                if s != t:
-                    raw_v2.append((1, s, t))
-    elif in_prob >= 0.48 and wall_score < 0.35:
+    # --- v5.5 買い目 ---
+    v5_raw = []
+    if in_prob >= 0.48 and in_prob <= 0.66 and wall_score < 0.25:
         mode = "②壁薄ヒモ荒れ"
-        outer_sec = sorted([3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)[:2]
-        thd = list(dict.fromkeys(outer_sec + rank_n1_t[:4]))[:4]
-        for s in outer_sec:
+        outer2 = sorted([3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)[:2]
+        thd = list(dict.fromkeys(outer2 + rank_n1_t[:4]))[:4]
+        for s in outer2:
             for t in thd:
                 if s != t and not (s == 2 and t == 3):
-                    raw_v2.append((1, s, t))
-    elif in_prob < 0.36:
-        mode = "③カド一撃まくり"
-        heads = sorted([2, 3, 4, 5], key=lambda b: win_prob[b], reverse=True)[:2]
+                    v5_raw.append((1, s, t))
+    elif in_prob <= 0.30 and (models[0]["is_headwind"] or parse_num(r4.get("motor2Rate"), 33) >= 43 or st4 <= 0.14):
+        mode = "③厳選カドまくり"
+        heads = sorted([3, 4, 2, 5], key=lambda b: win_prob[b], reverse=True)[:2]
         for f in heads:
-            sc = sorted([b for b in range(1, 7) if b != f and not (f >= 4 and b == 3)], key=lambda b: place_sc(f, b), reverse=True)[:2]
-            tc = sorted([b for b in range(1, 7) if b != f and not (f >= 4 and b == 3)], key=lambda b: third_sc(f, b), reverse=True)[:3]
-            for s in sc:
-                for t in tc:
+            cands = [b for b in range(1, 7) if b != f and not (f >= 4 and b == 3)]
+            for s in cands[:2]:
+                for t in cands[:3]:
                     if s != t:
-                        raw_v2.append((f, s, t))
+                        v5_raw.append((f, s, t))
     else:
-        mode = "④混戦グレー"
-        if skip_ken:
-            return mode, in_prob, wall_score, v1_bets, {}
-        heads = sorted([1, 2, 3], key=lambda b: win_prob[b], reverse=True)[:2]
-        for f in heads:
-            sc = sorted([b for b in range(1, 7) if b != f], key=lambda b: place_sc(f, b), reverse=True)[:2]
-            tc = sorted([b for b in range(1, 7) if b != f], key=lambda b: third_sc(f, b), reverse=True)[:3]
-            for s in sc:
-                for t in tc:
-                    if s != t:
-                        raw_v2.append((f, s, t))
+        mode = "④見(ケン)"
 
-    uniq = []
-    for f, s, t in raw_v2:
-        code = f"{f}-{s}-{t}"
-        if code not in [u[0] for u in uniq] and len(uniq) < 8:
-            uniq.append((code, combo_prob(f, s, t)))
+    # --- v6.0 展開スジ連動・的中底上げ版 ---
+    v6_raw = []
+    if mode == "②壁薄ヒモ荒れ":
+        # 2着は外攻め上位2艇、3着は2〜6枠上位4艇へ拡張（1-2-3のみ除外）
+        outer2 = sorted([3, 4, 5, 6], key=lambda b: place_sc(1, b), reverse=True)[:2]
+        thd = list(dict.fromkeys(outer2 + rank_n1_t[:5]))[:5]
+        for s in outer2:
+            for t in thd:
+                if s != t and not (s == 2 and t == 3):
+                    v6_raw.append((1, s, t))
+    elif mode == "③厳選カドまくり":
+        # 攻め頭は最強の1艇に絞り、2着は「スジ連動艇（4頭なら5枠、3頭なら4枠）＋1枠残し」を優先！
+        lead_head = sorted([3, 4, 2, 5], key=lambda b: win_prob[b], reverse=True)[0]
+        suji_partner = 5 if lead_head == 4 else (4 if lead_head == 3 else (3 if lead_head == 2 else 4))
+        sec_pool = [suji_partner] + [
+            b for b in sorted([1, 2, 3, 4, 5, 6], key=lambda x: place_sc(lead_head, x), reverse=True)
+            if b not in (lead_head, suji_partner)
+        ]
+        sec2 = sec_pool[:2]  # 例: 4頭なら [5, 1]（4-5スジを確実に確保）
+        # 3着は3号艇のイン小回り残しも復活させ、全残艇の3着適性上位4艇までカバー
+        thd_pool = [
+            b for b in sorted([1, 2, 3, 4, 5, 6], key=lambda x: third_sc(lead_head, x), reverse=True)
+            if b != lead_head
+        ]
+        thd4 = list(dict.fromkeys(sec2 + thd_pool))[:4]
+        for s in sec2:
+            for t in thd4:
+                if s != t:
+                    v6_raw.append((lead_head, s, t))
 
-    if not uniq:
-        return mode, in_prob, wall_score, v1_bets, {}
-
-    budget = 3000
-    sum_p = sum(u[1] for u in uniq)
-    stakes = [max(100, int((budget * (u[1] / sum_p)) // 100) * 100) for u in uniq]
-    rem = budget - sum(stakes)
-    idx = 0
-    while rem >= 100:
-        stakes[idx % len(stakes)] += 100
-        rem -= 100
-        idx += 1
-    v2_bets = {uniq[i][0]: stakes[i] for i in range(len(uniq))}
-
-    return mode, in_prob, wall_score, v1_bets, v2_bets
+    return mode, pack_bets(v5_raw, max_pts=6), pack_bets(v6_raw, max_pts=6)
 
 
-def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt="data/betting_roi_report.txt"):
+def run_v6_comparison(csv_dir="demetodadata", data_dir="data", output_txt="data/betting_roi_report.txt"):
     all_csvs = sorted(glob.glob(os.path.join(csv_dir, "demetodadata_*.csv")), reverse=True)
-    if not all_csvs:
-        raise FileNotFoundError(f"CSVが見つかりません: {csv_dir}/demetodadata_*.csv")
-
     df = pd.concat([pd.read_csv(f) for f in sorted(all_csvs[:4])], ignore_index=True)
     df["dt"] = pd.to_datetime(df["日付"])
-    cutoff = datetime.now() - timedelta(days=365 * 3)
-    df = df[df["dt"] >= cutoff].sort_values(["dt", "レース番号"]).reset_index(drop=True)
+    df = df[df["dt"] >= (datetime.now() - timedelta(days=365 * 3))].sort_values(["dt", "レース番号"]).reset_index(drop=True)
 
     col_info = detect_columns(df)
     syussou_map = load_syussou_races(data_dir)
 
-    records = []
+    rows = []
     for _, row in df.iterrows():
         d_str = str(row["日付"]).strip()
         rno = int(row["レース番号"])
+        s_info = syussou_map.get((d_str, rno))
+        if not s_info:
+            continue
 
         actual_combo = ""
         if col_info["combo"] and pd.notna(row[col_info["combo"]]):
@@ -341,21 +349,10 @@ def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt
             try:
                 actual_combo = f"{int(row['1着'])}-{int(row['2着'])}-{int(row['3着'])}"
             except Exception:
-                actual_combo = ""
+                continue
 
-        payout_100 = 0
-        if col_info["payout"] and pd.notna(row[col_info["payout"]]):
-            raw_p = str(row[col_info["payout"]]).replace(",", "").replace("円", "").strip()
-            try:
-                payout_100 = int(float(raw_p))
-            except Exception:
-                payout_100 = 0
-
+        payout_100 = int(parse_num(row.get(col_info["payout"]), 0)) if col_info["payout"] else 0
         if not actual_combo or payout_100 <= 0:
-            continue
-
-        s_info = syussou_map.get((d_str, rno))
-        if not s_info:
             continue
 
         models = evaluate_toda_v4_models(
@@ -364,69 +361,54 @@ def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt
             str(row.get("風向", "無風")),
             parse_num(row.get("風速"), 2.0),
         )
-        mode, in_prob, wall_sc, v1_bets, v2_bets = generate_bets_v1_and_v2(models, iron_th=0.58, skip_ken=True)
+        mode, b5, b6 = generate_v5_vs_v6(models, s_info["odds3t"])
+        if not b5 and not b6:
+            continue
 
-        v1_cost = sum(v1_bets.values())
-        v1_ret = int((v1_bets.get(actual_combo, 0) / 100) * payout_100)
+        c5, r5 = sum(b5.values()), int((b5.get(actual_combo, 0) / 100) * payout_100)
+        c6, r6 = sum(b6.values()), int((b6.get(actual_combo, 0) / 100) * payout_100)
 
-        v2_cost = sum(v2_bets.values())
-        v2_ret = int((v2_bets.get(actual_combo, 0) / 100) * payout_100)
-
-        records.append({
-            "date": d_str,
-            "rno": rno,
-            "mode": mode,
-            "in_prob": in_prob,
-            "wall_score": wall_sc,
-            "actual_combo": actual_combo,
-            "payout_100": payout_100,
-            "v1_cost": v1_cost,
-            "v1_ret": v1_ret,
-            "v1_hit": 1 if v1_ret > 0 else 0,
-            "v2_cost": v2_cost,
-            "v2_ret": v2_ret,
-            "v2_hit": 1 if v2_ret > 0 else 0,
-            "v2_played": 1 if v2_cost > 0 else 0,
+        rows.append({
+            "date": d_str, "rno": rno, "mode": mode, "actual": actual_combo, "payout": payout_100,
+            "c5": c5, "r5": r5, "h5": 1 if r5 > 0 else 0,
+            "c6": c6, "r6": r6, "h6": 1 if r6 > 0 else 0,
         })
 
-    res_df = pd.DataFrame(records)
+    res_df = pd.DataFrame(rows)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = [
-        "=== 戸田スタリオン v2 買い方最適化・回収率(ROI)検証レポート ===",
-        f"実行日時: {now_str} | 検出CSV列: combo={col_info['combo']}, payout={col_info['payout']}",
-        f"検証対象レース数（出走表JSON＋確定配当揃い）: {len(res_df)} レース\n",
+        "=== 戸田スタリオン v5.5 vs v6.0（展開スジ連動・4-5＆3着復活）比較レポート ===",
+        f"実行日時: {now_str} | 厳選対象レース数: {len(res_df)} レース（全 {res_df['date'].nunique()} 開催日）\n",
     ]
 
-    if len(res_df) == 0:
-        lines.append("⚠️ 検証対象レースが0件でした。CSVの列名（払戻金列）を確認してください。")
-    else:
-        v1_c, v1_r = res_df["v1_cost"].sum(), res_df["v1_ret"].sum()
-        v1_roi = (v1_r / v1_c * 100) if v1_c > 0 else 0.0
-        v2_c, v2_r = res_df["v2_cost"].sum(), res_df["v2_ret"].sum()
-        v2_roi = (v2_r / v2_c * 100) if v2_c > 0 else 0.0
-
-        lines.append("--- 1. トータル収支・回収率比較 (1R上限3,000円) ---")
-        lines.append(f"【旧版 v1 (均等10点買い)】購入 {len(res_df)}R | 的中 {res_df['v1_hit'].sum()}R ({res_df['v1_hit'].mean()*100:.1f}%) | 投資 {v1_c:,}円 -> 回収 {v1_r:,}円 | 収支 {v1_r - v1_c:+,}円 (回収率 {v1_roi:.1f}%)")
-        lines.append(f"【改善 v2 (4戦術圧縮＋傾斜)】購入 {res_df['v2_played'].sum()}R | 的中 {res_df['v2_hit'].sum()}R ({res_df[res_df['v2_played']==1]['v2_hit'].mean()*100:.1f}%) | 投資 {v2_c:,}円 -> 回収 {v2_r:,}円 | 収支 {v2_r - v2_c:+,}円 (回収率 {v2_roi:.1f}%)\n")
-
-        lines.append("--- 2. 戦術モード別 パフォーマンス内訳 (v2) ---")
-        for m_name, grp in res_df.groupby("mode"):
-            mc, mr = grp["v2_cost"].sum(), grp["v2_ret"].sum()
-            m_roi = (mr / mc * 100) if mc > 0 else 0.0
-            lines.append(f"  ・{m_name:12s} ({len(grp):3d}R): 的中 {grp['v2_hit'].sum():2d}R | 投資 {mc:7,d}円 -> 回収 {mr:7,d}円 | 収支 {mr - mc:+8,d}円 (回収率 {m_roi:.1f}%)")
-
-        lines.append("\n--- 3. 収益最大化フィルター検証（モード厳選） ---")
-        for f_label, cond in [
-            ("①②③のみ購入（④混戦見ケン・標準）", res_df["v2_played"] == 1),
-            ("①鉄板イン＋②壁薄ヒモ荒れのみ（イン逃げ特化）", res_df["mode"].isin(["①鉄板イン圧縮", "②壁薄ヒモ荒れ"])),
-            ("②壁薄ヒモ荒れ（1-2-3消し）単体", res_df["mode"] == "②壁薄ヒモ荒れ"),
-            ("①鉄板イン圧縮（少点数厚張り）単体", res_df["mode"] == "①鉄板イン圧縮"),
+    if len(res_df) > 0:
+        for ver, c_col, r_col, h_col, label in [
+            ("v5.5", "c5", "r5", "h5", "v5.5 (旧カド2頭・枠順2着)"),
+            ("v6.0", "c6", "r6", "h6", "v6.0 (展開スジ連動・4-5＆3着復活)"),
         ]:
-            sub = res_df[cond]
-            sc = sub["v2_cost"].sum()
-            sr = sub["v2_ret"].sum()
-            s_roi = (sr / sc * 100) if sc > 0 else 0.0
-            lines.append(f"  ・{f_label:30s}: 購入 {len(sub):3d}R | 的中 {sub['v2_hit'].sum():2d}R | 収支 {sr - sc:+8,d}円 (回収率 {s_roi:.1f}%)")
+            tc, tr, th = res_df[c_col].sum(), res_df[r_col].sum(), res_df[h_col].sum()
+            roi = (tr / tc * 100) if tc > 0 else 0.0
+            hit_rate = (th / len(res_df) * 100)
+            lines.append(
+                f"【{label}】的中 {th:2d}/{len(res_df)}R ({hit_rate:4.1f}%) | 投資 {tc:7,d}円 -> 回収 {tr:7,d}円 | 収支 {tr - tc:+8,d}円 (回収率 {roi:5.1f}%)"
+            )
+
+        lines.append("\n--- 戦術モード別の改善効果 ---")
+        for m_name, grp in res_df.groupby("mode"):
+            h5, r5, c5 = grp["h5"].sum(), grp["r5"].sum(), grp["c5"].sum()
+            h6, r6, c6 = grp["h6"].sum(), grp["r6"].sum(), grp["c6"].sum()
+            roi5 = (r5 / c5 * 100) if c5 > 0 else 0.0
+            roi6 = (r6 / c6 * 100) if c6 > 0 else 0.0
+            lines.append(
+                f"  ・{m_name:14s} ({len(grp):3d}R): 的中 {h5:2d}R -> {h6:2d}R ({h6-h5:+d}本) | 回収率 {roi5:5.1f}% -> {roi6:5.1f}% (収支差 {(r6-c6)-(r5-c5):+8,d}円)"
+            )
+
+        # v6で新たに拾えた「惜しい的中」の実例を最大10件表示
+        rescued = res_df[(res_df["h5"] == 0) & (res_df["h6"] == 1)]
+        if len(rescued) > 0:
+            lines.append(f"\n--- v6.0で新たに救済・的中したレース例（計 {len(rescued)} 本増加） ---")
+            for _, rr in rescued.head(10).iterrows():
+                lines.append(f"  ・{rr['date']} {rr['rno']:2d}R [{rr['mode']}] 結果 {rr['actual']} (配当 {rr['payout']:,}円 -> 払戻 {rr['r6']:,}円)")
 
     report_text = "\n".join(lines)
     abs_out = os.path.abspath(output_txt)
@@ -438,4 +420,4 @@ def run_betting_roi_backtest(csv_dir="demetodadata", data_dir="data", output_txt
 
 
 if __name__ == "__main__":
-    run_betting_roi_backtest()
+    run_v6_comparison()
