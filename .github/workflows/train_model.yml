@@ -1,0 +1,40 @@
+name: Auto Train In-Nige Model
+
+on:
+  schedule:
+    # 毎週月曜 05:00 JST (UTC 日曜 20:00) に自動実行
+    - cron: '0 20 * * 0'
+  workflow_dispatch: # GitHub画面からいつでも手動実行可能
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pandas numpy scipy
+
+      - name: Run training script
+        run: python scripts/train_in_nige.py
+
+      - name: Commit and push updated model weights
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/model_weights.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: auto-update model_weights.json (v3)"
+            git push
+          fi
