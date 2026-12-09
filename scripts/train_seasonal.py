@@ -7,7 +7,7 @@ import pandas as pd
 from scipy.optimize import minimize
 
 # 既存のv4特徴量抽出ロジックを流用
-from train_in_nige import try_merge_syussou_json_v4, extract_features_v4
+from scripts.train_in_nige import try_merge_syussou_json_v4, extract_features_v4
 
 def get_season_key(month: int) -> str:
     if month in [1, 2, 3]:
