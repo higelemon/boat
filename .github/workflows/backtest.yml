@@ -1,0 +1,21 @@
+name: Run 3-Year Backtest
+on:
+  workflow_dispatch: # 手動実行ボタンを有効化
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas numpy scipy
+      - run: python scripts/backtest_3years.py
+      - name: Commit report
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add data/backtest_report.txt
+          git commit -m "Update backtest report" || exit 0
+          git push
