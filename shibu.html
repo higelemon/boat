@@ -356,10 +356,10 @@
     <div class="filter-group">
       <label for="sortMetric" style="font-size:0.82rem; font-weight:600;">並び順:</label>
       <select id="sortMetric">
+        <option value="winRate">勝率（1着率）順</option>
         <option value="winCount">1着回数（勝利数）順</option>
         <option value="top3Count">3着以内回数順</option>
         <option value="top2Count">2着以内回数順</option>
-        <option value="winShare">1着占有率順</option>
       </select>
     </div>
   </div>
@@ -375,7 +375,7 @@
         <tr>
           <th style="width: 10%;">順位</th>
           <th style="width: 24%;">支部名</th>
-          <th style="width: 22%;">1着回数<span class="th-sub">1着占有率</span></th>
+          <th style="width: 22%;">勝率<span class="th-sub">1着 / 出走数</span></th>
           <th style="width: 22%;">2着以内<span class="th-sub">1着+2着回数</span></th>
           <th style="width: 22%;">3着以内<span class="th-sub">1〜3着回数</span></th>
         </tr>
@@ -387,8 +387,8 @@
   </div>
 
   <footer>
-    ※CSVの「1着・2着・3着」艇番と「1着選手番号・2着選手番号・3着選手番号」をレーサー情報（racer.csv）と突合して集計しています。<br>
-    ※データ未登録の引退選手などは「不明(引退等)」として集計されます。
+    ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
+    ※勝率は集計対象データ内の支部別出走数（母数）に対する1着率（1着回数÷出走数）です。データ未登録の引退選手などは「不明(引退等)」として集計されます。
   </footer>
 </div>
 
@@ -419,7 +419,6 @@
     return new Date(y, m, d);
   }
 
-  // 登録番号を正規化（前後空白除去・数値文字列化）
   function normalizeRegNo(val) {
     if (!val) return '';
     const trimmed = String(val).replace(/^"|"$/g, '').trim();
@@ -429,7 +428,6 @@
     return trimmed;
   }
 
-  // レーサーCSVのパース
   function parseRacerCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
@@ -459,8 +457,6 @@
     return count;
   }
 
-  // レースデータCSVのパース
-  // 想定列: 日付, レース番号, ..., 1着, 2着, 3着, 配当, 1着選手番号, 2着選手番号, 3着選手番号
   function parseRaceCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
@@ -478,14 +474,21 @@
     if (idxB2 === -1) idxB2 = 12;
     if (idxB3 === -1) idxB3 = 13;
 
-    let idxR1 = headers.findIndex(h => h.includes('1着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-    let idxR2 = headers.findIndex(h => h.includes('2着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-    let idxR3 = headers.findIndex(h => h.includes('3着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+    const findRacerCol = (rankNum, fallbackFromEnd) => {
+      let idx = headers.findIndex(h => h.includes(`${rankNum}着`) && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+      if (idx === -1 && headers.length >= 18) {
+        const candidate = headers.length - fallbackFromEnd;
+        if (candidate >= 0) idx = candidate;
+      }
+      return idx;
+    };
 
-    // フォールバック（末尾3列が選手番号の場合）
-    if (idxR1 === -1 && headers.length >= 18) idxR1 = headers.length - 3;
-    if (idxR2 === -1 && headers.length >= 18) idxR2 = headers.length - 2;
-    if (idxR3 === -1 && headers.length >= 18) idxR3 = headers.length - 1;
+    const idxR1 = findRacerCol(1, 6);
+    const idxR2 = findRacerCol(2, 5);
+    const idxR3 = findRacerCol(3, 4);
+    const idxR4 = headers.findIndex(h => h.includes('4着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+    const idxR5 = headers.findIndex(h => h.includes('5着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+    const idxR6 = headers.findIndex(h => h.includes('6着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
 
     const records = [];
     for (let i = 1; i < lines.length; i++) {
@@ -503,8 +506,11 @@
       const r1 = idxR1 >= 0 ? normalizeRegNo(cols[idxR1]) : '';
       const r2 = idxR2 >= 0 ? normalizeRegNo(cols[idxR2]) : '';
       const r3 = idxR3 >= 0 ? normalizeRegNo(cols[idxR3]) : '';
+      const r4 = idxR4 >= 0 ? normalizeRegNo(cols[idxR4]) : '';
+      const r5 = idxR5 >= 0 ? normalizeRegNo(cols[idxR5]) : '';
+      const r6 = idxR6 >= 0 ? normalizeRegNo(cols[idxR6]) : '';
 
-      if (!r1 && !r2 && !r3) continue;
+      if (!r1 && !r2 && !r3 && !r4 && !r5 && !r6) continue;
 
       records.push({
         year: String(dateObj.getFullYear()),
@@ -516,7 +522,10 @@
         rank3Boat: isNaN(b3) ? null : b3,
         racer1: r1,
         racer2: r2,
-        racer3: r3
+        racer3: r3,
+        racer4: r4,
+        racer5: r5,
+        racer6: r6
       });
     }
     return records;
@@ -567,6 +576,7 @@
       if (!branchStats.has(branchName)) {
         branchStats.set(branchName, {
           branch: branchName,
+          starts: 0,
           win1: 0,
           rank2: 0,
           rank3: 0,
@@ -578,22 +588,22 @@
     };
 
     const targetBoat = boatVal === 'all' ? null : parseInt(boatVal, 10);
-    let totalMatchedWins = 0;
 
     targetRecords.forEach(rec => {
       // 1着
       if (rec.racer1 && (targetBoat === null || rec.rank1Boat === targetBoat)) {
         const bName = racerBranchMap.get(rec.racer1) || '不明(引退等)';
         const st = getBranchObj(bName);
+        st.starts += 1;
         st.win1 += 1;
         st.top2 += 1;
         st.top3 += 1;
-        totalMatchedWins += 1;
       }
       // 2着
       if (rec.racer2 && (targetBoat === null || rec.rank2Boat === targetBoat)) {
         const bName = racerBranchMap.get(rec.racer2) || '不明(引退等)';
         const st = getBranchObj(bName);
+        st.starts += 1;
         st.rank2 += 1;
         st.top2 += 1;
         st.top3 += 1;
@@ -602,28 +612,39 @@
       if (rec.racer3 && (targetBoat === null || rec.rank3Boat === targetBoat)) {
         const bName = racerBranchMap.get(rec.racer3) || '不明(引退等)';
         const st = getBranchObj(bName);
+        st.starts += 1;
         st.rank3 += 1;
         st.top3 += 1;
+      }
+      // 4〜6着（枠番指定がない場合、またはCSVに4〜6着選手番号がある場合に出走母数として加算）
+      if (targetBoat === null) {
+        [rec.racer4, rec.racer5, rec.racer6].forEach(racerNo => {
+          if (racerNo) {
+            const bName = racerBranchMap.get(racerNo) || '不明(引退等)';
+            const st = getBranchObj(bName);
+            st.starts += 1;
+          }
+        });
       }
     });
 
     let rankingList = Array.from(branchStats.values()).map(st => {
-      const winShare = totalMatchedWins > 0 ? (st.win1 / totalMatchedWins) * 100 : 0;
+      const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
       return {
         ...st,
-        winShare
+        winRate
       };
     });
 
     rankingList.sort((a, b) => {
-      if (sortMetric === 'winCount') {
+      if (sortMetric === 'winRate') {
+        if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+      } else if (sortMetric === 'winCount') {
         if (b.win1 !== a.win1) return b.win1 - a.win1;
       } else if (sortMetric === 'top3Count') {
         if (b.top3 !== a.top3) return b.top3 - a.top3;
       } else if (sortMetric === 'top2Count') {
         if (b.top2 !== a.top2) return b.top2 - a.top2;
-      } else if (sortMetric === 'winShare') {
-        if (b.winShare !== a.winShare) return b.winShare - a.winShare;
       }
       return b.win1 - a.win1;
     });
@@ -633,7 +654,7 @@
       const rankClass = rank <= 3 ? `rank-${rank}` : '';
       const localBadge = item.branch === '埼玉' ? '<span class="branch-local-tag">地元</span>' : '';
 
-      const winClass = (sortMetric === 'winCount' || sortMetric === 'winShare') ? 'highlight-cell' : 'rate-cell';
+      const winClass = (sortMetric === 'winRate' || sortMetric === 'winCount') ? 'highlight-cell' : 'rate-cell';
       const top2Class = sortMetric === 'top2Count' ? 'highlight-cell' : 'rate-cell';
       const top3Class = sortMetric === 'top3Count' ? 'highlight-cell' : 'rate-cell';
 
@@ -642,8 +663,8 @@
           <td><span class="rank-badge ${rankClass}">${rank}</span></td>
           <td><span class="branch-name">${item.branch}</span>${localBadge}</td>
           <td class="${winClass}">
-            ${item.win1.toLocaleString()}勝
-            <span class="sub-info">(占有率 ${item.winShare.toFixed(1)}%)</span>
+            ${item.winRate.toFixed(2)}%
+            <span class="sub-info">(${item.win1.toLocaleString()}勝 / ${item.starts.toLocaleString()}走)</span>
           </td>
           <td class="${top2Class}">
             ${item.top2.toLocaleString()}回
