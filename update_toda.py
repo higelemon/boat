@@ -9,6 +9,7 @@ import requests
 
 DATA_DIR = 'demetodadata'
 
+
 def to_half_width(s):
   return s.translate(
       str.maketrans(
@@ -17,6 +18,7 @@ def to_half_width(s):
       )
   )
 
+
 def download_and_parse_lzh(date_str):
   yy = date_str[2:4]
   mm = date_str[4:6]
@@ -24,28 +26,36 @@ def download_and_parse_lzh(date_str):
   date_formatted = f'{date_str[:4]}-{mm}-{dd}'
 
   url = f'https://www1.mbrace.or.jp/od2/K/{date_str[:6]}/k{yy}{mm}{dd}.lzh'
-  
-  # 一般的なPCのChromeブラウザを完全に模倣したヘッダ
+
+  # 一般的なPCのChromeブラウザを模倣したヘッダ
   headers = {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
-      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+      'User-Agent': (
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+          ' (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
+      ),
+      'Accept': (
+          'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8'
+      ),
       'Accept-Language': 'ja,en-US;q=0.9,en;q=0.8',
       'Referer': 'https://www1.mbrace.or.jp/od2/K/dindex.html',
       'Connection': 'keep-alive',
   }
 
   res = None
-  for attempt in range(2):
+  for _ in range(2):
     try:
       r = requests.get(url, headers=headers, timeout=15)
-      print(f"[{date_formatted}] アクセス: {url} (ステータス: {r.status_code}, サイズ: {len(r.content)})")
+      print(
+          f'[{date_formatted}] アクセス: {url}'
+          f' (ステータス: {r.status_code}, サイズ: {len(r.content)})'
+      )
       if r.status_code == 200 and len(r.content) > 100:
         res = r
         break
       elif r.status_code == 404:
         return date_formatted, [], []
     except Exception as e:
-      print(f"[{date_formatted}] 通信エラー: {e}")
+      print(f'[{date_formatted}] 通信エラー: {e}')
     time.sleep(1)
 
   if res is None:
@@ -70,6 +80,7 @@ def download_and_parse_lzh(date_str):
   weather, wind_dir, wind_speed = '晴', '無風', 0.0
   course_st = [None] * 6
   ranks = {}
+  rank_racers = {}
   payout = 0
   in_result_table = False
 
@@ -93,11 +104,19 @@ def download_and_parse_lzh(date_str):
           '2着': ranks.get(2),
           '3着': ranks.get(3),
           '配当': payout,
+          '1着選手番号': rank_racers.get(1),
+          '2着選手番号': rank_racers.get(2),
+          '3着選手番号': rank_racers.get(3),
+          '4着選手番号': rank_racers.get(4),
+          '5着選手番号': rank_racers.get(5),
+          '6着選手番号': rank_racers.get(6),
       })
 
   for raw_line in lines:
     line = to_half_width(raw_line)
-    m_head = re.match(r'^\s*(\d{1,2})R\s+.*?H\d+m\s+(\S+)\s+風\s+(\S+)\s+(\d+)m', line)
+    m_head = re.match(
+        r'^\s*(\d{1,2})R\s+.*?H\d+m\s+(\S+)\s+風\s+(\S+)\s+(\d+)m', line
+    )
     if m_head:
       flush_race()
       curr_rno = int(m_head.group(1))
@@ -106,6 +125,7 @@ def download_and_parse_lzh(date_str):
       wind_speed = float(m_head.group(4))
       course_st = [None] * 6
       ranks = {}
+      rank_racers = {}
       payout = 0
       in_result_table = False
       continue
@@ -119,24 +139,32 @@ def download_and_parse_lzh(date_str):
 
     if in_result_table:
       m_res = re.match(
-          r'^\s*(0[1-6]|[FLSK転落失妨エ不欠]{1,2})\s+([1-6])\s+(\d{4})\s+(.+?)\s+\d+\s+\d+\s+[\d.-]+\s+([1-6])\s+([FL]?\d*\.\d+|---)',
+          r'^\s*(0?[1-6]|[FLSK転落失妨エ不欠]{1,2})\s+([1-6])\s+(\d{4})\b',
           line,
       )
       if m_res:
-        chaku_str = m_res.group(1)
+        chaku_str = m_res.group(1).lstrip('0')
         waku = int(m_res.group(2))
-        course = int(m_res.group(5))
-        st_val = m_res.group(6)
+        toban = int(m_res.group(3))
 
-        if st_val != '---':
-          st_val = re.sub(r'^([FL]?)0\.', r'\1.', st_val)
-        else:
-          st_val = None
+        if chaku_str in ['1', '2', '3', '4', '5', '6']:
+          chaku_num = int(chaku_str)
+          if chaku_num <= 3:
+            ranks[chaku_num] = waku
+          rank_racers[chaku_num] = toban
 
-        if chaku_str in ['01', '02', '03']:
-          ranks[int(chaku_str)] = waku
-        if 1 <= course <= 6:
-          course_st[course - 1] = st_val
+        m_st = re.search(
+            r'\s+([1-6])\s+([FL]?\d*\.\d+|---)(?:\s|$)', line
+        )
+        if m_st:
+          course = int(m_st.group(1))
+          st_val = m_st.group(2)
+          if st_val != '---':
+            st_val = re.sub(r'^([FL]?)0\.', r'\1.', st_val)
+          else:
+            st_val = None
+          if 1 <= course <= 6:
+            course_st[course - 1] = st_val
         continue
 
     if '3連単' in line or '３連単' in raw_line:
@@ -146,8 +174,9 @@ def download_and_parse_lzh(date_str):
         payout = int(m_pay.group(1))
 
   flush_race()
-  print(f"[{date_formatted}] 抽出完了: {len(day_rows)} レース")
+  print(f'[{date_formatted}] 抽出完了: {len(day_rows)} レース')
   return date_formatted, day_rows, []
+
 
 def update_yearly_data():
   if DATA_DIR and not os.path.exists(DATA_DIR):
@@ -163,7 +192,9 @@ def update_yearly_data():
       existing_df = pd.read_csv(csv_filename, encoding='utf-8-sig')
       if not existing_df.empty and '日付' in existing_df.columns:
         latest_date_str = existing_df['日付'].max()
-        start_date = datetime.strptime(latest_date_str, '%Y-%m-%d') - timedelta(days=3)
+        start_date = datetime.strptime(latest_date_str, '%Y-%m-%d') - timedelta(
+            days=3
+        )
       else:
         start_date = datetime(current_year, 1, 1)
     except Exception:
@@ -179,10 +210,14 @@ def update_yearly_data():
     dates.append(curr.strftime('%Y%m%d'))
     curr += timedelta(days=1)
 
-  print(f'[*] {current_year}年のデータ確認中（{start_date.strftime("%Y-%m-%d")} ～ {end_date.strftime("%Y-%m-%d")} / 全 {len(dates)} 日）...')
+  print(
+      f'[*] {current_year}年のデータ確認中'
+      f'（{start_date.strftime("%Y-%m-%d")} ～ {end_date.strftime("%Y-%m-%d")}'
+      f' / 全 {len(dates)} 日）...'
+  )
 
   new_rows = []
-  # 同時接続によるブロックを避けるため直列で1秒間隔を空けて取得
+  # 同時接続によるブロックを避けるため直列で間隔を空けて取得
   for d in dates:
     date_fmt, day_rows, _ = download_and_parse_lzh(d)
     if day_rows:
@@ -195,15 +230,23 @@ def update_yearly_data():
     return
 
   new_df = pd.DataFrame(new_rows)
-  
+
   if not existing_df.empty:
-    combined_df = pd.concat([existing_df, new_df]).drop_duplicates(subset=['日付', 'レース番号'], keep='last')
+    combined_df = pd.concat([existing_df, new_df]).drop_duplicates(
+        subset=['日付', 'レース番号'], keep='last'
+    )
   else:
     combined_df = new_df
 
-  combined_df = combined_df.sort_values(['日付', 'レース番号']).reset_index(drop=True)
+  combined_df = combined_df.sort_values(['日付', 'レース番号']).reset_index(
+      drop=True
+  )
   combined_df.to_csv(csv_filename, index=False, encoding='utf-8-sig')
-  print(f'[★] 完了: {csv_filename} を更新しました（総レコード数: {len(combined_df)}）')
+  print(
+      f'[★] 完了: {csv_filename} を更新しました（総レコード数:'
+      f' {len(combined_df)}）'
+  )
+
 
 if __name__ == '__main__':
   update_yearly_data()
