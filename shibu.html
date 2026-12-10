@@ -357,9 +357,9 @@
       <label for="sortMetric" style="font-size:0.82rem; font-weight:600;">並び順:</label>
       <select id="sortMetric">
         <option value="winRate">勝率（1着率）順</option>
+        <option value="quinellaRate">2連対率（2着以内率）順</option>
+        <option value="trioRate">3連対率（3着以内率）順</option>
         <option value="winCount">1着回数（勝利数）順</option>
-        <option value="top3Count">3着以内回数順</option>
-        <option value="top2Count">2着以内回数順</option>
       </select>
     </div>
   </div>
@@ -376,8 +376,8 @@
           <th style="width: 10%;">順位</th>
           <th style="width: 24%;">支部名</th>
           <th style="width: 22%;">勝率<span class="th-sub">1着 / 出走数</span></th>
-          <th style="width: 22%;">2着以内<span class="th-sub">1着+2着回数</span></th>
-          <th style="width: 22%;">3着以内<span class="th-sub">1〜3着回数</span></th>
+          <th style="width: 22%;">2連対率<span class="th-sub">2着以内 / 出走数</span></th>
+          <th style="width: 22%;">3連対率<span class="th-sub">3着以内 / 出走数</span></th>
         </tr>
       </thead>
       <tbody id="rankingBody">
@@ -388,7 +388,7 @@
 
   <footer>
     ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
-    ※勝率は集計対象データ内の支部別出走数（母数）に対する1着率（1着回数÷出走数）です。データ未登録の引退選手などは「不明(引退等)」として集計されます。
+    ※勝率・2連対率・3連対率は集計対象データ内の支部別出走数（母数）に対する割合です。データ未登録の引退選手などは「不明(引退等)」として集計されます。
   </footer>
 </div>
 
@@ -616,7 +616,7 @@
         st.rank3 += 1;
         st.top3 += 1;
       }
-      // 4〜6着（枠番指定がない場合、またはCSVに4〜6着選手番号がある場合に出走母数として加算）
+      // 4〜6着（枠番指定がない場合に出走母数として加算）
       if (targetBoat === null) {
         [rec.racer4, rec.racer5, rec.racer6].forEach(racerNo => {
           if (racerNo) {
@@ -630,21 +630,25 @@
 
     let rankingList = Array.from(branchStats.values()).map(st => {
       const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
+      const quinellaRate = st.starts > 0 ? (st.top2 / st.starts) * 100 : 0;
+      const trioRate = st.starts > 0 ? (st.top3 / st.starts) * 100 : 0;
       return {
         ...st,
-        winRate
+        winRate,
+        quinellaRate,
+        trioRate
       };
     });
 
     rankingList.sort((a, b) => {
       if (sortMetric === 'winRate') {
         if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+      } else if (sortMetric === 'quinellaRate') {
+        if (b.quinellaRate !== a.quinellaRate) return b.quinellaRate - a.quinellaRate;
+      } else if (sortMetric === 'trioRate') {
+        if (b.trioRate !== a.trioRate) return b.trioRate - a.trioRate;
       } else if (sortMetric === 'winCount') {
         if (b.win1 !== a.win1) return b.win1 - a.win1;
-      } else if (sortMetric === 'top3Count') {
-        if (b.top3 !== a.top3) return b.top3 - a.top3;
-      } else if (sortMetric === 'top2Count') {
-        if (b.top2 !== a.top2) return b.top2 - a.top2;
       }
       return b.win1 - a.win1;
     });
@@ -655,8 +659,8 @@
       const localBadge = item.branch === '埼玉' ? '<span class="branch-local-tag">地元</span>' : '';
 
       const winClass = (sortMetric === 'winRate' || sortMetric === 'winCount') ? 'highlight-cell' : 'rate-cell';
-      const top2Class = sortMetric === 'top2Count' ? 'highlight-cell' : 'rate-cell';
-      const top3Class = sortMetric === 'top3Count' ? 'highlight-cell' : 'rate-cell';
+      const quiClass = sortMetric === 'quinellaRate' ? 'highlight-cell' : 'rate-cell';
+      const trioClass = sortMetric === 'trioRate' ? 'highlight-cell' : 'rate-cell';
 
       return `
         <tr>
@@ -666,13 +670,13 @@
             ${item.winRate.toFixed(2)}%
             <span class="sub-info">(${item.win1.toLocaleString()}勝 / ${item.starts.toLocaleString()}走)</span>
           </td>
-          <td class="${top2Class}">
-            ${item.top2.toLocaleString()}回
-            <span class="sub-info">(1着:${item.win1} / 2着:${item.rank2})</span>
+          <td class="${quiClass}">
+            ${item.quinellaRate.toFixed(2)}%
+            <span class="sub-info">(${item.top2.toLocaleString()}回)</span>
           </td>
-          <td class="${top3Class}">
-            ${item.top3.toLocaleString()}回
-            <span class="sub-info">(3着:${item.rank3})</span>
+          <td class="${trioClass}">
+            ${item.trioRate.toFixed(2)}%
+            <span class="sub-info">(${item.top3.toLocaleString()}回)</span>
           </td>
         </tr>
       `;
