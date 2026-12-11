@@ -29,11 +29,11 @@ jobs:
 
       - name: Run race data update script
         run: |
-          python update_toda.py
+          python scripts/update_toda.py
 
       - name: Run racer data update script
         run: |
-          python update_racer.py
+          python scripts/update_racer.py
 
       - name: Commit and push updated CSV
         run: |
