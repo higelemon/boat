@@ -588,8 +588,8 @@
       <select id="sortMetric">
         <option value="winRate">勝率（1着率）順</option>
         <option value="winCount">1着回数（勝利数）順</option>
-        <option value="top3Count">3着以内回数順</option>
-        <option value="top2Count">2着以内回数順</option>
+        <option value="top3Count">3連対率・3着以内順</option>
+        <option value="top2Count">2連対率・2着以内順</option>
       </select>
     </div>
   </div>
@@ -606,8 +606,8 @@
           <th style="width: 10%;">順位</th>
           <th style="width: 24%;">支部名</th>
           <th style="width: 22%;">勝率<span class="th-sub">1着 / 出走数</span></th>
-          <th style="width: 22%;">2着以内<span class="th-sub">1着+2着回数</span></th>
-          <th style="width: 22%;">3着以内<span class="th-sub">1〜3着回数</span></th>
+          <th style="width: 22%;">2連対率<span class="th-sub">2着以内 / 出走数</span></th>
+          <th style="width: 22%;">3連対率<span class="th-sub">3着以内 / 出走数</span></th>
         </tr>
       </thead>
       <tbody id="rankingBody">
@@ -966,6 +966,8 @@
 
     let rankingList = Array.from(branchStats.values()).map(st => {
       const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
+      const top2Rate = st.starts > 0 ? (st.top2 / st.starts) * 100 : 0;
+      const top3Rate = st.starts > 0 ? (st.top3 / st.starts) * 100 : 0;
       const sortedRacerWins = Array.from(st.racerWins.values()).sort((a, b) => {
         if (b.wins !== a.wins) return b.wins - a.wins;
         return parseInt(a.regNo, 10) - parseInt(b.regNo, 10);
@@ -973,6 +975,8 @@
       return {
         ...st,
         winRate,
+        top2Rate,
+        top3Rate,
         sortedRacerWins
       };
     });
@@ -983,8 +987,10 @@
       } else if (sortMetric === 'winCount') {
         if (b.win1 !== a.win1) return b.win1 - a.win1;
       } else if (sortMetric === 'top3Count') {
+        if (b.top3Rate !== a.top3Rate) return b.top3Rate - a.top3Rate;
         if (b.top3 !== a.top3) return b.top3 - a.top3;
       } else if (sortMetric === 'top2Count') {
+        if (b.top2Rate !== a.top2Rate) return b.top2Rate - a.top2Rate;
         if (b.top2 !== a.top2) return b.top2 - a.top2;
       }
       return b.win1 - a.win1;
@@ -1000,7 +1006,7 @@
 
       const unknownBtn = isUnknown
         ? `<br><button type="button" class="unknown-detail-btn" data-action="open-unknown">選手番号を確認 (${currentUnknownList.length}名)</button>`
-        : `<span class="branch-expand-hint"></span>`;
+        : `<span class="branch-expand-hint"><span class="expand-caret">▶</span>選手別</span>`;
 
       const rowClasses = ['branch-row'];
       if (isUnknown) {
@@ -1020,15 +1026,15 @@
           <td><span class="branch-name">${safeBranch}</span>${localBadge}${unknownBtn}</td>
           <td class="${winClass}">
             ${item.winRate.toFixed(2)}%
-            <span class="sub-info">(${item.win1.toLocaleString()}勝 / ${item.starts.toLocaleString()}走)</span>
+            <span class="sub-info">(${item.win1.toLocaleString()} / ${item.starts.toLocaleString()})</span>
           </td>
           <td class="${top2Class}">
-            ${item.top2.toLocaleString()}回
-            <span class="sub-info">(1着:${item.win1} / 2着:${item.rank2})</span>
+            ${item.top2Rate.toFixed(2)}%
+            <span class="sub-info">(${item.top2.toLocaleString()} / ${item.starts.toLocaleString()})</span>
           </td>
           <td class="${top3Class}">
-            ${item.top3.toLocaleString()}回
-            <span class="sub-info">(3着:${item.rank3})</span>
+            ${item.top3Rate.toFixed(2)}%
+            <span class="sub-info">(${item.top3.toLocaleString()} / ${item.starts.toLocaleString()})</span>
           </td>
         </tr>
       `;
