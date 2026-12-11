@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>ボートレース戸田 強い支部ランキング</title>
   <style>
     :root {
@@ -828,27 +829,16 @@
     return monthNum === parseInt(filterVal, 10);
   }
 
-  function toggleBranchExpand(rowId, detailRowId, branchName) {
-    const rowEl = document.getElementById(rowId);
-    const detailEl = document.getElementById(detailRowId);
-    if (!rowEl || !detailEl) return;
-
-    const willOpen = !detailEl.classList.contains('is-open');
-
-    document.querySelectorAll('#rankingBody tr.branch-clickable.is-open').forEach(el => {
-      el.classList.remove('is-open');
+  function setSingleExpandedBranch(branchName) {
+    expandedBranch = branchName;
+    document.querySelectorAll('#rankingBody tr.branch-clickable').forEach(tr => {
+      const isMatch = branchName !== null && tr.dataset.branch === branchName;
+      tr.classList.toggle('is-open', isMatch);
     });
-    document.querySelectorAll('#rankingBody tr.racer-detail-row.is-open').forEach(el => {
-      el.classList.remove('is-open');
+    document.querySelectorAll('#rankingBody tr.racer-detail-row').forEach(tr => {
+      const isMatch = branchName !== null && tr.dataset.detailFor === branchName;
+      tr.classList.toggle('is-open', isMatch);
     });
-
-    if (willOpen) {
-      detailEl.classList.add('is-open');
-      rowEl.classList.add('is-open');
-      expandedBranch = branchName;
-    } else {
-      expandedBranch = null;
-    }
   }
 
   function renderTable() {
@@ -1006,23 +996,18 @@
       const isUnknown = item.branch === UNKNOWN_BRANCH;
       const isExpanded = !isUnknown && expandedBranch === item.branch;
       const localBadge = item.branch === '埼玉' ? '<span class="branch-local-tag">地元</span>' : '';
-      const rowId = `branch-row-${idx}`;
-      const detailRowId = `racer-detail-row-${idx}`;
+      const safeBranch = escapeHtml(item.branch);
 
       const unknownBtn = isUnknown
-        ? `<br><button type="button" class="unknown-detail-btn" onclick="event.stopPropagation(); openUnknownModal();">選手番号を確認 (${currentUnknownList.length}名)</button>`
+        ? `<br><button type="button" class="unknown-detail-btn" data-action="open-unknown">選手番号を確認 (${currentUnknownList.length}名)</button>`
         : `<span class="branch-expand-hint"><span class="expand-caret">▶</span>選手別</span>`;
 
       const rowClasses = ['branch-row'];
-      let rowClickAttr = '';
       if (isUnknown) {
         rowClasses.push('unknown-row');
-        rowClickAttr = ' onclick="openUnknownModal()"';
       } else {
         rowClasses.push('branch-clickable');
         if (isExpanded) rowClasses.push('is-open');
-        const escapedBranchAttr = escapeHtml(item.branch).replace(/'/g, ''');
-        rowClickAttr = ` onclick="toggleBranchExpand('${rowId}', '${detailRowId}', '${escapedBranchAttr}')"`;
       }
 
       const winClass = (sortMetric === 'winRate' || sortMetric === 'winCount') ? 'highlight-cell' : 'rate-cell';
@@ -1030,9 +1015,9 @@
       const top3Class = sortMetric === 'top3Count' ? 'highlight-cell' : 'rate-cell';
 
       const mainRowHtml = `
-        <tr id="${rowId}" class="${rowClasses.join(' ')}"${rowClickAttr}>
+        <tr class="${rowClasses.join(' ')}" data-branch="${safeBranch}" data-unknown="${isUnknown ? '1' : '0'}">
           <td><span class="rank-badge ${rankClass}">${rank}</span></td>
-          <td><span class="branch-name">${escapeHtml(item.branch)}</span>${localBadge}${unknownBtn}</td>
+          <td><span class="branch-name">${safeBranch}</span>${localBadge}${unknownBtn}</td>
           <td class="${winClass}">
             ${item.winRate.toFixed(2)}%
             <span class="sub-info">(${item.win1.toLocaleString()}勝 / ${item.starts.toLocaleString()}走)</span>
@@ -1061,9 +1046,9 @@
         : `<div class="racer-win-empty">この条件での勝利（1着）記録はありません</div>`;
 
       const detailRowHtml = `
-        <tr id="${detailRowId}" class="racer-detail-row${isExpanded ? ' is-open' : ''}">
+        <tr class="racer-detail-row${isExpanded ? ' is-open' : ''}" data-detail-for="${safeBranch}">
           <td colspan="5" class="racer-detail-cell">
-            <div class="racer-detail-title">${escapeHtml(item.branch)}支部 選手別勝利数（計 ${item.win1.toLocaleString()}勝）</div>
+            <div class="racer-detail-title">${safeBranch}支部 選手別勝利数（計 ${item.win1.toLocaleString()}勝）</div>
             ${racerChipsHtml}
           </td>
         </tr>
@@ -1074,6 +1059,30 @@
 
     tbody.innerHTML = htmlRows.join('');
   }
+
+  document.getElementById('rankingBody').addEventListener('click', (e) => {
+    const unknownBtn = e.target.closest('[data-action="open-unknown"]');
+    if (unknownBtn) {
+      openUnknownModal();
+      return;
+    }
+    const row = e.target.closest('tr.branch-row');
+    if (!row) return;
+
+    if (row.dataset.unknown === '1') {
+      openUnknownModal();
+      return;
+    }
+
+    const branchName = row.dataset.branch || '';
+    if (!branchName) return;
+
+    if (expandedBranch === branchName) {
+      setSingleExpandedBranch(null);
+    } else {
+      setSingleExpandedBranch(branchName);
+    }
+  });
 
   function openUnknownModal() {
     const modal = document.getElementById('unknownModal');
@@ -1087,12 +1096,12 @@
     } else {
       tbody.innerHTML = currentUnknownList.map(u => `
         <tr>
-          <td><span class="reg-no-badge">${u.regNo}</span></td>
+          <td><span class="reg-no-badge">${escapeHtml(u.regNo)}</span></td>
           <td class="count-cell">${u.starts.toLocaleString()}走</td>
           <td>${u.win1.toLocaleString()}</td>
           <td>${u.rank2.toLocaleString()}</td>
           <td>${u.rank3.toLocaleString()}</td>
-          <td style="font-size:0.78rem; color:#475569;">${u.lastDate}</td>
+          <td style="font-size:0.78rem; color:#475569;">${escapeHtml(u.lastDate)}</td>
         </tr>
       `).join('');
     }
@@ -1301,6 +1310,5 @@
   window.addEventListener('resize', sendHeight);
   new ResizeObserver(sendHeight).observe(document.body);
 </script>
-
 </body>
 </html>
