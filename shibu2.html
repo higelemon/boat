@@ -197,8 +197,27 @@
       word-break: break-all;
     }
 
-    tbody tr:nth-child(even) {
+    tbody tr.branch-row:nth-child(4n+1),
+    tbody tr.branch-row:nth-child(4n+2) {
+      background-color: #ffffff;
+    }
+
+    tbody tr.branch-row:nth-child(4n+3),
+    tbody tr.branch-row:nth-child(4n+4) {
       background-color: #fafcfe;
+    }
+
+    tr.branch-clickable {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    tr.branch-clickable:hover {
+      background-color: #f0fdfa !important;
+    }
+
+    tr.branch-clickable.is-open {
+      background-color: #e6f7f5 !important;
     }
 
     tr.unknown-row {
@@ -207,7 +226,7 @@
     }
 
     tr.unknown-row:hover {
-      background-color: #fef3c7;
+      background-color: #fef3c7 !important;
     }
 
     .rank-badge {
@@ -230,6 +249,24 @@
       font-size: 1.02rem;
       color: #1e293b;
     }
+    .branch-expand-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      vertical-align: middle;
+    }
+    .expand-caret {
+      display: inline-block;
+      transition: transform 0.18s ease;
+      font-size: 0.68rem;
+    }
+    tr.branch-clickable.is-open .expand-caret {
+      transform: rotate(90deg);
+    }
     .branch-local-tag {
       display: inline-block;
       font-size: 0.68rem;
@@ -241,6 +278,49 @@
       margin-left: 4px;
       vertical-align: middle;
       font-weight: 700;
+    }
+
+    /* 支部クリック時の選手別勝利数展開行 */
+    tr.racer-detail-row {
+      display: none;
+      background-color: #f8fafc !important;
+    }
+    tr.racer-detail-row.is-open {
+      display: table-row;
+    }
+    td.racer-detail-cell {
+      padding: 10px 14px 14px;
+      text-align: left;
+      word-break: normal;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .racer-detail-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+    .racer-win-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 6px 10px;
+    }
+    .racer-win-chip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .racer-win-empty {
+      font-size: 0.82rem;
+      color: var(--sub-text);
     }
 
     .unknown-detail-btn {
@@ -431,6 +511,8 @@
       td { padding: 8px 2px; font-size: 0.82rem; }
       .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
       .branch-name { font-size: 0.92rem; }
+      .racer-win-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 6px; }
+      .racer-win-chip { font-size: 0.78rem; padding: 4px 6px; }
     }
   </style>
 </head>
@@ -535,7 +617,7 @@
 
   <footer>
     ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
-    ※勝率は集計対象データ内の支部別出走数（母数）に対する1着率（1着回数÷出走数）です。データ未登録の引退選手などは「不明(引退等)」として集計され、クリックで選手番号を確認できます。
+    ※支部名をクリックすると、その支部の選手別勝利数（〇〇〇〇 〇勝）を展開表示できます。データ未登録の引退選手などは「不明(引退等)」として集計され、クリックで選手番号を確認できます。
   </footer>
 </div>
 
@@ -577,8 +659,9 @@
   const UNKNOWN_BRANCH = '不明(引退等)';
 
   let allRawRecords = [];
-  let racerBranchMap = new Map(); // 登録番号(文字列) -> 支部名
+  let racerInfoMap = new Map();   // 登録番号(文字列) -> { name, branch }
   let currentUnknownList = [];    // 現在の絞り込み条件における不明選手一覧
+  let expandedBranch = null;      // 現在展開中の支部名（常に1つのみ保持）
 
   function formatJpDate(dateObj) {
     const y = dateObj.getFullYear();
@@ -606,6 +689,14 @@
     return trimmed;
   }
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+
   function parseRacerCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
@@ -613,9 +704,11 @@
 
     const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
     let idxRegNo = headers.findIndex(h => h.includes('登録番号') || h.includes('登番') || h.includes('選手番号'));
+    let idxName = headers.findIndex(h => h.includes('レーサー名') || h.includes('選手名') || h === '名前' || h === '氏名');
     let idxBranch = headers.findIndex(h => h.includes('支部'));
 
     if (idxRegNo === -1) idxRegNo = 0;
+    if (idxName === -1) idxName = 1;
     if (idxBranch === -1) idxBranch = 8;
 
     let count = 0;
@@ -627,8 +720,11 @@
 
       const regNo = normalizeRegNo(cols[idxRegNo]);
       const branch = cols[idxBranch];
+      const rawName = idxName >= 0 && idxName < cols.length ? cols[idxName] : '';
+      const name = rawName ? rawName.replace(/\s+/g, ' ').trim() : `登録${regNo}`;
+
       if (regNo && branch) {
-        racerBranchMap.set(regNo, branch);
+        racerInfoMap.set(regNo, { name, branch });
         count++;
       }
     }
@@ -725,6 +821,30 @@
     return monthNum === parseInt(filterVal, 10);
   }
 
+  function toggleBranchExpand(rowId, detailRowId, branchName) {
+    const rowEl = document.getElementById(rowId);
+    const detailEl = document.getElementById(detailRowId);
+    if (!rowEl || !detailEl) return;
+
+    const willOpen = !detailEl.classList.contains('is-open');
+
+    // すでに開いている他の支部をすべて閉じる
+    document.querySelectorAll('#rankingBody tr.branch-clickable.is-open').forEach(el => {
+      el.classList.remove('is-open');
+    });
+    document.querySelectorAll('#rankingBody tr.racer-detail-row.is-open').forEach(el => {
+      el.classList.remove('is-open');
+    });
+
+    if (willOpen) {
+      detailEl.classList.add('is-open');
+      rowEl.classList.add('is-open');
+      expandedBranch = branchName;
+    } else {
+      expandedBranch = null;
+    }
+  }
+
   function renderTable() {
     const tbody = document.getElementById('rankingBody');
     const boatVal = document.getElementById('boatFilter').value;
@@ -762,10 +882,20 @@
           rank2: 0,
           rank3: 0,
           top2: 0,
-          top3: 0
+          top3: 0,
+          racerWins: new Map() // regNo -> { regNo, name, wins }
         });
       }
       return branchStats.get(branchName);
+    };
+
+    const addRacerWin = (branchObj, regNo, rInfo) => {
+      if (!regNo) return;
+      const displayName = rInfo?.name || `登録${regNo}`;
+      if (!branchObj.racerWins.has(regNo)) {
+        branchObj.racerWins.set(regNo, { regNo, name: displayName, wins: 0 });
+      }
+      branchObj.racerWins.get(regNo).wins += 1;
     };
 
     const recordUnknown = (regNo, rank, dateStr) => {
@@ -792,17 +922,22 @@
     targetRecords.forEach(rec => {
       // 1着
       if (rec.racer1 && (targetBoat === null || rec.rank1Boat === targetBoat)) {
-        const bName = racerBranchMap.get(rec.racer1) || UNKNOWN_BRANCH;
+        const rInfo = racerInfoMap.get(rec.racer1);
+        const bName = rInfo?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
         st.starts += 1;
         st.win1 += 1;
         st.top2 += 1;
         st.top3 += 1;
-        if (bName === UNKNOWN_BRANCH) recordUnknown(rec.racer1, 1, rec.dateStr);
+        if (bName !== UNKNOWN_BRANCH) {
+          addRacerWin(st, rec.racer1, rInfo);
+        } else {
+          recordUnknown(rec.racer1, 1, rec.dateStr);
+        }
       }
       // 2着
       if (rec.racer2 && (targetBoat === null || rec.rank2Boat === targetBoat)) {
-        const bName = racerBranchMap.get(rec.racer2) || UNKNOWN_BRANCH;
+        const bName = racerInfoMap.get(rec.racer2)?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
         st.starts += 1;
         st.rank2 += 1;
@@ -812,18 +947,18 @@
       }
       // 3着
       if (rec.racer3 && (targetBoat === null || rec.rank3Boat === targetBoat)) {
-        const bName = racerBranchMap.get(rec.racer3) || UNKNOWN_BRANCH;
+        const bName = racerInfoMap.get(rec.racer3)?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
         st.starts += 1;
         st.rank3 += 1;
         st.top3 += 1;
         if (bName === UNKNOWN_BRANCH) recordUnknown(rec.racer3, 3, rec.dateStr);
       }
-      // 4〜6着（枠番指定がない場合、またはCSVに4〜6着選手番号がある場合に出走母数として加算）
+      // 4〜6着
       if (targetBoat === null) {
         [rec.racer4, rec.racer5, rec.racer6].forEach((racerNo, i) => {
           if (racerNo) {
-            const bName = racerBranchMap.get(racerNo) || UNKNOWN_BRANCH;
+            const bName = racerInfoMap.get(racerNo)?.branch || UNKNOWN_BRANCH;
             const st = getBranchObj(bName);
             st.starts += 1;
             if (bName === UNKNOWN_BRANCH) recordUnknown(racerNo, i + 4, rec.dateStr);
@@ -839,9 +974,14 @@
 
     let rankingList = Array.from(branchStats.values()).map(st => {
       const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
+      const sortedRacerWins = Array.from(st.racerWins.values()).sort((a, b) => {
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return parseInt(a.regNo, 10) - parseInt(b.regNo, 10);
+      });
       return {
         ...st,
-        winRate
+        winRate,
+        sortedRacerWins
       };
     });
 
@@ -862,20 +1002,35 @@
       const rank = idx + 1;
       const rankClass = rank <= 3 ? `rank-${rank}` : '';
       const isUnknown = item.branch === UNKNOWN_BRANCH;
+      const isExpanded = !isUnknown && expandedBranch === item.branch;
       const localBadge = item.branch === '埼玉' ? '<span class="branch-local-tag">地元</span>' : '';
+      const rowId = `branch-row-${idx}`;
+      const detailRowId = `racer-detail-row-${idx}`;
+
       const unknownBtn = isUnknown
-        ? `<br><button type="button" class="unknown-detail-btn" onclick="openUnknownModal()">選手番号を確認 (${currentUnknownList.length}名)</button>`
-        : '';
-      const rowAttr = isUnknown ? ' class="unknown-row" onclick="openUnknownModal()"' : '';
+        ? `<br><button type="button" class="unknown-detail-btn" onclick="event.stopPropagation(); openUnknownModal();">選手番号を確認 (${currentUnknownList.length}名)</button>`
+        : `<span class="branch-expand-hint"><span class="expand-caret">▶</span>選手別</span>`;
+
+      const rowClasses = ['branch-row'];
+      let rowClickAttr = '';
+      if (isUnknown) {
+        rowClasses.push('unknown-row');
+        rowClickAttr = ' onclick="openUnknownModal()"';
+      } else {
+        rowClasses.push('branch-clickable');
+        if (isExpanded) rowClasses.push('is-open');
+        const escapedBranchAttr = escapeHtml(item.branch).replace(/'/g, ''');
+        rowClickAttr = ` onclick="toggleBranchExpand('${rowId}', '${detailRowId}', '${escapedBranchAttr}')"`;
+      }
 
       const winClass = (sortMetric === 'winRate' || sortMetric === 'winCount') ? 'highlight-cell' : 'rate-cell';
       const top2Class = sortMetric === 'top2Count' ? 'highlight-cell' : 'rate-cell';
       const top3Class = sortMetric === 'top3Count' ? 'highlight-cell' : 'rate-cell';
 
-      return `
-        <tr${rowAttr}>
+      const mainRowHtml = `
+        <tr id="${rowId}" class="${rowClasses.join(' ')}"${rowClickAttr}>
           <td><span class="rank-badge ${rankClass}">${rank}</span></td>
-          <td><span class="branch-name">${item.branch}</span>${localBadge}${unknownBtn}</td>
+          <td><span class="branch-name">${escapeHtml(item.branch)}</span>${localBadge}${unknownBtn}</td>
           <td class="${winClass}">
             ${item.winRate.toFixed(2)}%
             <span class="sub-info">(${item.win1.toLocaleString()}勝 / ${item.starts.toLocaleString()}走)</span>
@@ -890,6 +1045,29 @@
           </td>
         </tr>
       `;
+
+      if (isUnknown) {
+        return mainRowHtml;
+      }
+
+      const racerChipsHtml = item.sortedRacerWins.length > 0
+        ? `<div class="racer-win-grid">${
+            item.sortedRacerWins
+              .map(r => `<div class="racer-win-chip" title="${escapeHtml(r.name)} ${r.wins}勝">${escapeHtml(r.name)} ${r.wins}勝</div>`)
+              .join('')
+          }</div>`
+        : `<div class="racer-win-empty">この条件での勝利（1着）記録はありません</div>`;
+
+      const detailRowHtml = `
+        <tr id="${detailRowId}" class="racer-detail-row${isExpanded ? ' is-open' : ''}">
+          <td colspan="5" class="racer-detail-cell">
+            <div class="racer-detail-title">${escapeHtml(item.branch)}支部 選手別勝利数（計 ${item.win1.toLocaleString()}勝）</div>
+            ${racerChipsHtml}
+          </td>
+        </tr>
+      `;
+
+      return mainRowHtml + detailRowHtml;
     });
 
     tbody.innerHTML = htmlRows.join('');
