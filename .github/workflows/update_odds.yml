@@ -27,7 +27,7 @@ jobs:
 
       - name: 戸田競艇オッズの取得とCSV更新
         run: |
-          python update_toda_odds.py
+          python scripts/update_toda_odds.py
 
       - name: 更新されたCSVをコミット＆プッシュ
         run: |
