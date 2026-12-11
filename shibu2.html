@@ -659,9 +659,15 @@
   const UNKNOWN_BRANCH = '不明(引退等)';
 
   let allRawRecords = [];
-  let racerInfoMap = new Map();   // 登録番号(文字列) -> { name, branch }
-  let currentUnknownList = [];    // 現在の絞り込み条件における不明選手一覧
-  let expandedBranch = null;      // 現在展開中の支部名（常に1つのみ保持）
+  let racerInfoMap = new Map();
+  let currentUnknownList = [];
+  let expandedBranch = null;
+
+  function fetchWithTimeout(url, timeoutMs = 6000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+  }
 
   function formatJpDate(dateObj) {
     const y = dateObj.getFullYear();
@@ -671,7 +677,8 @@
   }
 
   function parseLocalDate(dateStr) {
-    const parts = dateStr.trim().split(/[-/]/);
+    if (!dateStr) return null;
+    const parts = String(dateStr).trim().split(/[-/]/);
     if (parts.length !== 3) return null;
     const y = parseInt(parts[0], 10);
     const m = parseInt(parts[1], 10) - 1;
@@ -828,7 +835,6 @@
 
     const willOpen = !detailEl.classList.contains('is-open');
 
-    // すでに開いている他の支部をすべて閉じる
     document.querySelectorAll('#rankingBody tr.branch-clickable.is-open').forEach(el => {
       el.classList.remove('is-open');
     });
@@ -871,7 +877,7 @@
     }
 
     const branchStats = new Map();
-    const unknownStats = new Map(); // 登録番号 -> { regNo, starts, win1, rank2, rank3, lastDate }
+    const unknownStats = new Map();
 
     const getBranchObj = (branchName) => {
       if (!branchStats.has(branchName)) {
@@ -883,7 +889,7 @@
           rank3: 0,
           top2: 0,
           top3: 0,
-          racerWins: new Map() // regNo -> { regNo, name, wins }
+          racerWins: new Map()
         });
       }
       return branchStats.get(branchName);
@@ -920,7 +926,6 @@
     const targetBoat = boatVal === 'all' ? null : parseInt(boatVal, 10);
 
     targetRecords.forEach(rec => {
-      // 1着
       if (rec.racer1 && (targetBoat === null || rec.rank1Boat === targetBoat)) {
         const rInfo = racerInfoMap.get(rec.racer1);
         const bName = rInfo?.branch || UNKNOWN_BRANCH;
@@ -935,7 +940,6 @@
           recordUnknown(rec.racer1, 1, rec.dateStr);
         }
       }
-      // 2着
       if (rec.racer2 && (targetBoat === null || rec.rank2Boat === targetBoat)) {
         const bName = racerInfoMap.get(rec.racer2)?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
@@ -945,7 +949,6 @@
         st.top3 += 1;
         if (bName === UNKNOWN_BRANCH) recordUnknown(rec.racer2, 2, rec.dateStr);
       }
-      // 3着
       if (rec.racer3 && (targetBoat === null || rec.rank3Boat === targetBoat)) {
         const bName = racerInfoMap.get(rec.racer3)?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
@@ -954,7 +957,6 @@
         st.top3 += 1;
         if (bName === UNKNOWN_BRANCH) recordUnknown(rec.racer3, 3, rec.dateStr);
       }
-      // 4〜6着
       if (targetBoat === null) {
         [rec.racer4, rec.racer5, rec.racer6].forEach((racerNo, i) => {
           if (racerNo) {
@@ -1153,16 +1155,28 @@
 
   async function fetchRacerMaster() {
     try {
-      const res = await fetch(`${RACER_CSV_URL}?t=${new Date().getTime()}`);
+      const res = await fetchWithTimeout(`${RACER_CSV_URL}?t=${new Date().getTime()}`, 6000);
       if (!res.ok) throw new Error('HTTP error');
       const text = await res.text();
       const count = parseRacerCSV(text);
       document.getElementById('racerStatusInfo').textContent = `レーサー情報: ${count.toLocaleString()}名 読込済`;
       return true;
     } catch (e) {
+      console.warn('racer.csv 取得失敗:', e);
       document.getElementById('racerStatusInfo').textContent = 'レーサー情報: 自動取得失敗（手動選択可）';
       return false;
     }
+  }
+
+  function showManualLoader(badgeText, msgHtml) {
+    document.getElementById('localLoader').classList.add('visible');
+    document.getElementById('latestDateBadge').textContent = badgeText;
+    document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
+    document.getElementById('rankingBody').innerHTML = `
+      <tr>
+        <td colspan="5" class="guide-msg">${msgHtml}</td>
+      </tr>
+    `;
   }
 
   async function handleLocalFiles(fileList) {
@@ -1202,62 +1216,56 @@
   }
 
   async function initAutoFetch() {
-    await fetchRacerMaster();
+    try {
+      await fetchRacerMaster();
 
-    if (window.location.protocol === 'file:') {
-      document.getElementById('localLoader').classList.add('visible');
-      document.getElementById('latestDateBadge').textContent = 'ローカル実行モード（フォルダを選択してください）';
-      document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
-      document.getElementById('rankingBody').innerHTML = `
-        <tr>
-          <td colspan="5" class="guide-msg">
-            上の黄色い枠内の<strong>「📁 demetodadataフォルダを選択」</strong>ボタンを押すか、<br>
-            CSVファイルをこの画面にドラッグ＆ドロップしてください。
-          </td>
-        </tr>
-      `;
-      return;
-    }
-
-    const years = [];
-    for (let y = START_YEAR; y <= END_YEAR; y++) {
-      years.push(y);
-    }
-
-    const cacheBuster = new Date().getTime();
-    const fetchPromises = years.map(async (year) => {
-      const filename = `${FILE_PREFIX}${year}.csv`;
-      const url = `${DATA_DIR}/${filename}?t=${cacheBuster}`;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const text = await res.text();
-        if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return null;
-        return { year, filename, records: parseRaceCSV(text) };
-      } catch (e) {
-        return null;
+      if (window.location.protocol === 'file:') {
+        showManualLoader(
+          'ローカル実行モード（フォルダを選択してください）',
+          '上の黄色い枠内の<strong>「📁 demetodadataフォルダを選択」</strong>ボタンを押すか、<br>CSVファイルをこの画面にドラッグ＆ドロップしてください。'
+        );
+        return;
       }
-    });
 
-    const results = await Promise.all(fetchPromises);
-    const validFiles = results.filter(r => r !== null && r.records.length > 0);
+      const years = [];
+      for (let y = START_YEAR; y <= END_YEAR; y++) {
+        years.push(y);
+      }
 
-    if (validFiles.length === 0) {
-      document.getElementById('localLoader').classList.add('visible');
-      document.getElementById('latestDateBadge').textContent = 'データ未検出';
-      document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
-      document.getElementById('rankingBody').innerHTML = `
-        <tr>
-          <td colspan="5" class="guide-msg">
-            データが自動検出できませんでした。<br>
-            上のボタンからフォルダまたはCSVファイルを読み込んでください。
-          </td>
-        </tr>
-      `;
-      return;
+      const cacheBuster = new Date().getTime();
+      const fetchPromises = years.map(async (year) => {
+        const filename = `${FILE_PREFIX}${year}.csv`;
+        const url = `${DATA_DIR}/${filename}?t=${cacheBuster}`;
+        try {
+          const res = await fetchWithTimeout(url, 6000);
+          if (!res.ok) return null;
+          const text = await res.text();
+          if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return null;
+          return { year, filename, records: parseRaceCSV(text) };
+        } catch (e) {
+          return null;
+        }
+      });
+
+      const results = await Promise.all(fetchPromises);
+      const validFiles = results.filter(r => r !== null && r.records.length > 0);
+
+      if (validFiles.length === 0) {
+        showManualLoader(
+          'データ未検出',
+          'データが自動検出できませんでした。<br>上のボタンからフォルダまたはCSVファイルを読み込んでください。'
+        );
+        return;
+      }
+
+      processAndRender(validFiles);
+    } catch (err) {
+      console.error('initAutoFetch エラー:', err);
+      showManualLoader(
+        '読み込みエラー',
+        `データの自動読み込み中にエラーが発生しました（${escapeHtml(err.message || '不明なエラー')}）。<br>上のボタンからフォルダまたはCSVファイルを読み込んでください。`
+      );
     }
-
-    processAndRender(validFiles);
   }
 
   document.getElementById('folderInput').addEventListener('change', (e) => handleLocalFiles(e.target.files));
@@ -1293,5 +1301,6 @@
   window.addEventListener('resize', sendHeight);
   new ResizeObserver(sendHeight).observe(document.body);
 </script>
+
 </body>
 </html>
