@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ボートレース戸田 強い支部ランキング</title>
+  <title>ボートレース戸田 3連単 コスパの良い出目ランキング</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -200,6 +200,33 @@
       background-color: #fafcfe;
     }
 
+    tr.ad-row {
+      background-color: #f8fafc !important;
+    }
+
+    tr.ad-row td {
+      padding: 4px;
+      border-bottom: 1px solid var(--border);
+      line-height: 0;
+    }
+
+    .ad-frame-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .ad-iframe {
+      width: 728px;
+      max-width: 100%;
+      height: 90px;
+      border: none;
+      overflow: hidden;
+      display: block;
+    }
+
     .rank-badge {
       display: inline-block;
       width: 26px;
@@ -215,28 +242,34 @@
     .rank-2 { background: #e0e0e0; color: #333333; }
     .rank-3 { background: #cd7f32; color: #ffffff; }
 
-    .branch-name {
-      font-weight: 800;
-      font-size: 1.02rem;
-      color: #1e293b;
-    }
-    .branch-local-tag {
-      display: inline-block;
-      font-size: 0.68rem;
-      background: #ccfbf1;
-      color: #0f766e;
-      border: 1px solid #99f6e4;
-      padding: 1px 5px;
-      border-radius: 4px;
-      margin-left: 4px;
-      vertical-align: middle;
+    .deme-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
       font-weight: 700;
     }
+    .boat {
+      display: inline-block;
+      width: 23px;
+      height: 23px;
+      line-height: 21px;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      text-align: center;
+      font-weight: 800;
+    }
+    .boat-1 { background: #ffffff; color: #111; border: 1px solid #999; }
+    .boat-2 { background: #222222; color: #fff; border: 1px solid #222; }
+    .boat-3 { background: #e60012; color: #fff; border: 1px solid #e60012; }
+    .boat-4 { background: #005bab; color: #fff; border: 1px solid #005bab; }
+    .boat-5 { background: #ffe600; color: #111; border: 1px solid #ccb800; }
+    .boat-6 { background: #009944; color: #fff; border: 1px solid #009944; }
 
-    .highlight-cell {
+    .score-cell {
       font-weight: 800;
       color: var(--accent);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
 
     .rate-cell {
@@ -244,7 +277,7 @@
       color: var(--primary);
     }
 
-    .count-cell {
+    .payout-cell {
       font-weight: 600;
       color: #1e293b;
     }
@@ -283,7 +316,8 @@
       th { font-size: 0.68rem; padding: 7px 2px; }
       td { padding: 8px 2px; font-size: 0.82rem; }
       .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
-      .branch-name { font-size: 0.92rem; }
+      .boat { width: 18px; height: 18px; line-height: 16px; font-size: 0.74rem; border-radius: 3px; }
+      .ad-iframe { width: 320px; height: 50px; }
     }
   </style>
 </head>
@@ -291,19 +325,18 @@
 
 <div class="container" id="dropContainer">
   <header>
-    <h1>ボートレース戸田 強い支部ランキング</h1>
     <div id="latestDateBadge" class="latest-date-badge">データ読み込み中...</div>
   </header>
 
   <div id="localLoader" class="local-loader">
-    <p>ローカル環境のため、「demetodadata」フォルダ（および必要に応じてracer.csv）を選択してください</p>
+    <p>ローカル環境のため、下のボタンから「demetodadata」フォルダを選択してください</p>
     <div class="btn-upload-group">
       <label class="file-btn">
         📁 demetodadataフォルダを選択
         <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none;">
       </label>
       <label class="file-btn secondary">
-        📄 CSVファイルを複数選択（レースCSV・racer.csv）
+        📄 CSVファイルを複数選択
         <input type="file" id="fileInput" accept=".csv" multiple style="display:none;">
       </label>
     </div>
@@ -311,15 +344,15 @@
 
   <div class="controls">
     <div class="filter-group">
-      <label for="boatFilter" style="font-size:0.82rem; font-weight:600;">枠番:</label>
-      <select id="boatFilter">
-        <option value="all">全枠番</option>
-        <option value="1">1号艇</option>
-        <option value="2">2号艇</option>
-        <option value="3">3号艇</option>
-        <option value="4">4号艇</option>
-        <option value="5">5号艇</option>
-        <option value="6">6号艇</option>
+      <label for="headFilter" style="font-size:0.82rem; font-weight:600;">1着艇:</label>
+      <select id="headFilter">
+        <option value="all">すべて表示</option>
+        <option value="1">1号艇 頭</option>
+        <option value="2">2号艇 頭</option>
+        <option value="3">3号艇 頭</option>
+        <option value="4">4号艇 頭</option>
+        <option value="5">5号艇 頭</option>
+        <option value="6">6号艇 頭</option>
       </select>
 
       <label for="yearFilter" style="font-size:0.82rem; font-weight:600; margin-left:2px;">年:</label>
@@ -354,30 +387,25 @@
     </div>
 
     <div class="filter-group">
-      <label for="sortMetric" style="font-size:0.82rem; font-weight:600;">並び順:</label>
-      <select id="sortMetric">
-        <option value="winRate">勝率（1着率）順</option>
-        <option value="quinellaRate">2連対率（2着以内率）順</option>
-        <option value="trioRate">3連対率（3着以内率）順</option>
-        <option value="winCount">1着回数（勝利数）順</option>
-      </select>
+      <button id="btnTop10" class="tab-btn active">TOP 10</button>
+      <button id="btnAll" class="tab-btn">全120通り表示</button>
     </div>
   </div>
 
   <div class="status-bar">
     <span id="loadedFilesInfo">データ集計中...</span>
-    <span id="racerStatusInfo">レーサー情報: 読込中...</span>
+    <span id="countInfo"></span>
   </div>
 
   <div class="table-wrapper">
     <table id="rankingTable">
       <thead>
         <tr>
-          <th style="width: 10%;">順位</th>
-          <th style="width: 24%;">支部名</th>
-          <th style="width: 22%;">勝率<span class="th-sub">1着 / 出走数</span></th>
-          <th style="width: 22%;">2連対率<span class="th-sub">2着以内 / 出走数</span></th>
-          <th style="width: 22%;">3連対率<span class="th-sub">3着以内 / 出走数</span></th>
+          <th style="width: 9%;">順位</th>
+          <th style="width: 21%;">出目</th>
+          <th style="width: 26%;">期待値<span class="th-sub">出現率×平均配当</span></th>
+          <th style="width: 22%;">出現率<span class="th-sub">出現回数</span></th>
+          <th style="width: 22%;">平均配当<span class="th-sub">最高配当</span></th>
         </tr>
       </thead>
       <tbody id="rankingBody">
@@ -387,20 +415,59 @@
   </div>
 
   <footer>
-    ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
-    ※勝率・2連対率・3連対率は集計対象データ内の支部別出走数（母数）に対する割合です。データ未登録の引退選手などは「不明(引退等)」として集計されます。
+    ※「期待値（出現率 × 平均配当）」が高い順にランキング表示しています。
   </footer>
 </div>
 
 <script>
   const DATA_DIR = './demetodadata';
   const FILE_PREFIX = 'demetodadata_';
-  const RACER_CSV_URL = 'https://higelemon.github.io/boat/racer/racer.csv';
   const START_YEAR = 2017;
   const END_YEAR = new Date().getFullYear() + 1;
+  const ADMAX_SRC_SP = 'https://adm.shinobi.jp/s/79c2e8f757d4b3574447b2c9d208d061'; // スマホ用URL
+  const ADMAX_SRC_PC = 'https://adm.shinobi.jp/s/c31cef8c56c7b264d8c84c7bbfc7a39f';
 
   let allRawRecords = [];
-  let racerBranchMap = new Map(); // 登録番号(文字列) -> 支部名
+  let showAll = false;
+
+  function createAdRowHTML() {
+    return `
+      <tr class="ad-row">
+        <td colspan="5">
+          <div class="ad-frame-wrap">
+            <iframe class="ad-iframe" scrolling="no"></iframe>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function generateAll120Combinations() {
+    const list = [];
+    for (let a = 1; a <= 6; a++) {
+      for (let b = 1; b <= 6; b++) {
+        if (a === b) continue;
+        for (let c = 1; c <= 6; c++) {
+          if (a === c || b === c) continue;
+          list.push(`${a}-${b}-${c}`);
+        }
+      }
+    }
+    return list;
+  }
+
+  function formatDemeHTML(demeStr) {
+    const parts = demeStr.split('-');
+    return `
+      <div class="deme-box">
+        <span class="boat boat-${parts[0]}">${parts[0]}</span>
+        <span>-</span>
+        <span class="boat boat-${parts[1]}">${parts[1]}</span>
+        <span>-</span>
+        <span class="boat boat-${parts[2]}">${parts[2]}</span>
+      </div>
+    `;
+  }
 
   function formatJpDate(dateObj) {
     const y = dateObj.getFullYear();
@@ -419,113 +486,53 @@
     return new Date(y, m, d);
   }
 
-  function normalizeRegNo(val) {
-    if (!val) return '';
-    const trimmed = String(val).replace(/^"|"$/g, '').trim();
-    if (/^\d+(\.0+)?$/.test(trimmed)) {
-      return String(parseInt(trimmed, 10));
-    }
-    return trimmed;
-  }
-
-  function parseRacerCSV(text) {
-    const cleanText = text.replace(/^\uFEFF/, '').trim();
-    const lines = cleanText.split(/\r?\n/);
-    if (lines.length < 2) return 0;
-
-    const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
-    let idxRegNo = headers.findIndex(h => h.includes('登録番号') || h.includes('登番') || h.includes('選手番号'));
-    let idxBranch = headers.findIndex(h => h.includes('支部'));
-
-    if (idxRegNo === -1) idxRegNo = 0;
-    if (idxBranch === -1) idxBranch = 8;
-
-    let count = 0;
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line) continue;
-      const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
-      if (cols.length <= Math.max(idxRegNo, idxBranch)) continue;
-
-      const regNo = normalizeRegNo(cols[idxRegNo]);
-      const branch = cols[idxBranch];
-      if (regNo && branch) {
-        racerBranchMap.set(regNo, branch);
-        count++;
-      }
-    }
-    return count;
-  }
-
-  function parseRaceCSV(text) {
+  function parseRawCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
     if (lines.length < 2) return [];
 
     const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
-
     let idxDate = headers.indexOf('日付');
-    if (idxDate === -1) idxDate = 0;
-
+    let idxRace = headers.indexOf('レース番号');
     let idxB1 = headers.indexOf('1着');
     let idxB2 = headers.indexOf('2着');
     let idxB3 = headers.indexOf('3着');
-    if (idxB1 === -1) idxB1 = 11;
-    if (idxB2 === -1) idxB2 = 12;
-    if (idxB3 === -1) idxB3 = 13;
+    let idxPay = headers.indexOf('配当');
 
-    const findRacerCol = (rankNum, fallbackFromEnd) => {
-      let idx = headers.findIndex(h => h.includes(`${rankNum}着`) && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-      if (idx === -1 && headers.length >= 18) {
-        const candidate = headers.length - fallbackFromEnd;
-        if (candidate >= 0) idx = candidate;
-      }
-      return idx;
-    };
+    if (idxDate === -1) idxDate = 0;
+    if (idxRace === -1) idxRace = 1;
+    if (idxB1 === -1) idxB1 = headers.length >= 15 ? 11 : 2;
+    if (idxB2 === -1) idxB2 = headers.length >= 15 ? 12 : 3;
+    if (idxB3 === -1) idxB3 = headers.length >= 15 ? 13 : 4;
+    if (idxPay === -1) idxPay = headers.length >= 15 ? 14 : 5;
 
-    const idxR1 = findRacerCol(1, 6);
-    const idxR2 = findRacerCol(2, 5);
-    const idxR3 = findRacerCol(3, 4);
-    const idxR4 = headers.findIndex(h => h.includes('4着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-    const idxR5 = headers.findIndex(h => h.includes('5着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-    const idxR6 = headers.findIndex(h => h.includes('6着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+    const minCols = Math.max(idxDate, idxRace, idxB1, idxB2, idxB3, idxPay) + 1;
 
     const records = [];
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line) continue;
       const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      if (cols.length < minCols) continue;
 
-      const dateObj = parseLocalDate(cols[idxDate] || '');
-      if (!dateObj) continue;
+      const dateStr = cols[idxDate];
+      const raceNo = parseInt(cols[idxRace], 10) || 0;
+      const b1 = cols[idxB1];
+      const b2 = cols[idxB2];
+      const b3 = cols[idxB3];
+      const payout = parseInt(cols[idxPay], 10);
 
-      const b1 = parseInt(cols[idxB1], 10);
-      const b2 = parseInt(cols[idxB2], 10);
-      const b3 = parseInt(cols[idxB3], 10);
-
-      const r1 = idxR1 >= 0 ? normalizeRegNo(cols[idxR1]) : '';
-      const r2 = idxR2 >= 0 ? normalizeRegNo(cols[idxR2]) : '';
-      const r3 = idxR3 >= 0 ? normalizeRegNo(cols[idxR3]) : '';
-      const r4 = idxR4 >= 0 ? normalizeRegNo(cols[idxR4]) : '';
-      const r5 = idxR5 >= 0 ? normalizeRegNo(cols[idxR5]) : '';
-      const r6 = idxR6 >= 0 ? normalizeRegNo(cols[idxR6]) : '';
-
-      if (!r1 && !r2 && !r3 && !r4 && !r5 && !r6) continue;
+      const dateObj = parseLocalDate(dateStr);
+      if (!dateObj || !b1 || !b2 || !b3 || isNaN(payout)) continue;
 
       records.push({
         year: String(dateObj.getFullYear()),
-        month: dateObj.getMonth() + 1,
+        month: dateObj.getMonth() + 1, // 1 〜 12
         dateStr: `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`,
         dateObj: dateObj,
-        rank1Boat: isNaN(b1) ? null : b1,
-        rank2Boat: isNaN(b2) ? null : b2,
-        rank3Boat: isNaN(b3) ? null : b3,
-        racer1: r1,
-        racer2: r2,
-        racer3: r3,
-        racer4: r4,
-        racer5: r5,
-        racer6: r6
+        raceNo: raceNo,
+        comb: `${b1}-${b2}-${b3}`,
+        payout: payout
       });
     }
     return records;
@@ -549,10 +556,9 @@
 
   function renderTable() {
     const tbody = document.getElementById('rankingBody');
-    const boatVal = document.getElementById('boatFilter').value;
+    const headVal = document.getElementById('headFilter').value;
     const yearVal = document.getElementById('yearFilter').value;
     const monthVal = document.getElementById('monthFilter').value;
-    const sortMetric = document.getElementById('sortMetric').value;
 
     const targetRecords = allRawRecords.filter(r => {
       const yearOk = yearVal === 'all' || r.year === yearVal;
@@ -567,122 +573,92 @@
       `集計対象: ${heldDaysCount.toLocaleString()} 開催日（計 ${totalRaces.toLocaleString()} レース）`;
 
     if (totalRaces === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">該当するデータがありません</td></tr>';
+      document.getElementById('countInfo').textContent = '';
+      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">該当する期間のデータがありません</td></tr>';
       return;
     }
 
-    const branchStats = new Map();
-    const getBranchObj = (branchName) => {
-      if (!branchStats.has(branchName)) {
-        branchStats.set(branchName, {
-          branch: branchName,
-          starts: 0,
-          win1: 0,
-          rank2: 0,
-          rank3: 0,
-          top2: 0,
-          top3: 0
-        });
-      }
-      return branchStats.get(branchName);
-    };
-
-    const targetBoat = boatVal === 'all' ? null : parseInt(boatVal, 10);
+    const all120 = generateAll120Combinations();
+    const stats = {};
+    all120.forEach(comb => {
+      stats[comb] = { count: 0, totalPayout: 0, maxPayout: 0 };
+    });
 
     targetRecords.forEach(rec => {
-      // 1着
-      if (rec.racer1 && (targetBoat === null || rec.rank1Boat === targetBoat)) {
-        const bName = racerBranchMap.get(rec.racer1) || '不明(引退等)';
-        const st = getBranchObj(bName);
-        st.starts += 1;
-        st.win1 += 1;
-        st.top2 += 1;
-        st.top3 += 1;
-      }
-      // 2着
-      if (rec.racer2 && (targetBoat === null || rec.rank2Boat === targetBoat)) {
-        const bName = racerBranchMap.get(rec.racer2) || '不明(引退等)';
-        const st = getBranchObj(bName);
-        st.starts += 1;
-        st.rank2 += 1;
-        st.top2 += 1;
-        st.top3 += 1;
-      }
-      // 3着
-      if (rec.racer3 && (targetBoat === null || rec.rank3Boat === targetBoat)) {
-        const bName = racerBranchMap.get(rec.racer3) || '不明(引退等)';
-        const st = getBranchObj(bName);
-        st.starts += 1;
-        st.rank3 += 1;
-        st.top3 += 1;
-      }
-      // 4〜6着（枠番指定がない場合に出走母数として加算）
-      if (targetBoat === null) {
-        [rec.racer4, rec.racer5, rec.racer6].forEach(racerNo => {
-          if (racerNo) {
-            const bName = racerBranchMap.get(racerNo) || '不明(引退等)';
-            const st = getBranchObj(bName);
-            st.starts += 1;
-          }
-        });
+      const st = stats[rec.comb];
+      if (st) {
+        st.count += 1;
+        st.totalPayout += rec.payout;
+        if (rec.payout > st.maxPayout) {
+          st.maxPayout = rec.payout;
+        }
       }
     });
 
-    let rankingList = Array.from(branchStats.values()).map(st => {
-      const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
-      const quinellaRate = st.starts > 0 ? (st.top2 / st.starts) * 100 : 0;
-      const trioRate = st.starts > 0 ? (st.top3 / st.starts) * 100 : 0;
+    let rankingList = all120.map(comb => {
+      const st = stats[comb];
+      const hitRatio = st.count / totalRaces;
+      const avgPayout = st.count > 0 ? st.totalPayout / st.count : 0;
+      const expectedValue = hitRatio * avgPayout;
+
       return {
-        ...st,
-        winRate,
-        quinellaRate,
-        trioRate
+        comb: comb,
+        expectedValue: expectedValue,
+        hitRatePct: (hitRatio * 100).toFixed(2),
+        count: st.count,
+        avgPayout: Math.round(avgPayout),
+        maxPayout: st.maxPayout
       };
     });
 
+    if (headVal !== 'all') {
+      rankingList = rankingList.filter(item => item.comb.startsWith(headVal + '-'));
+    }
+
     rankingList.sort((a, b) => {
-      if (sortMetric === 'winRate') {
-        if (b.winRate !== a.winRate) return b.winRate - a.winRate;
-      } else if (sortMetric === 'quinellaRate') {
-        if (b.quinellaRate !== a.quinellaRate) return b.quinellaRate - a.quinellaRate;
-      } else if (sortMetric === 'trioRate') {
-        if (b.trioRate !== a.trioRate) return b.trioRate - a.trioRate;
-      } else if (sortMetric === 'winCount') {
-        if (b.win1 !== a.win1) return b.win1 - a.win1;
+      if (b.expectedValue !== a.expectedValue) {
+        return b.expectedValue - a.expectedValue;
       }
-      return b.win1 - a.win1;
+      return b.count - a.count;
     });
 
-    const htmlRows = rankingList.map((item, idx) => {
+    const displayList = showAll ? rankingList : rankingList.slice(0, 10);
+    document.getElementById('countInfo').textContent = `表示: ${displayList.length}件 / 全${rankingList.length}件`;
+
+    const htmlRows = [];
+    displayList.forEach((item, idx) => {
       const rank = idx + 1;
       const rankClass = rank <= 3 ? `rank-${rank}` : '';
-      const localBadge = item.branch === '埼玉' ? '<span class="branch-local-tag">地元</span>' : '';
 
-      const winClass = (sortMetric === 'winRate' || sortMetric === 'winCount') ? 'highlight-cell' : 'rate-cell';
-      const quiClass = sortMetric === 'quinellaRate' ? 'highlight-cell' : 'rate-cell';
-      const trioClass = sortMetric === 'trioRate' ? 'highlight-cell' : 'rate-cell';
+      const evText = `${item.expectedValue.toFixed(1)}円`;
+      const avgPayoutText = item.count > 0 ? `${item.avgPayout.toLocaleString()}円` : '-';
+      const maxPayoutSub = item.maxPayout > 0 ? `<span class="sub-info">最高: ${item.maxPayout.toLocaleString()}円</span>` : '';
 
-      return `
+      htmlRows.push(`
         <tr>
           <td><span class="rank-badge ${rankClass}">${rank}</span></td>
-          <td><span class="branch-name">${item.branch}</span>${localBadge}</td>
-          <td class="${winClass}">
-            ${item.winRate.toFixed(2)}%
-            <span class="sub-info">(${item.win1.toLocaleString()}勝 / ${item.starts.toLocaleString()}走)</span>
-          </td>
-          <td class="${quiClass}">
-            ${item.quinellaRate.toFixed(2)}%
-            <span class="sub-info">(${item.top2.toLocaleString()}回)</span>
-          </td>
-          <td class="${trioClass}">
-            ${item.trioRate.toFixed(2)}%
-            <span class="sub-info">(${item.top3.toLocaleString()}回)</span>
-          </td>
+          <td>${formatDemeHTML(item.comb)}</td>
+          <td class="score-cell">${evText}</td>
+          <td class="rate-cell">${item.hitRatePct}%<span class="sub-info">(${item.count.toLocaleString()}回)</span></td>
+          <td class="payout-cell">${avgPayoutText}${maxPayoutSub}</td>
         </tr>
-      `;
+      `);
+
+      if (rank % 5 === 0) {
+        htmlRows.push(createAdRowHTML());
+      }
     });
 
     tbody.innerHTML = htmlRows.join('');
+
+    const targetAdSrc = window.innerWidth <= 600 ? ADMAX_SRC_SP : ADMAX_SRC_PC;
+    const adIframes = tbody.querySelectorAll('iframe.ad-iframe');
+    adIframes.forEach(iframe => {
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;"><script src="' + targetAdSrc + '"><\/script></body></html>');
+      doc.close();
+    });
   }
 
   function processAndRender(validFiles) {
@@ -712,42 +688,20 @@
     renderTable();
   }
 
-  async function fetchRacerMaster() {
-    try {
-      const res = await fetch(`${RACER_CSV_URL}?t=${new Date().getTime()}`);
-      if (!res.ok) throw new Error('HTTP error');
-      const text = await res.text();
-      const count = parseRacerCSV(text);
-      document.getElementById('racerStatusInfo').textContent = `レーサー情報: ${count.toLocaleString()}名 読込済`;
-      return true;
-    } catch (e) {
-      document.getElementById('racerStatusInfo').textContent = 'レーサー情報: 自動取得失敗（手動選択可）';
-      return false;
-    }
-  }
-
   async function handleLocalFiles(fileList) {
     const allCsv = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.csv'));
-    if (allCsv.length === 0) {
+    const matchedCsv = allCsv.filter(f => f.name.startsWith(FILE_PREFIX));
+    const targetFiles = matchedCsv.length > 0 ? matchedCsv : allCsv;
+
+    if (targetFiles.length === 0) {
       alert('CSVファイルが見つかりませんでした。');
       return;
     }
 
-    const racerFile = allCsv.find(f => f.name.toLowerCase() === 'racer.csv');
-    if (racerFile) {
-      const rText = await racerFile.text();
-      const count = parseRacerCSV(rText);
-      document.getElementById('racerStatusInfo').textContent = `レーサー情報: ${count.toLocaleString()}名 読込済`;
-    }
-
-    const raceCsvFiles = allCsv.filter(f => f.name.toLowerCase() !== 'racer.csv');
-    const matchedCsv = raceCsvFiles.filter(f => f.name.startsWith(FILE_PREFIX));
-    const targetFiles = matchedCsv.length > 0 ? matchedCsv : raceCsvFiles;
-
     const validFiles = [];
     for (const file of targetFiles) {
       const text = await file.text();
-      const records = parseRaceCSV(text);
+      const records = parseRawCSV(text);
       if (records.length > 0) {
         validFiles.push({ filename: file.name, records: records });
       }
@@ -755,16 +709,12 @@
 
     if (validFiles.length > 0) {
       processAndRender(validFiles);
-    } else if (!racerFile) {
+    } else {
       alert('有効なレースデータが含まれるCSVが見つかりませんでした。');
-    } else if (allRawRecords.length > 0) {
-      renderTable();
     }
   }
 
   async function initAutoFetch() {
-    await fetchRacerMaster();
-
     if (window.location.protocol === 'file:') {
       document.getElementById('localLoader').classList.add('visible');
       document.getElementById('latestDateBadge').textContent = 'ローカル実行モード（フォルダを選択してください）';
@@ -794,7 +744,7 @@
         if (!res.ok) return null;
         const text = await res.text();
         if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return null;
-        return { year, filename, records: parseRaceCSV(text) };
+        return { year, filename, records: parseRawCSV(text) };
       } catch (e) {
         return null;
       }
@@ -838,10 +788,23 @@
     }
   });
 
-  document.getElementById('boatFilter').addEventListener('change', renderTable);
+  document.getElementById('headFilter').addEventListener('change', renderTable);
   document.getElementById('yearFilter').addEventListener('change', renderTable);
   document.getElementById('monthFilter').addEventListener('change', renderTable);
-  document.getElementById('sortMetric').addEventListener('change', renderTable);
+
+  document.getElementById('btnTop10').addEventListener('click', (e) => {
+    showAll = false;
+    e.target.classList.add('active');
+    document.getElementById('btnAll').classList.remove('active');
+    renderTable();
+  });
+
+  document.getElementById('btnAll').addEventListener('click', (e) => {
+    showAll = true;
+    e.target.classList.add('active');
+    document.getElementById('btnTop10').classList.remove('active');
+    renderTable();
+  });
 
   initAutoFetch();
 </script>
@@ -852,6 +815,7 @@
   }
   window.addEventListener('load', sendHeight);
   window.addEventListener('resize', sendHeight);
+  // 画面内の操作で高さが変わる場合にも対応
   new ResizeObserver(sendHeight).observe(document.body);
 </script>
 </body>
