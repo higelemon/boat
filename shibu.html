@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ボートレース戸田 3連単 コスパの良い出目ランキング</title>
+  <link rel="icon" href="data:,">
+  <title>ボートレース戸田 強い支部ランキング</title>
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
+      --primary: #dc2626;      /* グラデーション開始色（鮮やかな赤） */
+      --primary-dark: #991b1b; /* グラデーション終了色（深いえんじ・ワインレッド） */
       --accent: #e60012;
       --bg: #f4f7fa;
       --card-bg: #ffffff;
@@ -150,6 +151,7 @@
       flex-wrap: wrap;
       gap: 6px;
       justify-content: space-between;
+      align-items: center;
       background: #fff;
       border-bottom: 1px solid var(--border);
     }
@@ -196,7 +198,13 @@
       word-break: break-all;
     }
 
-    tbody tr:nth-child(even) {
+    tbody tr.branch-row:nth-child(4n+1),
+    tbody tr.branch-row:nth-child(4n+2) {
+      background-color: #ffffff;
+    }
+
+    tbody tr.branch-row:nth-child(4n+3),
+    tbody tr.branch-row:nth-child(4n+4) {
       background-color: #fafcfe;
     }
 
@@ -227,6 +235,28 @@
       display: block;
     }
 
+    tr.branch-clickable {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    tr.branch-clickable:hover {
+      background-color: #f0fdfa !important;
+    }
+
+    tr.branch-clickable.is-open {
+      background-color: #e6f7f5 !important;
+    }
+
+    tr.unknown-row {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    tr.unknown-row:hover {
+      background-color: #fef3c7 !important;
+    }
+
     .rank-badge {
       display: inline-block;
       width: 26px;
@@ -242,34 +272,111 @@
     .rank-2 { background: #e0e0e0; color: #333333; }
     .rank-3 { background: #cd7f32; color: #ffffff; }
 
-    .deme-box {
+    .branch-name {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: #1e293b;
+    }
+    .branch-expand-hint {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 3px;
+      margin-left: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      vertical-align: middle;
+    }
+    .expand-caret {
+      display: inline-block;
+      transition: transform 0.18s ease;
+      font-size: 0.68rem;
+    }
+    tr.branch-clickable.is-open .expand-caret {
+      transform: rotate(90deg);
+    }
+    .branch-local-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
       font-weight: 700;
     }
-    .boat {
-      display: inline-block;
-      width: 23px;
-      height: 23px;
-      line-height: 21px;
-      border-radius: 4px;
-      font-size: 0.86rem;
-      text-align: center;
-      font-weight: 800;
-    }
-    .boat-1 { background: #ffffff; color: #111; border: 1px solid #999; }
-    .boat-2 { background: #222222; color: #fff; border: 1px solid #222; }
-    .boat-3 { background: #e60012; color: #fff; border: 1px solid #e60012; }
-    .boat-4 { background: #005bab; color: #fff; border: 1px solid #005bab; }
-    .boat-5 { background: #ffe600; color: #111; border: 1px solid #ccb800; }
-    .boat-6 { background: #009944; color: #fff; border: 1px solid #009944; }
 
-    .score-cell {
+    /* 支部クリック時の選手別勝利数・1着率展開行 */
+    tr.racer-detail-row {
+      display: none;
+      background-color: #f8fafc !important;
+    }
+    tr.racer-detail-row.is-open {
+      display: table-row;
+    }
+    td.racer-detail-cell {
+      padding: 10px 14px 14px;
+      text-align: left;
+      word-break: normal;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .racer-detail-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+    .racer-win-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 6px 10px;
+    }
+    .racer-win-chip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .racer-win-rate {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .racer-win-empty {
+      font-size: 0.82rem;
+      color: var(--sub-text);
+    }
+
+    .unknown-detail-btn {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .unknown-detail-btn:hover {
+      background: #fde68a;
+    }
+
+    .highlight-cell {
       font-weight: 800;
       color: var(--accent);
-      font-size: 0.96rem;
+      font-size: 0.98rem;
     }
 
     .rate-cell {
@@ -277,7 +384,7 @@
       color: var(--primary);
     }
 
-    .payout-cell {
+    .count-cell {
       font-weight: 600;
       color: #1e293b;
     }
@@ -307,6 +414,126 @@
       line-height: 1.6;
     }
 
+    /* 不明選手番号モーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 580px;
+      max-height: 85vh;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-header h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .modal-sub {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    .modal-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    .modal-table th {
+      position: sticky;
+      top: 0;
+      background: #eef3f8;
+      z-index: 1;
+      font-size: 0.76rem;
+      padding: 8px 6px;
+    }
+
+    .modal-table td {
+      font-size: 0.84rem;
+      padding: 8px 6px;
+    }
+
+    .reg-no-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
     @media (max-width: 600px) {
       body { padding: 4px; }
       header { padding: 14px 8px; }
@@ -316,7 +543,9 @@
       th { font-size: 0.68rem; padding: 7px 2px; }
       td { padding: 8px 2px; font-size: 0.82rem; }
       .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
-      .boat { width: 18px; height: 18px; line-height: 16px; font-size: 0.74rem; border-radius: 3px; }
+      .branch-name { font-size: 0.92rem; }
+      .racer-win-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 6px; }
+      .racer-win-chip { font-size: 0.74rem; padding: 4px 6px; }
       .ad-iframe { width: 320px; height: 50px; }
     }
   </style>
@@ -325,18 +554,19 @@
 
 <div class="container" id="dropContainer">
   <header>
+    <h1>ボートレース戸田 強い支部ランキング</h1>
     <div id="latestDateBadge" class="latest-date-badge">データ読み込み中...</div>
   </header>
 
   <div id="localLoader" class="local-loader">
-    <p>ローカル環境のため、下のボタンから「demetodadata」フォルダを選択してください</p>
+    <p>ローカル環境のため、「demetodadata」フォルダ（および必要に応じてracer.csv）を選択してください</p>
     <div class="btn-upload-group">
       <label class="file-btn">
         📁 demetodadataフォルダを選択
         <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none;">
       </label>
       <label class="file-btn secondary">
-        📄 CSVファイルを複数選択
+        📄 CSVファイルを複数選択（レースCSV・racer.csv）
         <input type="file" id="fileInput" accept=".csv" multiple style="display:none;">
       </label>
     </div>
@@ -344,15 +574,15 @@
 
   <div class="controls">
     <div class="filter-group">
-      <label for="headFilter" style="font-size:0.82rem; font-weight:600;">1着艇:</label>
-      <select id="headFilter">
-        <option value="all">すべて表示</option>
-        <option value="1">1号艇 頭</option>
-        <option value="2">2号艇 頭</option>
-        <option value="3">3号艇 頭</option>
-        <option value="4">4号艇 頭</option>
-        <option value="5">5号艇 頭</option>
-        <option value="6">6号艇 頭</option>
+      <label for="boatFilter" style="font-size:0.82rem; font-weight:600;">枠番:</label>
+      <select id="boatFilter">
+        <option value="all">全枠番</option>
+        <option value="1">1号艇</option>
+        <option value="2">2号艇</option>
+        <option value="3">3号艇</option>
+        <option value="4">4号艇</option>
+        <option value="5">5号艇</option>
+        <option value="6">6号艇</option>
       </select>
 
       <label for="yearFilter" style="font-size:0.82rem; font-weight:600; margin-left:2px;">年:</label>
@@ -387,25 +617,29 @@
     </div>
 
     <div class="filter-group">
-      <button id="btnTop10" class="tab-btn active">TOP 10</button>
-      <button id="btnAll" class="tab-btn">全120通り表示</button>
+      <label for="sortMetric" style="font-size:0.82rem; font-weight:600;">並び順:</label>
+      <select id="sortMetric">
+        <option value="winRate">1着率順</option>
+        <option value="top2Count">2連対率順</option>
+        <option value="top3Count">3連対率順</option>
+      </select>
     </div>
   </div>
 
   <div class="status-bar">
     <span id="loadedFilesInfo">データ集計中...</span>
-    <span id="countInfo"></span>
+    <span id="racerStatusInfo">レーサー情報: 読込中...</span>
   </div>
 
   <div class="table-wrapper">
     <table id="rankingTable">
       <thead>
         <tr>
-          <th style="width: 9%;">順位</th>
-          <th style="width: 21%;">出目</th>
-          <th style="width: 26%;">期待値<span class="th-sub">出現率×平均配当</span></th>
-          <th style="width: 22%;">出現率<span class="th-sub">出現回数</span></th>
-          <th style="width: 22%;">平均配当<span class="th-sub">最高配当</span></th>
+          <th style="width: 10%;">順位</th>
+          <th style="width: 24%;">支部名</th>
+          <th style="width: 22%;">1着率<span class="th-sub">1着 / 出走数</span></th>
+          <th style="width: 22%;">2連対率<span class="th-sub">2着以内 / 出走数</span></th>
+          <th style="width: 22%;">3連対率<span class="th-sub">3着以内 / 出走数</span></th>
         </tr>
       </thead>
       <tbody id="rankingBody">
@@ -415,20 +649,54 @@
   </div>
 
   <footer>
-    ※「期待値（出現率 × 平均配当）」が高い順にランキング表示しています。
+    ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
+    ※支部名をクリックすると、その支部の選手別勝利数と1着率（〇〇〇〇 〇勝 (〇.〇〇%)）を展開表示できます。データ未登録の引退選手などは「不明(引退等)」として集計され、クリックで選手番号を確認できます。
   </footer>
+</div>
+
+<!-- 不明選手番号一覧モーダル -->
+<div id="unknownModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="unknownModalTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="unknownModalTitle">「不明(引退等)」の選手番号一覧</h2>
+      <button type="button" id="closeUnknownModal" class="modal-close" aria-label="閉じる">×</button>
+    </div>
+    <div class="modal-sub">
+      <span id="unknownSummaryText">該当: 0名</span>
+      <button type="button" id="copyUnknownNosBtn" class="copy-btn">📋 選手番号をコピー</button>
+    </div>
+    <div class="modal-body">
+      <table class="modal-table">
+        <thead>
+          <tr>
+            <th>登録番号</th>
+            <th>出走数</th>
+            <th>1着</th>
+            <th>2着</th>
+            <th>3着</th>
+            <th>最終確認日</th>
+          </tr>
+        </thead>
+        <tbody id="unknownModalBody"></tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <script>
   const DATA_DIR = './demetodadata';
   const FILE_PREFIX = 'demetodadata_';
+  const RACER_CSV_URL = 'https://higelemon.github.io/boat/racer/racer.csv';
   const START_YEAR = 2017;
   const END_YEAR = new Date().getFullYear() + 1;
+  const UNKNOWN_BRANCH = '不明(引退等)';
   const ADMAX_SRC_SP = 'https://adm.shinobi.jp/s/79c2e8f757d4b3574447b2c9d208d061'; // スマホ用URL
   const ADMAX_SRC_PC = 'https://adm.shinobi.jp/s/c31cef8c56c7b264d8c84c7bbfc7a39f';
 
   let allRawRecords = [];
-  let showAll = false;
+  let racerInfoMap = new Map();
+  let currentUnknownList = [];
+  let expandedBranch = null;
 
   function createAdRowHTML() {
     return `
@@ -442,31 +710,21 @@
     `;
   }
 
-  function generateAll120Combinations() {
-    const list = [];
-    for (let a = 1; a <= 6; a++) {
-      for (let b = 1; b <= 6; b++) {
-        if (a === b) continue;
-        for (let c = 1; c <= 6; c++) {
-          if (a === c || b === c) continue;
-          list.push(`${a}-${b}-${c}`);
-        }
-      }
-    }
-    return list;
+  function renderAdIframes(containerEl) {
+    const targetAdSrc = window.innerWidth <= 600 ? ADMAX_SRC_SP : ADMAX_SRC_PC;
+    const adIframes = containerEl.querySelectorAll('iframe.ad-iframe');
+    adIframes.forEach(iframe => {
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;"><script src="' + targetAdSrc + '"><\/script></body></html>');
+      doc.close();
+    });
   }
 
-  function formatDemeHTML(demeStr) {
-    const parts = demeStr.split('-');
-    return `
-      <div class="deme-box">
-        <span class="boat boat-${parts[0]}">${parts[0]}</span>
-        <span>-</span>
-        <span class="boat boat-${parts[1]}">${parts[1]}</span>
-        <span>-</span>
-        <span class="boat boat-${parts[2]}">${parts[2]}</span>
-      </div>
-    `;
+  function fetchWithTimeout(url, timeoutMs = 6000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
   }
 
   function formatJpDate(dateObj) {
@@ -477,7 +735,8 @@
   }
 
   function parseLocalDate(dateStr) {
-    const parts = dateStr.trim().split(/[-/]/);
+    if (!dateStr) return null;
+    const parts = String(dateStr).trim().split(/[-/]/);
     if (parts.length !== 3) return null;
     const y = parseInt(parts[0], 10);
     const m = parseInt(parts[1], 10) - 1;
@@ -486,53 +745,126 @@
     return new Date(y, m, d);
   }
 
-  function parseRawCSV(text) {
+  function normalizeRegNo(val) {
+    if (!val) return '';
+    const trimmed = String(val).replace(/^"|"$/g, '').trim();
+    if (/^\d+(\.0+)?$/.test(trimmed)) {
+      return String(parseInt(trimmed, 10));
+    }
+    return trimmed;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+
+  function parseRacerCSV(text) {
+    const cleanText = text.replace(/^\uFEFF/, '').trim();
+    const lines = cleanText.split(/\r?\n/);
+    if (lines.length < 2) return 0;
+
+    const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+    let idxRegNo = headers.findIndex(h => h.includes('登録番号') || h.includes('登番') || h.includes('選手番号'));
+    let idxName = headers.findIndex(h => h.includes('レーサー名') || h.includes('選手名') || h === '名前' || h === '氏名');
+    let idxBranch = headers.findIndex(h => h.includes('支部'));
+
+    if (idxRegNo === -1) idxRegNo = 0;
+    if (idxName === -1) idxName = 1;
+    if (idxBranch === -1) idxBranch = 8;
+
+    let count = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      if (cols.length <= Math.max(idxRegNo, idxBranch)) continue;
+
+      const regNo = normalizeRegNo(cols[idxRegNo]);
+      const branch = cols[idxBranch];
+      const rawName = idxName >= 0 && idxName < cols.length ? cols[idxName] : '';
+      const name = rawName ? rawName.replace(/\s+/g, ' ').trim() : `登録${regNo}`;
+
+      if (regNo && branch) {
+        racerInfoMap.set(regNo, { name, branch });
+        count++;
+      }
+    }
+    return count;
+  }
+
+  function parseRaceCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
     if (lines.length < 2) return [];
 
     const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+
     let idxDate = headers.indexOf('日付');
-    let idxRace = headers.indexOf('レース番号');
+    if (idxDate === -1) idxDate = 0;
+
     let idxB1 = headers.indexOf('1着');
     let idxB2 = headers.indexOf('2着');
     let idxB3 = headers.indexOf('3着');
-    let idxPay = headers.indexOf('配当');
+    if (idxB1 === -1) idxB1 = 11;
+    if (idxB2 === -1) idxB2 = 12;
+    if (idxB3 === -1) idxB3 = 13;
 
-    if (idxDate === -1) idxDate = 0;
-    if (idxRace === -1) idxRace = 1;
-    if (idxB1 === -1) idxB1 = headers.length >= 15 ? 11 : 2;
-    if (idxB2 === -1) idxB2 = headers.length >= 15 ? 12 : 3;
-    if (idxB3 === -1) idxB3 = headers.length >= 15 ? 13 : 4;
-    if (idxPay === -1) idxPay = headers.length >= 15 ? 14 : 5;
+    const findRacerCol = (rankNum, fallbackFromEnd) => {
+      let idx = headers.findIndex(h => h.includes(`${rankNum}着`) && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+      if (idx === -1 && headers.length >= 18) {
+        const candidate = headers.length - fallbackFromEnd;
+        if (candidate >= 0) idx = candidate;
+      }
+      return idx;
+    };
 
-    const minCols = Math.max(idxDate, idxRace, idxB1, idxB2, idxB3, idxPay) + 1;
+    const idxR1 = findRacerCol(1, 6);
+    const idxR2 = findRacerCol(2, 5);
+    const idxR3 = findRacerCol(3, 4);
+    const idxR4 = headers.findIndex(h => h.includes('4着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+    const idxR5 = headers.findIndex(h => h.includes('5着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+    const idxR6 = headers.findIndex(h => h.includes('6着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
 
     const records = [];
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line) continue;
       const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
-      if (cols.length < minCols) continue;
 
-      const dateStr = cols[idxDate];
-      const raceNo = parseInt(cols[idxRace], 10) || 0;
-      const b1 = cols[idxB1];
-      const b2 = cols[idxB2];
-      const b3 = cols[idxB3];
-      const payout = parseInt(cols[idxPay], 10);
+      const dateObj = parseLocalDate(cols[idxDate] || '');
+      if (!dateObj) continue;
 
-      const dateObj = parseLocalDate(dateStr);
-      if (!dateObj || !b1 || !b2 || !b3 || isNaN(payout)) continue;
+      const b1 = parseInt(cols[idxB1], 10);
+      const b2 = parseInt(cols[idxB2], 10);
+      const b3 = parseInt(cols[idxB3], 10);
+
+      const r1 = idxR1 >= 0 ? normalizeRegNo(cols[idxR1]) : '';
+      const r2 = idxR2 >= 0 ? normalizeRegNo(cols[idxR2]) : '';
+      const r3 = idxR3 >= 0 ? normalizeRegNo(cols[idxR3]) : '';
+      const r4 = idxR4 >= 0 ? normalizeRegNo(cols[idxR4]) : '';
+      const r5 = idxR5 >= 0 ? normalizeRegNo(cols[idxR5]) : '';
+      const r6 = idxR6 >= 0 ? normalizeRegNo(cols[idxR6]) : '';
+
+      if (!r1 && !r2 && !r3 && !r4 && !r5 && !r6) continue;
 
       records.push({
         year: String(dateObj.getFullYear()),
-        month: dateObj.getMonth() + 1, // 1 〜 12
+        month: dateObj.getMonth() + 1,
         dateStr: `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`,
         dateObj: dateObj,
-        raceNo: raceNo,
-        comb: `${b1}-${b2}-${b3}`,
-        payout: payout
+        rank1Boat: isNaN(b1) ? null : b1,
+        rank2Boat: isNaN(b2) ? null : b2,
+        rank3Boat: isNaN(b3) ? null : b3,
+        racer1: r1,
+        racer2: r2,
+        racer3: r3,
+        racer4: r4,
+        racer5: r5,
+        racer6: r6
       });
     }
     return records;
@@ -554,11 +886,24 @@
     return monthNum === parseInt(filterVal, 10);
   }
 
+  function setSingleExpandedBranch(branchName) {
+    expandedBranch = branchName;
+    document.querySelectorAll('#rankingBody tr.branch-clickable').forEach(tr => {
+      const isMatch = branchName !== null && tr.dataset.branch === branchName;
+      tr.classList.toggle('is-open', isMatch);
+    });
+    document.querySelectorAll('#rankingBody tr.racer-detail-row').forEach(tr => {
+      const isMatch = branchName !== null && tr.dataset.detailFor === branchName;
+      tr.classList.toggle('is-open', isMatch);
+    });
+  }
+
   function renderTable() {
     const tbody = document.getElementById('rankingBody');
-    const headVal = document.getElementById('headFilter').value;
+    const boatVal = document.getElementById('boatFilter').value;
     const yearVal = document.getElementById('yearFilter').value;
     const monthVal = document.getElementById('monthFilter').value;
+    const sortMetric = document.getElementById('sortMetric').value;
 
     const targetRecords = allRawRecords.filter(r => {
       const yearOk = yearVal === 'all' || r.year === yearVal;
@@ -573,76 +918,235 @@
       `集計対象: ${heldDaysCount.toLocaleString()} 開催日（計 ${totalRaces.toLocaleString()} レース）`;
 
     if (totalRaces === 0) {
-      document.getElementById('countInfo').textContent = '';
-      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">該当する期間のデータがありません</td></tr>';
+      currentUnknownList = [];
+      tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">該当するデータがありません</td></tr>';
       return;
     }
 
-    const all120 = generateAll120Combinations();
-    const stats = {};
-    all120.forEach(comb => {
-      stats[comb] = { count: 0, totalPayout: 0, maxPayout: 0 };
-    });
+    const branchStats = new Map();
+    const unknownStats = new Map();
+
+    const getBranchObj = (branchName) => {
+      if (!branchStats.has(branchName)) {
+        branchStats.set(branchName, {
+          branch: branchName,
+          starts: 0,
+          win1: 0,
+          rank2: 0,
+          rank3: 0,
+          top2: 0,
+          top3: 0,
+          racerStats: new Map()
+        });
+      }
+      return branchStats.get(branchName);
+    };
+
+    const addRacerResult = (branchObj, regNo, rInfo, isWin) => {
+      if (!regNo) return;
+      const displayName = rInfo?.name || `登録${regNo}`;
+      if (!branchObj.racerStats.has(regNo)) {
+        branchObj.racerStats.set(regNo, { regNo, name: displayName, starts: 0, wins: 0 });
+      }
+      const rObj = branchObj.racerStats.get(regNo);
+      rObj.starts += 1;
+      if (isWin) rObj.wins += 1;
+    };
+
+    const recordUnknown = (regNo, rank, dateStr) => {
+      if (!unknownStats.has(regNo)) {
+        unknownStats.set(regNo, {
+          regNo,
+          starts: 0,
+          win1: 0,
+          rank2: 0,
+          rank3: 0,
+          lastDate: dateStr
+        });
+      }
+      const u = unknownStats.get(regNo);
+      u.starts += 1;
+      if (rank === 1) u.win1 += 1;
+      if (rank === 2) u.rank2 += 1;
+      if (rank === 3) u.rank3 += 1;
+      if (dateStr > u.lastDate) u.lastDate = dateStr;
+    };
+
+    const targetBoat = boatVal === 'all' ? null : parseInt(boatVal, 10);
 
     targetRecords.forEach(rec => {
-      const st = stats[rec.comb];
-      if (st) {
-        st.count += 1;
-        st.totalPayout += rec.payout;
-        if (rec.payout > st.maxPayout) {
-          st.maxPayout = rec.payout;
+      if (rec.racer1 && (targetBoat === null || rec.rank1Boat === targetBoat)) {
+        const rInfo = racerInfoMap.get(rec.racer1);
+        const bName = rInfo?.branch || UNKNOWN_BRANCH;
+        const st = getBranchObj(bName);
+        st.starts += 1;
+        st.win1 += 1;
+        st.top2 += 1;
+        st.top3 += 1;
+        if (bName !== UNKNOWN_BRANCH) {
+          addRacerResult(st, rec.racer1, rInfo, true);
+        } else {
+          recordUnknown(rec.racer1, 1, rec.dateStr);
         }
+      }
+      if (rec.racer2 && (targetBoat === null || rec.rank2Boat === targetBoat)) {
+        const rInfo = racerInfoMap.get(rec.racer2);
+        const bName = rInfo?.branch || UNKNOWN_BRANCH;
+        const st = getBranchObj(bName);
+        st.starts += 1;
+        st.rank2 += 1;
+        st.top2 += 1;
+        st.top3 += 1;
+        if (bName !== UNKNOWN_BRANCH) {
+          addRacerResult(st, rec.racer2, rInfo, false);
+        } else {
+          recordUnknown(rec.racer2, 2, rec.dateStr);
+        }
+      }
+      if (rec.racer3 && (targetBoat === null || rec.rank3Boat === targetBoat)) {
+        const rInfo = racerInfoMap.get(rec.racer3);
+        const bName = rInfo?.branch || UNKNOWN_BRANCH;
+        const st = getBranchObj(bName);
+        st.starts += 1;
+        st.rank3 += 1;
+        st.top3 += 1;
+        if (bName !== UNKNOWN_BRANCH) {
+          addRacerResult(st, rec.racer3, rInfo, false);
+        } else {
+          recordUnknown(rec.racer3, 3, rec.dateStr);
+        }
+      }
+      if (targetBoat === null) {
+        [rec.racer4, rec.racer5, rec.racer6].forEach((racerNo, i) => {
+          if (racerNo) {
+            const rInfo = racerInfoMap.get(racerNo);
+            const bName = rInfo?.branch || UNKNOWN_BRANCH;
+            const st = getBranchObj(bName);
+            st.starts += 1;
+            if (bName !== UNKNOWN_BRANCH) {
+              addRacerResult(st, racerNo, rInfo, false);
+            } else {
+              recordUnknown(racerNo, i + 4, rec.dateStr);
+            }
+          }
+        });
       }
     });
 
-    let rankingList = all120.map(comb => {
-      const st = stats[comb];
-      const hitRatio = st.count / totalRaces;
-      const avgPayout = st.count > 0 ? st.totalPayout / st.count : 0;
-      const expectedValue = hitRatio * avgPayout;
+    currentUnknownList = Array.from(unknownStats.values()).sort((a, b) => {
+      if (b.starts !== a.starts) return b.starts - a.starts;
+      return parseInt(a.regNo, 10) - parseInt(b.regNo, 10);
+    });
 
+    let rankingList = Array.from(branchStats.values()).map(st => {
+      const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
+      const top2Rate = st.starts > 0 ? (st.top2 / st.starts) * 100 : 0;
+      const top3Rate = st.starts > 0 ? (st.top3 / st.starts) * 100 : 0;
+      const sortedRacerWins = Array.from(st.racerStats.values())
+        .filter(r => r.wins > 0)
+        .map(r => ({
+          ...r,
+          winRate: r.starts > 0 ? (r.wins / r.starts) * 100 : 0
+        }))
+        .sort((a, b) => {
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+          return parseInt(a.regNo, 10) - parseInt(b.regNo, 10);
+        });
       return {
-        comb: comb,
-        expectedValue: expectedValue,
-        hitRatePct: (hitRatio * 100).toFixed(2),
-        count: st.count,
-        avgPayout: Math.round(avgPayout),
-        maxPayout: st.maxPayout
+        ...st,
+        winRate,
+        top2Rate,
+        top3Rate,
+        sortedRacerWins
       };
     });
 
-    if (headVal !== 'all') {
-      rankingList = rankingList.filter(item => item.comb.startsWith(headVal + '-'));
-    }
-
     rankingList.sort((a, b) => {
-      if (b.expectedValue !== a.expectedValue) {
-        return b.expectedValue - a.expectedValue;
+      if (sortMetric === 'winRate') {
+        if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+      } else if (sortMetric === 'winCount') {
+        if (b.win1 !== a.win1) return b.win1 - a.win1;
+      } else if (sortMetric === 'top3Count') {
+        if (b.top3Rate !== a.top3Rate) return b.top3Rate - a.top3Rate;
+        if (b.top3 !== a.top3) return b.top3 - a.top3;
+      } else if (sortMetric === 'top2Count') {
+        if (b.top2Rate !== a.top2Rate) return b.top2Rate - a.top2Rate;
+        if (b.top2 !== a.top2) return b.top2 - a.top2;
       }
-      return b.count - a.count;
+      return b.win1 - a.win1;
     });
 
-    const displayList = showAll ? rankingList : rankingList.slice(0, 10);
-    document.getElementById('countInfo').textContent = `表示: ${displayList.length}件 / 全${rankingList.length}件`;
-
     const htmlRows = [];
-    displayList.forEach((item, idx) => {
+    rankingList.forEach((item, idx) => {
       const rank = idx + 1;
       const rankClass = rank <= 3 ? `rank-${rank}` : '';
+      const isUnknown = item.branch === UNKNOWN_BRANCH;
+      const isExpanded = !isUnknown && expandedBranch === item.branch;
+      const localBadge = item.branch === '埼玉' ? '<span class="branch-local-tag">地元</span>' : '';
+      const safeBranch = escapeHtml(item.branch);
 
-      const evText = `${item.expectedValue.toFixed(1)}円`;
-      const avgPayoutText = item.count > 0 ? `${item.avgPayout.toLocaleString()}円` : '-';
-      const maxPayoutSub = item.maxPayout > 0 ? `<span class="sub-info">最高: ${item.maxPayout.toLocaleString()}円</span>` : '';
+      const unknownBtn = isUnknown
+        ? `<br><button type="button" class="unknown-detail-btn" data-action="open-unknown">選手番号を確認 (${currentUnknownList.length}名)</button>`
+        : `<span class="branch-expand-hint"></span>`;
 
-      htmlRows.push(`
-        <tr>
+      const rowClasses = ['branch-row'];
+      if (isUnknown) {
+        rowClasses.push('unknown-row');
+      } else {
+        rowClasses.push('branch-clickable');
+        if (isExpanded) rowClasses.push('is-open');
+      }
+
+      const winClass = (sortMetric === 'winRate' || sortMetric === 'winCount') ? 'highlight-cell' : 'rate-cell';
+      const top2Class = sortMetric === 'top2Count' ? 'highlight-cell' : 'rate-cell';
+      const top3Class = sortMetric === 'top3Count' ? 'highlight-cell' : 'rate-cell';
+
+      const mainRowHtml = `
+        <tr class="${rowClasses.join(' ')}" data-branch="${safeBranch}" data-unknown="${isUnknown ? '1' : '0'}">
           <td><span class="rank-badge ${rankClass}">${rank}</span></td>
-          <td>${formatDemeHTML(item.comb)}</td>
-          <td class="score-cell">${evText}</td>
-          <td class="rate-cell">${item.hitRatePct}%<span class="sub-info">(${item.count.toLocaleString()}回)</span></td>
-          <td class="payout-cell">${avgPayoutText}${maxPayoutSub}</td>
+          <td><span class="branch-name">${safeBranch}</span>${localBadge}${unknownBtn}</td>
+          <td class="${winClass}">
+            ${item.winRate.toFixed(2)}%
+            <span class="sub-info">(${item.win1.toLocaleString()} / ${item.starts.toLocaleString()})</span>
+          </td>
+          <td class="${top2Class}">
+            ${item.top2Rate.toFixed(2)}%
+            <span class="sub-info">(${item.top2.toLocaleString()} / ${item.starts.toLocaleString()})</span>
+          </td>
+          <td class="${top3Class}">
+            ${item.top3Rate.toFixed(2)}%
+            <span class="sub-info">(${item.top3.toLocaleString()} / ${item.starts.toLocaleString()})</span>
+          </td>
         </tr>
-      `);
+      `;
+
+      htmlRows.push(mainRowHtml);
+
+      if (!isUnknown) {
+        const racerChipsHtml = item.sortedRacerWins.length > 0
+          ? `<div class="racer-win-grid">${
+              item.sortedRacerWins
+                .map(r => {
+                  const rateText = r.winRate.toFixed(2) + '%';
+                  const tooltip = `${escapeHtml(r.name)} ${r.wins}勝 / ${r.starts}走 (${rateText})`;
+                  return `<div class="racer-win-chip" title="${tooltip}">${escapeHtml(r.name)} ${r.wins}勝 <span class="racer-win-rate">(${rateText})</span></div>`;
+                })
+                .join('')
+            }</div>`
+          : `<div class="racer-win-empty">この条件での勝利（1着）記録はありません</div>`;
+
+        const detailRowHtml = `
+          <tr class="racer-detail-row${isExpanded ? ' is-open' : ''}" data-detail-for="${safeBranch}">
+            <td colspan="5" class="racer-detail-cell">
+              <div class="racer-detail-title">${safeBranch}支部 選手別勝利数・1着率（計 ${item.win1.toLocaleString()}勝）</div>
+              ${racerChipsHtml}
+            </td>
+          </tr>
+        `;
+
+        htmlRows.push(detailRowHtml);
+      }
 
       if (rank % 5 === 0) {
         htmlRows.push(createAdRowHTML());
@@ -650,16 +1154,83 @@
     });
 
     tbody.innerHTML = htmlRows.join('');
-
-    const targetAdSrc = window.innerWidth <= 600 ? ADMAX_SRC_SP : ADMAX_SRC_PC;
-    const adIframes = tbody.querySelectorAll('iframe.ad-iframe');
-    adIframes.forEach(iframe => {
-      const doc = iframe.contentWindow.document;
-      doc.open();
-      doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;"><script src="' + targetAdSrc + '"><\/script></body></html>');
-      doc.close();
-    });
+    renderAdIframes(tbody);
   }
+
+  document.getElementById('rankingBody').addEventListener('click', (e) => {
+    const unknownBtn = e.target.closest('[data-action="open-unknown"]');
+    if (unknownBtn) {
+      openUnknownModal();
+      return;
+    }
+    const row = e.target.closest('tr.branch-row');
+    if (!row) return;
+
+    if (row.dataset.unknown === '1') {
+      openUnknownModal();
+      return;
+    }
+
+    const branchName = row.dataset.branch || '';
+    if (!branchName) return;
+
+    if (expandedBranch === branchName) {
+      setSingleExpandedBranch(null);
+    } else {
+      setSingleExpandedBranch(branchName);
+    }
+  });
+
+  function openUnknownModal() {
+    const modal = document.getElementById('unknownModal');
+    const summaryEl = document.getElementById('unknownSummaryText');
+    const tbody = document.getElementById('unknownModalBody');
+
+    summaryEl.textContent = `現在の絞り込み条件で支部不明の選手: ${currentUnknownList.length.toLocaleString()} 名`;
+
+    if (currentUnknownList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="guide-msg">該当する選手番号はありません</td></tr>';
+    } else {
+      tbody.innerHTML = currentUnknownList.map(u => `
+        <tr>
+          <td><span class="reg-no-badge">${escapeHtml(u.regNo)}</span></td>
+          <td class="count-cell">${u.starts.toLocaleString()}走</td>
+          <td>${u.win1.toLocaleString()}</td>
+          <td>${u.rank2.toLocaleString()}</td>
+          <td>${u.rank3.toLocaleString()}</td>
+          <td style="font-size:0.78rem; color:#475569;">${escapeHtml(u.lastDate)}</td>
+        </tr>
+      `).join('');
+    }
+
+    modal.classList.add('open');
+  }
+
+  function closeUnknownModal() {
+    document.getElementById('unknownModal').classList.remove('open');
+  }
+
+  document.getElementById('closeUnknownModal').addEventListener('click', closeUnknownModal);
+  document.getElementById('unknownModal').addEventListener('click', (e) => {
+    if (e.target.id === 'unknownModal') closeUnknownModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeUnknownModal();
+  });
+
+  document.getElementById('copyUnknownNosBtn').addEventListener('click', async () => {
+    if (currentUnknownList.length === 0) return;
+    const text = currentUnknownList.map(u => u.regNo).join('\n');
+    const btn = document.getElementById('copyUnknownNosBtn');
+    try {
+      await navigator.clipboard.writeText(text);
+      const orig = btn.textContent;
+      btn.textContent = '✅ コピーしました';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    } catch (e) {
+      alert('コピーに失敗しました:\n' + text);
+    }
+  });
 
   function processAndRender(validFiles) {
     let combined = [];
@@ -688,20 +1259,54 @@
     renderTable();
   }
 
+  async function fetchRacerMaster() {
+    try {
+      const res = await fetchWithTimeout(`${RACER_CSV_URL}?t=${new Date().getTime()}`, 6000);
+      if (!res.ok) throw new Error('HTTP error');
+      const text = await res.text();
+      const count = parseRacerCSV(text);
+      document.getElementById('racerStatusInfo').textContent = `レーサー情報: ${count.toLocaleString()}名 読込済`;
+      return true;
+    } catch (e) {
+      console.warn('racer.csv 取得失敗:', e);
+      document.getElementById('racerStatusInfo').textContent = 'レーサー情報: 自動取得失敗（手動選択可）';
+      return false;
+    }
+  }
+
+  function showManualLoader(badgeText, msgHtml) {
+    document.getElementById('localLoader').classList.add('visible');
+    document.getElementById('latestDateBadge').textContent = badgeText;
+    document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
+    document.getElementById('rankingBody').innerHTML = `
+      <tr>
+        <td colspan="5" class="guide-msg">${msgHtml}</td>
+      </tr>
+    `;
+  }
+
   async function handleLocalFiles(fileList) {
     const allCsv = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.csv'));
-    const matchedCsv = allCsv.filter(f => f.name.startsWith(FILE_PREFIX));
-    const targetFiles = matchedCsv.length > 0 ? matchedCsv : allCsv;
-
-    if (targetFiles.length === 0) {
+    if (allCsv.length === 0) {
       alert('CSVファイルが見つかりませんでした。');
       return;
     }
 
+    const racerFile = allCsv.find(f => f.name.toLowerCase() === 'racer.csv');
+    if (racerFile) {
+      const rText = await racerFile.text();
+      const count = parseRacerCSV(rText);
+      document.getElementById('racerStatusInfo').textContent = `レーサー情報: ${count.toLocaleString()}名 読込済`;
+    }
+
+    const raceCsvFiles = allCsv.filter(f => f.name.toLowerCase() !== 'racer.csv');
+    const matchedCsv = raceCsvFiles.filter(f => f.name.startsWith(FILE_PREFIX));
+    const targetFiles = matchedCsv.length > 0 ? matchedCsv : raceCsvFiles;
+
     const validFiles = [];
     for (const file of targetFiles) {
       const text = await file.text();
-      const records = parseRawCSV(text);
+      const records = parseRaceCSV(text);
       if (records.length > 0) {
         validFiles.push({ filename: file.name, records: records });
       }
@@ -709,66 +1314,64 @@
 
     if (validFiles.length > 0) {
       processAndRender(validFiles);
-    } else {
+    } else if (!racerFile) {
       alert('有効なレースデータが含まれるCSVが見つかりませんでした。');
+    } else if (allRawRecords.length > 0) {
+      renderTable();
     }
   }
 
   async function initAutoFetch() {
-    if (window.location.protocol === 'file:') {
-      document.getElementById('localLoader').classList.add('visible');
-      document.getElementById('latestDateBadge').textContent = 'ローカル実行モード（フォルダを選択してください）';
-      document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
-      document.getElementById('rankingBody').innerHTML = `
-        <tr>
-          <td colspan="5" class="guide-msg">
-            上の黄色い枠内の<strong>「📁 demetodadataフォルダを選択」</strong>ボタンを押すか、<br>
-            CSVファイルをこの画面にドラッグ＆ドロップしてください。
-          </td>
-        </tr>
-      `;
-      return;
-    }
+    try {
+      await fetchRacerMaster();
 
-    const years = [];
-    for (let y = START_YEAR; y <= END_YEAR; y++) {
-      years.push(y);
-    }
-
-    const cacheBuster = new Date().getTime();
-    const fetchPromises = years.map(async (year) => {
-      const filename = `${FILE_PREFIX}${year}.csv`;
-      const url = `${DATA_DIR}/${filename}?t=${cacheBuster}`;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const text = await res.text();
-        if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return null;
-        return { year, filename, records: parseRawCSV(text) };
-      } catch (e) {
-        return null;
+      if (window.location.protocol === 'file:') {
+        showManualLoader(
+          'ローカル実行モード（フォルダを選択してください）',
+          '上の黄色い枠内の<strong>「📁 demetodadataフォルダを選択」</strong>ボタンを押すか、<br>CSVファイルをこの画面にドラッグ＆ドロップしてください。'
+        );
+        return;
       }
-    });
 
-    const results = await Promise.all(fetchPromises);
-    const validFiles = results.filter(r => r !== null && r.records.length > 0);
+      const years = [];
+      for (let y = START_YEAR; y <= END_YEAR; y++) {
+        years.push(y);
+      }
 
-    if (validFiles.length === 0) {
-      document.getElementById('localLoader').classList.add('visible');
-      document.getElementById('latestDateBadge').textContent = 'データ未検出';
-      document.getElementById('loadedFilesInfo').textContent = 'データ未読込';
-      document.getElementById('rankingBody').innerHTML = `
-        <tr>
-          <td colspan="5" class="guide-msg">
-            データが自動検出できませんでした。<br>
-            上のボタンからフォルダまたはCSVファイルを読み込んでください。
-          </td>
-        </tr>
-      `;
-      return;
+      const cacheBuster = new Date().getTime();
+      const fetchPromises = years.map(async (year) => {
+        const filename = `${FILE_PREFIX}${year}.csv`;
+        const url = `${DATA_DIR}/${filename}?t=${cacheBuster}`;
+        try {
+          const res = await fetchWithTimeout(url, 6000);
+          if (!res.ok) return null;
+          const text = await res.text();
+          if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return null;
+          return { year, filename, records: parseRaceCSV(text) };
+        } catch (e) {
+          return null;
+        }
+      });
+
+      const results = await Promise.all(fetchPromises);
+      const validFiles = results.filter(r => r !== null && r.records.length > 0);
+
+      if (validFiles.length === 0) {
+        showManualLoader(
+          'データ未検出',
+          'データが自動検出できませんでした。<br>上のボタンからフォルダまたはCSVファイルを読み込んでください。'
+        );
+        return;
+      }
+
+      processAndRender(validFiles);
+    } catch (err) {
+      console.error('initAutoFetch エラー:', err);
+      showManualLoader(
+        '読み込みエラー',
+        `データの自動読み込み中にエラーが発生しました（${escapeHtml(err.message || '不明なエラー')}）。<br>上のボタンからフォルダまたはCSVファイルを読み込んでください。`
+      );
     }
-
-    processAndRender(validFiles);
   }
 
   document.getElementById('folderInput').addEventListener('change', (e) => handleLocalFiles(e.target.files));
@@ -788,23 +1391,10 @@
     }
   });
 
-  document.getElementById('headFilter').addEventListener('change', renderTable);
+  document.getElementById('boatFilter').addEventListener('change', renderTable);
   document.getElementById('yearFilter').addEventListener('change', renderTable);
   document.getElementById('monthFilter').addEventListener('change', renderTable);
-
-  document.getElementById('btnTop10').addEventListener('click', (e) => {
-    showAll = false;
-    e.target.classList.add('active');
-    document.getElementById('btnAll').classList.remove('active');
-    renderTable();
-  });
-
-  document.getElementById('btnAll').addEventListener('click', (e) => {
-    showAll = true;
-    e.target.classList.add('active');
-    document.getElementById('btnTop10').classList.remove('active');
-    renderTable();
-  });
+  document.getElementById('sortMetric').addEventListener('change', renderTable);
 
   initAutoFetch();
 </script>
@@ -815,7 +1405,6 @@
   }
   window.addEventListener('load', sendHeight);
   window.addEventListener('resize', sendHeight);
-  // 画面内の操作で高さが変わる場合にも対応
   new ResizeObserver(sendHeight).observe(document.body);
 </script>
 </body>
