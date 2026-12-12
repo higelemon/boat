@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:,">
-  <title>ボートレース戸田 強い支部ランキング（同支部出走検証）</title>
+  <title>ボートレース戸田 強い支部ランキング（同支部2名ワンツー検証）</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -108,6 +108,63 @@
       background: #475569;
     }
 
+    /* ワンツーフィニッシュ検証パネル */
+    .one-two-panel {
+      margin: 12px 14px 4px;
+      padding: 12px 14px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+    }
+
+    .one-two-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .one-two-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .one-two-summary {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .one-two-rate {
+      color: var(--accent);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .one-two-branches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .one-two-chip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .one-two-chip strong {
+      color: var(--primary-dark);
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -116,7 +173,9 @@
       align-items: center;
       padding: 10px 14px;
       background: #f8fafc;
+      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
+      margin-top: 10px;
     }
 
     .filter-group {
@@ -242,16 +301,6 @@
       font-weight: 800;
       font-size: 1.02rem;
       color: #1e293b;
-    }
-    .branch-expand-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      margin-left: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--primary);
-      vertical-align: middle;
     }
     .branch-local-tag {
       display: inline-block;
@@ -477,6 +526,7 @@
       body { padding: 4px; }
       header { padding: 14px 8px; }
       header h1 { font-size: 1.05rem; }
+      .one-two-panel { margin: 8px 8px 2px; padding: 10px; }
       .controls { padding: 8px 10px; }
       select, button.tab-btn { padding: 5px 6px; font-size: 0.75rem; }
       th { font-size: 0.68rem; padding: 7px 2px; }
@@ -510,12 +560,22 @@
     </div>
   </div>
 
+  <!-- 同支部2名時のワンツーフィニッシュ集計パネル -->
+  <section class="one-two-panel" aria-label="同支部2名時のワンツーフィニッシュ集計">
+    <div class="one-two-header">
+      <div class="one-two-title">🏁 同支部2名時のワンツーフィニッシュ（1・2着独占）確率</div>
+      <div id="oneTwoSummary" class="one-two-summary">集計待ち...</div>
+    </div>
+    <div id="oneTwoBranches" class="one-two-branches"></div>
+  </section>
+
   <div class="controls">
     <div class="filter-group">
       <label for="sameBranchFilter" style="font-size:0.82rem; font-weight:700; color:#0f766e;">同支部条件:</label>
       <select id="sameBranchFilter">
         <option value="all">すべて（全出走）</option>
-        <option value="with_same">同支部あり（同一レース2人以上）</option>
+        <option value="exact_2">同支部ちょうど2名</option>
+        <option value="with_same">同支部あり（2人以上）</option>
         <option value="without_same">同支部なし（単独1人）</option>
       </select>
 
@@ -596,7 +656,7 @@
 
   <footer>
     ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
-    ※「同支部あり（同一レース2人以上）」では、1レース内に同じ支部の選手が2人以上出走しているケースの出走数・勝率を集計します。
+    ※「同支部2名時のワンツーフィニッシュ」は、1レースに同一支部の選手がちょうど2名出走したケースのうち、1着・2着の両方をその支部の2名が占めた割合を表示します。
   </footer>
 </div>
 
@@ -819,6 +879,67 @@
     });
   }
 
+  function renderOneTwoPanel(targetRecords) {
+    const summaryEl = document.getElementById('oneTwoSummary');
+    const branchesEl = document.getElementById('oneTwoBranches');
+
+    let twoRacerRaceCount = 0; // 「同支部がちょうど2名いるレース」の延べ支部数
+    let oneTwoSuccessCount = 0; // そのうち1着・2着をその同支部2名が占めた回数
+    const perBranchMap = new Map();
+
+    targetRecords.forEach(rec => {
+      const raceBranchCounts = new Map();
+      const allRacers = [rec.racer1, rec.racer2, rec.racer3, rec.racer4, rec.racer5, rec.racer6];
+      allRacers.forEach(regNo => {
+        if (!regNo) return;
+        const bName = racerInfoMap.get(regNo)?.branch || UNKNOWN_BRANCH;
+        if (bName === UNKNOWN_BRANCH) return;
+        raceBranchCounts.set(bName, (raceBranchCounts.get(bName) || 0) + 1);
+      });
+
+      const branch1 = rec.racer1 ? (racerInfoMap.get(rec.racer1)?.branch || UNKNOWN_BRANCH) : null;
+      const branch2 = rec.racer2 ? (racerInfoMap.get(rec.racer2)?.branch || UNKNOWN_BRANCH) : null;
+
+      raceBranchCounts.forEach((cnt, bName) => {
+        if (cnt === 2) {
+          twoRacerRaceCount += 1;
+          const isOneTwo = branch1 === bName && branch2 === bName;
+          if (isOneTwo) oneTwoSuccessCount += 1;
+
+          if (!perBranchMap.has(bName)) {
+            perBranchMap.set(bName, { branch: bName, opportunities: 0, oneTwo: 0 });
+          }
+          const st = perBranchMap.get(bName);
+          st.opportunities += 1;
+          if (isOneTwo) st.oneTwo += 1;
+        }
+      });
+    });
+
+    const rate = twoRacerRaceCount > 0 ? (oneTwoSuccessCount / twoRacerRaceCount) * 100 : 0;
+    summaryEl.innerHTML =
+      `<span class="one-two-rate">${rate.toFixed(2)}%</span> ` +
+      `（${oneTwoSuccessCount.toLocaleString()}回 / ${twoRacerRaceCount.toLocaleString()}件）`;
+
+    const sortedBranches = Array.from(perBranchMap.values())
+      .filter(b => b.oneTwo > 0)
+      .sort((a, b) => {
+        const rateA = a.opportunities > 0 ? a.oneTwo / a.opportunities : 0;
+        const rateB = b.opportunities > 0 ? b.oneTwo / b.opportunities : 0;
+        if (b.oneTwo !== a.oneTwo) return b.oneTwo - a.oneTwo;
+        return rateB - rateA;
+      });
+
+    if (sortedBranches.length === 0) {
+      branchesEl.innerHTML = '<span class="sub-info">この期間条件での1・2着独占成立はありません</span>';
+    } else {
+      branchesEl.innerHTML = sortedBranches.map(b => {
+        const bRate = ((b.oneTwo / b.opportunities) * 100).toFixed(1);
+        return `<span class="one-two-chip"><strong>${escapeHtml(b.branch)}</strong>: ${b.oneTwo}回/${b.opportunities}件 (${bRate}%)</span>`;
+      }).join('');
+    }
+  }
+
   function renderTable() {
     const tbody = document.getElementById('rankingBody');
     const sameBranchMode = document.getElementById('sameBranchFilter').value;
@@ -833,10 +954,13 @@
       return yearOk && monthOk;
     });
 
+    renderOneTwoPanel(targetRecords);
+
     const totalRaces = targetRecords.length;
     const heldDaysCount = new Set(targetRecords.map(r => r.dateStr)).size;
 
     const modeLabel =
+      sameBranchMode === 'exact_2' ? ' [同支部ちょうど2名]' :
       sameBranchMode === 'with_same' ? ' [同支部2人以上]' :
       sameBranchMode === 'without_same' ? ' [同支部単独1人]' : '';
 
@@ -901,13 +1025,13 @@
     const isSameBranchMatched = (branchName, raceBranchCounts) => {
       if (sameBranchMode === 'all') return true;
       const countInRace = raceBranchCounts.get(branchName) || 0;
+      if (sameBranchMode === 'exact_2') return countInRace === 2;
       if (sameBranchMode === 'with_same') return countInRace >= 2;
       if (sameBranchMode === 'without_same') return countInRace === 1;
       return true;
     };
 
     targetRecords.forEach(rec => {
-      // 1レース内の支部別出走人数をカウント
       const raceBranchCounts = new Map();
       const allRacers = [rec.racer1, rec.racer2, rec.racer3, rec.racer4, rec.racer5, rec.racer6];
       allRacers.forEach(regNo => {
@@ -1014,7 +1138,7 @@
 
       const unknownBtn = isUnknown
         ? `<br><button type="button" class="unknown-detail-btn" data-action="open-unknown">選手番号を確認 (${currentUnknownList.length}名)</button>`
-        : `<span class="branch-expand-hint"></span>`;
+        : '';
 
       const rowClasses = ['branch-row'];
       if (isUnknown) {
