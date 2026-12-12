@@ -281,7 +281,7 @@
       font-weight: 700;
     }
 
-    /* 支部クリック時の選手別勝利数展開行 */
+    /* 支部クリック時の選手別勝利数・勝率展開行 */
     tr.racer-detail-row {
       display: none;
       background-color: #f8fafc !important;
@@ -303,7 +303,7 @@
     }
     .racer-win-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
       gap: 6px 10px;
     }
     .racer-win-chip {
@@ -318,6 +318,11 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .racer-win-rate {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
     }
     .racer-win-empty {
       font-size: 0.82rem;
@@ -513,7 +518,7 @@
       .rank-badge { width: 22px; height: 22px; line-height: 22px; font-size: 0.74rem; }
       .branch-name { font-size: 0.92rem; }
       .racer-win-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 6px; }
-      .racer-win-chip { font-size: 0.78rem; padding: 4px 6px; }
+      .racer-win-chip { font-size: 0.74rem; padding: 4px 6px; }
     }
   </style>
 </head>
@@ -618,7 +623,7 @@
 
   <footer>
     ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
-    ※支部名をクリックすると、その支部の選手別勝利数（〇〇〇〇 〇勝）を展開表示できます。データ未登録の引退選手などは「不明(引退等)」として集計され、クリックで選手番号を確認できます。
+    ※支部名をクリックすると、その支部の選手別勝利数と勝率（〇〇〇〇 〇勝 (〇.〇〇%)）を展開表示できます。データ未登録の引退選手などは「不明(引退等)」として集計され、クリックで選手番号を確認できます。
   </footer>
 </div>
 
@@ -879,19 +884,21 @@
           rank3: 0,
           top2: 0,
           top3: 0,
-          racerWins: new Map()
+          racerStats: new Map()
         });
       }
       return branchStats.get(branchName);
     };
 
-    const addRacerWin = (branchObj, regNo, rInfo) => {
+    const addRacerResult = (branchObj, regNo, rInfo, isWin) => {
       if (!regNo) return;
       const displayName = rInfo?.name || `登録${regNo}`;
-      if (!branchObj.racerWins.has(regNo)) {
-        branchObj.racerWins.set(regNo, { regNo, name: displayName, wins: 0 });
+      if (!branchObj.racerStats.has(regNo)) {
+        branchObj.racerStats.set(regNo, { regNo, name: displayName, starts: 0, wins: 0 });
       }
-      branchObj.racerWins.get(regNo).wins += 1;
+      const rObj = branchObj.racerStats.get(regNo);
+      rObj.starts += 1;
+      if (isWin) rObj.wins += 1;
     };
 
     const recordUnknown = (regNo, rank, dateStr) => {
@@ -925,35 +932,50 @@
         st.top2 += 1;
         st.top3 += 1;
         if (bName !== UNKNOWN_BRANCH) {
-          addRacerWin(st, rec.racer1, rInfo);
+          addRacerResult(st, rec.racer1, rInfo, true);
         } else {
           recordUnknown(rec.racer1, 1, rec.dateStr);
         }
       }
       if (rec.racer2 && (targetBoat === null || rec.rank2Boat === targetBoat)) {
-        const bName = racerInfoMap.get(rec.racer2)?.branch || UNKNOWN_BRANCH;
+        const rInfo = racerInfoMap.get(rec.racer2);
+        const bName = rInfo?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
         st.starts += 1;
         st.rank2 += 1;
         st.top2 += 1;
         st.top3 += 1;
-        if (bName === UNKNOWN_BRANCH) recordUnknown(rec.racer2, 2, rec.dateStr);
+        if (bName !== UNKNOWN_BRANCH) {
+          addRacerResult(st, rec.racer2, rInfo, false);
+        } else {
+          recordUnknown(rec.racer2, 2, rec.dateStr);
+        }
       }
       if (rec.racer3 && (targetBoat === null || rec.rank3Boat === targetBoat)) {
-        const bName = racerInfoMap.get(rec.racer3)?.branch || UNKNOWN_BRANCH;
+        const rInfo = racerInfoMap.get(rec.racer3);
+        const bName = rInfo?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
         st.starts += 1;
         st.rank3 += 1;
         st.top3 += 1;
-        if (bName === UNKNOWN_BRANCH) recordUnknown(rec.racer3, 3, rec.dateStr);
+        if (bName !== UNKNOWN_BRANCH) {
+          addRacerResult(st, rec.racer3, rInfo, false);
+        } else {
+          recordUnknown(rec.racer3, 3, rec.dateStr);
+        }
       }
       if (targetBoat === null) {
         [rec.racer4, rec.racer5, rec.racer6].forEach((racerNo, i) => {
           if (racerNo) {
-            const bName = racerInfoMap.get(racerNo)?.branch || UNKNOWN_BRANCH;
+            const rInfo = racerInfoMap.get(racerNo);
+            const bName = rInfo?.branch || UNKNOWN_BRANCH;
             const st = getBranchObj(bName);
             st.starts += 1;
-            if (bName === UNKNOWN_BRANCH) recordUnknown(racerNo, i + 4, rec.dateStr);
+            if (bName !== UNKNOWN_BRANCH) {
+              addRacerResult(st, racerNo, rInfo, false);
+            } else {
+              recordUnknown(racerNo, i + 4, rec.dateStr);
+            }
           }
         });
       }
@@ -968,10 +990,17 @@
       const winRate = st.starts > 0 ? (st.win1 / st.starts) * 100 : 0;
       const top2Rate = st.starts > 0 ? (st.top2 / st.starts) * 100 : 0;
       const top3Rate = st.starts > 0 ? (st.top3 / st.starts) * 100 : 0;
-      const sortedRacerWins = Array.from(st.racerWins.values()).sort((a, b) => {
-        if (b.wins !== a.wins) return b.wins - a.wins;
-        return parseInt(a.regNo, 10) - parseInt(b.regNo, 10);
-      });
+      const sortedRacerWins = Array.from(st.racerStats.values())
+        .filter(r => r.wins > 0)
+        .map(r => ({
+          ...r,
+          winRate: r.starts > 0 ? (r.wins / r.starts) * 100 : 0
+        }))
+        .sort((a, b) => {
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+          return parseInt(a.regNo, 10) - parseInt(b.regNo, 10);
+        });
       return {
         ...st,
         winRate,
@@ -1046,7 +1075,11 @@
       const racerChipsHtml = item.sortedRacerWins.length > 0
         ? `<div class="racer-win-grid">${
             item.sortedRacerWins
-              .map(r => `<div class="racer-win-chip" title="${escapeHtml(r.name)} ${r.wins}勝">${escapeHtml(r.name)} ${r.wins}勝</div>`)
+              .map(r => {
+                const rateText = r.winRate.toFixed(2) + '%';
+                const tooltip = `${escapeHtml(r.name)} ${r.wins}勝 / ${r.starts}走 (${rateText})`;
+                return `<div class="racer-win-chip" title="${tooltip}">${escapeHtml(r.name)} ${r.wins}勝 <span class="racer-win-rate">(${rateText})</span></div>`;
+              })
               .join('')
           }</div>`
         : `<div class="racer-win-empty">この条件での勝利（1着）記録はありません</div>`;
@@ -1054,7 +1087,7 @@
       const detailRowHtml = `
         <tr class="racer-detail-row${isExpanded ? ' is-open' : ''}" data-detail-for="${safeBranch}">
           <td colspan="5" class="racer-detail-cell">
-            <div class="racer-detail-title">${safeBranch}支部 選手別勝利数（計 ${item.win1.toLocaleString()}勝）</div>
+            <div class="racer-detail-title">${safeBranch}支部 選手別勝利数・勝率（計 ${item.win1.toLocaleString()}勝）</div>
             ${racerChipsHtml}
           </td>
         </tr>
