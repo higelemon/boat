@@ -110,6 +110,9 @@ def download_and_parse_lzh(date_str):
           '4着選手番号': rank_racers.get(4),
           '5着選手番号': rank_racers.get(5),
           '6着選手番号': rank_racers.get(6),
+          '4着': ranks.get(4),
+          '5着': ranks.get(5),
+          '6着': ranks.get(6),
       })
 
   for raw_line in lines:
@@ -149,8 +152,7 @@ def download_and_parse_lzh(date_str):
 
         if chaku_str in ['1', '2', '3', '4', '5', '6']:
           chaku_num = int(chaku_str)
-          if chaku_num <= 3:
-            ranks[chaku_num] = waku
+          ranks[chaku_num] = waku
           rank_racers[chaku_num] = toban
 
         m_st = re.search(
