@@ -650,7 +650,7 @@
   </div>
 
   <footer>
-    ※CSVの着順艇番・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
+    ※CSVの着順艇番（1〜6着）・選手番号をレーサー情報（racer.csv）と突合して集計しています。<br>
     ※支部名をクリックすると、その支部の選手別勝利数と1着率（〇〇〇〇 〇勝 (〇.〇〇%)）を展開表示できます。データ未登録の引退選手などは「不明(引退等)」として集計され、クリックで選手番号を確認できます。
   </footer>
 </div>
@@ -807,37 +807,37 @@
     let idxDate = headers.indexOf('日付');
     if (idxDate === -1) idxDate = 0;
 
-    let idxB1 = headers.indexOf('1着');
-    let idxB2 = headers.indexOf('2着');
-    let idxB3 = headers.indexOf('3着');
-    if (idxB1 === -1) idxB1 = 11;
-    if (idxB2 === -1) idxB2 = 12;
-    if (idxB3 === -1) idxB3 = 13;
+    // 1着〜6着の艇番列（1〜6）
+    const boatCols = {};
+    const fallbackBoatIdx = { 1: 11, 2: 12, 3: 13 };
+    for (let rank = 1; rank <= 6; rank++) {
+      let idx = headers.indexOf(`${rank}着`);
+      if (idx === -1 && fallbackBoatIdx[rank] !== undefined && headers.length > fallbackBoatIdx[rank]) {
+        idx = fallbackBoatIdx[rank];
+      }
+      boatCols[rank] = idx;
+    }
 
-    const findRacerCol = (rankNum, fallbackFromEnd) => {
-      let idx = headers.findIndex(h => h.includes(`${rankNum}着`) && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-      if (idx === -1 && headers.length >= 18) {
-        const candidate = headers.length - fallbackFromEnd;
+    // 1着選手番号〜6着選手番号列
+    const racerCols = {};
+    const fallbackRacerFromEnd = { 1: 6, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1 };
+    for (let rank = 1; rank <= 6; rank++) {
+      let idx = headers.indexOf(`${rank}着選手番号`);
+      if (idx === -1) {
+        idx = headers.findIndex(h => h.includes(`${rank}着`) && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
+      }
+      if (idx === -1 && headers.length >= 18 && fallbackRacerFromEnd[rank] !== undefined) {
+        const candidate = headers.length - fallbackRacerFromEnd[rank];
         if (candidate >= 0) idx = candidate;
       }
-      return idx;
-    };
-
-    const idxR1 = findRacerCol(1, 6);
-    const idxR2 = findRacerCol(2, 5);
-    const idxR3 = findRacerCol(3, 4);
-    const idxR4 = headers.findIndex(h => h.includes('4着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-    const idxR5 = headers.findIndex(h => h.includes('5着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-    const idxR6 = headers.findIndex(h => h.includes('6着') && (h.includes('選手') || h.includes('登録') || h.includes('登番')));
-
-    // 1枠〜6枠の選手番号列を探す（例: 1枠選手 / 1号艇選手 / 枠1選手 / 1枠登録番号 など）
-    const idxBoatRacers = {};
-    for (let b = 1; b <= 6; b++) {
-      idxBoatRacers[b] = headers.findIndex(h =>
-        (h.includes(`${b}枠`) || h.includes(`${b}号艇`) || h.includes(`枠${b}`)) &&
-        (h.includes('選手') || h.includes('登録') || h.includes('登番') || h.includes('レーサー'))
-      );
+      racerCols[rank] = idx;
     }
+
+    const parseBoatNum = (val) => {
+      if (val === undefined || val === null || val === '') return null;
+      const n = parseInt(String(val).trim(), 10);
+      return (!isNaN(n) && n >= 1 && n <= 6) ? n : null;
+    };
 
     const records = [];
     for (let i = 1; i < lines.length; i++) {
@@ -848,43 +848,38 @@
       const dateObj = parseLocalDate(cols[idxDate] || '');
       if (!dateObj) continue;
 
-      const b1 = parseInt(cols[idxB1], 10);
-      const b2 = parseInt(cols[idxB2], 10);
-      const b3 = parseInt(cols[idxB3], 10);
+      const rankBoats = {};
+      const rankRacers = {};
+      let hasAnyRacer = false;
 
-      const r1 = idxR1 >= 0 ? normalizeRegNo(cols[idxR1]) : '';
-      const r2 = idxR2 >= 0 ? normalizeRegNo(cols[idxR2]) : '';
-      const r3 = idxR3 >= 0 ? normalizeRegNo(cols[idxR3]) : '';
-      const r4 = idxR4 >= 0 ? normalizeRegNo(cols[idxR4]) : '';
-      const r5 = idxR5 >= 0 ? normalizeRegNo(cols[idxR5]) : '';
-      const r6 = idxR6 >= 0 ? normalizeRegNo(cols[idxR6]) : '';
-
-      const boatRacers = {};
-      let hasAnyBoatRacer = false;
-      for (let b = 1; b <= 6; b++) {
-        const cIdx = idxBoatRacers[b];
-        const val = cIdx >= 0 ? normalizeRegNo(cols[cIdx]) : '';
-        boatRacers[b] = val;
-        if (val) hasAnyBoatRacer = true;
+      for (let rank = 1; rank <= 6; rank++) {
+        const bIdx = boatCols[rank];
+        const rIdx = racerCols[rank];
+        rankBoats[rank] = bIdx >= 0 ? parseBoatNum(cols[bIdx]) : null;
+        const rNo = rIdx >= 0 ? normalizeRegNo(cols[rIdx]) : '';
+        rankRacers[rank] = rNo;
+        if (rNo) hasAnyRacer = true;
       }
 
-      if (!r1 && !r2 && !r3 && !r4 && !r5 && !r6 && !hasAnyBoatRacer) continue;
+      if (!hasAnyRacer) continue;
 
       records.push({
         year: String(dateObj.getFullYear()),
         month: dateObj.getMonth() + 1,
         dateStr: `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`,
         dateObj: dateObj,
-        rank1Boat: isNaN(b1) ? null : b1,
-        rank2Boat: isNaN(b2) ? null : b2,
-        rank3Boat: isNaN(b3) ? null : b3,
-        racer1: r1,
-        racer2: r2,
-        racer3: r3,
-        racer4: r4,
-        racer5: r5,
-        racer6: r6,
-        boatRacers: boatRacers
+        rank1Boat: rankBoats[1],
+        rank2Boat: rankBoats[2],
+        rank3Boat: rankBoats[3],
+        rank4Boat: rankBoats[4],
+        rank5Boat: rankBoats[5],
+        rank6Boat: rankBoats[6],
+        racer1: rankRacers[1],
+        racer2: rankRacers[2],
+        racer3: rankRacers[3],
+        racer4: rankRacers[4],
+        racer5: rankRacers[5],
+        racer6: rankRacers[6]
       });
     }
     return records;
@@ -943,20 +938,6 @@
       return;
     }
 
-    const targetBoat = boatVal === 'all' ? null : parseInt(boatVal, 10);
-
-    // 枠番指定時は、その枠番に出走した全選手データ（着外含む）がCSVに必要
-    if (targetBoat !== null) {
-      const hasBoatRacerData = targetRecords.some(rec =>
-        rec.boatRacers && [1, 2, 3, 4, 5, 6].some(b => Boolean(rec.boatRacers[b]))
-      );
-      if (!hasBoatRacerData) {
-        currentUnknownList = [];
-        tbody.innerHTML = '<tr><td colspan="5" class="guide-msg">選択された期間のCSVには「1枠〜6枠の選手番号」列が含まれていないため、<br>枠番別の正確な出走数・連対率を集計できません。</td></tr>';
-        return;
-      }
-    }
-
     const branchStats = new Map();
     const unknownStats = new Map();
 
@@ -1006,21 +987,32 @@
       if (dateStr > u.lastDate) u.lastDate = dateStr;
     };
 
-    targetRecords.forEach(rec => {
-      // 枠番が指定されている場合：その枠番に出走した選手全員（着外含む）を母集団にして集計
-      if (targetBoat !== null) {
-        const regNo = rec.boatRacers?.[targetBoat] || '';
-        if (!regNo) return;
+    const targetBoat = boatVal === 'all' ? null : parseInt(boatVal, 10);
 
-        const rInfo = racerInfoMap.get(regNo);
+    targetRecords.forEach(rec => {
+      const slots = [
+        { rank: 1, boat: rec.rank1Boat, racer: rec.racer1 },
+        { rank: 2, boat: rec.rank2Boat, racer: rec.racer2 },
+        { rank: 3, boat: rec.rank3Boat, racer: rec.racer3 },
+        { rank: 4, boat: rec.rank4Boat, racer: rec.racer4 },
+        { rank: 5, boat: rec.rank5Boat, racer: rec.racer5 },
+        { rank: 6, boat: rec.rank6Boat, racer: rec.racer6 }
+      ];
+
+      slots.forEach(slot => {
+        if (!slot.racer) return;
+        // 特定枠番が指定されている場合、その艇番（boat）に該当する着順のみを集計母集団にする
+        if (targetBoat !== null && slot.boat !== targetBoat) return;
+
+        const rInfo = racerInfoMap.get(slot.racer);
         const bName = rInfo?.branch || UNKNOWN_BRANCH;
         const st = getBranchObj(bName);
 
-        const isWin1 = rec.rank1Boat === targetBoat;
-        const isRank2 = rec.rank2Boat === targetBoat;
-        const isRank3 = rec.rank3Boat === targetBoat;
-        const isTop2 = isWin1 || isRank2;
-        const isTop3 = isTop2 || isRank3;
+        const isWin1 = slot.rank === 1;
+        const isRank2 = slot.rank === 2;
+        const isRank3 = slot.rank === 3;
+        const isTop2 = slot.rank <= 2;
+        const isTop3 = slot.rank <= 3;
 
         st.starts += 1;
         if (isWin1) st.win1 += 1;
@@ -1030,67 +1022,9 @@
         if (isTop3) st.top3 += 1;
 
         if (bName !== UNKNOWN_BRANCH) {
-          addRacerResult(st, regNo, rInfo, isWin1);
+          addRacerResult(st, slot.racer, rInfo, isWin1);
         } else {
-          const placedRank = isWin1 ? 1 : (isRank2 ? 2 : (isRank3 ? 3 : 4));
-          recordUnknown(regNo, placedRank, rec.dateStr);
-        }
-        return;
-      }
-
-      // 「全枠番」の場合：1着〜6着の全出走選手を集計
-      if (rec.racer1) {
-        const rInfo = racerInfoMap.get(rec.racer1);
-        const bName = rInfo?.branch || UNKNOWN_BRANCH;
-        const st = getBranchObj(bName);
-        st.starts += 1;
-        st.win1 += 1;
-        st.top2 += 1;
-        st.top3 += 1;
-        if (bName !== UNKNOWN_BRANCH) {
-          addRacerResult(st, rec.racer1, rInfo, true);
-        } else {
-          recordUnknown(rec.racer1, 1, rec.dateStr);
-        }
-      }
-      if (rec.racer2) {
-        const rInfo = racerInfoMap.get(rec.racer2);
-        const bName = rInfo?.branch || UNKNOWN_BRANCH;
-        const st = getBranchObj(bName);
-        st.starts += 1;
-        st.rank2 += 1;
-        st.top2 += 1;
-        st.top3 += 1;
-        if (bName !== UNKNOWN_BRANCH) {
-          addRacerResult(st, rec.racer2, rInfo, false);
-        } else {
-          recordUnknown(rec.racer2, 2, rec.dateStr);
-        }
-      }
-      if (rec.racer3) {
-        const rInfo = racerInfoMap.get(rec.racer3);
-        const bName = rInfo?.branch || UNKNOWN_BRANCH;
-        const st = getBranchObj(bName);
-        st.starts += 1;
-        st.rank3 += 1;
-        st.top3 += 1;
-        if (bName !== UNKNOWN_BRANCH) {
-          addRacerResult(st, rec.racer3, rInfo, false);
-        } else {
-          recordUnknown(rec.racer3, 3, rec.dateStr);
-        }
-      }
-      [rec.racer4, rec.racer5, rec.racer6].forEach((racerNo, i) => {
-        if (racerNo) {
-          const rInfo = racerInfoMap.get(racerNo);
-          const bName = rInfo?.branch || UNKNOWN_BRANCH;
-          const st = getBranchObj(bName);
-          st.starts += 1;
-          if (bName !== UNKNOWN_BRANCH) {
-            addRacerResult(st, racerNo, rInfo, false);
-          } else {
-            recordUnknown(racerNo, i + 4, rec.dateStr);
-          }
+          recordUnknown(slot.racer, slot.rank, rec.dateStr);
         }
       });
     });
