@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>戸田スタリオン2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/todasta2.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-800 to-lime-700 text-white shadow-md border-b-4 border-lime-300 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2">
+      <!-- 戸田スタリオン2 オリジナルエンブレムロゴ -->
+      <div class="flex items-center gap-2 min-w-0">
+        <svg viewBox="0 0 272 56" class="h-9 sm:h-12 w-auto shrink-0 drop-shadow" role="img" aria-label="戸田スタリオン2 TODA STALLION 2">
+          <defs>
+            <linearGradient id="hdrGoldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </linearGradient>
+            <linearGradient id="hdrTurfGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#15803d"/>
+              <stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+          </defs>
+          <circle cx="28" cy="28" r="24" fill="url(#hdrTurfGrad)" stroke="url(#hdrGoldGrad)" stroke-width="2.5"/>
+          <path d="M18 39 C13 31, 14 14, 28 11 C42 14, 43 31, 38 39 L33 36 C37 29, 36 18, 28 16 C20 18, 19 29, 23 36 Z"
+                fill="url(#hdrGoldGrad)" stroke="#713f12" stroke-width="0.8"/>
+          <path d="M21 35 L24 23 L29 17 L31 14 L32 17 L36 21 L34 25 L30 25 L29 35 Z" fill="#ffffff"/>
+          <circle cx="31.5" cy="19.5" r="0.9" fill="#052e16"/>
+          <text x="60" y="31" font-family="'Shippori Mincho', 'Noto Sans JP', serif" font-size="22" font-weight="900" fill="#ffffff" letter-spacing="1.2">戸田スタリオン2</text>
+          <rect x="60" y="36" width="198" height="14" rx="7" fill="#052e16" fill-opacity="0.75" stroke="url(#hdrGoldGrad)" stroke-width="1"/>
+          <text x="159" y="46" font-size="8.5" font-weight="900" fill="#fef08a" text-anchor="middle" letter-spacing="2.2">TODA STALLION 2</text>
+        </svg>
+        <h1 class="sr-only">戸田スタリオン2</h1>
+      </div>
+
+      <!-- 4段階ステップ表示 & サウンドボタン -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-1 bg-emerald-950/70 px-2.5 py-1 rounded-full text-[11px] font-extrabold border border-emerald-400/40">
+          <span id="nav-step-1" class="px-2 py-0.5 rounded-full bg-lime-400 text-emerald-950">①データ読込</span>
+          <span>▶</span>
+          <span id="nav-step-2" class="px-2 py-0.5 rounded-full text-emerald-100">②ステータス</span>
+          <span>▶</span>
+          <span id="nav-step-3" class="px-2 py-0.5 rounded-full text-emerald-100">③レース</span>
+          <span>▶</span>
+          <span id="nav-step-4" class="px-2 py-0.5 rounded-full text-emerald-100">④結果・買い目</span>
+        </div>
+
+        <button id="btn-sound-toggle" type="button"
+          class="bg-white hover:bg-emerald-50 active:scale-95 text-emerald-950 font-black px-3 py-1.5 rounded-xl text-xs border-2 border-emerald-950 shadow transition flex items-center gap-1 min-h-[34px]">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- モバイル用コンパクトステップバー -->
+    <div class="sm:hidden bg-emerald-950 text-white text-[10px] font-extrabold py-1 px-2.5 flex items-center justify-between">
+      <span id="m-step-1" class="text-lime-300">①データ読込</span>
+      <span>›</span>
+      <span id="m-step-2" class="opacity-60">②ステータス</span>
+      <span>›</span>
+      <span id="m-step-3" class="opacity-60">③レース</span>
+      <span>›</span>
+      <span id="m-step-4" class="opacity-60">④結果・買い目</span>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toast-box" class="fixed bottom-3 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-2 sm:px-5 py-2.5 sm:py-5">
+
+    <!-- (1) データ読み込み -->
+    <section id="phase-loading" class="space-y-3 sm:space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-7 ranch-card max-w-md mx-auto">
+        <div class="flex flex-col items-center justify-center border-b-2 border-dashed border-emerald-200 pb-3 mb-3.5">
+          <svg viewBox="0 0 380 116" class="w-60 sm:w-76 h-auto drop-shadow-sm" role="img" aria-label="戸田スタリオン2 TODA STALLION 2 公式エンブレム">
+            <defs>
+              <linearGradient id="mainShieldGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#16a34a"/>
+                <stop offset="55%" stop-color="#15803d"/>
+                <stop offset="100%" stop-color="#064e3b"/>
+              </linearGradient>
+              <linearGradient id="mainGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef9c3"/>
+                <stop offset="45%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="352" height="86" rx="43" fill="url(#mainShieldGrad)" stroke="url(#mainGoldGrad)" stroke-width="3.5"/>
+            <rect x="20" y="14" width="340" height="74" rx="37" fill="none" stroke="#bbf7d0" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>
+            <g transform="translate(30, 17)">
+              <circle cx="34" cy="34" r="31" fill="#052e16" stroke="url(#mainGoldGrad)" stroke-width="2.5"/>
+              <path d="M13 50 Q6 36 12 20 M55 50 Q62 36 56 20" fill="none" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3"/>
+              <path d="M21 50 C14 39, 15 16, 34 12 C53 16, 54 39, 47 50 L40 46 C45 36, 44 22, 34 19 C24 22, 23 36, 28 46 Z"
+                    fill="url(#mainGoldGrad)" stroke="#78350f" stroke-width="1"/>
+              <path d="M24 46 L28 30 L34 21 L37 16 L39 20 L45 26 L42 32 L36 32 L35 46 Z" fill="#ffffff"/>
+              <circle cx="38.5" cy="24" r="1.2" fill="#052e16"/>
+            </g>
+            <text x="228" y="53" font-family="'Shippori Mincho', 'Noto Sans JP', serif" font-size="29" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1.2">戸田スタリオン2</text>
+            <line x1="114" y1="62" x2="342" y2="62" stroke="url(#mainGoldGrad)" stroke-width="1.5"/>
+            <text x="228" y="77" font-size="11" font-weight="900" fill="#fef08a" text-anchor="middle" letter-spacing="3.2">TODA STALLION 2</text>
+            <rect x="102" y="88" width="176" height="22" rx="11" fill="#052e16" stroke="url(#mainGoldGrad)" stroke-width="2"/>
+            <text x="190" y="103" font-size="10.5" font-weight="900" fill="#bef264" text-anchor="middle" letter-spacing="1.5">TODA TURF & DIRT 1800m</text>
+          </svg>
+          <h2 class="text-base sm:text-lg font-black text-emerald-900 mt-2">出走馬データ読込</h2>
+        </div>
+
+        <div class="bg-emerald-50/90 p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-300 space-y-3.5 sm:space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="select-date" class="text-xs font-black text-emerald-950">📅 開催日</label>
+              <div class="flex gap-1.5">
+                <button type="button" id="btn-date-today"
+                  class="text-xs bg-white hover:bg-emerald-100 active:scale-95 text-emerald-900 font-black px-3 py-1.5 rounded-lg border border-emerald-400 transition">
+                  今日
+                </button>
+                <button type="button" id="btn-date-yesterday"
+                  class="text-xs bg-white hover:bg-emerald-100 active:scale-95 text-emerald-900 font-black px-3 py-1.5 rounded-lg border border-emerald-400 transition">
+                  昨日
+                </button>
+              </div>
+            </div>
+            <input id="select-date" type="date"
+              class="w-full bg-white border-2 border-emerald-300 rounded-xl px-3 py-2.5 font-black text-slate-800 text-base focus:outline-none focus:border-emerald-600" />
+          </div>
+
+          <div>
+            <label for="select-race" class="block text-xs font-black text-emerald-950 mb-1.5">🏇 レース番号（戸田）</label>
+            <select id="select-race"
+              class="w-full bg-white border-2 border-emerald-300 rounded-xl px-3 py-2.5 font-black text-slate-800 text-base focus:outline-none focus:border-emerald-600">
+              <option value="1" selected>戸田 第1レース（1R）</option>
+              <option value="2">戸田 第2レース（2R）</option>
+              <option value="3">戸田 第3レース（3R）</option>
+              <option value="4">戸田 第4レース（4R）</option>
+              <option value="5">戸田 第5レース（5R）</option>
+              <option value="6">戸田 第6レース（6R）</option>
+              <option value="7">戸田 第7レース（7R）</option>
+              <option value="8">戸田 第8レース（8R）</option>
+              <option value="9">戸田 第9レース（9R）</option>
+              <option value="10">戸田 第10レース（10R）</option>
+              <option value="11">戸田 第11レース（11R）</option>
+              <option value="12">戸田 第12レース（12R）</option>
+            </select>
+          </div>
+
+          <button id="btn-fetch-remote" type="button"
+            class="w-full bg-gradient-to-b from-emerald-600 to-emerald-800 hover:from-emerald-700 hover:to-emerald-900 active:scale-[0.99] text-white font-black text-base py-3.5 px-4 rounded-2xl shadow-lg border-b-4 border-emerald-950 transition flex items-center justify-center gap-2 min-h-[48px]">
+            <span>出走馬表読込</span>
+          </button>
+
+          <!-- 取得ステータス表示 -->
+          <div id="loading-status-box" class="hidden rounded-xl p-3 border-2 text-center transition-all">
+            <div id="loading-status-text" class="text-xs font-black"></div>
+            <div id="loading-progress-wrap" class="w-full bg-emerald-200 rounded-full h-2 mt-2 overflow-hidden">
+              <div id="loading-progress-bar" class="bg-emerald-600 h-full w-0 transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (2) ステータス（競馬新聞風一覧） -->
+    <section id="phase-showcase" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 ranch-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-emerald-200 pb-3 mb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="showcase-course-badge" class="ranch-badge text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                戸田競馬場 1800m 芝・良（左回り・3周）
+              </span>
+              <span id="showcase-date-badge" class="bg-emerald-700 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                2026-11-19
+              </span>
+              <span id="showcase-weather-badge" class="bg-lime-200 text-emerald-950 border border-emerald-500 text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                ☀️ 晴れ・馬場：良
+              </span>
+            </div>
+            <h2 id="showcase-race-title" class="text-base sm:text-xl font-black text-emerald-950 mt-1 font-newspaper">
+              戸田 11R｜戸田 第11レース
+            </h2>
+          </div>
+        </div>
+
+        <!-- 競馬新聞風 馬柱一覧 -->
+        <div class="keiba-paper rounded-2xl p-1.5 sm:p-3 shadow-inner">
+          <div class="bg-emerald-900 text-lime-200 px-2.5 sm:px-3 py-1.5 rounded-t-xl flex items-center justify-between gap-2 border-b-2 border-lime-400">
+            <span id="newspaper-sub-header" class="font-newspaper font-black text-xs sm:text-sm tracking-wider">
+              出走馬一覧
+            </span>
+            <span class="text-[10px] font-bold text-emerald-200">全6頭立て</span>
+          </div>
+
+          <div id="newspaper-horses-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2 p-1.5 sm:p-2 bg-emerald-800/15 border-x-2 border-b-2 border-emerald-800 rounded-b-xl"></div>
+        </div>
+
+        <div class="mt-3.5 sm:mt-4 pt-3 border-t-2 border-emerald-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5">
+          <button id="btn-back-to-load" type="button"
+            class="w-full sm:w-auto bg-emerald-100 hover:bg-emerald-200 active:scale-98 text-emerald-900 font-black px-4 py-3 sm:py-2.5 rounded-xl text-xs sm:text-sm transition min-h-[44px]">
+            ◀ レース選択へ戻る
+          </button>
+
+          <button id="btn-start-race" type="button"
+            class="w-full sm:w-auto bg-gradient-to-b from-emerald-600 via-emerald-700 to-emerald-900 active:scale-95 text-white font-black text-base sm:text-lg px-8 py-3.5 rounded-2xl border-4 border-lime-300 shadow-lg transition flex items-center justify-center gap-2 min-h-[52px]">
+            <span>ゲートイン・発走！</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- (3) レース -->
+    <section id="phase-race" class="hidden space-y-2 sm:space-y-2.5">
+      <div class="bg-gradient-to-r from-emerald-950 via-emerald-800 to-lime-700 text-white rounded-2xl p-2.5 sm:p-3 shadow border-2 border-lime-400">
+        <div class="flex items-start sm:items-center justify-between gap-1.5 sm:gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+              <span id="race-phase-badge" class="bg-lime-400 text-emerald-950 font-black px-2 py-0.5 rounded-full text-[10px] shrink-0">
+                ゲート待機中
+              </span>
+              <h2 id="race-header-title" class="font-black text-xs sm:text-base truncate font-newspaper">
+                戸田 11R
+              </h2>
+              <span id="race-cond-pill" class="text-[9px] sm:text-[10px] font-bold bg-emerald-950/80 text-lime-200 px-2 py-0.5 rounded-full border border-emerald-500/40">
+                芝・良（左回り・3周）｜晴れ・馬場：良
+              </span>
+            </div>
+            <div id="race-event-banner" class="hidden text-amber-300 font-black text-[10px] sm:text-[11px] mt-1 leading-tight">
+              🔥 3周目最終コーナー！各馬が一斉に仕掛ける！
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="bg-emerald-950/80 px-2 py-1 rounded-xl text-right border border-emerald-400/30">
+              <div class="text-[8px] sm:text-[9px] text-lime-200 font-bold leading-none">残り距離</div>
+              <div id="race-remaining-text" class="text-sm sm:text-xl font-black font-mono text-lime-300 leading-tight">1800m</div>
+            </div>
+
+            <button id="btn-speed-toggle" type="button"
+              class="bg-white/20 active:bg-white/35 text-white font-black text-[11px] sm:text-xs px-2.5 py-2 rounded-xl border border-white/40 min-h-[38px]">
+              ⏩ 2倍速
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full bg-emerald-950/90 h-2 rounded-full mt-1.5 sm:mt-2 overflow-hidden">
+          <div id="race-progress-bar" class="bg-lime-400 h-full w-0 transition-all duration-100"></div>
+        </div>
+      </div>
+
+      <!-- メインレースビュー -->
+      <div class="bg-white rounded-2xl p-1 sm:p-2.5 ranch-card">
+        <div id="race-viewport" class="relative w-full h-[300px] sm:h-[420px] rounded-xl overflow-hidden border-2 sm:border-4 border-emerald-900 select-none bg-sky-200">
+          <canvas id="race-bg-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+          <canvas id="race-weather-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+          <!-- 右上：戸田競馬場 1800m 左回り3周コースマップ -->
+          <div class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-30 bg-emerald-950/85 backdrop-blur-xs text-white rounded-xl p-1 sm:p-1.5 border border-lime-400/60 shadow-lg w-28 sm:w-40">
+            <div class="flex items-center justify-between text-[7.5px] sm:text-[9px] font-black text-lime-300 mb-0.5">
+              <span>戸田1800m</span>
+              <span id="minimap-lap-text">発走前</span>
+            </div>
+            <svg id="course-minimap-svg" viewBox="0 0 160 92" class="w-full h-auto block">
+              <rect x="14" y="14" width="132" height="64" rx="30" ry="30" fill="none" stroke="#166534" stroke-width="14"/>
+              <rect x="14" y="14" width="132" height="64" rx="30" ry="30" fill="none" stroke="#86efac" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <rect x="21" y="21" width="118" height="50" rx="23" ry="23" fill="#065f46"/>
+              <path d="M 105 25 L 55 25" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
+              <polygon points="52,25 58,22 58,28" fill="#fde047"/>
+              <path d="M 55 67 L 105 67" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
+              <polygon points="108,67 102,64 102,70" fill="#fde047"/>
+              <line x1="80" y1="68" x2="80" y2="85" stroke="#ef4444" stroke-width="2.5"/>
+              <circle cx="80" cy="67" r="3" fill="#ffffff" stroke="#ef4444" stroke-width="1.5"/>
+              <text x="80" y="90" font-size="7" font-weight="900" fill="#fca5a5" text-anchor="middle">START / GOAL</text>
+              <g id="minimap-dots-layer"></g>
+            </svg>
+          </div>
+
+          <div id="starting-gate-layer" class="absolute inset-0 z-10 pointer-events-none"></div>
+          <div id="horses-track-layer" class="absolute inset-0 z-15 pointer-events-none"></div>
+
+          <div id="center-call-overlay" class="hidden absolute top-2.5 sm:top-5 inset-x-0 z-50 flex justify-center pointer-events-none">
+            <div id="center-call-badge" class="bg-emerald-950/95 text-lime-300 border-3 sm:border-4 border-lime-400 px-5 sm:px-6 py-1.5 sm:py-2 rounded-2xl text-lg sm:text-3xl font-black tracking-widest shadow-2xl">
+              スタート
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下部実況ティッカー -->
+      <div class="bg-white rounded-xl px-2.5 sm:px-3 py-2 border-2 border-emerald-400 shadow-sm flex items-start sm:items-center gap-2 min-h-[48px]">
+        <span class="bg-emerald-700 text-white text-[10px] font-black px-2 py-0.5 rounded shrink-0 mt-0.5 sm:mt-0">場内実況</span>
+        <div id="race-live-ticker" class="text-xs sm:text-sm font-black text-emerald-950 leading-snug line-clamp-2 sm:line-clamp-none break-words">
+          各馬、戸田競馬場1800mゴール板前のスターティングゲートに収まりました。発走までまもなくです！
+        </div>
+      </div>
+    </section>
+
+    <!-- (4) レース結果、推奨買い目 -->
+    <section id="phase-results" class="hidden space-y-3 sm:space-y-4">
+      <div class="bg-white rounded-3xl p-3 sm:p-5 ranch-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b-2 border-dashed border-emerald-200 pb-3 mb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="results-rno-pill" class="bg-emerald-900 text-lime-300 text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                戸田 11R
+              </span>
+              <span id="results-course-badge" class="ranch-badge text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                確定着順・戸田競馬場 1800m 芝・良（左回り・3周）
+              </span>
+              <span id="results-cond-badge" class="text-[10px] font-black bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full">
+                ☀️ 晴れ・馬場：良
+              </span>
+            </div>
+            <h2 id="results-race-title" class="text-base sm:text-xl font-black text-emerald-950 mt-1 font-newspaper">
+              戸田 11R レース結果確定
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-3 sm:flex gap-1.5 w-full sm:w-auto">
+            <button id="btn-replay-same" type="button"
+              class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-[11px] sm:text-xs px-2 sm:px-3 py-2.5 sm:py-2 rounded-xl border border-emerald-900 shadow-sm text-center">
+              🔄 再レース
+            </button>
+            <button id="btn-back-to-newspaper" type="button"
+              class="bg-lime-200 hover:bg-lime-300 active:scale-95 text-emerald-950 font-black text-[11px] sm:text-xs px-2 sm:px-3 py-2.5 sm:py-2 rounded-xl border border-emerald-600 text-center">
+              📰 ステータス
+            </button>
+            <button id="btn-new-race" type="button"
+              class="bg-emerald-900 hover:bg-emerald-950 active:scale-95 text-white font-black text-[11px] sm:text-xs px-2 sm:px-3 py-2.5 sm:py-2 rounded-xl text-center">
+              🌾 別レース
+            </button>
+          </div>
+        </div>
+
+        <div id="results-ranking-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 推奨買い目（3連単フォーメーション） -->
+      <div class="bg-gradient-to-br from-emerald-50 to-lime-100 rounded-3xl p-3 sm:p-5 border-4 border-emerald-800 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="inline-flex flex-wrap items-center gap-1 sm:gap-1.5 bg-emerald-900 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded-full">
+              <span id="bets-rno-pill" class="bg-white text-emerald-950 px-1.5 rounded-full">戸田 11R</span>
+              <span>🎯 3連単推奨買い目</span>
+              <span id="bet-count-pill" class="bg-lime-400 text-emerald-950 px-1.5 rounded-full">12点</span>
+              <span id="odds-source-pill" class="bg-white text-emerald-950 px-1.5 rounded-full">公式オッズ未取得</span>
+            </div>
+            <h3 id="bet-section-heading" class="text-sm sm:text-xl font-black text-emerald-950 mt-1">
+              戸田 11R 推奨3連単フォーメーション＆公式オッズ
+            </h3>
+          </div>
+
+          <button id="btn-copy-bets" type="button"
+            class="w-full sm:w-auto bg-emerald-950 active:scale-95 text-lime-300 font-black text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center justify-center gap-1 shrink-0 min-h-[40px]">
+            <span>📋 買い目コピー</span>
+          </button>
+        </div>
+
+        <!-- ボートレース公式確定結果・配当パネル（常に表示） -->
+        <div id="official-result-banner" class="bg-gradient-to-r from-amber-50 to-yellow-100 border-2 border-amber-500 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="official-result-label-pill" class="bg-amber-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">ボートレース公式確定</span>
+            <span id="official-result-text" class="font-mono font-black text-sm sm:text-base text-slate-900">確定結果を確認中...</span>
+            <span id="official-payout-pill" class="hidden bg-white border border-amber-400 text-amber-900 font-mono font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg">配当 －</span>
+          </div>
+          <span id="official-hit-badge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">確認中</span>
+        </div>
+
+        <div class="bg-white p-3 rounded-2xl border-2 border-emerald-400 mb-3 space-y-2">
+          <div class="bg-emerald-950 text-white rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span id="formation-rno-label" class="text-[11px] font-black text-lime-200">📐 戸田 11R 3連単フォーメーション</span>
+            <span id="formation-notation-badge" class="font-mono font-black text-base sm:text-lg tracking-wider text-lime-300">
+              123-123-1245
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-black">
+            <span class="text-emerald-900">
+              合成オッズ：<span id="summary-composite-odds" class="text-base">－</span>（<span id="summary-bet-points">12</span>点）
+            </span>
+            <span id="bet-tier-badge" class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p id="bet-strategy-comment" class="text-xs font-bold text-slate-700 leading-snug"></p>
+        </div>
+
+        <div id="trifecta-bets-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-emerald-950 text-emerald-200 text-center text-[11px] py-3 px-3 mt-6 border-t-4 border-lime-400">
+    <p class="font-bold">🐎 戸田スタリオン2</p>
+  </footer>
+
+  <!-- 分割JavaScript（読み込み順を維持） -->
+  <script src="./js/audio-and-utils.js"></script>
+  <script src="./js/data-fetcher.js"></script>
+  <script src="./js/race-engine.js"></script>
+  <script src="./js/ui-main.js"></script>
+
+  <!-- admax -->
+  <script src="https://adm.shinobi.jp/s/870a87a99ef6ef96b5659a81f758d8b9"></script>
+  <!-- admax --><br><br>
+</body>
+</html>

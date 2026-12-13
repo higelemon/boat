@@ -1,0 +1,201 @@
+body {
+  font-family: 'Noto Sans JP', 'M PLUS Rounded+1c', sans-serif;
+  background-color: #f0fdf4;
+  background-image:
+    radial-gradient(#bbf7d0 1.5px, transparent 1.5px),
+    radial-gradient(#dcfce7 1.5px, #f0fdf4 1.5px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+  color: #064e3b;
+  overflow-x: hidden;
+}
+
+.font-newspaper {
+  font-family: 'Shippori Mincho', 'Noto Sans JP', serif;
+}
+
+/* 北海道牧場グリーン基調カード */
+.ranch-card {
+  border: 3px solid #15803d;
+  box-shadow: 0 6px 0 #14532d, 0 12px 24px rgba(6, 78, 59, 0.10);
+}
+
+.ranch-badge {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 2px solid #15803d;
+  color: #14532d;
+  box-shadow: 0 2px 0 #166534;
+}
+
+/* 枠番カラー（競艇6艇カラー連動） */
+.gate-1 { background-color: #ffffff; color: #0f172a; border-color: #94a3b8; }
+.gate-2 { background-color: #1e293b; color: #ffffff; border-color: #0f172a; }
+.gate-3 { background-color: #dc2626; color: #ffffff; border-color: #991b1b; }
+.gate-4 { background-color: #2563eb; color: #ffffff; border-color: #1e40af; }
+.gate-5 { background-color: #facc15; color: #0f172a; border-color: #ca8a04; }
+.gate-6 { background-color: #16a34a; color: #ffffff; border-color: #15803d; }
+
+.gate-top-1 { border-top: 7px solid #cbd5e1; }
+.gate-top-2 { border-top: 7px solid #1e293b; }
+.gate-top-3 { border-top: 7px solid #dc2626; }
+.gate-top-4 { border-top: 7px solid #2563eb; }
+.gate-top-5 { border-top: 7px solid #facc15; }
+.gate-top-6 { border-top: 7px solid #16a34a; }
+
+/* 競馬新聞風馬柱テーブル */
+.keiba-paper {
+  background-color: #fdfcf7;
+  background-image: linear-gradient(90deg, rgba(21, 128, 61, 0.04) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 3px solid #166534;
+}
+
+/* スターティングゲート金属質感 */
+.starting-gate-box {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 55%, #0f172a 100%);
+  border: 2px solid #94a3b8;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.gate-door {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  transform-origin: right center;
+}
+.gate-door-open {
+  transform: scaleX(0.06) skewY(-22deg);
+  opacity: 0.25;
+}
+
+/* 常歩（歩行）アニメーション（出走馬一覧・着順表示用） */
+@keyframes horseWalkBody {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-2.5px) rotate(-0.8deg); }
+  50% { transform: translateY(0.5px) rotate(0deg); }
+  75% { transform: translateY(-2.5px) rotate(0.8deg); }
+}
+@keyframes walkLegA {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(18deg); }
+}
+@keyframes walkLegB {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes walkKneeFrontA {
+  0%, 100% { transform: rotate(12deg); }
+  25% { transform: rotate(34deg); }
+  50% { transform: rotate(4deg); }
+  75% { transform: rotate(18deg); }
+}
+@keyframes walkKneeFrontB {
+  0%, 100% { transform: rotate(4deg); }
+  25% { transform: rotate(18deg); }
+  50% { transform: rotate(12deg); }
+  75% { transform: rotate(34deg); }
+}
+@keyframes walkHockBackA {
+  0%, 100% { transform: rotate(-10deg); }
+  25% { transform: rotate(-28deg); }
+  50% { transform: rotate(14deg); }
+  75% { transform: rotate(-6deg); }
+}
+@keyframes walkHockBackB {
+  0%, 100% { transform: rotate(14deg); }
+  25% { transform: rotate(-6deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(-28deg); }
+}
+@keyframes walkHeadNod {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(3deg) translateY(1.2px); }
+}
+@keyframes walkTailSwish {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+.walk-body-anim {
+  animation: horseWalkBody 1.15s infinite ease-in-out;
+  transform-origin: 55px 45px;
+}
+.walk-leg-fl {
+  transform-origin: 0px 0px;
+  animation: walkLegA 1.15s infinite ease-in-out;
+}
+.walk-knee-fl {
+  transform-origin: 0px 10px;
+  animation: walkKneeFrontA 1.15s infinite ease-in-out;
+}
+.walk-leg-fr {
+  transform-origin: 0px 0px;
+  animation: walkLegB 1.15s infinite ease-in-out;
+}
+.walk-knee-fr {
+  transform-origin: 0px 10px;
+  animation: walkKneeFrontB 1.15s infinite ease-in-out;
+}
+.walk-leg-bl {
+  transform-origin: 0px 0px;
+  animation: walkLegB 1.15s infinite ease-in-out;
+}
+.walk-hock-bl {
+  transform-origin: 0px 10px;
+  animation: walkHockBackB 1.15s infinite ease-in-out;
+}
+.walk-leg-br {
+  transform-origin: 0px 0px;
+  animation: walkLegA 1.15s infinite ease-in-out;
+}
+.walk-hock-br {
+  transform-origin: 0px 10px;
+  animation: walkHockBackA 1.15s infinite ease-in-out;
+}
+.walk-head-anim {
+  animation: walkHeadNod 1.15s infinite ease-in-out;
+  transform-origin: 68px 34px;
+}
+.walk-tail-anim {
+  animation: walkTailSwish 1.15s infinite ease-in-out;
+  transform-origin: 20px 40px;
+}
+
+/* レース中ギャロップアニメーション */
+@keyframes horseBob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-4px) rotate(-1.5deg); }
+  50% { transform: translateY(0px) rotate(0.5deg); }
+  75% { transform: translateY(-3px) rotate(1.5deg); }
+}
+.animate-gallop {
+  animation: horseBob 0.46s infinite ease-in-out;
+}
+.animate-gallop-fast {
+  animation: horseBob 0.31s infinite ease-in-out;
+}
+
+@keyframes gateIdleStep {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.5px); }
+}
+.animate-gate-idle {
+  animation: gateIdleStep 0.7s infinite ease-in-out;
+}
+
+@keyframes bannerPop {
+  0% { opacity: 0; transform: scale(0.75) translateY(6px); }
+  20% { opacity: 1; transform: scale(1.06) translateY(0); }
+  85% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.95) translateY(-6px); }
+}
+.animate-start-call {
+  animation: bannerPop 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* スマホ操作最適化 */
+button, select, input {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #dcfce7; border-radius: 9999px; }
+::-webkit-scrollbar-thumb { background: #15803d; border-radius: 9999px; }
