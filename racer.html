@@ -490,7 +490,7 @@
 
   <footer>
     ※CSVの着順艇番（1〜6着）・選手番号をレーサー情報（racer.csv）と突合して選手別に集計しています。<br>
-    ※最新のレーサー情報（racer.csv）に未登録の選手は「引退」と表示され、「登録〇〇〇〇」表記となります。
+    ※racer.csv の is_retired フラグ（1＝引退）または未登録選手を「引退」として表示・絞り込みできます。
   </footer>
 </div>
 
@@ -576,6 +576,11 @@
       .replace(/"/g, '"');
   }
 
+  function isRetiredFlagValue(val) {
+    const s = String(val ?? '').trim().toLowerCase();
+    return s === '1' || s === 'true' || s === 'yes' || s.includes('引退');
+  }
+
   function parseRacerCSV(text) {
     const cleanText = text.replace(/^\uFEFF/, '').trim();
     const lines = cleanText.split(/\r?\n/);
@@ -585,12 +590,14 @@
     let idxRegNo = headers.findIndex(h => h.includes('登録番号') || h.includes('登番') || h.includes('選手番号'));
     let idxName = headers.findIndex(h => h.includes('レーサー名') || h.includes('選手名') || h === '名前' || h === '氏名');
     let idxBranch = headers.findIndex(h => h.includes('支部'));
-    let idxStatus = headers.findIndex(h => h.includes('状態') || h.includes('区分') || h.includes('引退'));
+    let idxRetired = headers.findIndex(h => h.toLowerCase() === 'is_retired' || h.includes('引退'));
+    let idxStatus = headers.findIndex(h => h.includes('状態') || h.includes('区分'));
 
     if (idxRegNo === -1) idxRegNo = 0;
     if (idxName === -1) idxName = 1;
     if (idxBranch === -1) idxBranch = 8;
 
+    racerInfoMap.clear();
     let count = 0;
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -602,8 +609,12 @@
       const branch = cols[idxBranch] || '';
       const rawName = idxName >= 0 && idxName < cols.length ? cols[idxName] : '';
       const name = rawName ? rawName.replace(/\s+/g, ' ').trim() : `登録${regNo}`;
+      const retiredVal = idxRetired >= 0 && idxRetired < cols.length ? cols[idxRetired] : '';
       const statusVal = idxStatus >= 0 && idxStatus < cols.length ? cols[idxStatus] : '';
-      const isRetiredInCsv = /引退|削除|抹消/.test(statusVal) || branch === '引退' || !branch;
+
+      const isRetiredInCsv = idxRetired >= 0
+        ? isRetiredFlagValue(retiredVal)
+        : (/引退|削除|抹消/.test(statusVal) || branch === '引退' || !branch);
 
       if (regNo) {
         racerInfoMap.set(regNo, { name, branch, isRetired: isRetiredInCsv });
@@ -839,7 +850,6 @@
 
         if (!racerStatsMap.has(slot.racer)) {
           const info = racerInfoMap.get(slot.racer);
-          // 最新のracer.csvが読み込まれていて登録がない場合、またはCSV上で引退扱いの場合を引退と判定
           const isRetired = info ? Boolean(info.isRetired) : isRacerMasterLoaded;
           racerStatsMap.set(slot.racer, {
             regNo: slot.racer,
