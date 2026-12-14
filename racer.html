@@ -501,8 +501,21 @@
   const START_YEAR = 2017;
   const END_YEAR = new Date().getFullYear() + 1;
   const PAGE_SIZE = 100;
-  const ADMAX_SRC_SP = 'https://adm.shinobi.jp/s/79c2e8f757d4b3574447b2c9d208d061';
-  const ADMAX_SRC_PC = 'https://adm.shinobi.jp/s/c31cef8c56c7b264d8c84c7bbfc7a39f';
+
+  // PC1〜PC4 / SP1〜SP4 を枠ごとに使い分け
+  const ADMAX_SRCS_PC = [
+    'https://adm.shinobi.jp/s/c31cef8c56c7b264d8c84c7bbfc7a39f', // PC1
+    'https://adm.shinobi.jp/s/8fba5f61e977d71818483463902e3cda', // PC2
+    'https://adm.shinobi.jp/s/909c88a30136768c686880b995843778', // PC3
+    'https://adm.shinobi.jp/s/08150cfd10c3beea690eea8914e15cd5'  // PC4
+  ];
+  const ADMAX_SRCS_SP = [
+    'https://adm.shinobi.jp/s/79c2e8f757d4b3574447b2c9d208d061', // SP1
+    'https://adm.shinobi.jp/s/c7fa0a134086186e8f898bdc6b628ac7', // SP2
+    'https://adm.shinobi.jp/s/c27dc6f513ed4d819d0520c68e2e061b', // SP3
+    'https://adm.shinobi.jp/s/a2504572dd9a8ccab1b4d228a5870160'  // SP4
+  ];
+
   const AD_EVERY_N_ROWS = 15;
   const MAX_ADS_PER_PAGE = 4;
 
@@ -513,12 +526,12 @@
   let displayedCount = 0;
   let insertedAdCount = 0;
 
-  function createAdRowHTML() {
+  function createAdRowHTML(slotIndex) {
     return `
       <tr class="ad-row">
         <td colspan="5">
           <div class="ad-frame-wrap">
-            <iframe class="ad-iframe" scrolling="no"></iframe>
+            <iframe class="ad-iframe" data-ad-slot="${slotIndex}" scrolling="no"></iframe>
           </div>
         </td>
       </tr>
@@ -543,11 +556,18 @@
   }
 
   function renderAdIframes(containerEl) {
-    const targetAdSrc = window.innerWidth <= 600 ? ADMAX_SRC_SP : ADMAX_SRC_PC;
+    const isMobile = window.innerWidth <= 600;
+    const adSrcList = isMobile ? ADMAX_SRCS_SP : ADMAX_SRCS_PC;
     const adIframes = containerEl.querySelectorAll('iframe.ad-iframe');
-    adIframes.forEach(iframe => {
+
+    adIframes.forEach((iframe, idx) => {
       if (iframe.dataset.loaded === '1') return;
       iframe.dataset.loaded = '1';
+
+      const slotIndex = parseInt(iframe.dataset.adSlot, 10);
+      const safeIdx = (!isNaN(slotIndex) ? slotIndex : idx) % adSrcList.length;
+      const targetAdSrc = adSrcList[safeIdx];
+
       const doc = iframe.contentWindow.document;
       doc.open();
       doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;"><script src="' + targetAdSrc + '"><\/script></body></html>');
@@ -810,7 +830,7 @@
       `);
 
       if (rank % AD_EVERY_N_ROWS === 0 && insertedAdCount < MAX_ADS_PER_PAGE) {
-        htmlRows.push(createAdRowHTML());
+        htmlRows.push(createAdRowHTML(insertedAdCount));
         insertedAdCount += 1;
       }
     }
