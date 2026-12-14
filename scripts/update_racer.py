@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
+import json
 import os
 from pathlib import Path
 import re
@@ -10,6 +11,7 @@ import requests
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 CSV_FILE = str(BASE_DIR / "racer" / "racer.csv")
+STATE_FILE = str(BASE_DIR / "racer" / ".racer_update_offset.json")
 
 SEARCH_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/index"
 PROFILE_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/profile"
@@ -17,6 +19,13 @@ SEASON_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/season"
 
 # Trueにすると新規追加時に「期別成績・コース別成績」も取得します
 FETCH_SEASON_DATA = True
+
+# 新規選手が見つかったときに、既存レーサーの「身長・体重・級別」更新も実行するか
+# （環境変数 RUN_EXISTING_UPDATE=0 で無効化可能）
+RUN_EXISTING_UPDATE = os.environ.get("RUN_EXISTING_UPDATE", "1").lower() not in ("0", "false", "no")
+
+# 1回の実行で更新する既存レーサーの件数（1,601人目以降も末尾まで順に1周します）
+BATCH_SIZE = 400
 
 # リクエスト間隔（秒）
 REQUEST_INTERVAL = 0.15
@@ -41,6 +50,26 @@ def clean_text(text):
     return " ".join(text.split())
 
 
+def load_update_offset():
+    """前回の現役レーサー更新終了位置（offset）を読み込む"""
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, mode="r", encoding="utf-8") as f:
+                data = json.load(f)
+                offset = int(data.get("offset", 0))
+                return max(0, offset)
+        except Exception:
+            return 0
+    return 0
+
+
+def save_update_offset(next_offset):
+    """次回の現役レーサー更新開始位置（offset）を保存する"""
+    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+    with open(STATE_FILE, mode="w", encoding="utf-8") as f:
+        json.dump({"offset": int(next_offset)}, f, ensure_ascii=False, indent=2)
+
+
 def get_existing_racers():
     """既存のCSVから登録済み選手データ（辞書リスト）と最大登録番号を取得"""
     rows = []
@@ -63,6 +92,20 @@ def get_existing_racers():
                     max_toban = toban_num
 
     return rows, fieldnames, max_toban
+
+
+def is_likely_retired(row):
+    """既存レコードのフラグまたは文言から引退・退会済みの可能性が高いかを判定"""
+    if str(row.get("is_retired") or "").strip() == "1":
+        return True
+    status_fields = [
+        row.get("級別", ""),
+        row.get("備考", ""),
+        row.get("状態", ""),
+        row.get("レーサー名", ""),
+    ]
+    joined = " ".join(str(v) for v in status_fields if v)
+    return any(kw in joined for kw in ("引退", "退会"))
 
 
 def get_base_payload(session):
@@ -219,6 +262,85 @@ def parse_season_page(soup):
     return data
 
 
+def fetch_profile_only(toban):
+    """プロフィールページから身長・体重・級別等を取得"""
+    profile_url = f"{PROFILE_URL}?toban={toban}"
+    for _ in range(3):
+        try:
+            res = requests.get(profile_url, headers=HEADERS, timeout=15)
+            res.raise_for_status()
+            res.encoding = "utf-8"
+            soup = BeautifulSoup(res.text, "html.parser")
+            time.sleep(REQUEST_INTERVAL)
+            return parse_profile_page(soup)
+        except Exception:
+            time.sleep(0.5)
+    return {}
+
+
+def update_existing_racer_stats(existing_rows):
+    """現役レーサーを BATCH_SIZE 件ずつ順番に更新し、次回開始位置を保存する"""
+    active_candidates = [r for r in existing_rows if not is_likely_retired(r)]
+    total_active = len(active_candidates)
+    if total_active == 0:
+        return {}
+
+    offset = load_update_offset()
+    if offset >= total_active:
+        offset = 0
+
+    if BATCH_SIZE > 0:
+        batch = active_candidates[offset : offset + BATCH_SIZE]
+        next_offset = offset + len(batch)
+        if next_offset >= total_active:
+            next_offset = 0
+    else:
+        batch = active_candidates
+        next_offset = 0
+
+    print(
+        f"[*] 現役レーサーの身長・体重・級別を更新中: "
+        f"{offset + 1}〜{offset + len(batch)} / {total_active} 名（次回開始位置: {next_offset}）"
+    )
+
+    updated_map = {}
+    done_count = 0
+
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        futures = {
+            executor.submit(fetch_profile_only, row["登録番号"]): row
+            for row in batch
+        }
+        for future in as_completed(futures):
+            orig_row = futures[future]
+            toban = orig_row["登録番号"]
+            prof = future.result()
+            done_count += 1
+
+            new_row = dict(orig_row)
+            changed = False
+            for col in ("身長", "体重", "級別"):
+                new_val = (prof.get(col) or "").strip()
+                if new_val and new_val != (orig_row.get(col) or "").strip():
+                    new_row[col] = new_val
+                    changed = True
+
+            # 未入力だったプロフィール項目があれば補完
+            for k, v in prof.items():
+                if v and not (new_row.get(k) or "").strip():
+                    new_row[k] = v
+                    changed = True
+
+            if changed:
+                updated_map[toban] = new_row
+
+            if done_count % 100 == 0 or done_count == len(batch):
+                print(f"  現役更新進捗: {done_count}/{len(batch)} 名（変更あり: {len(updated_map)} 名）")
+
+    save_update_offset(next_offset)
+    return updated_map
+
+
 def fetch_racer_all_info(toban, name, gender):
     """1選手分のプロフィール詳細（＋期別成績）をすべて取得"""
     record = {
@@ -255,8 +377,10 @@ def fetch_racer_all_info(toban, name, gender):
     return record
 
 
-def save_merged_csv(existing_rows, existing_fieldnames, new_results):
+def save_merged_csv(existing_rows, existing_fieldnames, updated_existing_map, new_results):
     combined_dict = {r["登録番号"]: r for r in existing_rows}
+    for toban, u_row in updated_existing_map.items():
+        combined_dict[toban] = u_row
     for r in new_results:
         combined_dict[r["登録番号"]] = r
 
@@ -283,7 +407,6 @@ def save_merged_csv(existing_rows, existing_fieldnames, new_results):
                 all_keys.append(k)
                 seen_keys.add(k)
 
-    # 既存CSVに is_retired 列がある場合は末尾を維持
     if has_retired_col:
         all_keys.append("is_retired")
         for r in sorted_rows:
@@ -298,7 +421,7 @@ def save_merged_csv(existing_rows, existing_fieldnames, new_results):
 
     print(
         f"[★] 完了！ {CSV_FILE} を更新しました"
-        f"（総選手数: {len(sorted_rows)} 名 / 新規: {len(new_results)} 名 / 全 {len(all_keys)} 項目）"
+        f"（総選手数: {len(sorted_rows)} 名 / 新規: {len(new_results)} 名 / 現役更新: {len(updated_existing_map)} 名 / 全 {len(all_keys)} 項目）"
     )
 
 
@@ -313,7 +436,7 @@ def main():
     new_all = search_new_racers(session, base_payload, search_start, gender_code="SELECTALL")
 
     if not new_all:
-        print("[-] 最終登録番号の増加はありません。処理を終了します。")
+        print("[-] 新規登録された選手は見つかりませんでした。処理を終了します。")
         return
 
     new_females = set(search_new_racers(session, base_payload, search_start, gender_code="2").keys())
@@ -336,7 +459,11 @@ def main():
             new_results.append(row_dict)
             print(f"  取得完了: {row_dict.get('登録番号')} {row_dict.get('レーサー名')}（{len(row_dict)}項目）")
 
-    save_merged_csv(existing_rows, existing_fieldnames, new_results)
+    updated_existing_map = {}
+    if RUN_EXISTING_UPDATE and existing_rows:
+        updated_existing_map = update_existing_racer_stats(existing_rows)
+
+    save_merged_csv(existing_rows, existing_fieldnames, updated_existing_map, new_results)
 
 
 if __name__ == "__main__":
