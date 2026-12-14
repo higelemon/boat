@@ -503,12 +503,15 @@
   const PAGE_SIZE = 100;
   const ADMAX_SRC_SP = 'https://adm.shinobi.jp/s/79c2e8f757d4b3574447b2c9d208d061';
   const ADMAX_SRC_PC = 'https://adm.shinobi.jp/s/c31cef8c56c7b264d8c84c7bbfc7a39f';
+  const AD_EVERY_N_ROWS = 15;
+  const MAX_ADS_PER_PAGE = 4;
 
   let allRawRecords = [];
   let racerInfoMap = new Map();
   let isRacerMasterLoaded = false;
   let currentRankingList = [];
   let displayedCount = 0;
+  let insertedAdCount = 0;
 
   function createAdRowHTML() {
     return `
@@ -522,6 +525,23 @@
     `;
   }
 
+  function hideIfEmptyAd(iframe) {
+    try {
+      const doc = iframe.contentWindow && iframe.contentWindow.document;
+      if (!doc || !doc.body) return;
+      const body = doc.body;
+      const hasVisibleAd =
+        body.scrollHeight > 10 ||
+        Boolean(body.querySelector('img, iframe, ins, a, object, embed'));
+      if (!hasVisibleAd) {
+        const row = iframe.closest('tr.ad-row');
+        if (row) row.style.display = 'none';
+      }
+    } catch (e) {
+      // クロスオリジン制約等でアクセスできない場合はそのまま維持
+    }
+  }
+
   function renderAdIframes(containerEl) {
     const targetAdSrc = window.innerWidth <= 600 ? ADMAX_SRC_SP : ADMAX_SRC_PC;
     const adIframes = containerEl.querySelectorAll('iframe.ad-iframe');
@@ -532,6 +552,9 @@
       doc.open();
       doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;"><script src="' + targetAdSrc + '"><\/script></body></html>');
       doc.close();
+
+      setTimeout(() => hideIfEmptyAd(iframe), 3000);
+      setTimeout(() => hideIfEmptyAd(iframe), 6000);
     });
   }
 
@@ -786,8 +809,9 @@
         </tr>
       `);
 
-      if (rank % 5 === 0) {
+      if (rank % AD_EVERY_N_ROWS === 0 && insertedAdCount < MAX_ADS_PER_PAGE) {
         htmlRows.push(createAdRowHTML());
+        insertedAdCount += 1;
       }
     }
 
@@ -813,6 +837,7 @@
 
     currentRankingList = [];
     displayedCount = 0;
+    insertedAdCount = 0;
     document.getElementById('loadMoreWrap').classList.remove('visible');
 
     const targetRecords = allRawRecords.filter(r => {
