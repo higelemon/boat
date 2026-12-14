@@ -1,0 +1,58 @@
+name: Mark Retired Racers
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "1回あたりのチェック件数（0 で全件チェック）"
+        required: false
+        default: "0"
+        type: string
+      recheck_retired:
+        description: "すでに is_retired=1 の選手も再確認するか（true / false）"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  mark-retired:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4
+
+      - name: Run mark_retired.py
+        env:
+          RETIRED_CHECK_LIMIT: ${{ inputs.limit }}
+          RECHECK_RETIRED: ${{ inputs.recheck_retired }}
+        run: python scripts/mark_retired.py
+
+      - name: Commit and push if racer.csv changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add racer/racer.csv
+          if git diff --staged --quiet; then
+            echo "racer/racer.csv に変更はありませんでした。"
+          else
+            git commit -m "chore: update is_retired flag in racer.csv"
+            git push
+          fi
