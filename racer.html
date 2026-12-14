@@ -502,7 +502,7 @@
   const END_YEAR = new Date().getFullYear() + 1;
   const PAGE_SIZE = 100;
 
-  // PC1〜PC4 / SP1〜SP4 を枠ごとに使い分け
+  // PC1〜PC4 / SP1〜SP4 を枠ごとに使い分け（5枠目=75位下はPC1/SP1に戻る）
   const ADMAX_SRCS_PC = [
     'https://adm.shinobi.jp/s/c31cef8c56c7b264d8c84c7bbfc7a39f', // PC1
     'https://adm.shinobi.jp/s/8fba5f61e977d71818483463902e3cda', // PC2
@@ -517,7 +517,7 @@
   ];
 
   const AD_EVERY_N_ROWS = 15;
-  const MAX_ADS_PER_PAGE = 4;
+  const MAX_ADS_PER_PAGE = 5; // 15, 30, 45, 60, 75位の計5枠
 
   let allRawRecords = [];
   let racerInfoMap = new Map();
