@@ -2,22 +2,27 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import json
 import os
+from pathlib import Path
 import re
 import time
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 import requests
 
-CSV_FILE = "racer/racer.csv"
-STATE_FILE = "racer/.racer_update_offset.json"
+BASE_DIR = Path(__file__).resolve().parent.parent
+CSV_FILE = str(BASE_DIR / "racer" / "racer.csv")
+STATE_FILE = str(BASE_DIR / "racer" / ".racer_update_offset.json")
+
 SEARCH_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/index"
 PROFILE_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/profile"
 SEASON_URL = "https://www.boatrace.jp/owpc/pc/data/racersearch/season"
 
+RETIRED_COL = "is_retired"
+
 # Trueにすると新規追加時に「期別成績・コース別成績」も取得します
 FETCH_SEASON_DATA = True
 
-# 既存レーサーの「身長・体重・級別」更新を実行するか（環境変数 RUN_EXISTING_UPDATE=0 で無効化可能）
+# 既存レーサーの「身長・体重・級別・引退フラグ」更新を実行するか（環境変数 RUN_EXISTING_UPDATE=0 で無効化可能）
 RUN_EXISTING_UPDATE = os.environ.get("RUN_EXISTING_UPDATE", "1").lower() not in ("0", "false", "no")
 
 # 1回の実行で更新する既存レーサーの件数（1,601人目以降も末尾まで順に1周します）
@@ -82,6 +87,8 @@ def get_existing_racers():
                 if not toban_str.isdigit():
                     continue
                 row["登録番号"] = toban_str
+                if RETIRED_COL not in row or str(row.get(RETIRED_COL) or "").strip() == "":
+                    row[RETIRED_COL] = "0"
                 rows.append(row)
                 toban_num = int(toban_str)
                 if toban_num > max_toban:
@@ -91,7 +98,9 @@ def get_existing_racers():
 
 
 def is_likely_retired(row):
-    """既存レコードの文言から引退・退会済みの可能性が高いかを判定"""
+    """既存レコードのフラグまたは文言から引退・退会済みの可能性が高いかを判定"""
+    if str(row.get(RETIRED_COL) or "").strip() == "1":
+        return True
     status_fields = [
         row.get("級別", ""),
         row.get("備考", ""),
@@ -183,6 +192,17 @@ def extract_furigana(soup):
     return ""
 
 
+def has_valid_racer_profile(soup):
+    """公式プロフィールページに有効な選手データが存在するか確認"""
+    if soup.select_one("p.racer1_bodyName, .racer1_bodyName, .racer1"):
+        return True
+    for dt in soup.find_all(["dt", "th"]):
+        key = "".join(dt.get_text().split())
+        if key in ("支部", "出身地", "登録期", "級別", "生年月日"):
+            return True
+    return False
+
+
 def parse_profile_page(soup):
     """プロフィールページ（profile）から取得可能な全項目を辞書化"""
     data = {}
@@ -257,19 +277,24 @@ def parse_season_page(soup):
 
 
 def fetch_profile_only(toban):
-    """プロフィールページから身長・体重・級別等を取得"""
+    """プロフィールページから身長・体重・級別等を取得。(取得成功フラグ, 辞書)を返す"""
     profile_url = f"{PROFILE_URL}?toban={toban}"
     for _ in range(3):
         try:
             res = requests.get(profile_url, headers=HEADERS, timeout=15)
+            if res.status_code == 404:
+                time.sleep(REQUEST_INTERVAL)
+                return False, {}
             res.raise_for_status()
             res.encoding = "utf-8"
             soup = BeautifulSoup(res.text, "html.parser")
             time.sleep(REQUEST_INTERVAL)
-            return parse_profile_page(soup)
+            if not has_valid_racer_profile(soup):
+                return False, {}
+            return True, parse_profile_page(soup)
         except Exception:
             time.sleep(0.5)
-    return {}
+    return False, {}
 
 
 def update_existing_racer_stats(existing_rows):
@@ -293,7 +318,7 @@ def update_existing_racer_stats(existing_rows):
         next_offset = 0
 
     print(
-        f"[*] 現役レーサーの身長・体重・級別を更新中: "
+        f"[*] 現役レーサーの身長・体重・級別・引退判定を更新中: "
         f"{offset + 1}〜{offset + len(batch)} / {total_active} 名（次回開始位置: {next_offset}）"
     )
 
@@ -308,21 +333,31 @@ def update_existing_racer_stats(existing_rows):
         for future in as_completed(futures):
             orig_row = futures[future]
             toban = orig_row["登録番号"]
-            prof = future.result()
+            ok, prof = future.result()
             done_count += 1
 
             new_row = dict(orig_row)
+            prev_retired = str(orig_row.get(RETIRED_COL) or "0").strip()
             changed = False
-            for col in ("身長", "体重", "級別"):
-                new_val = (prof.get(col) or "").strip()
-                if new_val and new_val != (orig_row.get(col) or "").strip():
-                    new_row[col] = new_val
-                    changed = True
 
-            # 未入力だったプロフィール項目があれば補完
-            for k, v in prof.items():
-                if v and not (new_row.get(k) or "").strip():
-                    new_row[k] = v
+            if not ok:
+                new_row[RETIRED_COL] = "1"
+                if prev_retired != "1":
+                    changed = True
+            else:
+                new_row[RETIRED_COL] = "0"
+                if prev_retired != "0":
+                    changed = True
+                for col in ("身長", "体重", "級別"):
+                    new_val = (prof.get(col) or "").strip()
+                    if new_val and new_val != (orig_row.get(col) or "").strip():
+                        new_row[col] = new_val
+                        changed = True
+
+                for k, v in prof.items():
+                    if v and not (new_row.get(k) or "").strip():
+                        new_row[k] = v
+                        changed = True
 
             if changed:
                 updated_map[toban] = new_row
@@ -335,24 +370,35 @@ def update_existing_racer_stats(existing_rows):
 
 
 def fetch_racer_all_info(toban, name, gender):
-    """1選手分のプロフィール詳細（＋期別成績）をすべて取得"""
+    """1選手分のプロフィール詳細（＋期別成績）を取得。取得不可時は引退フラグ=1"""
     record = {
         "登録番号": toban,
         "レーサー名": name,
         "性別": gender,
+        RETIRED_COL: "0",
     }
 
+    profile_ok = False
     profile_url = f"{PROFILE_URL}?toban={toban}"
     for _ in range(3):
         try:
             res = requests.get(profile_url, headers=HEADERS, timeout=15)
+            if res.status_code == 404:
+                break
             res.raise_for_status()
             res.encoding = "utf-8"
             soup = BeautifulSoup(res.text, "html.parser")
+            if not has_valid_racer_profile(soup):
+                break
             record.update(parse_profile_page(soup))
+            profile_ok = True
             break
         except Exception:
             time.sleep(0.5)
+
+    if not profile_ok:
+        record[RETIRED_COL] = "1"
+        return record
 
     if FETCH_SEASON_DATA:
         season_url = f"{SEASON_URL}?toban={toban}"
@@ -371,11 +417,24 @@ def fetch_racer_all_info(toban, name, gender):
 
 
 def save_merged_csv(existing_rows, existing_fieldnames, updated_existing_map, new_results):
-    combined_dict = {r["登録番号"]: r for r in existing_rows}
+    combined_dict = {}
+    for r in existing_rows:
+        row_copy = dict(r)
+        if not str(row_copy.get(RETIRED_COL) or "").strip():
+            row_copy[RETIRED_COL] = "0"
+        combined_dict[row_copy["登録番号"]] = row_copy
+
     for toban, u_row in updated_existing_map.items():
-        combined_dict[toban] = u_row
+        row_copy = dict(u_row)
+        if not str(row_copy.get(RETIRED_COL) or "").strip():
+            row_copy[RETIRED_COL] = "0"
+        combined_dict[toban] = row_copy
+
     for r in new_results:
-        combined_dict[r["登録番号"]] = r
+        row_copy = dict(r)
+        if not str(row_copy.get(RETIRED_COL) or "").strip():
+            row_copy[RETIRED_COL] = "0"
+        combined_dict[row_copy["登録番号"]] = row_copy
 
     sorted_rows = sorted(combined_dict.values(), key=lambda x: int(x["登録番号"]))
 
@@ -386,16 +445,19 @@ def save_merged_csv(existing_rows, existing_fieldnames, updated_existing_map, ne
     all_keys = []
     seen_keys = set()
 
-    for col in priority_cols + existing_fieldnames:
+    for col in priority_cols + [c for c in existing_fieldnames if c != RETIRED_COL]:
         if col and col not in seen_keys:
             all_keys.append(col)
             seen_keys.add(col)
 
     for r in sorted_rows:
         for k in r.keys():
-            if k not in seen_keys:
+            if k != RETIRED_COL and k not in seen_keys:
                 all_keys.append(k)
                 seen_keys.add(k)
+
+    # 必ず末尾列に引退フラグを追加
+    all_keys.append(RETIRED_COL)
 
     os.makedirs(os.path.dirname(CSV_FILE), exist_ok=True)
     with open(CSV_FILE, mode="w", encoding="utf-8-sig", newline="") as f:
@@ -442,7 +504,10 @@ def main():
             for future in as_completed(futures):
                 row_dict = future.result()
                 new_results.append(row_dict)
-                print(f"  取得完了: {row_dict.get('登録番号')} {row_dict.get('レーサー名')}（{len(row_dict)}項目）")
+                print(
+                    f"  取得完了: {row_dict.get('登録番号')} {row_dict.get('レーサー名')}"
+                    f"（{RETIRED_COL}={row_dict.get(RETIRED_COL)} / {len(row_dict)}項目）"
+                )
     else:
         print("[-] 新規登録された選手は見つかりませんでした。")
 
