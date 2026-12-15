@@ -59,13 +59,23 @@ function renderPhase4() {
   }
 
   if ($('#goldRankingList')) {
+    var boatBgStyles = {
+      1: 'background-color:#f8fafc; border-color:#cbd5e1;', // 1号艇：白
+      2: 'background-color:#1e293b; border-color:#94a3b8;', // 2号艇：黒（輪郭が見える濃紺黒）
+      3: 'background-color:#dc2626; border-color:#fca5a5;', // 3号艇：赤
+      4: 'background-color:#2563eb; border-color:#93c5fd;', // 4号艇：青
+      5: 'background-color:#eab308; border-color:#fef08a;', // 5号艇：黄
+      6: 'background-color:#16a34a; border-color:#86efac;'  // 6号艇：緑
+    };
+
     $('#goldRankingList').innerHTML = ranked.map(function(p, idx) {
       var badge = idx === 0 ? '1着本命軸' : (idx === 1 ? '対抗・筆頭' : '連下・ヒモ穴');
+      var bgStyle = boatBgStyles[p.teiban] || 'background-color:#0f172a; border-color:#475569;';
       return '<div class="p-3 rounded-lg border-2 ' + (idx === 0 ? 'border-yellow-400 bg-yellow-950/20' : 'border-slate-700 bg-slate-950/90') + '">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<div class="flex items-center gap-3">' +
             '<span class="font-mono font-bold text-sm ' + (idx === 0 ? 'text-yellow-300' : 'text-slate-400') + '">' + (idx + 1) + '位</span>' +
-            '<div class="relative p-1 rounded-lg border border-slate-600 bg-slate-900 shrink-0">' +
+            '<div class="relative p-1 rounded-lg border-2 shrink-0" style="' + bgStyle + '">' +
               renderRacerSpriteSvg(p, p.gender, 'w-10 h-10') +
               '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
             '</div>' +
