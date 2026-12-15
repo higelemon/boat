@@ -198,11 +198,13 @@ function fetchXmlWithFallback(url) {
 
 function goToPhase(p) {
   state.phase = p;
-  for (var n = 1; n <= 4; n++) {
-    var el = $('#phase' + n);
-    if (el) el.classList.toggle('hidden', n !== p);
+  var panels = ['phase1', 'phaseField', 'phase3', 'phase4'];
+  for (var i = 0; i < panels.length; i++) {
+    var el = $('#' + panels[i]);
+    if (!el) continue;
+    var isTarget = (p === 'field' && panels[i] === 'phaseField') || (panels[i] === 'phase' + p);
+    el.classList.toggle('hidden', !isTarget);
   }
-  if (p === 2 && typeof renderPhase2 === 'function') renderPhase2();
   if (p === 3 && state.party.length === 0 && typeof buildPartyStats === 'function' && typeof initBattle === 'function') {
     buildPartyStats();
     initBattle();
@@ -227,7 +229,16 @@ window.addEventListener('DOMContentLoaded', function() {
     if (on) SoundFX.cursor();
   });
  $('#fetchOfficialBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof loadOfficialData === 'function') loadOfficialData(); });
-  $('#toPhase3Btn').addEventListener('click', function() { SoundFX.confirm(); if (typeof initBattle === 'function') initBattle(); goToPhase(3); });
+  $('#toPhase3Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    if (typeof initFieldPhase === 'function') {
+      goToPhase('field');
+      initFieldPhase();
+    } else {
+      if (typeof initBattle === 'function') initBattle();
+      goToPhase(3);
+    }
+  });
   $('#autoBattleBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof toggleAutoBattle === 'function') toggleAutoBattle(); });
   $('#stepBattleBtn').addEventListener('click', function() { SoundFX.cursor(); if (typeof stopAutoBattle === 'function') stopAutoBattle(); if (typeof executeNextBattleAction === 'function') executeNextBattleAction(); });
   $('#turnStepBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof stopAutoBattle === 'function') stopAutoBattle(); if (typeof executeOneFullTurn === 'function') executeOneFullTurn(); });
