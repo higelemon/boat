@@ -242,8 +242,15 @@ window.addEventListener('DOMContentLoaded', function() {
   $('#autoBattleBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof toggleAutoBattle === 'function') toggleAutoBattle(); });
   $('#stepBattleBtn').addEventListener('click', function() { SoundFX.cursor(); if (typeof stopAutoBattle === 'function') stopAutoBattle(); if (typeof executeNextBattleAction === 'function') executeNextBattleAction(); });
   $('#turnStepBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof stopAutoBattle === 'function') stopAutoBattle(); if (typeof executeOneFullTurn === 'function') executeOneFullTurn(); });
-  $('#toPhase4Btn').addEventListener('click', function() { SoundFX.confirm(); if (typeof renderPhase4 === 'function') renderPhase4(); goToPhase(4); });
-  $('#backToStartBtn').addEventListener('click', function() { SoundFX.cursor(); goToPhase(1); });
+  $('#toPhase4Btn').addEventListener('click', function() {
+    SoundFX.confirm();
+    if (state.battle && state.battle.mode === 'mob' && typeof state.battle.onMobWin === 'function') {
+      state.battle.onMobWin();
+    } else {
+      if (typeof renderPhase4 === 'function') renderPhase4();
+      goToPhase(4);
+    }
+  });  $('#backToStartBtn').addEventListener('click', function() { SoundFX.cursor(); goToPhase(1); });
 
   state.dataLoaded = false;
   state.racers = [];
