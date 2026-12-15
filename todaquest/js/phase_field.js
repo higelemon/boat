@@ -95,33 +95,17 @@ function createFieldGrid() {
   return g;
 }
 
-function hideLegacyFieldUI() {
-  var ids = [
-    'fieldLocationBadge',
-    'fieldEncounterBadge',
-    'fieldMessage',
-    'fieldToggleMoveBtn',
-    'fieldSkipToBossBtn'
-  ];
-  for (var i = 0; i < ids.length; i++) {
-    var el = document.getElementById(ids[i]);
-    if (el) el.classList.add('hidden');
-  }
-  var msgEl = document.getElementById('fieldMessage');
-  if (msgEl && msgEl.parentElement && msgEl.parentElement.parentElement) {
-    var row = msgEl.parentElement.parentElement;
-    if (row.id !== 'phaseField') row.classList.add('hidden');
-  }
-}
-
 function showFieldPanel() {
   var panels = document.querySelectorAll('.phase-panel');
   for (var i = 0; i < panels.length; i++) {
     panels[i].classList.add('hidden');
   }
   var pf = document.getElementById('phaseField');
-  if (pf) pf.classList.remove('hidden');
-  hideLegacyFieldUI();
+  if (pf) {
+    pf.classList.remove('hidden');
+    var win = pf.querySelector('.dq-window');
+    if (win) win.classList.remove('hidden');
+  }
 }
 
 function buildPartySpriteCache() {
@@ -171,7 +155,11 @@ function initField() {
     fieldState.rafId = null;
   }
 
-  hideLegacyFieldUI();
+  var pf = document.getElementById('phaseField');
+  if (pf) {
+    var win = pf.querySelector('.dq-window');
+    if (win) win.classList.remove('hidden');
+  }
 
   if (typeof state !== 'undefined' && state.party.length === 0 && typeof buildPartyStats === 'function') {
     buildPartyStats();
@@ -710,15 +698,13 @@ function renderMobSvg(template) {
 }
 
 // ============================================================================
-// 即時初期化・画面表示監視（真っ黒防止）
+// 即時初期化・画面表示監視
 // ============================================================================
 (function bootstrapField() {
-  hideLegacyFieldUI();
   fieldState.grid = createFieldGrid();
   renderFieldCanvas();
 
   function watchAndStart() {
-    hideLegacyFieldUI();
     renderFieldCanvas();
     var pf = document.getElementById('phaseField');
     if (pf && typeof MutationObserver !== 'undefined') {
