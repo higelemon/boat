@@ -1,5 +1,5 @@
 // ============================================================================
-// Phase Field: ボートレース戸田モデルマップ（戦闘背景連携・完全オート）
+// Phase Field: ボートレース戸田モデルマップ（スマホ拡大ズーム対応・完全オート）
 // ============================================================================
 var fieldState = {
   cols: 46,
@@ -11,6 +11,8 @@ var fieldState = {
   x: 1.5,
   y: 5.5,
   cameraX: 0,
+  cameraY: 0,
+  zoom: 1,
   trail: [],
   clearedEncounters: 0,
   maxEncounters: 3,
@@ -47,6 +49,15 @@ function setBattleStageBackground(bgPath) {
   box.style.backgroundRepeat = 'no-repeat';
 }
 window.setBattleStageBackground = setBattleStageBackground;
+
+// スマホ・PCの画面幅に応じたズーム倍率とキャンバス解像度の調整
+function getFieldViewportConfig() {
+  var isMobile = (typeof window !== 'undefined') && window.innerWidth < 640;
+  if (isMobile) {
+    return { width: 520, height: 480, zoom: 1.48 };
+  }
+  return { width: 800, height: 448, zoom: 1.0 };
+}
 
 // タイル定義:
 // 0:草原, 1:木(2本), 2:山(岩山), 3:川(水面), 4:橋(斜張橋の橋桁), 5:道(砂利道), 6:道標, 9:城
@@ -125,7 +136,7 @@ function showFieldPanel() {
 }
 
 // ============================================================================
-// 本物のキャラクタースプライト（renderRacerSpriteSvg）をマップ上に配置
+// 本物のキャラクタースプライト（renderRacerSpriteSvg）をズーム倍率連動で配置
 // ============================================================================
 function ensureFieldPartyLayer() {
   var canvas = document.getElementById('fieldCanvas');
@@ -162,8 +173,6 @@ function buildFieldPartySprites() {
     var p = party[idx];
     var holder = document.createElement('div');
     holder.style.position = 'absolute';
-    holder.style.width = '4.5%';
-    holder.style.height = '8.0357%';
     holder.style.imageRendering = 'pixelated';
     holder.innerHTML = renderRacerSpriteSvg(p, p.gender, 'w-full h-full');
     layer.appendChild(holder);
@@ -171,7 +180,7 @@ function buildFieldPartySprites() {
   }
 }
 
-function updateFieldPartySpritePositions(camX) {
+function updateFieldPartySpritePositions(camX, camY, zoom) {
   var party = (typeof state !== 'undefined' && state.party) ? state.party : [];
   if (party.length > 0 && fieldState.partyNodes.length !== Math.min(6, party.length)) {
     buildFieldPartySprites();
@@ -181,7 +190,11 @@ function updateFieldPartySpritePositions(camX) {
   var cw = canvas ? canvas.width : 800;
   var ch = canvas ? canvas.height : 448;
   var ts = fieldState.tileSize;
-  var size = 36;
+  var spriteWorldSize = 36;
+  var spriteScreenSize = spriteWorldSize * zoom;
+
+  var wPct = (spriteScreenSize / cw * 100).toFixed(3) + '%';
+  var hPct = (spriteScreenSize / ch * 100).toFixed(3) + '%';
 
   for (var idx = 0; idx < fieldState.partyNodes.length; idx++) {
     var node = fieldState.partyNodes[idx];
@@ -190,9 +203,11 @@ function updateFieldPartySpritePositions(camX) {
     var trailIndex = Math.min(fieldState.trail.length - 1, idx * 14);
     var pos = fieldState.trail[trailIndex] || { x: fieldState.x - idx * 0.75, y: fieldState.y };
 
-    var screenX = pos.x * ts - size * 0.5 - camX;
-    var screenY = pos.y * ts - size * 0.68;
+    var screenX = (pos.x * ts - spriteWorldSize * 0.5) * zoom - camX;
+    var screenY = (pos.y * ts - spriteWorldSize * 0.68) * zoom - camY;
 
+    node.style.width = wPct;
+    node.style.height = hPct;
     node.style.left = (screenX / cw * 100).toFixed(3) + '%';
     node.style.top = (screenY / ch * 100).toFixed(3) + '%';
   }
@@ -224,11 +239,11 @@ function initField() {
 
   fieldState.waypoints = [
     { x: 1.5,  y: 5.5 },
-    { x: 7.5,  y: 5.5, encounterIdx: 0 }, // 1戦目：草原の間の道 (bgnormal.png)
+    { x: 7.5,  y: 5.5, encounterIdx: 0 },
     { x: 13.5, y: 5.5 },
     { x: 13.5, y: 6.5 },
-    { x: 18.5, y: 6.5, encounterIdx: 1 }, // 2戦目：山の北側・橋の手前 (bgnormal.png)
-    { x: 30.0, y: 6.5, encounterIdx: 2 }, // 3戦目：斜張橋の上 (bgbridge.png)
+    { x: 18.5, y: 6.5, encounterIdx: 1 },
+    { x: 30.0, y: 6.5, encounterIdx: 2 },
     { x: 38.5, y: 6.5 },
     { x: 40.3, y: 6.5 }
   ];
@@ -237,6 +252,7 @@ function initField() {
   fieldState.x = fieldState.waypoints[0].x;
   fieldState.y = fieldState.waypoints[0].y;
   fieldState.cameraX = 0;
+  fieldState.cameraY = 0;
   fieldState.trail = [];
   for (var i = 0; i < 120; i++) {
     fieldState.trail.push({ x: Math.max(0.5, fieldState.x - i * 0.035), y: fieldState.y });
@@ -320,7 +336,6 @@ function triggerFieldMobEncounter(idx) {
   fieldState.paused = true;
   var tpl = FIELD_MOB_TEMPLATES[idx % FIELD_MOB_TEMPLATES.length];
 
-  // 雑魚戦の背景画像を設定（1・2戦目: bgnormal.png / 3戦目(橋の上): bgbridge.png）
   setBattleStageBackground(tpl.bg || 'pic/bgnormal.png');
 
   if (typeof SoundFX !== 'undefined' && SoundFX.attack) {
@@ -363,7 +378,6 @@ function enterDemonCastle() {
     fieldState.rafId = null;
   }
 
-  // 魔王戦の背景画像を設定（pic/bgboss.png）
   setBattleStageBackground('pic/bgboss.png');
 
   if (typeof SoundFX !== 'undefined' && SoundFX.confirm) {
@@ -385,13 +399,17 @@ function enterDemonCastle() {
 }
 
 // ============================================================================
-// Canvas 描画（草原・道・山・広い川・斜張橋＆主塔・対岸の城）
+// Canvas 描画（スマホ拡大ズーム・カメラ追従・FC風ドット絵）
 // ============================================================================
 function renderFieldCanvas() {
   var canvas = document.getElementById('fieldCanvas');
   if (!canvas) return;
-  if (canvas.width !== 800) canvas.width = 800;
-  if (canvas.height !== 448) canvas.height = 448;
+
+  var vp = getFieldViewportConfig();
+  if (canvas.width !== vp.width) canvas.width = vp.width;
+  if (canvas.height !== vp.height) canvas.height = vp.height;
+  var zoom = vp.zoom;
+  fieldState.zoom = zoom;
 
   var ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
@@ -404,20 +422,30 @@ function renderFieldCanvas() {
   var cols = fieldState.cols;
   var rows = fieldState.rows;
   var grid = fieldState.grid;
-  var worldW = cols * ts;
+  var worldW = cols * ts * zoom;
+  var worldH = rows * ts * zoom;
 
-  var targetCamX = fieldState.x * ts - canvas.width * 0.42;
+  // カメラ追従（X方向＋スマホズーム時はY方向もキャラ中心に追従）
+  var targetCamX = fieldState.x * ts * zoom - canvas.width * 0.48;
   var maxCamX = Math.max(0, worldW - canvas.width);
   targetCamX = Math.max(0, Math.min(maxCamX, targetCamX));
   fieldState.cameraX += (targetCamX - fieldState.cameraX) * 0.18;
   var camX = Math.round(fieldState.cameraX);
 
-  var startCol = Math.max(0, Math.floor(camX / ts));
-  var endCol = Math.min(cols - 1, Math.ceil((camX + canvas.width) / ts));
+  var targetCamY = fieldState.y * ts * zoom - canvas.height * 0.56;
+  var maxCamY = Math.max(0, worldH - canvas.height);
+  targetCamY = Math.max(0, Math.min(maxCamY, targetCamY));
+  fieldState.cameraY += (targetCamY - fieldState.cameraY) * 0.18;
+  var camY = Math.round(fieldState.cameraY);
+
+  var effTs = ts * zoom;
+  var startCol = Math.max(0, Math.floor(camX / effTs));
+  var endCol = Math.min(cols - 1, Math.ceil((camX + canvas.width) / effTs));
   var waveShift = Math.floor(fieldState.animTick * 2.5) % 2;
 
   ctx.save();
-  ctx.translate(-camX, 0);
+  ctx.translate(-camX, -camY);
+  ctx.scale(zoom, zoom);
 
   for (var r = 0; r < rows; r++) {
     for (var c = startCol; c <= endCol; c++) {
@@ -445,7 +473,7 @@ function renderFieldCanvas() {
 
   ctx.restore();
 
-  updateFieldPartySpritePositions(camX);
+  updateFieldPartySpritePositions(camX, camY, zoom);
 }
 
 function drawPixelLine(ctx, x0, y0, x1, y1, color) {
