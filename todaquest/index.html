@@ -131,33 +131,21 @@
 
         <div id="rosterPreviewSection" class="mt-6 space-y-4 hidden">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 class="text-base font-bold text-yellow-300">▼ 出走メンバー確認</h3></div>
+            <div><h3 class="text-base font-bold text-yellow-300">▼ 出走メンバー（つよさ）</h3></div>
             <span id="raceTitleDisplay" class="text-xs sm:text-sm text-cyan-300 font-bold"></span>
           </div>
-          <div class="overflow-x-auto rounded-lg border-2 border-slate-500 shadow-lg">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="bg-slate-900 text-yellow-300 border-b border-slate-700 text-[11px] sm:text-xs">
-                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-11">枠</th>
-                  <th rowspan="2" class="p-2.5 border-r border-slate-700 min-w-[165px]">選手名 / 職業</th>
-                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-12">性別</th>
-                  <th rowspan="2" class="p-2 text-center border-r border-slate-700 w-12">級別</th>
-                  <th class="p-2 text-right bg-slate-900/95">全国勝率</th>
-                  <th class="p-2 text-right bg-slate-900/95">当地勝率</th>
-                  <th class="p-2 text-right bg-slate-900/95">モーター2連</th>
-                  <th class="p-2 text-right bg-slate-900/95">平均ST</th>
-                  <th class="p-2 text-right bg-slate-900/95">チルト</th>
-                </tr>
-                <tr class="bg-cyan-950/75 text-cyan-200 border-b-2 border-slate-500 text-[11px] sm:text-xs">
-                  <th class="p-2 text-right border-t border-slate-700">展示T / ST</th>
-                  <th class="p-2 text-right border-t border-slate-700">一周T</th>
-                  <th class="p-2 text-right border-t border-slate-700">まわり足T</th>
-                  <th colspan="2" class="p-2 text-right border-t border-slate-700">直線T</th>
-                </tr>
-              </thead>
-              <tbody id="phase1TableBody"></tbody>
-            </table>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] sm:text-xs">
+            <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-emerald-400 font-bold">HP</span><br>級別＋勝率＋一周T</div>
+            <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-cyan-400 font-bold">MP</span><br>モーター＋オリ展</div>
+            <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-rose-400 font-bold">ちから</span><br>一周T＋直線T＋勝率</div>
+            <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-yellow-300 font-bold">すばやさ</span><br>直線T＋展示T＋ST</div>
+            <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-orange-300 font-bold">きようさ</span><br>まわり足T＋一周T</div>
+            <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-purple-300 font-bold">かしこさ</span><br>一周T＋まわり足T</div>
+            <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-pink-300 font-bold">うんのよさ</span><br>枠妙味＋直線気配</div>
           </div>
+
+          <div id="partySetupGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
         <div id="noDataNotice" class="mt-6 p-6 rounded-lg border-2 border-dashed border-slate-600 bg-slate-950/70 text-center space-y-1.5">
@@ -166,30 +154,7 @@
         </div>
 
         <div class="mt-6 flex justify-end">
-          <button id="toPhase2Btn" type="button" disabled class="dq-btn dq-btn-primary text-base sm:text-lg px-6 py-3">
-            <span class="cursor-blink">▶</span> つぎへ
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PHASE 2 -->
-    <section id="phase2" class="phase-panel hidden space-y-5">
-      <div class="dq-window p-5 sm:p-6 pt-7">
-        <div class="dq-window-title">つよさ</div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-5 text-[11px] sm:text-xs">
-          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-emerald-400 font-bold">HP</span><br>級別＋勝率＋一周T</div>
-          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-cyan-400 font-bold">MP</span><br>モーター＋オリ展</div>
-          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-rose-400 font-bold">ちから</span><br>一周T＋直線T＋勝率</div>
-          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-yellow-300 font-bold">すばやさ</span><br>直線T＋展示T＋ST</div>
-          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-orange-300 font-bold">きようさ</span><br>まわり足T＋一周T</div>
-          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-purple-300 font-bold">かしこさ</span><br>一周T＋まわり足T</div>
-          <div class="p-2 rounded border border-slate-600 bg-slate-950"><span class="text-pink-300 font-bold">うんのよさ</span><br>枠妙味＋直線気配</div>
-        </div>
-        <div id="partySetupGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <button id="backToPhase1Btn" type="button" class="dq-btn">◀ 最初に戻る</button>
-          <button id="toPhase3Btn" type="button" class="dq-btn dq-btn-primary text-base sm:text-lg px-6 py-3">
+          <button id="toPhase3Btn" type="button" disabled class="dq-btn dq-btn-primary text-base sm:text-lg px-6 py-3">
             <span class="cursor-blink">▶</span> 魔王にいどむ！
           </button>
         </div>
