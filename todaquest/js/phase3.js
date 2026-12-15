@@ -166,7 +166,7 @@ function initMobBattleInPhase3(template, onWinCallback) {
       : '<div class="w-full h-full bg-cyan-500 rounded"></div>';
     mobWrap.classList.remove('hidden');
     mobWrap.innerHTML =
-      '<div id="mobSpriteBox" class="relative w-28 h-28 sm:w-44 sm:h-44 flex flex-col items-center justify-center boss-float">' +
+     '<div id="mobSpriteBox" class="relative w-36 h-36 sm:w-60 sm:h-60 flex flex-col items-center justify-center boss-float">' +
         svgHtml +
         '<span id="mobNameLabel" class="text-xs sm:text-sm font-bold text-yellow-300 mt-1">' + esc(template.name) + '</span>' +
       '</div>';
