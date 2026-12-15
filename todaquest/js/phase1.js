@@ -205,7 +205,6 @@ function loadOfficialData() {
        if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
         if (typeof buildPartyStats === 'function') buildPartyStats();
         renderPhase1Table();
-        goToPhase(2);
       });
     })
     .catch(function() {
@@ -249,52 +248,18 @@ function renderPhase1Table() {
   var hasData = state.dataLoaded && state.racers && state.racers.length === 6;
   var rosterSection = $('#rosterPreviewSection');
   var noDataNotice = $('#noDataNotice');
-  var nextBtn = $('#toPhase2Btn');
+  var nextBtn = $('#toPhase3Btn');
 
   if (rosterSection) rosterSection.classList.toggle('hidden', !hasData);
   if (noDataNotice) noDataNotice.classList.toggle('hidden', hasData);
   if (nextBtn) nextBtn.disabled = !hasData;
 
-  var tbody = $('#phase1TableBody');
-  if (!tbody) return;
-  if (!hasData) { tbody.innerHTML = ''; return; }
+  if (!hasData) {
+    var grid = $('#partySetupGrid');
+    if (grid) grid.innerHTML = '';
+    return;
+  }
 
   if (typeof buildPartyStats === 'function') buildPartyStats();
-
-  var isshuRank = computeRankMap(state.party, 'isshu');
-  var mawariRank = computeRankMap(state.party, 'mawari');
-  var chokusenRank = computeRankMap(state.party, 'chokusen');
-
-  tbody.innerHTML = state.party.map(function(r) {
-    var g = r.gender || detectRacerGender(r.name);
-    var st = (r.courseStats && r.courseStats.avgST) || r.p_st;
-    var exTime = (r.ttime != null && !isNaN(r.ttime) && Number(r.ttime) > 0) ? Number(r.ttime).toFixed(2) : '-';
-    var exSt = (r.sst != null && !isNaN(r.sst)) ? Number(r.sst).toFixed(2) : '-';
-    var genderBadge = g === 'F'
-      ? '<span class="px-1.5 py-0.5 rounded bg-pink-950 border border-pink-400 text-pink-300 text-xs">♀</span>'
-      : '<span class="px-1.5 py-0.5 rounded bg-sky-950 border border-sky-400 text-sky-300 text-xs">♂</span>';
-
-    return '<tr class="bg-slate-950/90 hover:bg-slate-900/90 border-t-2 border-slate-700">' +
-      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800"><span class="boat-badge boat-' + r.teiban + '">' + r.teiban + '</span></td>' +
-      '<td rowspan="2" class="p-2.5 align-middle border-r border-slate-800 font-bold text-white whitespace-nowrap">' +
-        '<div class="flex items-center gap-2">' +
-          renderRacerSpriteSvg(r, g, 'w-9 h-9') +
-          '<div><div>' + esc(r.name) + '</div><div class="text-[10px] text-cyan-300 font-normal">' + esc(r.job) + '</div></div>' +
-        '</div>' +
-      '</td>' +
-      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800 whitespace-nowrap">' + genderBadge + '</td>' +
-      '<td rowspan="2" class="p-2 text-center align-middle border-r border-slate-800 text-yellow-300 font-bold">' + esc(r.kyu) + '</td>' +
-      '<td class="p-2 text-right font-mono">' + Number(r.zsyo).toFixed(2) + '</td>' +
-      '<td class="p-2 text-right font-mono">' + Number(r.jsyo).toFixed(2) + '</td>' +
-      '<td class="p-2 text-right font-mono ' + (Number(r.m2ren) >= 40 ? 'text-yellow-300 font-bold' : '') + '">' + Number(r.m2ren).toFixed(1) + '%</td>' +
-      '<td class="p-2 text-right font-mono">' + Number(st).toFixed(2) + '</td>' +
-      '<td class="p-2 text-right font-mono">' + (r.tiltc != null ? Number(r.tiltc).toFixed(1) + '°' : '-0.5°') + '</td>' +
-    '</tr>' +
-    '<tr class="bg-cyan-950/25 hover:bg-cyan-950/40 border-b border-slate-800 text-xs">' +
-      '<td class="p-2 text-right font-mono text-slate-200 whitespace-nowrap border-t border-slate-800/80">' + exTime + ' / ' + exSt + '</td>' +
-      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.isshu, isshuRank[r.teiban]) + '</td>' +
-      '<td class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.mawari, mawariRank[r.teiban]) + '</td>' +
-      '<td colspan="2" class="p-2 text-right font-mono whitespace-nowrap border-t border-slate-800/80">' + formatOritenBadge(r.chokusen, chokusenRank[r.teiban]) + '</td>' +
-    '</tr>';
-  }).join('');
+  if (typeof renderPhase2 === 'function') renderPhase2();
 }
