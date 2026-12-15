@@ -1,5 +1,5 @@
 // ============================================================================
-// Phase Field: ボートレース戸田モデルマップ（スマホ拡大ズーム対応・完全オート）
+// Phase Field: ボートレース戸田モデルマップ（フラッシュ＋渦巻き暗転演出・完全オート）
 // ============================================================================
 var fieldState = {
   cols: 46,
@@ -23,7 +23,14 @@ var fieldState = {
   rafId: null,
   lastTime: 0,
   animTick: 0,
-  partyNodes: []
+  partyNodes: [],
+  encounterEffect: {
+    active: false,
+    progress: 0,
+    duration: 0.90,
+    isBoss: false,
+    order: []
+  }
 };
 
 var FIELD_MOB_TEMPLATES = [
@@ -59,6 +66,109 @@ function getFieldViewportConfig() {
   return { width: 800, height: 448, zoom: 1.0 };
 }
 
+// ============================================================================
+// ドラクエ風8bitエンカウント効果音（Web Audio API）
+// ============================================================================
+function playDQEncounterSound(isBoss) {
+  try {
+    if (typeof state !== 'undefined' && state.soundEnabled === false) return;
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    var ctx = (typeof SoundFX !== 'undefined' && SoundFX.ctx) ? SoundFX.ctx : new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+
+    var now = ctx.currentTime;
+    var notes = isBoss
+      ? [987.77, 880.00, 783.99, 698.46, 659.25, 587.33, 523.25, 440.00, 146.83]
+      : [1046.50, 932.33, 830.61, 739.99, 659.25, 587.33, 523.25, 196.00];
+
+    for (var i = 0; i < notes.length; i++) {
+      var isLast = (i === notes.length - 1);
+      var start = now + i * 0.055;
+      var dur = isLast ? 0.36 : 0.065;
+
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = isLast ? 'sawtooth' : 'square';
+      osc.frequency.setValueAtTime(notes[i], start);
+      if (isLast) {
+        osc.frequency.exponentialRampToValueAtTime(notes[i] * 0.55, start + dur);
+      }
+
+      gain.gain.setValueAtTime(isLast ? 0.16 : 0.11, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.01);
+    }
+  } catch (e) {
+    if (typeof SoundFX !== 'undefined' && SoundFX.attack) SoundFX.attack();
+  }
+}
+
+// ============================================================================
+// 渦巻き暗転ワイプ用のブロック順序計算（外周から中心へスパイラル状に暗転）
+// ============================================================================
+function buildSpiralWipeOrder(cols, rows) {
+  var visited = [];
+  for (var r = 0; r < rows; r++) {
+    visited.push(new Array(cols).fill(false));
+  }
+  var dr = [0, 1, 0, -1];
+  var dc = [1, 0, -1, 0];
+  var r = 0, c = 0, dir = 0;
+  var order = [];
+
+  for (var i = 0; i < cols * rows; i++) {
+    order.push({ c: c, r: r });
+    visited[r][c] = true;
+    var nr = r + dr[dir];
+    var nc = c + dc[dir];
+    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || visited[nr][nc]) {
+      dir = (dir + 1) % 4;
+      nr = r + dr[dir];
+      nc = c + dc[dir];
+    }
+    r = nr;
+    c = nc;
+  }
+  return order;
+}
+
+// エンカウント演出を開始し、完了後にコールバックを実行
+function startDQEncounterTransition(isBoss, onComplete) {
+  fieldState.paused = true;
+  fieldState.encounterEffect.active = true;
+  fieldState.encounterEffect.progress = 0;
+  fieldState.encounterEffect.duration = isBoss ? 1.10 : 0.85;
+  fieldState.encounterEffect.isBoss = !!isBoss;
+  fieldState.encounterEffect.order = buildSpiralWipeOrder(16, 12);
+
+  playDQEncounterSound(isBoss);
+
+  var startTime = performance.now();
+  function stepTransition(now) {
+    var elapsed = (now - startTime) / 1000;
+    var p = Math.min(1, elapsed / fieldState.encounterEffect.duration);
+    fieldState.encounterEffect.progress = p;
+    renderFieldCanvas();
+
+    if (p < 1) {
+      requestAnimationFrame(stepTransition);
+    } else {
+      setTimeout(function() {
+        fieldState.encounterEffect.active = false;
+        fieldState.encounterEffect.progress = 0;
+        if (typeof onComplete === 'function') onComplete();
+      }, 80);
+    }
+  }
+  requestAnimationFrame(stepTransition);
+}
+
 // タイル定義:
 // 0:草原, 1:木(2本), 2:山(岩山), 3:川(水面), 4:橋(斜張橋の橋桁), 5:道(砂利道), 6:道標, 9:城
 function createFieldGrid() {
@@ -71,16 +181,13 @@ function createFieldGrid() {
     g.push(row);
   }
 
-  // 1. 左側：上部の「草原」(c = 0..21, r = 0..4)
   g[0][1] = 1; g[0][5] = 1; g[0][10] = 1; g[0][15] = 1; g[0][19] = 1;
   g[2][3] = 1; g[3][8] = 1; g[2][13] = 1; g[3][18] = 1;
 
-  // 2. 左側：下部の「草原」(c = 0..13, r = 6..13)
   g[7][1] = 1; g[9][3] = 1; g[11][2] = 1; g[8][9] = 1;
   g[12][5] = 1; g[13][1] = 1; g[13][7] = 1; g[13][11] = 1;
   g[7][6] = 6;
 
-  // 3. 中央左（川の西側・橋の南側）：「山」(c = 14..20, r = 7..12)
   for (var r = 7; r <= 11; r++) {
     for (var c = 14; c <= 20; c++) {
       g[r][c] = 2;
@@ -89,7 +196,6 @@ function createFieldGrid() {
   g[12][15] = 2; g[12][16] = 2; g[12][17] = 2; g[12][18] = 2; g[12][19] = 2;
   g[13][13] = 1; g[13][20] = 1;
 
-  // 4. 「道」(左端から東へ進み、c=13で1段下がって橋へ繋がるルート)
   for (var c = 0; c <= 13; c++) {
     g[5][c] = 5;
   }
@@ -97,19 +203,16 @@ function createFieldGrid() {
     g[6][c] = 5;
   }
 
-  // 5. 中央右を縦断する広い「川」(c = 22..37, r = 0..13)
   for (var r = 0; r < rows; r++) {
     for (var c = 22; c <= 37; c++) {
       g[r][c] = 3;
     }
   }
 
-  // 6. 川を横断する一直線の長い「橋」(c = 22..37, r = 6)
   for (var c = 22; c <= 37; c++) {
     g[6][c] = 4;
   }
 
-  // 7. 対岸（東側）の護岸・道と「城」(c = 38..45)
   g[6][38] = 5;
   for (var r = 4; r <= 6; r++) {
     for (var c = 39; c <= 41; c++) {
@@ -236,6 +339,8 @@ function initField() {
   fieldState.paused = false;
   fieldState.finished = false;
   fieldState.animTick = 0;
+  fieldState.encounterEffect.active = false;
+  fieldState.encounterEffect.progress = 0;
 
   fieldState.waypoints = [
     { x: 1.5,  y: 5.5 },
@@ -333,20 +438,15 @@ function recordTrailPoint(nx, ny) {
 }
 
 function triggerFieldMobEncounter(idx) {
-  fieldState.paused = true;
   var tpl = FIELD_MOB_TEMPLATES[idx % FIELD_MOB_TEMPLATES.length];
-
   setBattleStageBackground(tpl.bg || 'pic/bgnormal.png');
 
-  if (typeof SoundFX !== 'undefined' && SoundFX.attack) {
-    SoundFX.attack();
-  }
-
-  setTimeout(function() {
+  startDQEncounterTransition(false, function() {
     if (typeof initMobBattleInPhase3 === 'function') {
       initMobBattleInPhase3(tpl, function onMobCleared() {
         fieldState.clearedEncounters++;
         showFieldPanel();
+        renderFieldCanvas();
         fieldState.lastTime = performance.now();
         fieldState.paused = false;
       });
@@ -365,7 +465,7 @@ function triggerFieldMobEncounter(idx) {
       fieldState.lastTime = performance.now();
       fieldState.paused = false;
     }
-  }, 260);
+  });
 }
 
 function enterDemonCastle() {
@@ -380,11 +480,7 @@ function enterDemonCastle() {
 
   setBattleStageBackground('pic/bgboss.png');
 
-  if (typeof SoundFX !== 'undefined' && SoundFX.confirm) {
-    SoundFX.confirm();
-  }
-
-  setTimeout(function() {
+  startDQEncounterTransition(true, function() {
     if (typeof initBattle === 'function') initBattle();
     setBattleStageBackground('pic/bgboss.png');
     if (typeof goToPhase === 'function') {
@@ -395,11 +491,11 @@ function enterDemonCastle() {
       var p3 = document.getElementById('phase3');
       if (p3) p3.classList.remove('hidden');
     }
-  }, 300);
+  });
 }
 
 // ============================================================================
-// Canvas 描画（スマホ拡大ズーム・カメラ追従・FC風ドット絵）
+// Canvas 描画（スマホ拡大ズーム・フラッシュ＆渦巻き暗転オーバーレイ）
 // ============================================================================
 function renderFieldCanvas() {
   var canvas = document.getElementById('fieldCanvas');
@@ -425,7 +521,6 @@ function renderFieldCanvas() {
   var worldW = cols * ts * zoom;
   var worldH = rows * ts * zoom;
 
-  // カメラ追従（X方向＋スマホズーム時はY方向もキャラ中心に追従）
   var targetCamX = fieldState.x * ts * zoom - canvas.width * 0.48;
   var maxCamX = Math.max(0, worldW - canvas.width);
   targetCamX = Math.max(0, Math.min(maxCamX, targetCamX));
@@ -474,6 +569,41 @@ function renderFieldCanvas() {
   ctx.restore();
 
   updateFieldPartySpritePositions(camX, camY, zoom);
+
+  if (fieldState.encounterEffect && fieldState.encounterEffect.active) {
+    drawDQEncounterOverlay(ctx, canvas.width, canvas.height);
+  }
+}
+
+function drawDQEncounterOverlay(ctx, cw, ch) {
+  var ef = fieldState.encounterEffect;
+  var p = ef.progress;
+
+  // 1. 遭遇直後の2連白フラッシュ（0.00 〜 0.28）
+  if (p < 0.28) {
+    var flashPhase = Math.floor(p / 0.07);
+    if (flashPhase % 2 === 0) {
+      ctx.fillStyle = ef.isBoss ? 'rgba(254, 202, 202, 0.72)' : 'rgba(255, 255, 255, 0.78)';
+      ctx.fillRect(0, 0, cw, ch);
+    }
+  }
+
+  // 2. SFC版ドラクエ風・外周から中心への渦巻き黒ブロック暗転（0.24 〜 1.00）
+  if (p >= 0.24) {
+    var wipeP = Math.min(1, (p - 0.24) / 0.76);
+    var cols = 16;
+    var rows = 12;
+    var order = ef.order;
+    var fillCount = Math.ceil(order.length * wipeP);
+    var cellW = Math.ceil(cw / cols);
+    var cellH = Math.ceil(ch / rows);
+
+    ctx.fillStyle = '#000000';
+    for (var i = 0; i < fillCount; i++) {
+      var cell = order[i];
+      ctx.fillRect(cell.c * cellW, cell.r * cellH, cellW + 1, cellH + 1);
+    }
+  }
 }
 
 function drawPixelLine(ctx, x0, y0, x1, y1, color) {
