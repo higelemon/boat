@@ -161,3 +161,35 @@ body {
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #04060c; }
 ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; border: 1px solid #94a3b8; }
+
+/* キャラクター背景の枠番カラー（全画面共通） */
+div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-1) {
+  background-color: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: 0.5rem;
+}
+div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-2) {
+  background-color: #1e293b;
+  border: 2px solid #94a3b8;
+  border-radius: 0.5rem;
+}
+div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-3) {
+  background-color: #ef4444;
+  border: 2px solid #fca5a5;
+  border-radius: 0.5rem;
+}
+div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-4) {
+  background-color: #2563eb;
+  border: 2px solid #93c5fd;
+  border-radius: 0.5rem;
+}
+div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-5) {
+  background-color: #facc15;
+  border: 2px solid #fef08a;
+  border-radius: 0.5rem;
+}
+div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
+  background-color: #16a34a;
+  border: 2px solid #86efac;
+  border-radius: 0.5rem;
+}
