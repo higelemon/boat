@@ -340,45 +340,17 @@ function triggerMobEncounter() {
 
 function startMobBattle() {
   var template = MOB_ENEMIES[Math.floor(Math.random() * MOB_ENEMIES.length)];
-  var mobMaxHp = template.hp + fieldState.clearedEncounters * 45, mobHp = mobMaxHp;
-  var overlay = $('#mobBattleOverlay'), logEl = $('#mobBattleLog');
-  if (overlay) overlay.classList.remove('hidden');
-  if ($('#mobEnemyName')) $('#mobEnemyName').textContent = template.name + ' があらわれた！';
-  if ($('#mobEnemyHpBar')) $('#mobEnemyHpBar').style.width = '100%';
-  if ($('#mobEnemyVisual')) $('#mobEnemyVisual').innerHTML = renderMobSvg(template);
-  if (logEl) logEl.innerHTML = '<div class="text-yellow-300">＊ ' + template.name + ' が 行く手をふさいだ！</div>';
-  setFieldMessage('◆ 魔物「' + template.name + '」と遭遇！ パーティ全員で迎撃します！');
-
-  var turnIdx = 0;
-  fieldState.mobTimer = setInterval(function() {
-    if (mobHp <= 0) {
-      clearInterval(fieldState.mobTimer); fieldState.mobTimer = null;
+  if (typeof initMobBattleInPhase3 === 'function') {
+    goToPhase(3);
+    initMobBattleInPhase3(template, function() {
+      // 雑魚戦勝利後にフィールドへ戻る処理
       fieldState.clearedEncounters++;
-      SoundFX.confirm();
-      state.party.forEach(function(p) { p.goldEarned += Math.round(template.gold / 6); });
-      if (logEl) logEl.innerHTML += '<div class="text-emerald-300 font-bold">★ ' + template.name + ' をたおした！ ゴールド獲得！</div>';
+      fieldState.inBattle = false;
       updateFieldHud();
-      setTimeout(function() {
-        if (overlay) overlay.classList.add('hidden');
-        fieldState.inBattle = false;
-        setFieldMessage('＊ 魔物を撃破！ 再び戸田競艇場を目指して進みます！');
-      }, 850);
-      return;
-    }
-    var attacker = state.party[turnIdx % state.party.length];
-    var dmg = Math.round((attacker.atk * 0.55 + attacker.spd * 0.35) * (0.85 + Math.random() * 0.3));
-    mobHp = Math.max(0, mobHp - dmg);
-    SoundFX.attack();
-    if ($('#mobEnemyHpBar')) $('#mobEnemyHpBar').style.width = Math.round((mobHp / mobMaxHp) * 100) + '%';
-    if (logEl) {
-      var line = document.createElement('div');
-      line.className = 'text-white';
-      line.textContent = '▶ ' + attacker.name + 'の攻撃！ ' + dmg + 'のダメージ！';
-      logEl.appendChild(line);
-      while (logEl.children.length > 3) logEl.removeChild(logEl.firstElementChild);
-    }
-    turnIdx++;
-  }, 420);
+      setFieldMessage('＊ ' + template.name + ' を撃破！ 再び戸田競艇場を目指して進みます！');
+      goToPhase('field');
+    });
+  }
 }
 
 function renderMobSvg(m) {
