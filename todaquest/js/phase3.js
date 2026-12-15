@@ -1,6 +1,44 @@
 // ============================================================================
 // Phase 3: バトルシステム（魔王戦 ＆ 道中雑魚戦 共通）
 // ============================================================================
+var bossAnimTimer = null;
+var bossAnimStep = 0;
+
+function setSpriteFrame(selector, frameIdx) {
+  var frames = $$(selector);
+  for (var i = 0; i < frames.length; i++) {
+    frames[i].classList.toggle('hidden', i !== frameIdx);
+  }
+}
+
+function startBossSpriteAnim() {
+  stopBossSpriteAnim();
+  bossAnimStep = 0;
+  setSpriteFrame('.winbee-frame', 0);
+  setSpriteFrame('.wink-frame', 1);
+
+  bossAnimTimer = setInterval(function() {
+    bossAnimStep = (bossAnimStep + 1) % 4;
+    if (state.battle && state.battle.bossHp > 0) {
+      setSpriteFrame('.winbee-frame', bossAnimStep);
+    } else {
+      setSpriteFrame('.winbee-frame', 0);
+    }
+    if (state.battle && state.battle.queenHp > 0) {
+      setSpriteFrame('.wink-frame', (bossAnimStep + 1) % 4);
+    } else {
+      setSpriteFrame('.wink-frame', 0);
+    }
+  }, 180);
+}
+
+function stopBossSpriteAnim() {
+  if (bossAnimTimer) {
+    clearInterval(bossAnimTimer);
+    bossAnimTimer = null;
+  }
+}
+
 function computeBattleSeed() {
   var str = String(state.raceTitle || '');
   for (var i = 0; i < state.party.length; i++) {
@@ -70,6 +108,8 @@ function initBattle() {
   if ($('#raceStageIndicator')) $('#raceStageIndicator').classList.remove('hidden');
 
   resetBossVisualForm();
+  startBossSpriteAnim();
+
   if ($('#toPhase4Btn')) {
     $('#toPhase4Btn').disabled = true;
     $('#toPhase4Btn').classList.remove('animate-pulse');
@@ -97,6 +137,7 @@ function initBattle() {
 
 function initMobBattleInPhase3(template, onWinCallback) {
   stopAutoBattle();
+  stopBossSpriteAnim();
   if (state.party.length === 0 && typeof buildPartyStats === 'function') buildPartyStats();
 
   var cleared = (typeof fieldState !== 'undefined' && fieldState.clearedEncounters) ? fieldState.clearedEncounters : 0;
@@ -165,15 +206,13 @@ function initMobBattleInPhase3(template, onWinCallback) {
 
 function resetBossVisualForm() {
   var bWrap = $('#bossSpriteWrap');
-  if (bWrap) {
-    bWrap.classList.remove('boss-awakened', 'boss-final-form', 'opacity-25', 'grayscale');
-    bWrap.classList.add('boss-float');
-  }
+  if (bWrap) bWrap.classList.remove('boss-awakened', 'boss-final-form', 'opacity-25', 'grayscale');
   var qWrap = $('#queenSpriteWrap');
-  if (qWrap) {
-    qWrap.classList.remove('boss-awakened', 'opacity-25', 'grayscale');
-    qWrap.classList.add('boss-float');
-  }
+  if (qWrap) qWrap.classList.remove('boss-awakened', 'opacity-25', 'grayscale');
+
+  if ($('#maouWinbySvg')) $('#maouWinbySvg').style.filter = '';
+  if ($('#majooWinkSvg')) $('#majooWinkSvg').style.filter = '';
+
   if ($('#bossNameLabel')) {
     $('#bossNameLabel').textContent = '魔王ウインビー';
     $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-yellow-300 mt-0.5';
@@ -182,16 +221,8 @@ function resetBossVisualForm() {
     $('#queenNameLabel').textContent = '魔女王ウインク';
     $('#queenNameLabel').className = 'text-[11px] sm:text-sm font-bold text-pink-300 mt-0.5';
   }
-  if ($('#bossAwakenedWings')) $('#bossAwakenedWings').classList.add('hidden');
-  if ($('#bossFinalHalo')) $('#bossFinalHalo').classList.add('hidden');
-  if ($('#queenAwakenedWings')) $('#queenAwakenedWings').classList.add('hidden');
-  if ($('#bossCloakOuter')) $('#bossCloakOuter').setAttribute('fill', '#4c1d95');
-  if ($('#bossCloakInner')) $('#bossCloakInner').setAttribute('fill', '#7f1d1d');
-  if ($('#bossFaceBase')) $('#bossFaceBase').setAttribute('fill', '#92400e');
-  if ($('#bossFaceSide')) $('#bossFaceSide').setAttribute('fill', '#92400e');
-  if ($('#bossFaceInner')) $('#bossFaceInner').setAttribute('fill', '#b45309');
-  if ($('#queenCloakOuter')) $('#queenCloakOuter').setAttribute('fill', '#831843');
-  if ($('#queenCloakInner')) $('#queenCloakInner').setAttribute('fill', '#be185d');
+  setSpriteFrame('.winbee-frame', 0);
+  setSpriteFrame('.wink-frame', 0);
 }
 
 function awakenBossForm() {
@@ -199,22 +230,17 @@ function awakenBossForm() {
   state.battle.bossAwakened = true;
   state.battle.bossForm = 2;
   if ($('#bossSpriteWrap')) $('#bossSpriteWrap').classList.add('boss-awakened');
+  if ($('#maouWinbySvg')) $('#maouWinbySvg').style.filter = 'drop-shadow(0 0 8px rgba(251, 146, 60, 0.9))';
   if ($('#bossNameLabel')) {
     $('#bossNameLabel').textContent = 'しん・ウインビー';
     $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-orange-400 mt-0.5';
   }
-  if ($('#bossAwakenedWings')) $('#bossAwakenedWings').classList.remove('hidden');
-  if ($('#bossCloakOuter')) $('#bossCloakOuter').setAttribute('fill', '#991b1b');
-  if ($('#bossCloakInner')) $('#bossCloakInner').setAttribute('fill', '#1e1b4b');
   addBattleLog('━━ 魔王ウインビーが 第二形態「しん・ウインビー」へ覚醒！ ━━', 'text-yellow-300 font-bold');
 }
 
 function awakenBossFinalForm() {
   if (state.battle.bossFinalForm || state.battle.bossHp <= 0) return;
-  if (!state.battle.bossAwakened) {
-    state.battle.bossAwakened = true;
-    if ($('#bossAwakenedWings')) $('#bossAwakenedWings').classList.remove('hidden');
-  }
+  state.battle.bossAwakened = true;
   state.battle.bossFinalForm = true;
   state.battle.bossForm = 3;
   var bWrap = $('#bossSpriteWrap');
@@ -222,16 +248,11 @@ function awakenBossFinalForm() {
     bWrap.classList.remove('boss-awakened');
     bWrap.classList.add('boss-final-form');
   }
+  if ($('#maouWinbySvg')) $('#maouWinbySvg').style.filter = 'drop-shadow(0 0 12px rgba(34, 211, 238, 0.95))';
   if ($('#bossNameLabel')) {
     $('#bossNameLabel').textContent = '覇王・究極ウインビー';
     $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-cyan-300 mt-0.5';
   }
-  if ($('#bossFinalHalo')) $('#bossFinalHalo').classList.remove('hidden');
-  if ($('#bossCloakOuter')) $('#bossCloakOuter').setAttribute('fill', '#eab308');
-  if ($('#bossCloakInner')) $('#bossCloakInner').setAttribute('fill', '#0284c7');
-  if ($('#bossFaceBase')) $('#bossFaceBase').setAttribute('fill', '#1e3a8a');
-  if ($('#bossFaceSide')) $('#bossFaceSide').setAttribute('fill', '#1e3a8a');
-  if ($('#bossFaceInner')) $('#bossFaceInner').setAttribute('fill', '#0284c7');
   SoundFX.crit();
   addBattleLog('━━ ウインビーが最終第三形態「覇王・究極ウインビー」へ超覚醒！！ ━━', 'text-cyan-300 font-bold');
 }
@@ -240,13 +261,11 @@ function awakenQueenForm() {
   if (state.battle.queenAwakened || state.battle.queenHp <= 0) return;
   state.battle.queenAwakened = true;
   if ($('#queenSpriteWrap')) $('#queenSpriteWrap').classList.add('boss-awakened');
+  if ($('#majooWinkSvg')) $('#majooWinkSvg').style.filter = 'drop-shadow(0 0 8px rgba(244, 114, 182, 0.9))';
   if ($('#queenNameLabel')) {
     $('#queenNameLabel').textContent = 'しん・ウインク';
     $('#queenNameLabel').className = 'text-[11px] sm:text-sm font-bold text-rose-400 mt-0.5';
   }
-  if ($('#queenAwakenedWings')) $('#queenAwakenedWings').classList.remove('hidden');
-  if ($('#queenCloakOuter')) $('#queenCloakOuter').setAttribute('fill', '#701a75');
-  if ($('#queenCloakInner')) $('#queenCloakInner').setAttribute('fill', '#3b0764');
   addBattleLog('━━ 魔女王ウインクが 妖艶な魔力を解き放ち「しん・ウインク」へ覚醒！ ━━', 'text-pink-300 font-bold');
 }
 
@@ -269,9 +288,11 @@ function markEnemyDefeated(which) {
   if (which === 'boss') {
     var bWrap = $('#bossSpriteWrap');
     if (bWrap) {
-      bWrap.classList.remove('boss-float', 'boss-awakened', 'boss-final-form');
+      bWrap.classList.remove('boss-awakened', 'boss-final-form');
       bWrap.classList.add('opacity-25', 'grayscale');
     }
+    if ($('#maouWinbySvg')) $('#maouWinbySvg').style.filter = '';
+    setSpriteFrame('.winbee-frame', 0);
     if ($('#bossNameLabel')) {
       $('#bossNameLabel').textContent = '魔王ウインビー [撃破]';
       $('#bossNameLabel').className = 'text-[11px] sm:text-sm font-bold text-slate-500 mt-0.5 line-through';
@@ -280,12 +301,14 @@ function markEnemyDefeated(which) {
   } else {
     var qWrap = $('#queenSpriteWrap');
     if (qWrap) {
-      qWrap.classList.remove('boss-float', 'boss-awakened');
+      qWrap.classList.remove('boss-awakened');
       qWrap.classList.add('opacity-25', 'grayscale');
     }
+    if ($('#majooWinkSvg')) $('#majooWinkSvg').style.filter = '';
+    setSpriteFrame('.wink-frame', 0);
     if ($('#queenNameLabel')) {
       $('#queenNameLabel').textContent = '魔女王ウインク [撃破]';
-      $('#queenNameLabel').className = 'text-xs sm:text-sm font-bold text-slate-500 mt-1 line-through';
+      $('#queenNameLabel').className = 'text-[11px] sm:text-sm font-bold text-slate-500 mt-0.5 line-through';
     }
     addBattleLog('★ 魔女王ウインクを たおした！', 'text-pink-300 font-bold');
   }
@@ -543,7 +566,6 @@ function performBossAction() {
   var alive = state.party.filter(function(p) { return p.hp > 0; });
   if (alive.length === 0) return;
 
-  // 雑魚戦の敵行動
   if (state.battle.mode === 'mob' && state.battle.mobTemplate) {
     var mob = state.battle.mobTemplate;
     var mobTarget = alive[Math.floor(nextBattleRng() * alive.length)];
