@@ -1,372 +1,531 @@
 // ============================================================================
-// Phase Field: FC風 16x16タイルマップ・直角隊列行進 ＆ 道中2～3戦の雑魚戦
+// Phase Field: フィールド移動（お城の池と橋・完全オート進行）
 // ============================================================================
 var fieldState = {
-  rafId: null, running: false, inBattle: false, arrived: false,
-  frameTick: 0, flashTimer: 0, tileSize: 32, mapCols: 54, mapRows: 30,
-  mapGrid: [], tiles: {}, route: [], stepIndex: 0, stepProgress: 0,
-  sprites: {}, encounters: [], clearedEncounters: 0, mobTimer: null,
-  castlePos: { x: 43, y: 10 }
+  cols: 20,
+  rows: 12,
+  tileSize: 40,
+  grid: [],
+  waypoints: [],
+  wpIndex: 0,
+  x: 0.8,
+  y: 3.5,
+  trail: [],
+  clearedEncounters: 0,
+  maxEncounters: 3,
+  encounterTriggered: {},
+  running: false,
+  paused: false,
+  finished: false,
+  rafId: null,
+  lastTime: 0,
+  animTick: 0,
+  spriteCache: {}
 };
 
-var MOB_ENEMIES = [
-  { name: '荒川スライム', hp: 220, atk: 24, gold: 80, color: '#38bdf8', eye: '#ffffff' },
-  { name: '引き波ゴーレム', hp: 310, atk: 32, gold: 110, color: '#94a3b8', eye: '#facc15' },
-  { name: 'フライングこうもり', hp: 260, atk: 28, gold: 95, color: '#a855f7', eye: '#ef4444' },
-  { name: 'ペラ魔道士', hp: 290, atk: 35, gold: 120, color: '#ef4444', eye: '#fef08a' }
+var FIELD_MOB_TEMPLATES = [
+  { id: 'bat',   name: 'フライングこうもり', hp: 260, atk: 24, gold: 120 },
+  { id: 'slime', name: '引き波スライム',     hp: 290, atk: 26, gold: 140 },
+  { id: 'golem', name: '荒川リバーゴーレム', hp: 340, atk: 30, gold: 180 }
 ];
 
-function createOffscreenTile(w, h, drawFn) {
-  var c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  drawFn(c.getContext('2d'));
-  return c;
-}
-
-function buildFcTileset() {
-  if (fieldState.tiles.grass) return;
-
-  fieldState.tiles.grass = createOffscreenTile(16, 16, function(c) {
-    c.fillStyle = '#18c838'; c.fillRect(0, 0, 16, 16);
-    c.fillStyle = '#046c18';
-    var dots = [[2,1],[11,1],[6,3],[13,3],[1,5],[10,5],[5,7],[14,7],[2,9],[10,9],[7,11],[13,11],[1,13],[11,13],[5,15],[14,15]];
-    for (var i = 0; i < dots.length; i++) c.fillRect(dots[i][0], dots[i][1], 1, 1);
-  });
-
-  function makeWater(shift) {
-    return createOffscreenTile(16, 16, function(c) {
-      c.fillStyle = '#0048b8'; c.fillRect(0, 0, 16, 16);
-      c.fillStyle = '#2890f0';
-      for (var y = 0; y < 16; y += 4) {
-        for (var x = 0; x < 16; x += 8) {
-          var ox = (x + shift + (y % 8 === 0 ? 0 : 4)) % 16;
-          c.fillRect(ox, y, 4, 1);
-          c.fillRect((ox + 1) % 16, y + 1, 2, 1);
-          c.fillRect((ox + 4) % 16, y + 2, 3, 1);
-        }
-      }
-    });
-  }
-  fieldState.tiles.water1 = makeWater(0);
-  fieldState.tiles.water2 = makeWater(2);
-
-  fieldState.tiles.forest = createOffscreenTile(16, 16, function(c) {
-    c.drawImage(fieldState.tiles.grass, 0, 0);
-    [1, 9].forEach(function(ox) {
-      c.fillStyle = '#080808'; c.fillRect(ox + 1, 0, 4, 9); c.fillRect(ox, 1, 6, 7); c.fillRect(ox + 1, 9, 4, 4);
-      c.fillStyle = '#0a8a24'; c.fillRect(ox + 1, 1, 4, 7);
-      c.fillStyle = '#046c18'; c.fillRect(ox + 2, 2, 1, 1); c.fillRect(ox + 4, 4, 1, 1); c.fillRect(ox + 2, 6, 2, 1);
-      c.fillStyle = '#a85010'; c.fillRect(ox + 2, 9, 2, 3);
-      c.fillStyle = '#f0a850'; c.fillRect(ox + 2, 10, 1, 1);
-    });
-  });
-
-  fieldState.tiles.mountain = createOffscreenTile(16, 16, function(c) {
-    c.drawImage(fieldState.tiles.grass, 0, 0);
-    c.fillStyle = '#080808'; c.fillRect(3, 2, 4, 12); c.fillRect(1, 5, 8, 9); c.fillRect(8, 1, 4, 13); c.fillRect(6, 4, 9, 10);
-    c.fillStyle = '#787878'; c.fillRect(3, 4, 4, 9); c.fillRect(2, 6, 6, 7); c.fillRect(8, 3, 4, 10); c.fillRect(7, 5, 7, 8);
-    c.fillStyle = '#c8c8c8'; c.fillRect(4, 3, 2, 2); c.fillRect(3, 5, 2, 2); c.fillRect(9, 2, 2, 3); c.fillRect(8, 4, 2, 2);
-    c.fillStyle = '#484848'; c.fillRect(5, 7, 2, 6); c.fillRect(11, 6, 3, 7);
-  });
-
-  fieldState.tiles.bridge = createOffscreenTile(16, 16, function(c) {
-    c.fillStyle = '#0048b8'; c.fillRect(0, 0, 16, 16);
-    c.fillStyle = '#080808'; c.fillRect(0, 1, 16, 14);
-    c.fillStyle = '#c07020'; c.fillRect(0, 2, 16, 11);
-    c.fillStyle = '#703808';
-    for (var x = 3; x < 16; x += 4) c.fillRect(x, 2, 1, 11);
-    c.fillRect(0, 12, 16, 2);
-    c.fillStyle = '#f0a850';
-    for (var x2 = 1; x2 < 16; x2 += 4) c.fillRect(x2, 3, 1, 2);
-  });
-
-  fieldState.tiles.tower = createOffscreenTile(16, 16, function(c) {
-    c.drawImage(fieldState.tiles.grass, 0, 0);
-    c.fillStyle = '#080808'; c.fillRect(3, 0, 10, 15);
-    c.fillStyle = '#a85010'; c.fillRect(4, 1, 8, 13);
-    c.fillStyle = '#f0a850'; c.fillRect(5, 1, 2, 1); c.fillRect(9, 1, 2, 1); c.fillRect(5, 4, 2, 1); c.fillRect(5, 8, 2, 1);
-    c.fillStyle = '#080808'; c.fillRect(7, 5, 2, 3); c.fillRect(7, 10, 2, 4);
-  });
-
-  fieldState.tiles.castle = createOffscreenTile(32, 32, function(c) {
-    c.drawImage(fieldState.tiles.grass, 0, 0); c.drawImage(fieldState.tiles.grass, 16, 0);
-    c.drawImage(fieldState.tiles.grass, 0, 16); c.drawImage(fieldState.tiles.grass, 16, 16);
-    c.fillStyle = '#080808'; c.fillRect(11, 1, 10, 14); c.fillRect(2, 5, 8, 25); c.fillRect(22, 5, 8, 25); c.fillRect(6, 10, 20, 20);
-    c.fillStyle = '#787878'; c.fillRect(12, 3, 8, 12); c.fillRect(3, 7, 6, 22); c.fillRect(23, 7, 6, 22); c.fillRect(7, 12, 18, 17);
-    c.fillStyle = '#c8c8c8'; c.fillRect(13, 2, 6, 3); c.fillRect(4, 6, 4, 3); c.fillRect(24, 6, 4, 3); c.fillRect(8, 12, 16, 2);
-    c.fillStyle = '#080808'; c.fillRect(15, 6, 2, 3); c.fillRect(5, 11, 2, 3); c.fillRect(25, 11, 2, 3); c.fillRect(12, 20, 8, 10);
-    c.fillStyle = '#484848'; c.fillRect(13, 21, 6, 9);
-    c.fillStyle = '#080808'; c.fillRect(15, 23, 2, 7);
-  });
-}
-
-function buildFieldMapAndRoute() {
-  var C = fieldState.mapCols, R = fieldState.mapRows, grid = [];
-  for (var y = 0; y < R; y++) {
-    var row = [];
-    for (var x = 0; x < C; x++) row.push('grass');
-    grid.push(row);
-  }
-  for (var x = 0; x < C; x++) { grid[0][x] = grid[1][x] = grid[R - 1][x] = grid[R - 2][x] = 'water'; }
-  for (var y = 0; y < R; y++) { grid[y][0] = grid[y][1] = 'water'; grid[y][C - 1] = grid[y][C - 2] = 'mountain'; }
-  for (var y = 2; y < R - 2; y++) {
-    var w = 5 + Math.round(Math.sin(y * 0.35) * 2);
-    for (var x = 2; x < w; x++) grid[y][x] = 'water';
-  }
-  for (var y = 10; y <= 14; y++) for (var x = 2; x <= 6; x++) grid[y][x] = 'grass';
-  grid[11][3] = grid[11][4] = grid[12][3] = grid[12][4] = grid[13][3] = grid[13][4] = grid[13][5] = 'forest';
-  grid[12][5] = 'tower';
-
-  for (var y = 2; y < R - 2; y++) {
-    var rx = 27 + Math.round(Math.sin(y * 0.25) * 2);
-    grid[y][rx] = grid[y][rx + 1] = grid[y][rx + 2] = 'water';
-  }
-  for (var y = 3; y < R - 3; y++) {
-    for (var x = 8; x < C - 3; x++) {
-      if (grid[y][x] !== 'grass') continue;
-      if (y > 20 && x > 30) grid[y][x] = (x + y) % 3 === 0 ? 'mountain' : 'forest';
-      else if (y < 6 && x > 14 && x < 24) grid[y][x] = 'forest';
-      else if (y > 22 && x < 22) grid[y][x] = 'forest';
-      else if (x > 47 && y > 4) grid[y][x] = 'mountain';
-      else if ((x * 13 + y * 29) % 19 === 0) grid[y][x] = 'forest';
-      else if ((x * 23 + y * 11) % 37 === 0) grid[y][x] = 'mountain';
-    }
-  }
-  grid[9][18] = 'tower'; grid[18][38] = 'tower';
-
-  var waypoints = [
-    { x: 11, y: 20, label: '戸田公園駅・出発地点' },
-    { x: 11, y: 14, label: '荒川河川敷の草原' },
-    { x: 20, y: 14, label: 'さざなみの森' },
-    { x: 20, y: 12, label: '荒川大橋へ' },
-    { x: 32, y: 12, label: '荒川大橋（渡河）' },
-    { x: 32, y: 16, label: '強風の土手道' },
-    { x: 42, y: 16, label: 'ピット前・魔界の門' },
-    { x: 42, y: 11, label: '魔王城・ボートレース戸田' }
+// タイル定義:
+// 0:草原, 1:木(2本), 2:岩山, 3:水(川・お城の池), 4:横橋, 5:縦橋(お城の橋), 6:道標, 9:魔王城(2x2)
+function createFieldGrid() {
+  return [
+    [3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 2, 2, 2, 0],
+    [3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 3, 3, 9, 9, 3, 3, 2, 2, 2, 0],
+    [3, 3, 0, 0, 0, 0, 0, 0, 1, 0, 3, 3, 9, 9, 3, 3, 2, 2, 2, 0],
+    [4, 4, 0, 0, 2, 0, 0, 0, 0, 0, 3, 3, 5, 5, 3, 3, 2, 2, 2, 0],
+    [3, 3, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 3, 2, 2, 2, 0],
+    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 2, 2, 0],
+    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0],
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 2, 2, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 1, 2, 2, 2, 0],
+    [0, 0, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 2, 0],
+    [3, 0, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 2, 0]
   ];
-  var route = [];
-  for (var i = 0; i < waypoints.length - 1; i++) {
-    var a = waypoints[i], b = waypoints[i + 1], cx = a.x, cy = a.y;
-    while (cx !== b.x || cy !== b.y) {
-      route.push({ x: cx, y: cy, label: a.label });
-      if (cx < b.x) cx++; else if (cx > b.x) cx--;
-      else if (cy < b.y) cy++; else if (cy > b.y) cy--;
-    }
-  }
-  route.push(waypoints[waypoints.length - 1]);
-  for (var k = 0; k < route.length; k++) {
-    var pt = route[k];
-    grid[pt.y][pt.x] = grid[pt.y][pt.x] === 'water' ? 'bridge' : 'grass';
-  }
-  var castleX = 43, castleY = 10;
-  for (var cy2 = castleY - 1; cy2 <= castleY + 2; cy2++) {
-    for (var cx2 = castleX - 1; cx2 <= castleX + 2; cx2++) {
-      if (grid[cy2] && grid[cy2][cx2]) grid[cy2][cx2] = 'grass';
-    }
-  }
-  fieldState.castlePos = { x: castleX, y: castleY };
-  fieldState.mapGrid = grid;
-  fieldState.route = route;
 }
-function initFieldPhase() {
-  stopFieldLoop();
-  buildFcTileset();
-  if (typeof buildPartyStats === 'function' && state.party.length === 0) buildPartyStats();
-  buildFieldMapAndRoute();
 
-  var encCount = Math.random() < 0.5 ? 2 : 3;
-  fieldState.encounters = [];
-  var totalSteps = fieldState.route.length - 1;
-  for (var i = 0; i < encCount; i++) {
-    var step = clamp(Math.round(((i + 1) / (encCount + 1)) * totalSteps + (Math.random() * 4 - 2)), 8, totalSteps - 6);
-    fieldState.encounters.push({ step: step, triggered: false });
+function showFieldPanel() {
+  var panels = document.querySelectorAll('.phase-panel');
+  for (var i = 0; i < panels.length; i++) {
+    panels[i].classList.add('hidden');
+  }
+  var pf = document.getElementById('phaseField');
+  if (pf) pf.classList.remove('hidden');
+}
+
+function buildPartySpriteCache() {
+  fieldState.spriteCache = {};
+  if (typeof state === 'undefined' || !state.party) return;
+
+  for (var i = 0; i < state.party.length; i++) {
+    (function(p) {
+      if (typeof renderRacerSpriteSvg !== 'function') return;
+      var rawHtml = renderRacerSpriteSvg(p, p.gender, 'w-10 h-10');
+      var match = rawHtml.match(/<svg[\s\S]*?<\/svg>/i);
+      if (!match) return;
+      var svgStr = match[0];
+      if (svgStr.indexOf('xmlns=') === -1) {
+        svgStr = svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      var img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      fieldState.spriteCache[p.teiban] = img;
+    })(state.party[i]);
+  }
+}
+
+function initField() {
+  if (fieldState.rafId) {
+    cancelAnimationFrame(fieldState.rafId);
+    fieldState.rafId = null;
   }
 
-  fieldState.stepIndex = 0; fieldState.stepProgress = 0;
-  fieldState.frameTick = 0; fieldState.flashTimer = 0;
-  fieldState.inBattle = false; fieldState.arrived = false;
-  fieldState.clearedEncounters = 0; fieldState.running = true;
+  if (typeof state !== 'undefined' && state.party.length === 0 && typeof buildPartyStats === 'function') {
+    buildPartyStats();
+  }
 
-  fieldState.sprites = {};
-  state.party.forEach(function(p) {
-    var img1 = new Image(); img1.src = getSpritePath(p.jobKey, p.gender, 1);
-    var img2 = new Image(); img2.src = getSpritePath(p.jobKey, p.gender, 2);
-    fieldState.sprites[p.teiban] = [img1, img2];
+  fieldState.grid = createFieldGrid();
+  fieldState.clearedEncounters = 0;
+  fieldState.encounterTriggered = {};
+  fieldState.running = true;
+  fieldState.paused = false;
+  fieldState.finished = false;
+  fieldState.animTick = 0;
+
+  // 左の橋から出発 → 草原（道中戦3回） → 池の前の橋を渡る → 魔王城に入るルート
+  fieldState.waypoints = [
+    { x: 0.8,  y: 3.5 },
+    { x: 2.5,  y: 3.5 },
+    { x: 3.8,  y: 6.5, encounterIdx: 0 },
+    { x: 7.5,  y: 6.5, encounterIdx: 1 },
+    { x: 11.2, y: 6.5, encounterIdx: 2 },
+    { x: 13.0, y: 4.8 }, // 池の手前（橋の正面）
+    { x: 13.0, y: 3.5 }, // 池に架かる縦橋を渡る
+    { x: 13.0, y: 2.4 }  // 魔王城の入り口へ進入
+  ];
+
+  fieldState.wpIndex = 1;
+  fieldState.x = fieldState.waypoints[0].x;
+  fieldState.y = fieldState.waypoints[0].y;
+  fieldState.trail = [];
+  for (var i = 0; i < 90; i++) {
+    fieldState.trail.push({ x: fieldState.x - i * 0.04, y: fieldState.y });
+  }
+
+  buildPartySpriteCache();
+  renderFieldCanvas();
+
+  fieldState.lastTime = performance.now();
+  fieldState.rafId = requestAnimationFrame(loopField);
+}
+
+// 呼び出し関数名のゆれをすべて吸収
+window.initField = initField;
+window.initPhaseField = initField;
+window.startField = initField;
+window.startFieldPhase = initField;
+window.initFieldPhase = initField;
+window.enterPhaseField = initField;
+
+// #phaseField が表示された瞬間に自動スタートする監視処理
+document.addEventListener('DOMContentLoaded', function() {
+  var pf = document.getElementById('phaseField');
+  if (!pf || typeof MutationObserver === 'undefined') return;
+  var obs = new MutationObserver(function() {
+    if (!pf.classList.contains('hidden') && !fieldState.running && !fieldState.finished) {
+      initField();
+    }
   });
+  obs.observe(pf, { attributes: true, attributeFilter: ['class'] });
+});
 
-  if ($('#mobBattleOverlay')) $('#mobBattleOverlay').classList.add('hidden');
-  updateFieldHud();
-  setFieldMessage('＊ 6人のレーサーは 隊列を組んで 魔王の住む戸田競艇場へ 出発した！');
+function loopField(now) {
+  if (fieldState.finished) return;
+  var dt = Math.min(0.05, (now - fieldState.lastTime) / 1000);
+  fieldState.lastTime = now;
 
-  var toggleBtn = $('#fieldToggleMoveBtn');
-  if (toggleBtn) {
-    toggleBtn.disabled = false;
-    toggleBtn.innerHTML = '<span class="cursor-blink">■</span> いちじていし';
-    toggleBtn.onclick = function() {
-      if (fieldState.inBattle || fieldState.arrived) return;
-      SoundFX.cursor();
-      fieldState.running = !fieldState.running;
-      toggleBtn.innerHTML = fieldState.running ? '<span class="cursor-blink">■</span> いちじていし' : '<span class="cursor-blink">▶</span> すすむ';
-    };
+  if (!fieldState.paused) {
+    fieldState.animTick += dt;
+    updateFieldWalk(dt);
+    renderFieldCanvas();
   }
-  var skipBtn = $('#fieldSkipToBossBtn');
-  if (skipBtn) skipBtn.onclick = function() { SoundFX.confirm(); enterBossCastle(); };
 
-  fieldLoop();
+  fieldState.rafId = requestAnimationFrame(loopField);
 }
 
-function stopFieldLoop() {
-  if (fieldState.rafId) { cancelAnimationFrame(fieldState.rafId); fieldState.rafId = null; }
-  if (fieldState.mobTimer) { clearInterval(fieldState.mobTimer); fieldState.mobTimer = null; }
-}
+function updateFieldWalk(dt) {
+  if (fieldState.wpIndex >= fieldState.waypoints.length) {
+    enterDemonCastle();
+    return;
+  }
 
-function setFieldMessage(msg) {
-  var el = $('#fieldMessage');
-  if (el) el.textContent = msg;
-}
+  var target = fieldState.waypoints[fieldState.wpIndex];
+  var dx = target.x - fieldState.x;
+  var dy = target.y - fieldState.y;
+  var dist = Math.hypot(dx, dy);
+  var speed = 3.2; // 移動スピード（マス/秒）
 
-function updateFieldHud() {
-  var badge = $('#fieldEncounterBadge');
-  if (badge) badge.textContent = '雑魚戦: ' + fieldState.clearedEncounters + ' / ' + fieldState.encounters.length;
-  var loc = $('#fieldLocationBadge');
-  if (loc && fieldState.route.length > 0) loc.textContent = fieldState.route[Math.min(fieldState.stepIndex, fieldState.route.length - 1)].label;
-}
+  if (dist <= speed * dt) {
+    fieldState.x = target.x;
+    fieldState.y = target.y;
+    recordTrailPoint(fieldState.x, fieldState.y);
 
-function getMemberWorldPos(memberIdx) {
-  var route = fieldState.route, T = fieldState.tileSize, rawIdx = fieldState.stepIndex - memberIdx;
-  if (rawIdx < 0) return { x: route[0].x * T, y: (route[0].y - rawIdx) * T };
-  var a = route[Math.min(rawIdx, route.length - 1)];
-  var b = route[Math.min(rawIdx + 1, route.length - 1)];
-  return { x: (a.x + (b.x - a.x) * fieldState.stepProgress) * T, y: (a.y + (b.y - a.y) * fieldState.stepProgress) * T };
-}
-
-function fieldLoop() {
-  fieldState.frameTick++;
-  if (fieldState.flashTimer > 0) fieldState.flashTimer--;
-
-  if (fieldState.running && !fieldState.inBattle && !fieldState.arrived) {
-    fieldState.stepProgress += 0.085;
-    if (fieldState.stepProgress >= 1) {
-      fieldState.stepProgress -= 1;
-      fieldState.stepIndex++;
-      updateFieldHud();
-
-      for (var i = 0; i < fieldState.encounters.length; i++) {
-        var enc = fieldState.encounters[i];
-        if (!enc.triggered && fieldState.stepIndex >= enc.step) {
-          enc.triggered = true;
-          triggerMobEncounter();
-          break;
-        }
-      }
-      if (fieldState.stepIndex >= fieldState.route.length - 1 && !fieldState.inBattle) {
-        fieldState.stepIndex = fieldState.route.length - 1;
-        fieldState.stepProgress = 0;
-        fieldState.arrived = true;
-        fieldState.running = false;
-        SoundFX.confirm();
-        setFieldMessage('★ 魔王の住む「ボートレース戸田」に到着した！ まもなく魔王戦へ突入します…');
-        setTimeout(enterBossCastle, 1500);
-      }
+    if (typeof target.encounterIdx === 'number' && !fieldState.encounterTriggered[target.encounterIdx]) {
+      fieldState.encounterTriggered[target.encounterIdx] = true;
+      fieldState.wpIndex++;
+      triggerFieldMobEncounter(target.encounterIdx);
+      return;
     }
+
+    fieldState.wpIndex++;
+    if (fieldState.wpIndex >= fieldState.waypoints.length) {
+      enterDemonCastle();
+    }
+  } else {
+    fieldState.x += (dx / dist) * speed * dt;
+    fieldState.y += (dy / dist) * speed * dt;
+    recordTrailPoint(fieldState.x, fieldState.y);
   }
-  drawFieldCanvas();
-  fieldState.rafId = requestAnimationFrame(fieldLoop);
 }
 
-function drawFieldCanvas() {
-  var canvas = $('#fieldCanvas');
+function recordTrailPoint(nx, ny) {
+  var head = fieldState.trail[0];
+  if (!head || Math.hypot(nx - head.x, ny - head.y) >= 0.05) {
+    fieldState.trail.unshift({ x: nx, y: ny });
+    if (fieldState.trail.length > 140) fieldState.trail.pop();
+  }
+}
+
+function triggerFieldMobEncounter(idx) {
+  fieldState.paused = true;
+  var tpl = FIELD_MOB_TEMPLATES[idx % FIELD_MOB_TEMPLATES.length];
+
+  if (typeof SoundFX !== 'undefined' && SoundFX.attack) {
+    SoundFX.attack();
+  }
+
+  setTimeout(function() {
+    if (typeof initMobBattleInPhase3 === 'function') {
+      initMobBattleInPhase3(tpl, function onMobCleared() {
+        fieldState.clearedEncounters++;
+        showFieldPanel();
+        fieldState.lastTime = performance.now();
+        fieldState.paused = false;
+      });
+      if (typeof goToPhase === 'function') {
+        goToPhase(3);
+      } else {
+        var panels = document.querySelectorAll('.phase-panel');
+        for (var i = 0; i < panels.length; i++) panels[i].classList.add('hidden');
+        var p3 = document.getElementById('phase3');
+        if (p3) p3.classList.remove('hidden');
+      }
+    } else {
+      fieldState.clearedEncounters++;
+      fieldState.lastTime = performance.now();
+      fieldState.paused = false;
+    }
+  }, 260);
+}
+
+function enterDemonCastle() {
+  if (fieldState.finished) return;
+  fieldState.finished = true;
+  fieldState.running = false;
+  fieldState.paused = true;
+  if (fieldState.rafId) {
+    cancelAnimationFrame(fieldState.rafId);
+    fieldState.rafId = null;
+  }
+
+  if (typeof SoundFX !== 'undefined' && SoundFX.confirm) {
+    SoundFX.confirm();
+  }
+
+  setTimeout(function() {
+    if (typeof initBattle === 'function') initBattle();
+    if (typeof goToPhase === 'function') {
+      goToPhase(3);
+    } else {
+      var panels = document.querySelectorAll('.phase-panel');
+      for (var i = 0; i < panels.length; i++) panels[i].classList.add('hidden');
+      var p3 = document.getElementById('phase3');
+      if (p3) p3.classList.remove('hidden');
+    }
+  }, 300);
+}
+
+// ============================================================================
+// Canvas 描画（お城の池・橋・パーティ6名の行進）
+// ============================================================================
+function renderFieldCanvas() {
+  var canvas = document.getElementById('fieldCanvas');
   if (!canvas) return;
   var ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
-  var W = canvas.width, H = canvas.height, T = fieldState.tileSize, grid = fieldState.mapGrid;
-  var headPos = getMemberWorldPos(0);
-  var camX = Math.round(clamp(headPos.x - W * 0.5 + T * 0.5, 0, Math.max(0, fieldState.mapCols * T - W)));
-  var camY = Math.round(clamp(headPos.y - H * 0.5 + T * 0.5, 0, Math.max(0, fieldState.mapRows * T - H)));
-  var startCol = Math.max(0, Math.floor(camX / T)), endCol = Math.min(fieldState.mapCols - 1, Math.ceil((camX + W) / T));
-  var startRow = Math.max(0, Math.floor(camY / T)), endRow = Math.min(fieldState.mapRows - 1, Math.ceil((camY + H) / T));
-  var waterTile = (Math.floor(fieldState.frameTick / 26) % 2 === 0) ? fieldState.tiles.water1 : fieldState.tiles.water2;
+  var ts = fieldState.tileSize;
+  var cols = fieldState.cols;
+  var rows = fieldState.rows;
+  var grid = fieldState.grid;
+  var waveShift = Math.floor(fieldState.animTick * 2.5) % 2;
 
-  for (var y = startRow; y <= endRow; y++) {
-    for (var x = startCol; x <= endCol; x++) {
-      var type = grid[y][x], dx = x * T - camX, dy = y * T - camY;
-      if (type === 'water') {
-        ctx.drawImage(waterTile, dx, dy, T, T);
-        ctx.fillStyle = '#88d8ff';
-        if (y > 0 && grid[y - 1][x] !== 'water') ctx.fillRect(dx, dy, T, 4);
-        if (y < fieldState.mapRows - 1 && grid[y + 1][x] !== 'water') ctx.fillRect(dx, dy + T - 4, T, 4);
-        if (x > 0 && grid[y][x - 1] !== 'water') ctx.fillRect(dx, dy, 4, T);
-        if (x < fieldState.mapCols - 1 && grid[y][x + 1] !== 'water') ctx.fillRect(dx + T - 4, dy, 4, T);
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) {
+      var t = grid[r][c];
+      var px = c * ts;
+      var py = r * ts;
+
+      if (t === 3) {
+        drawWaterTile(ctx, grid, c, r, px, py, ts, waveShift);
+      } else if (t === 4) {
+        drawHorizontalBridgeTile(ctx, px, py, ts);
+      } else if (t === 5) {
+        drawVerticalBridgeTile(ctx, px, py, ts);
       } else {
-        ctx.drawImage(fieldState.tiles[type] || fieldState.tiles.grass, dx, dy, T, T);
+        drawGrassTile(ctx, c, r, px, py, ts);
+        if (t === 1) drawTwinTrees(ctx, px, py, ts);
+        else if (t === 2) drawRockMountain(ctx, px, py, ts);
+        else if (t === 6) drawSignpost(ctx, px, py, ts);
       }
     }
   }
 
-  var cp = fieldState.castlePos;
-  if (cp && fieldState.tiles.castle) {
-    var cdx = cp.x * T - camX, cdy = cp.y * T - camY;
-    ctx.drawImage(fieldState.tiles.castle, cdx, cdy, T * 2, T * 2);
-    ctx.fillStyle = '#000000'; ctx.fillRect(cdx - 16, cdy - 20, T * 2 + 32, 16);
-    ctx.fillStyle = '#ffd447'; ctx.font = 'bold 11px DotGothic16, monospace'; ctx.textAlign = 'center';
-    ctx.fillText('魔王城・戸田競艇場', cdx + T, cdy - 8);
-  }
+  // 魔王城（2x2タイル: cols 12..13, rows 1..2）
+  drawDemonCastle(ctx, 12 * ts, 1 * ts, ts * 2);
 
-  var frameIdx = Math.floor(fieldState.frameTick / 14) % 2;
-  for (var idx = state.party.length - 1; idx >= 0; idx--) {
-    var p = state.party[idx], pos = getMemberWorldPos(idx);
-    var sx = Math.round(pos.x - camX), sy = Math.round(pos.y - camY);
-    var imgs = fieldState.sprites[p.teiban];
-    if (imgs && imgs[frameIdx] && imgs[frameIdx].complete && imgs[frameIdx].naturalWidth > 0) {
-      ctx.drawImage(imgs[frameIdx], sx, sy, T, T);
+  // パーティ6名の行進描画
+  var party = (typeof state !== 'undefined' && state.party) ? state.party : [];
+  var count = Math.min(6, party.length);
+  var bob = Math.floor(fieldState.animTick * 6) % 2 === 0 ? 0 : -2;
+
+  for (var idx = count - 1; idx >= 0; idx--) {
+    var trailIndex = Math.min(fieldState.trail.length - 1, idx * 14);
+    var pos = fieldState.trail[trailIndex] || { x: fieldState.x - idx * 0.7, y: fieldState.y };
+    var sx = Math.round(pos.x * ts - ts * 0.45);
+    var sy = Math.round(pos.y * ts - ts * 0.55) + (idx % 2 === 0 ? bob : -bob);
+
+    var p = party[idx];
+    var cachedImg = p ? fieldState.spriteCache[p.teiban] : null;
+    if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
+      ctx.drawImage(cachedImg, sx, sy, ts * 0.92, ts * 0.92);
     } else {
-      ctx.fillStyle = '#ffd447'; ctx.fillRect(sx + 4, sy + 4, T - 8, T - 8);
+      drawFallbackPixelHero(ctx, sx + 4, sy + 4, ts - 8, idx);
     }
   }
+}
 
-  if (fieldState.flashTimer > 0 && fieldState.flashTimer % 4 < 2) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillRect(0, 0, W, H);
+function drawGrassTile(ctx, c, r, px, py, ts) {
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(px, py, ts, ts);
+
+  ctx.fillStyle = '#052e16';
+  var seed = (c * 31 + r * 17) % 5;
+  ctx.fillRect(px + 6 + seed * 2, py + 8, 2, 2);
+  ctx.fillRect(px + 22 - seed, py + 18, 2, 2);
+  ctx.fillRect(px + 12 + seed, py + 30, 2, 2);
+  ctx.fillRect(px + 30 - seed * 2, py + 10, 2, 2);
+  ctx.fillRect(px + 26, py + 32, 2, 2);
+}
+
+function drawWaterTile(ctx, grid, c, r, px, py, ts, waveShift) {
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillRect(px, py, ts, ts);
+
+  ctx.fillStyle = '#60a5fa';
+  var wx = waveShift * 4;
+  ctx.fillRect(px + 6 + wx, py + 10, 8, 2);
+  ctx.fillRect(px + 20 - wx, py + 22, 10, 2);
+  ctx.fillRect(px + 10 + wx, py + 32, 8, 2);
+
+  var isWaterLike = function(cc, rr) {
+    if (rr < 0 || rr >= grid.length || cc < 0 || cc >= grid[0].length) return true;
+    var v = grid[rr][cc];
+    return v === 3 || v === 4 || v === 5 || v === 9;
+  };
+  ctx.fillStyle = '#bae6fd';
+  if (!isWaterLike(c, r - 1)) ctx.fillRect(px, py, ts, 3);
+  if (!isWaterLike(c, r + 1)) ctx.fillRect(px, py + ts - 3, ts, 3);
+  if (!isWaterLike(c - 1, r)) ctx.fillRect(px, py, 3, ts);
+  if (!isWaterLike(c + 1, r)) ctx.fillRect(px + ts - 3, py, 3, ts);
+}
+
+function drawHorizontalBridgeTile(ctx, px, py, ts) {
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillRect(px, py, ts, ts);
+
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(px, py + 4, ts, ts - 8);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(px, py + 4, ts, 3);
+  ctx.fillRect(px, py + ts - 7, ts, 3);
+
+  ctx.fillStyle = '#451a03';
+  for (var x = 4; x < ts; x += 8) {
+    ctx.fillRect(px + x, py + 7, 2, ts - 14);
   }
 }
 
-function triggerMobEncounter() {
-  fieldState.inBattle = true;
-  fieldState.flashTimer = 18;
-  SoundFX.damageTaken();
-  setTimeout(startMobBattle, 320);
-}
+function drawVerticalBridgeTile(ctx, px, py, ts) {
+  // 下地の池
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillRect(px, py, ts, ts);
 
-function startMobBattle() {
-  var template = MOB_ENEMIES[Math.floor(Math.random() * MOB_ENEMIES.length)];
-  if (typeof initMobBattleInPhase3 === 'function') {
-    goToPhase(3);
-    initMobBattleInPhase3(template, function() {
-      // 雑魚戦勝利後にフィールドへ戻る処理
-      fieldState.clearedEncounters++;
-      fieldState.inBattle = false;
-      updateFieldHud();
-      setFieldMessage('＊ ' + template.name + ' を撃破！ 再び戸田競艇場を目指して進みます！');
-      goToPhase('field');
-    });
+  // 縦向きの木の橋（池を渡ってお城へ入る橋）
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(px + 2, py, ts - 4, ts);
+
+  // 左右の手すり
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(px + 2, py, 3, ts);
+  ctx.fillRect(px + ts - 5, py, 3, ts);
+
+  // 横板の踏み板ライン
+  ctx.fillStyle = '#451a03';
+  for (var y = 3; y < ts; y += 7) {
+    ctx.fillRect(px + 5, py + y, ts - 10, 2);
+  }
+  ctx.fillStyle = '#b45309';
+  for (var y2 = 5; y2 < ts; y2 += 7) {
+    ctx.fillRect(px + 6, py + y2, ts - 12, 3);
   }
 }
 
-function renderMobSvg(m) {
-  return '<svg viewBox="0 0 32 32" class="w-16 h-16 boss-float" shape-rendering="crispEdges">' +
-    '<rect x="6" y="10" width="20" height="16" fill="' + m.color + '"/>' +
-    '<rect x="10" y="6" width="12" height="6" fill="' + m.color + '"/>' +
-    '<rect x="14" y="3" width="4" height="4" fill="' + m.color + '"/>' +
-    '<rect x="9" y="14" width="4" height="4" fill="' + m.eye + '"/>' +
-    '<rect x="19" y="14" width="4" height="4" fill="' + m.eye + '"/>' +
-    '<rect x="11" y="15" width="2" height="2" fill="#000"/>' +
-    '<rect x="20" y="15" width="2" height="2" fill="#000"/>' +
-    '<rect x="11" y="21" width="10" height="2" fill="#000"/></svg>';
+function drawTwinTrees(ctx, px, py, ts) {
+  var offsets = [5, 22];
+  for (var i = 0; i < 2; i++) {
+    var tx = px + offsets[i];
+    var ty = py + 6;
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(tx + 1, ty, 11, 20);
+    ctx.fillRect(tx + 4, ty + 20, 5, 8);
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(tx + 2, ty + 1, 9, 18);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(tx + 3, ty + 2, 5, 10);
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(tx + 5, ty + 20, 3, 7);
+  }
 }
 
-function enterBossCastle() {
-  stopFieldLoop();
-  if (typeof initBattle === 'function') initBattle();
-  goToPhase(3);
+function drawRockMountain(ctx, px, py, ts) {
+  ctx.fillStyle = '#020617';
+  ctx.fillRect(px + 4, py + 10, ts - 8, ts - 14);
+  ctx.fillRect(px + 8, py + 4, ts - 16, 8);
+
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(px + 6, py + 11, ts - 12, ts - 17);
+  ctx.fillRect(px + 10, py + 6, ts - 20, 7);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(px + 8, py + 12, 10, 12);
+  ctx.fillRect(px + 12, py + 7, 8, 6);
+
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(px + 22, py + 14, 10, 16);
+}
+
+function drawSignpost(ctx, px, py, ts) {
+  ctx.fillStyle = '#020617';
+  ctx.fillRect(px + 10, py + 6, 20, 18);
+  ctx.fillRect(px + 17, py + 24, 6, 12);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(px + 12, py + 8, 16, 14);
+  ctx.fillRect(px + 18, py + 24, 4, 11);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(px + 14, py + 12, 12, 2);
+  ctx.fillRect(px + 14, py + 16, 8, 2);
+}
+
+function drawDemonCastle(ctx, px, py, size) {
+  // 城の土台（池に浮かぶ石垣）
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(px + 2, py + size - 6, size - 4, 6);
+
+  // 城の外枠（黒アウトライン）
+  ctx.fillStyle = '#020617';
+  ctx.fillRect(px + 6, py + 18, size - 12, size - 20);
+  ctx.fillRect(px + 6, py + 8, 16, 14);
+  ctx.fillRect(px + size - 22, py + 8, 16, 14);
+  ctx.fillRect(px + size / 2 - 12, py + 2, 24, 20);
+
+  // 石壁ベース
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(px + 8, py + 20, size - 16, size - 24);
+  ctx.fillRect(px + 8, py + 10, 12, 12);
+  ctx.fillRect(px + size - 20, py + 10, 12, 12);
+  ctx.fillRect(px + size / 2 - 10, py + 4, 20, 18);
+
+  // ハイライト
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(px + 10, py + 22, 14, size - 28);
+  ctx.fillRect(px + size / 2 - 8, py + 6, 8, 14);
+
+  // 狭間（窓）
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(px + 12, py + 14, 4, 6);
+  ctx.fillRect(px + size - 16, py + 14, 4, 6);
+  ctx.fillRect(px + size / 2 - 2, py + 9, 4, 7);
+
+  // 正面入り口ゲート（橋と直結）
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(px + size / 2 - 9, py + size - 24, 18, 20);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(px + size / 2 - 9, py + size - 26, 18, 2);
+}
+
+function drawFallbackPixelHero(ctx, x, y, s, idx) {
+  var colors = ['#f8fafc', '#38bdf8', '#ef4444', '#3b82f6', '#facc15', '#22c55e'];
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x, y, s, s);
+  ctx.fillStyle = colors[idx % colors.length];
+  ctx.fillRect(x + 3, y + 3, s - 6, s - 6);
+}
+
+// ============================================================================
+// Phase 3（道中雑魚戦）から呼ばれるモンスタードット絵SVG
+// ============================================================================
+function renderMobSvg(template) {
+  var id = template && template.id ? template.id : 'bat';
+  if (id === 'slime') {
+    return '<svg viewBox="0 0 16 16" class="w-16 h-16" shape-rendering="crispEdges">' +
+      '<rect x="6" y="2" width="4" height="2" fill="#38bdf8"/>' +
+      '<rect x="4" y="4" width="8" height="2" fill="#0284c7"/>' +
+      '<rect x="2" y="6" width="12" height="6" fill="#0ea5e9"/>' +
+      '<rect x="3" y="12" width="10" height="2" fill="#0369a1"/>' +
+      '<rect x="5" y="7" width="2" height="2" fill="#ffffff"/>' +
+      '<rect x="9" y="7" width="2" height="2" fill="#ffffff"/>' +
+      '<rect x="6" y="7" width="1" height="2" fill="#000000"/>' +
+      '<rect x="10" y="7" width="1" height="2" fill="#000000"/>' +
+      '<rect x="6" y="10" width="4" height="1" fill="#ef4444"/>' +
+    '</svg>';
+  }
+  if (id === 'golem') {
+    return '<svg viewBox="0 0 16 16" class="w-16 h-16" shape-rendering="crispEdges">' +
+      '<rect x="4" y="2" width="8" height="4" fill="#94a3b8"/>' +
+      '<rect x="6" y="4" width="1" height="1" fill="#ef4444"/>' +
+      '<rect x="9" y="4" width="1" height="1" fill="#ef4444"/>' +
+      '<rect x="2" y="6" width="12" height="6" fill="#64748b"/>' +
+      '<rect x="1" y="7" width="2" height="6" fill="#475569"/>' +
+      '<rect x="13" y="7" width="2" height="6" fill="#475569"/>' +
+      '<rect x="4" y="12" width="3" height="3" fill="#475569"/>' +
+      '<rect x="9" y="12" width="3" height="3" fill="#475569"/>' +
+    '</svg>';
+  }
+  return '<svg viewBox="0 0 16 16" class="w-16 h-16" shape-rendering="crispEdges">' +
+    '<rect x="1" y="4" width="4" height="3" fill="#7e22ce"/>' +
+    '<rect x="11" y="4" width="4" height="3" fill="#7e22ce"/>' +
+    '<rect x="2" y="7" width="3" height="2" fill="#581c87"/>' +
+    '<rect x="11" y="7" width="3" height="2" fill="#581c87"/>' +
+    '<rect x="5" y="5" width="6" height="6" fill="#3b0764"/>' +
+    '<rect x="6" y="3" width="1" height="2" fill="#3b0764"/>' +
+    '<rect x="9" y="3" width="1" height="2" fill="#3b0764"/>' +
+    '<rect x="6" y="7" width="1" height="1" fill="#facc15"/>' +
+    '<rect x="9" y="7" width="1" height="1" fill="#facc15"/>' +
+    '<rect x="7" y="9" width="2" height="1" fill="#ffffff"/>' +
+  '</svg>';
 }
