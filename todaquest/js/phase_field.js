@@ -1,15 +1,16 @@
 // ============================================================================
-// Phase Field: フィールド移動（お城の池と橋・完全オート進行）
+// Phase Field: 広大なフィールド移動（左からスクロール進行・お城の池と橋・完全オート）
 // ============================================================================
 var fieldState = {
-  cols: 20,
-  rows: 12,
-  tileSize: 40,
+  cols: 46,
+  rows: 14,
+  tileSize: 32,
   grid: [],
   waypoints: [],
   wpIndex: 0,
-  x: 0.8,
-  y: 3.5,
+  x: 1.5,
+  y: 6.5,
+  cameraX: 0,
   trail: [],
   clearedEncounters: 0,
   maxEncounters: 3,
@@ -20,7 +21,7 @@ var fieldState = {
   rafId: null,
   lastTime: 0,
   animTick: 0,
-  spriteFrames: {} // { teiban: [canvasFrame1, canvasFrame2] }
+  spriteFrames: {} // { teiban: [Image1, Image2] }
 };
 
 var FIELD_MOB_TEMPLATES = [
@@ -30,22 +31,88 @@ var FIELD_MOB_TEMPLATES = [
 ];
 
 // タイル定義:
-// 0:草原, 1:木(2本), 2:岩山, 3:水(川・お城の池), 4:横橋, 5:縦橋(お城の橋), 6:道標, 9:魔王城(池上の石垣島)
+// 0:草原, 1:木(2本), 2:岩山(双耳峰), 3:水(川・お城の池), 4:横橋, 5:縦橋(お城の橋), 6:道標, 9:魔王城(池上の石垣島)
 function createFieldGrid() {
-  return [
-    [3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 2, 2, 2, 0],
-    [3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 3, 3, 9, 9, 3, 3, 2, 2, 2, 0],
-    [3, 3, 0, 0, 0, 0, 0, 0, 1, 0, 3, 3, 9, 9, 3, 3, 2, 2, 2, 0],
-    [4, 4, 0, 0, 2, 0, 0, 0, 0, 0, 3, 3, 5, 5, 3, 3, 2, 2, 2, 0],
-    [3, 3, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 3, 2, 2, 2, 0],
-    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 2, 2, 0],
-    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0],
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 2, 2, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 1, 2, 2, 2, 0],
-    [0, 0, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 2, 0],
-    [3, 0, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 2, 0]
+  var cols = 46;
+  var rows = 14;
+  var g = [];
+  for (var r = 0; r < rows; r++) {
+    var row = [];
+    for (var c = 0; c < cols; c++) row.push(0);
+    g.push(row);
+  }
+
+  // 外周の上下壁（木と岩山）
+  for (var c = 0; c < cols; c++) {
+    g[0][c] = (c % 3 === 1) ? 2 : 1;
+    g[12][c] = (c % 3 === 2) ? 2 : 1;
+    g[13][c] = (c % 3 === 0) ? 2 : 1;
+  }
+  // 左端・右端の岩山壁
+  for (var r = 0; r < rows; r++) {
+    g[r][0] = 2;
+    g[r][43] = 2;
+    g[r][44] = 2;
+    g[r][45] = 2;
+  }
+
+  // 左側エリア（出発地点〜荒川の川と横橋）
+  g[2][3] = 1; g[3][6] = 2; g[2][10] = 1; g[4][12] = 1;
+  g[9][4] = 1; g[10][7] = 2; g[9][11] = 1;
+  g[9][8] = 6; // 道標1
+
+  // 途中の大河（c = 15..16）と横橋（r = 6）
+  for (var r = 1; r <= 11; r++) {
+    g[r][15] = 3;
+    g[r][16] = 3;
+  }
+  g[6][15] = 4;
+  g[6][16] = 4;
+
+  // 中央エリアの点在する木・岩山
+  g[2][19] = 1; g[4][21] = 2; g[3][25] = 1; g[2][28] = 1;
+  g[9][19] = 1; g[10][23] = 2; g[8][26] = 1; g[10][29] = 1;
+  g[9][27] = 6; // 道標2
+
+  // 右側エリア：魔王城とその周囲をぐるっと囲む池（お堀）
+  // 池の範囲: c = 33..40, r = 0..5
+  for (var r = 0; r <= 5; r++) {
+    for (var c = 33; c <= 40; c++) {
+      g[r][c] = 3;
+    }
+  }
+  // 魔王城本体（2x2: c = 36..37, r = 1..2）
+  g[1][36] = 9; g[1][37] = 9;
+  g[2][36] = 9; g[2][37] = 9;
+
+  // お城の正面入り口から南の岸へ架かる縦橋（c = 36..37, r = 3..5）
+  g[3][36] = 5; g[3][37] = 5;
+  g[4][36] = 5; g[4][37] = 5;
+  g[5][36] = 5; g[5][37] = 5;
+
+  // お城周辺の装飾（木と岩山）
+  g[8][32] = 1; g[10][34] = 2; g[7][41] = 1; g[10][40] = 2; g[11][38] = 1;
+
+  return g;
+}
+
+function hideLegacyFieldUI() {
+  var ids = [
+    'fieldLocationBadge',
+    'fieldEncounterBadge',
+    'fieldMessage',
+    'fieldToggleMoveBtn',
+    'fieldSkipToBossBtn'
   ];
+  for (var i = 0; i < ids.length; i++) {
+    var el = document.getElementById(ids[i]);
+    if (el) el.classList.add('hidden');
+  }
+  var msgEl = document.getElementById('fieldMessage');
+  if (msgEl && msgEl.parentElement && msgEl.parentElement.parentElement) {
+    var row = msgEl.parentElement.parentElement;
+    if (row.id !== 'phaseField') row.classList.add('hidden');
+  }
 }
 
 function showFieldPanel() {
@@ -55,57 +122,46 @@ function showFieldPanel() {
   }
   var pf = document.getElementById('phaseField');
   if (pf) pf.classList.remove('hidden');
+  hideLegacyFieldUI();
 }
 
-// SVGの<rect>群を同期的に16x16ドット絵Canvasへ変換（非同期Image読み込み失敗を完全回避）
-function rasterizeSvgElementToCanvas(svgEl) {
-  var vb = (svgEl.getAttribute('viewBox') || '0 0 16 16').trim().split(/[\s,]+/);
-  var w = parseInt(vb[2], 10) || 16;
-  var h = parseInt(vb[3], 10) || 16;
-
-  var off = document.createElement('canvas');
-  off.width = w;
-  off.height = h;
-  var octx = off.getContext('2d');
-  octx.imageSmoothingEnabled = false;
-
-  var rects = svgEl.querySelectorAll('rect');
-  for (var i = 0; i < rects.length; i++) {
-    var r = rects[i];
-    var fill = r.getAttribute('fill');
-    if (!fill || fill === 'none' || fill === 'transparent') continue;
-    var x = parseFloat(r.getAttribute('x') || '0');
-    var y = parseFloat(r.getAttribute('y') || '0');
-    var rw = parseFloat(r.getAttribute('width') || '1');
-    var rh = parseFloat(r.getAttribute('height') || '1');
-    var op = r.getAttribute('opacity') || r.getAttribute('fill-opacity');
-    octx.globalAlpha = op !== null ? parseFloat(op) : 1;
-    octx.fillStyle = fill;
-    octx.fillRect(x, y, rw, rh);
-  }
-  octx.globalAlpha = 1;
-  return off;
-}
-
+// パーティ6人のSVGスプライト（1コマ目・2コマ目）を確実にImage化してキャッシュ
 function buildPartySpriteCache() {
   fieldState.spriteFrames = {};
-  if (typeof state === 'undefined' || !state.party) return;
+  if (typeof state === 'undefined' || !state.party || state.party.length === 0) return;
 
-  var parser = new DOMParser();
+  var tempBox = document.createElement('div');
+  tempBox.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;';
+  document.body.appendChild(tempBox);
+
+  var serializer = new XMLSerializer();
+
   for (var i = 0; i < state.party.length; i++) {
     var p = state.party[i];
     if (typeof renderRacerSpriteSvg !== 'function') continue;
-    var rawHtml = renderRacerSpriteSvg(p, p.gender, 'w-10 h-10');
-    var doc = parser.parseFromString(rawHtml, 'text/html');
-    var svgs = doc.querySelectorAll('svg');
+
+    tempBox.innerHTML = renderRacerSpriteSvg(p, p.gender, '');
+    var svgs = tempBox.querySelectorAll('svg');
     if (svgs.length > 0) {
       var frames = [];
       for (var s = 0; s < svgs.length; s++) {
-        frames.push(rasterizeSvgElementToCanvas(svgs[s]));
+        var svgEl = svgs[s];
+        svgEl.classList.remove('hidden', 'dq-frame-1', 'dq-frame-2');
+        svgEl.style.display = 'block';
+        svgEl.style.opacity = '1';
+        svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        svgEl.setAttribute('width', '32');
+        svgEl.setAttribute('height', '32');
+        var svgStr = serializer.serializeToString(svgEl);
+        var img = new Image();
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+        frames.push(img);
       }
       fieldState.spriteFrames[p.teiban] = frames;
     }
   }
+
+  document.body.removeChild(tempBox);
 }
 
 function initField() {
@@ -113,6 +169,8 @@ function initField() {
     cancelAnimationFrame(fieldState.rafId);
     fieldState.rafId = null;
   }
+
+  hideLegacyFieldUI();
 
   if (typeof state !== 'undefined' && state.party.length === 0 && typeof buildPartyStats === 'function') {
     buildPartyStats();
@@ -126,24 +184,25 @@ function initField() {
   fieldState.finished = false;
   fieldState.animTick = 0;
 
-  // 左の橋から出発 → 草原（道中戦3回） → 池の前の橋を渡る → 魔王城に入るルート
+  // 左端の出発地点から右へ進み、川橋を渡り、道中戦3回を経て池の橋からお城へ入るルート
   fieldState.waypoints = [
-    { x: 0.8,  y: 3.5 },
-    { x: 2.5,  y: 3.5 },
-    { x: 3.8,  y: 6.5, encounterIdx: 0 },
-    { x: 7.5,  y: 6.5, encounterIdx: 1 },
-    { x: 11.2, y: 6.5, encounterIdx: 2 },
-    { x: 13.0, y: 4.6 }, // 池の手前（橋の正面）
-    { x: 13.0, y: 3.5 }, // 池に架かる橋を渡る
-    { x: 13.0, y: 2.45 } // 魔王城の入り口へ進入
+    { x: 2.0,  y: 6.5 },
+    { x: 9.0,  y: 6.5, encounterIdx: 0 }, // 1戦目（川の手前）
+    { x: 15.5, y: 6.5 },                  // 川の横橋を渡る
+    { x: 21.5, y: 6.5, encounterIdx: 1 }, // 2戦目（草原中央）
+    { x: 29.5, y: 6.5, encounterIdx: 2 }, // 3戦目（お城エリア手前）
+    { x: 37.0, y: 6.5 },                  // 池の正面（橋のたもと）へ移動
+    { x: 37.0, y: 4.5 },                  // 池に架かる木の橋を渡る
+    { x: 37.0, y: 2.6 }                   // 魔王城の入り口へ進入
   ];
 
   fieldState.wpIndex = 1;
   fieldState.x = fieldState.waypoints[0].x;
   fieldState.y = fieldState.waypoints[0].y;
+  fieldState.cameraX = 0;
   fieldState.trail = [];
-  for (var i = 0; i < 90; i++) {
-    fieldState.trail.push({ x: fieldState.x - i * 0.04, y: fieldState.y });
+  for (var i = 0; i < 120; i++) {
+    fieldState.trail.push({ x: Math.max(1.2, fieldState.x - i * 0.03), y: fieldState.y });
   }
 
   buildPartySpriteCache();
@@ -153,14 +212,18 @@ function initField() {
   fieldState.rafId = requestAnimationFrame(loopField);
 }
 
+// 他のスクリプトからの呼び出し名ゆれをすべて吸収
 window.initField = initField;
 window.initPhaseField = initField;
 window.startField = initField;
 window.startFieldPhase = initField;
 window.initFieldPhase = initField;
 window.enterPhaseField = initField;
+window.renderField = initField;
 
+// #phaseField が表示された瞬間に自動スタート
 document.addEventListener('DOMContentLoaded', function() {
+  hideLegacyFieldUI();
   var pf = document.getElementById('phaseField');
   if (!pf || typeof MutationObserver === 'undefined') return;
   var obs = new MutationObserver(function() {
@@ -195,7 +258,7 @@ function updateFieldWalk(dt) {
   var dx = target.x - fieldState.x;
   var dy = target.y - fieldState.y;
   var dist = Math.hypot(dx, dy);
-  var speed = 3.2;
+  var speed = 4.2; // 移動速度（マス/秒）
 
   if (dist <= speed * dt) {
     fieldState.x = target.x;
@@ -224,7 +287,7 @@ function recordTrailPoint(nx, ny) {
   var head = fieldState.trail[0];
   if (!head || Math.hypot(nx - head.x, ny - head.y) >= 0.05) {
     fieldState.trail.unshift({ x: nx, y: ny });
-    if (fieldState.trail.length > 140) fieldState.trail.pop();
+    if (fieldState.trail.length > 180) fieldState.trail.pop();
   }
 }
 
@@ -288,7 +351,7 @@ function enterDemonCastle() {
 }
 
 // ============================================================================
-// Canvas 描画（DQ風ドットマップ・お城の池と橋・2コマ歩行パーティ）
+// Canvas 描画（スクロールカメラ・元のFC風ドット絵・お城の池と橋・6人隊列）
 // ============================================================================
 function renderFieldCanvas() {
   var canvas = document.getElementById('fieldCanvas');
@@ -300,92 +363,110 @@ function renderFieldCanvas() {
   var cols = fieldState.cols;
   var rows = fieldState.rows;
   var grid = fieldState.grid;
+  var worldW = cols * ts;
+
+  // カメラ追従（左端から右のお城エリアまで滑らかにスクロール）
+  var targetCamX = fieldState.x * ts - canvas.width * 0.42;
+  var maxCamX = Math.max(0, worldW - canvas.width);
+  targetCamX = Math.max(0, Math.min(maxCamX, targetCamX));
+  fieldState.cameraX += (targetCamX - fieldState.cameraX) * 0.18;
+  var camX = Math.round(fieldState.cameraX);
+
+  var startCol = Math.max(0, Math.floor(camX / ts));
+  var endCol = Math.min(cols - 1, Math.ceil((camX + canvas.width) / ts));
   var waveShift = Math.floor(fieldState.animTick * 2.5) % 2;
 
+  ctx.save();
+  ctx.translate(-camX, 0);
+
+  // 1. 地形タイル描画
   for (var r = 0; r < rows; r++) {
-    for (var c = 0; c < cols; c++) {
+    for (var c = startCol; c <= endCol; c++) {
       var t = grid[r][c];
       var px = c * ts;
       var py = r * ts;
 
       if (t === 3 || t === 9) {
-        // 池タイル（お城の土台下も水面にして緑の四角が浮かないようにする）
         drawWaterTile(ctx, grid, c, r, px, py, ts, waveShift);
       } else if (t === 4) {
         drawHorizontalBridgeTile(ctx, px, py, ts);
       } else if (t === 5) {
-        drawVerticalBridgeTile(ctx, c === 12, px, py, ts);
+        drawVerticalBridgeTile(ctx, c === 36, px, py, ts);
       } else {
         drawGrassTile(ctx, c, r, px, py, ts);
         if (t === 1) drawTwinTrees(ctx, px, py, ts);
-        else if (t === 2) drawRockMountain(ctx, px, py, ts);
+        else if (t === 2) drawTwinPeakMountain(ctx, px, py, ts);
         else if (t === 6) drawSignpost(ctx, px, py, ts);
       }
     }
   }
 
-  // 魔王城（池の中央の石垣島 + 城本体: cols 12..13, rows 1..2）
-  drawDemonCastle(ctx, 12 * ts, 1 * ts, ts * 2);
+  // 2. 魔王城（池の中央の石垣島 + 3塔の石造城: c = 36..37, r = 1..2）
+  drawDemonCastle(ctx, 36 * ts, 1 * ts, ts * 2);
 
-  // パーティ6名の行進描画（2コマ歩行アニメーション）
+  // 3. パーティ6名の行進描画
   var party = (typeof state !== 'undefined' && state.party) ? state.party : [];
-  var count = Math.min(6, party.length);
-  var walkFrame = Math.floor(fieldState.animTick * 5) % 2;
+  if (party.length > 0 && Object.keys(fieldState.spriteFrames).length === 0) {
+    buildPartySpriteCache();
+  }
+
+  var count = Math.min(6, party.length || 6);
+  var walkFrame = Math.floor(fieldState.animTick * 6) % 2;
 
   for (var idx = count - 1; idx >= 0; idx--) {
-    var trailIndex = Math.min(fieldState.trail.length - 1, idx * 12);
-    var pos = fieldState.trail[trailIndex] || { x: fieldState.x - idx * 0.65, y: fieldState.y };
+    var trailIndex = Math.min(fieldState.trail.length - 1, idx * 14);
+    var pos = fieldState.trail[trailIndex] || { x: fieldState.x - idx * 0.75, y: fieldState.y };
     var p = party[idx];
     var fIdx = (walkFrame + (idx % 2)) % 2;
     var bob = fIdx === 1 ? -2 : 0;
 
-    var size = Math.round(ts * 0.9);
+    var size = ts;
     var sx = Math.round(pos.x * ts - size * 0.5);
-    var sy = Math.round(pos.y * ts - size * 0.6) + bob;
+    var sy = Math.round(pos.y * ts - size * 0.65) + bob;
 
     var frames = p ? fieldState.spriteFrames[p.teiban] : null;
-    if (frames && frames.length > 0) {
-      var spriteCanvas = frames[fIdx % frames.length];
-      ctx.drawImage(spriteCanvas, sx, sy, size, size);
+    var img = (frames && frames.length > 0) ? frames[fIdx % frames.length] : null;
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, sx, sy, size, size);
+    } else {
+      drawFallbackDQHero(ctx, sx, sy, size, idx, p ? p.gender : 'M', fIdx);
     }
   }
+
+  ctx.restore();
 }
 
+// 元の画面と同じFC風草原タイル
 function drawGrassTile(ctx, c, r, px, py, ts) {
-  ctx.fillStyle = '#16a34a';
+  ctx.fillStyle = '#00b400';
   ctx.fillRect(px, py, ts, ts);
 
-  // ファミコンDQ風の細かい1pxドット草模様
-  ctx.fillStyle = '#052e16';
-  for (var y = 3; y < ts; y += 6) {
-    for (var x = 3; x < ts; x += 6) {
-      var h = ((c * 13 + x) ^ (r * 29 + y)) & 7;
-      if (h === 1 || h === 4) {
-        ctx.fillRect(px + x, py + y, 1, 1);
-      } else if (h === 2) {
-        ctx.fillRect(px + x + 1, py + y + 1, 1, 1);
+  ctx.fillStyle = '#003800';
+  for (var y = 2; y < ts; y += 5) {
+    for (var x = 2; x < ts; x += 5) {
+      var hash = ((c * 19 + x * 3) ^ (r * 31 + y * 7)) & 7;
+      if (hash === 1 || hash === 5) {
+        ctx.fillRect(px + x, py + y, 2, 1);
+      } else if (hash === 3) {
+        ctx.fillRect(px + x + 1, py + y + 1, 1, 2);
       }
     }
   }
 }
 
+// 元の画面と同じ水タイル＋岸辺の水色縁取り
 function drawWaterTile(ctx, grid, c, r, px, py, ts, waveShift) {
   ctx.fillStyle = '#1d4ed8';
   ctx.fillRect(px, py, ts, ts);
 
-  // 水平ドット波紋
   var wx = waveShift * 3;
   ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(px + 4 + wx, py + 8, 10, 2);
-  ctx.fillRect(px + 20 - wx, py + 16, 12, 2);
-  ctx.fillRect(px + 6 + wx, py + 26, 12, 2);
-  ctx.fillRect(px + 22 - wx, py + 34, 10, 2);
+  ctx.fillRect(px + 3 + wx, py + 6, 9, 2);
+  ctx.fillRect(px + 17 - wx, py + 13, 10, 2);
+  ctx.fillRect(px + 5 + wx, py + 21, 10, 2);
+  ctx.fillRect(px + 18 - wx, py + 28, 9, 2);
 
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(px + 7 + wx, py + 8, 4, 2);
-  ctx.fillRect(px + 23 - wx, py + 26, 4, 2);
-
-  // 陸地と接する岸辺の白水色ライン
   var isWaterLike = function(cc, rr) {
     if (rr < 0 || rr >= grid.length || cc < 0 || cc >= grid[0].length) return true;
     var v = grid[rr][cc];
@@ -398,147 +479,226 @@ function drawWaterTile(ctx, grid, c, r, px, py, ts, waveShift) {
   if (!isWaterLike(c + 1, r)) ctx.fillRect(px + ts - 3, py, 3, ts);
 }
 
+// 元の画面と同じ横橋
 function drawHorizontalBridgeTile(ctx, px, py, ts) {
   ctx.fillStyle = '#1d4ed8';
   ctx.fillRect(px, py, ts, ts);
 
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(px, py + 4, ts, ts - 8);
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(px, py + 4, ts, 3);
-  ctx.fillRect(px, py + ts - 7, ts, 3);
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px, py + 3, ts, ts - 6);
 
-  ctx.fillStyle = '#451a03';
-  for (var x = 4; x < ts; x += 8) {
-    ctx.fillRect(px + x, py + 7, 2, ts - 14);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(px, py + 5, ts, ts - 10);
+
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(px, py + 4, ts, 2);
+  ctx.fillRect(px, py + ts - 6, ts, 2);
+
+  ctx.fillStyle = '#000000';
+  for (var x = 3; x < ts; x += 6) {
+    ctx.fillRect(px + x, py + 6, 2, ts - 12);
   }
 }
 
+// お城の池に架かる縦橋（2マス幅で1本の木の橋）
 function drawVerticalBridgeTile(ctx, isLeftHalf, px, py, ts) {
-  // 下地の池
   ctx.fillStyle = '#1d4ed8';
   ctx.fillRect(px, py, ts, ts);
 
-  // 2マス幅で1本の大きな木の橋になるように描画
-  var bx = isLeftHalf ? px + 4 : px;
-  var bw = ts - 4;
+  var bx = isLeftHalf ? px + 3 : px;
+  var bw = ts - 3;
 
   ctx.fillStyle = '#92400e';
   ctx.fillRect(bx, py, bw, ts);
 
-  // 横板の木目と影
-  for (var y = 0; y < ts; y += 8) {
+  for (var y = 0; y < ts; y += 6) {
     ctx.fillStyle = '#b45309';
-    ctx.fillRect(bx, py + y + 1, bw, 5);
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(bx, py + y + 6, bw, 2);
+    ctx.fillRect(bx, py + y + 1, bw, 4);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(bx, py + y + 5, bw, 1);
   }
 
-  // 外側の手すり（左端と右端のみ）
   if (isLeftHalf) {
-    ctx.fillStyle = '#020617';
+    ctx.fillStyle = '#000000';
     ctx.fillRect(px + 2, py, 2, ts);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(px + 4, py, 4, ts);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(px + 4, py, 3, ts);
   } else {
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(px + ts - 8, py, 4, ts);
-    ctx.fillStyle = '#020617';
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(px + ts - 7, py, 3, ts);
+    ctx.fillStyle = '#000000';
     ctx.fillRect(px + ts - 4, py, 2, ts);
   }
 }
 
+// 元の画面と同じ2本木タイル
 function drawTwinTrees(ctx, px, py, ts) {
-  var offsets = [5, 22];
+  var offsets = [3, 18];
   for (var i = 0; i < 2; i++) {
     var tx = px + offsets[i];
-    var ty = py + 5;
-    // 丸みのあるドット木シルエット
-    ctx.fillStyle = '#020617';
-    ctx.fillRect(tx + 3, ty, 7, 22);
-    ctx.fillRect(tx + 1, ty + 2, 11, 18);
-    ctx.fillRect(tx + 4, ty + 22, 5, 7);
+    var ty = py + 3;
 
+    // 黒輪郭
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(tx + 2, ty, 7, 19);
+    ctx.fillRect(tx + 1, ty + 2, 9, 15);
+    ctx.fillRect(tx + 3, ty + 19, 5, 7);
+
+    // 葉（濃緑＋ハイライト緑）
     ctx.fillStyle = '#15803d';
-    ctx.fillRect(tx + 3, ty + 1, 7, 20);
-    ctx.fillRect(tx + 2, ty + 3, 9, 16);
-
+    ctx.fillRect(tx + 2, ty + 2, 7, 15);
     ctx.fillStyle = '#22c55e';
-    ctx.fillRect(tx + 3, ty + 2, 5, 11);
+    ctx.fillRect(tx + 3, ty + 2, 4, 11);
 
+    // 幹
     ctx.fillStyle = '#92400e';
-    ctx.fillRect(tx + 5, ty + 22, 3, 6);
+    ctx.fillRect(tx + 4, ty + 19, 3, 6);
   }
 }
 
-function drawRockMountain(ctx, px, py, ts) {
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(px + 4, py + 10, ts - 8, ts - 14);
-  ctx.fillRect(px + 8, py + 4, ts - 16, 8);
+// 元の画面と同じ「双耳峰（左の低い峰＋右の高い峰・岩の割れ目・明暗差）」の岩山
+function drawTwinPeakMountain(ctx, px, py, ts) {
+  // 黒アウトライン（左峰＋右峰のギザギザシルエット）
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + 5, py + 7, 9, 21);   // 左峰外枠
+  ctx.fillRect(px + 3, py + 11, 26, 17); // 山裾外枠
+  ctx.fillRect(px + 14, py + 4, 12, 24); // 右峰（高い方）外枠
 
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(px + 6, py + 11, ts - 12, ts - 17);
-  ctx.fillRect(px + 10, py + 6, ts - 20, 7);
+  // ベース岩肌（ミディアムグレー）
+  ctx.fillStyle = '#6b7280';
+  ctx.fillRect(px + 6, py + 9, 8, 17);
+  ctx.fillRect(px + 5, py + 12, 22, 14);
+  ctx.fillRect(px + 15, py + 6, 10, 20);
 
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(px + 8, py + 12, 10, 12);
-  ctx.fillRect(px + 12, py + 7, 8, 6);
+  // 左側斜面のハイライト（ライトグレー）
+  ctx.fillStyle = '#9ca3af';
+  ctx.fillRect(px + 6, py + 9, 4, 14);
+  ctx.fillRect(px + 5, py + 13, 3, 11);
+  ctx.fillRect(px + 15, py + 6, 4, 15);
 
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(px + 22, py + 14, 10, 16);
+  // 右側斜面の影（ダークグレー）
+  ctx.fillStyle = '#4b5563';
+  ctx.fillRect(px + 22, py + 8, 3, 18);
+  ctx.fillRect(px + 24, py + 12, 3, 14);
+
+  // 2つの峰の間の黒い岩割れ目ライン
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + 13, py + 8, 2, 15);
+  ctx.fillRect(px + 11, py + 15, 2, 7);
 }
 
+// 元の画面と同じ立て札
 function drawSignpost(ctx, px, py, ts) {
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(px + 10, py + 6, 20, 18);
-  ctx.fillRect(px + 17, py + 24, 6, 12);
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + 8, py + 4, 16, 15);
+  ctx.fillRect(px + 14, py + 19, 4, 10);
+
   ctx.fillStyle = '#b45309';
-  ctx.fillRect(px + 12, py + 8, 16, 14);
-  ctx.fillRect(px + 18, py + 24, 4, 11);
+  ctx.fillRect(px + 10, py + 6, 12, 11);
+  ctx.fillRect(px + 15, py + 19, 2, 9);
+
   ctx.fillStyle = '#fef08a';
-  ctx.fillRect(px + 14, py + 12, 12, 2);
-  ctx.fillRect(px + 14, py + 16, 8, 2);
+  ctx.fillRect(px + 12, py + 9, 8, 2);
+  ctx.fillRect(px + 12, py + 13, 6, 2);
 }
 
+// 元の画面と同じ魔王城（池に浮かぶ石垣島の上の3塔の石造城）
 function drawDemonCastle(ctx, px, py, size) {
-  // 池に浮かぶ石垣の小島（城の土台）
+  // 池に浮かぶ石垣の島
   ctx.fillStyle = '#7dd3fc';
-  ctx.fillRect(px + 2, py + size - 12, size - 4, 12);
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(px + 4, py + size - 10, size - 8, 10);
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(px + 6, py + size - 8, size - 12, 8);
+  ctx.fillRect(px + 1, py + size - 10, size - 2, 10);
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + 3, py + size - 8, size - 6, 8);
+  ctx.fillStyle = '#4b5563';
+  ctx.fillRect(px + 5, py + size - 7, size - 10, 6);
 
   // 城の外枠（黒アウトライン）
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(px + 8, py + 20, size - 16, size - 24);
-  ctx.fillRect(px + 8, py + 10, 16, 14);
-  ctx.fillRect(px + size - 24, py + 10, 16, 14);
-  ctx.fillRect(px + size / 2 - 12, py + 4, 24, 20);
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + 6, py + 16, size - 12, size - 20);
+  ctx.fillRect(px + 6, py + 8, 14, 12);
+  ctx.fillRect(px + size - 20, py + 8, 14, 12);
+  ctx.fillRect(px + size / 2 - 10, py + 3, 20, 16);
 
-  // 石壁ベース
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(px + 10, py + 22, size - 20, size - 28);
-  ctx.fillRect(px + 10, py + 12, 12, 12);
-  ctx.fillRect(px + size - 22, py + 12, 12, 12);
-  ctx.fillRect(px + size / 2 - 10, py + 6, 20, 18);
+  // 石壁ベース（グレー）
+  ctx.fillStyle = '#737373';
+  ctx.fillRect(px + 8, py + 18, size - 16, size - 24);
+  ctx.fillRect(px + 8, py + 10, 10, 10);
+  ctx.fillRect(px + size - 18, py + 10, 10, 10);
+  ctx.fillRect(px + size / 2 - 8, py + 5, 16, 15);
 
   // ハイライト
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(px + 12, py + 24, 14, size - 32);
-  ctx.fillRect(px + size / 2 - 8, py + 8, 8, 14);
+  ctx.fillStyle = '#9ca3af';
+  ctx.fillRect(px + 9, py + 19, 10, size - 26);
+  ctx.fillRect(px + size / 2 - 7, py + 6, 6, 12);
 
-  // 狭間（窓）
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(px + 14, py + 15, 4, 6);
-  ctx.fillRect(px + size - 18, py + 15, 4, 6);
-  ctx.fillRect(px + size / 2 - 2, py + 10, 4, 7);
+  // 窓・狭間
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + 11, py + 12, 3, 5);
+  ctx.fillRect(px + size - 14, py + 12, 3, 5);
+  ctx.fillRect(px + size / 2 - 2, py + 8, 4, 6);
 
-  // 正面入り口ゲート（橋と直結）
-  ctx.fillStyle = '#090d16';
-  ctx.fillRect(px + size / 2 - 9, py + size - 26, 18, 22);
-  ctx.fillStyle = '#ef4444';
-  ctx.fillRect(px + size / 2 - 9, py + size - 28, 18, 2);
+  // 正面城門入り口（橋と直結）
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + size / 2 - 7, py + size - 22, 14, 18);
+  ctx.fillStyle = '#374151';
+  ctx.fillRect(px + size / 2 - 5, py + size - 20, 10, 16);
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(px + size / 2 - 3, py + size - 18, 6, 14);
+}
+
+// SVG読み込み前の瞬間にも元の6人と同じデザインで描画するフォールバック
+function drawFallbackDQHero(ctx, x, y, size, idx, gender, frame) {
+  var u = Math.max(2, Math.floor(size / 16));
+  var ox = x + Math.floor((size - u * 16) / 2);
+  var oy = y + Math.floor((size - u * 16) / 2);
+  var px = function(gx, gy, gw, gh, col) {
+    ctx.fillStyle = col;
+    ctx.fillRect(ox + gx * u, oy + gy * u, gw * u, gh * u);
+  };
+
+  // 黒輪郭ベース
+  px(4, 1, 8, 12, '#000000');
+  px(3, 3, 10, 9, '#000000');
+
+  if (idx === 0) {
+    // 1番手：赤道着＋赤ハチマキの格闘家
+    px(4, 2, 8, 2, '#ef4444');
+    px(5, 4, 6, 4, '#fed7aa');
+    px(6, 5, 1, 2, '#000000'); px(9, 5, 1, 2, '#000000');
+    px(4, 8, 8, 4, '#f97316');
+  } else if (idx === 1) {
+    // 2番手：青チャイナ服
+    px(4, 2, 8, 3, '#451a03');
+    px(5, 4, 6, 4, '#fed7aa');
+    px(6, 5, 1, 2, '#000000'); px(9, 5, 1, 2, '#000000');
+    px(4, 8, 8, 4, '#2563eb');
+  } else if (idx === 2) {
+    // 3番手：角付き兜の戦士
+    px(3, 1, 2, 3, '#f8fafc'); px(11, 1, 2, 3, '#f8fafc');
+    px(4, 2, 8, 4, '#94a3b8');
+    px(5, 5, 6, 3, '#fed7aa');
+    px(4, 8, 8, 4, '#64748b');
+  } else if (idx === 3) {
+    // 4番手：カラフルなピエロ
+    px(4, 1, 4, 3, '#ef4444'); px(8, 1, 4, 3, '#3b82f6');
+    px(5, 4, 6, 4, '#ffffff');
+    px(4, 8, 4, 4, '#facc15'); px(8, 8, 4, 4, '#ec4899');
+  } else {
+    // 5・6番手：緑バンダナ＋茶ベスト
+    px(4, 2, 8, 3, '#16a34a');
+    px(5, 4, 6, 4, '#fed7aa');
+    px(6, 5, 1, 2, '#000000'); px(9, 5, 1, 2, '#000000');
+    px(4, 8, 8, 4, '#92400e');
+  }
+
+  // 足（2コマ歩行）
+  if (frame === 0) {
+    px(4, 12, 3, 2, '#000000');
+    px(9, 12, 3, 3, '#000000');
+  } else {
+    px(4, 12, 3, 3, '#000000');
+    px(9, 12, 3, 2, '#000000');
+  }
 }
 
 // ============================================================================
