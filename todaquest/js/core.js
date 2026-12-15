@@ -226,9 +226,7 @@ window.addEventListener('DOMContentLoaded', function() {
     $('#soundToggleBtn').textContent = on ? '🔊 BGM/SE: ON' : '🔇 BGM/SE: OFF';
     if (on) SoundFX.cursor();
   });
-  $('#fetchOfficialBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof loadOfficialData === 'function') loadOfficialData(); });
-  $('#toPhase2Btn').addEventListener('click', function() { SoundFX.confirm(); if (typeof buildPartyStats === 'function') buildPartyStats(); goToPhase(2); });
-  $('#backToPhase1Btn').addEventListener('click', function() { SoundFX.cursor(); goToPhase(1); });
+ $('#fetchOfficialBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof loadOfficialData === 'function') loadOfficialData(); });
   $('#toPhase3Btn').addEventListener('click', function() { SoundFX.confirm(); if (typeof initBattle === 'function') initBattle(); goToPhase(3); });
   $('#autoBattleBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof toggleAutoBattle === 'function') toggleAutoBattle(); });
   $('#stepBattleBtn').addEventListener('click', function() { SoundFX.cursor(); if (typeof stopAutoBattle === 'function') stopAutoBattle(); if (typeof executeNextBattleAction === 'function') executeNextBattleAction(); });
