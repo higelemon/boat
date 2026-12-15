@@ -1,5 +1,5 @@
 // ============================================================================
-// Phase Field: 広大なフィールド移動（左からスクロール進行・お城の池と橋・完全オート）
+// Phase Field: 広大なフィールド移動（本物のキャラグラフィック・池と橋・完全オート）
 // ============================================================================
 var fieldState = {
   cols: 46,
@@ -8,8 +8,8 @@ var fieldState = {
   grid: [],
   waypoints: [],
   wpIndex: 0,
-  x: 2.0,
-  y: 6.5,
+  x: 0.6,
+  y: 5.5,
   cameraX: 0,
   trail: [],
   clearedEncounters: 0,
@@ -21,7 +21,7 @@ var fieldState = {
   rafId: null,
   lastTime: 0,
   animTick: 0,
-  spriteFrames: {}
+  partyNodes: []
 };
 
 var FIELD_MOB_TEMPLATES = [
@@ -31,7 +31,7 @@ var FIELD_MOB_TEMPLATES = [
 ];
 
 // タイル定義:
-// 0:草原, 1:木(2本), 2:岩山(双耳峰), 3:水(川・お城の池), 4:横橋, 5:縦橋(お城の橋), 6:道標, 9:魔王城(池上の石垣島)
+// 0:草原, 1:木(2本), 2:岩山, 3:水(川・お城の池), 4:横橋, 5:縦橋(お城の橋), 6:道標, 9:魔王城(池上の石垣島)
 function createFieldGrid() {
   var cols = 46;
   var rows = 14;
@@ -43,54 +43,52 @@ function createFieldGrid() {
   }
 
   // 外周の上下壁（木と岩山）
-  for (var c = 0; c < cols; c++) {
+  for (var c = 2; c < cols; c++) {
     g[0][c] = (c % 3 === 1) ? 2 : 1;
     g[12][c] = (c % 3 === 2) ? 2 : 1;
     g[13][c] = (c % 3 === 0) ? 2 : 1;
   }
-  // 左端・右端の岩山壁
+  // 右端の岩山壁
   for (var r = 0; r < rows; r++) {
-    g[r][0] = 2;
     g[r][43] = 2;
     g[r][44] = 2;
     g[r][45] = 2;
   }
 
-  // 左側エリア（出発地点〜川と横橋）
-  g[2][3] = 1; g[3][6] = 2; g[2][10] = 1; g[4][12] = 1;
-  g[9][4] = 1; g[10][7] = 2; g[9][11] = 1;
-  g[9][8] = 6;
-
-  // 途中の大河（c = 15..16）と横橋（r = 6）
-  for (var r = 1; r <= 11; r++) {
-    g[r][15] = 3;
-    g[r][16] = 3;
+  // 左端の川（c = 0..1）と横橋（r = 5）
+  for (var r = 0; r < rows; r++) {
+    g[r][0] = 3;
+    g[r][1] = 3;
   }
-  g[6][15] = 4;
-  g[6][16] = 4;
+  g[5][0] = 4;
+  g[5][1] = 4;
+  g[6][1] = 0;
+  g[7][1] = 0;
 
-  // 中央エリアの木・岩山
-  g[2][19] = 1; g[4][21] = 2; g[3][25] = 1; g[2][28] = 1;
-  g[9][19] = 1; g[10][23] = 2; g[8][26] = 1; g[10][29] = 1;
-  g[9][27] = 6;
+  // 草原エリアの木・岩山・道標
+  g[2][3] = 1; g[3][6] = 2; g[2][11] = 1; g[4][8] = 1;
+  g[8][3] = 1; g[9][10] = 6; g[10][10] = 1; g[9][16] = 2;
+  g[2][18] = 1; g[4][22] = 2; g[3][26] = 1; g[2][30] = 1;
+  g[8][20] = 1; g[9][24] = 6; g[10][27] = 2; g[8][31] = 1;
 
   // 右側エリア：魔王城とその周囲をぐるっと囲む池（お堀）
-  for (var r = 0; r <= 5; r++) {
-    for (var c = 33; c <= 40; c++) {
+  for (var r = 0; r <= 6; r++) {
+    for (var c = 34; c <= 41; c++) {
       g[r][c] = 3;
     }
   }
-  // 魔王城本体（2x2: c = 36..37, r = 1..2）
-  g[1][36] = 9; g[1][37] = 9;
-  g[2][36] = 9; g[2][37] = 9;
+  // 魔王城本体（2x2: c = 37..38, r = 1..2）
+  g[1][37] = 9; g[1][38] = 9;
+  g[2][37] = 9; g[2][38] = 9;
 
-  // お城の正面入り口から南の岸へ架かる縦橋（c = 36..37, r = 3..5）
-  g[3][36] = 5; g[3][37] = 5;
-  g[4][36] = 5; g[4][37] = 5;
-  g[5][36] = 5; g[5][37] = 5;
+  // お城の正面入り口から南の岸へ架かる縦橋（c = 37..38, r = 3..6）
+  g[3][37] = 5; g[3][38] = 5;
+  g[4][37] = 5; g[4][38] = 5;
+  g[5][37] = 5; g[5][38] = 5;
+  g[6][37] = 5; g[6][38] = 5;
 
   // お城周辺の装飾
-  g[8][32] = 1; g[10][34] = 2; g[7][41] = 1; g[10][40] = 2; g[11][38] = 1;
+  g[9][34] = 2; g[8][42] = 1; g[10][41] = 2; g[11][39] = 1;
 
   return g;
 }
@@ -108,45 +106,78 @@ function showFieldPanel() {
   }
 }
 
-function buildPartySpriteCache() {
-  fieldState.spriteFrames = {};
-  if (typeof state === 'undefined' || !state.party || state.party.length === 0) return;
+// ============================================================================
+// 本物のキャラクタースプライト（renderRacerSpriteSvg）をマップ上に配置
+// ============================================================================
+function ensureFieldPartyLayer() {
+  var canvas = document.getElementById('fieldCanvas');
+  if (!canvas || !canvas.parentElement) return null;
 
-  var tempBox = document.createElement('div');
-  tempBox.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;';
-  document.body.appendChild(tempBox);
-
-  var serializer = new XMLSerializer();
-
-  for (var i = 0; i < state.party.length; i++) {
-    var p = state.party[i];
-    if (typeof renderRacerSpriteSvg !== 'function') continue;
-
-    tempBox.innerHTML = renderRacerSpriteSvg(p, p.gender, '');
-    var svgs = tempBox.querySelectorAll('svg');
-    if (svgs.length > 0) {
-      var frames = [];
-      for (var s = 0; s < svgs.length; s++) {
-        var svgEl = svgs[s];
-        svgEl.classList.remove('hidden', 'dq-frame-1', 'dq-frame-2');
-        svgEl.style.display = 'block';
-        svgEl.style.opacity = '1';
-        svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-        svgEl.setAttribute('width', '32');
-        svgEl.setAttribute('height', '32');
-        var svgStr = serializer.serializeToString(svgEl);
-        var img = new Image();
-        img.onload = function() {
-          if (fieldState.running) renderFieldCanvas();
-        };
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-        frames.push(img);
-      }
-      fieldState.spriteFrames[p.teiban] = frames;
-    }
+  var parent = canvas.parentElement;
+  if (getComputedStyle(parent).position === 'static') {
+    parent.style.position = 'relative';
   }
 
-  document.body.removeChild(tempBox);
+  var layer = document.getElementById('fieldPartyLayer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'fieldPartyLayer';
+    layer.className = 'absolute inset-0 pointer-events-none overflow-hidden';
+    layer.style.zIndex = '10';
+    parent.appendChild(layer);
+  }
+  return layer;
+}
+
+function buildFieldPartySprites() {
+  var layer = ensureFieldPartyLayer();
+  if (!layer) return;
+
+  var party = (typeof state !== 'undefined' && state.party) ? state.party : [];
+  if (party.length === 0 || typeof renderRacerSpriteSvg !== 'function') return;
+
+  layer.innerHTML = '';
+  fieldState.partyNodes = [];
+
+  var count = Math.min(6, party.length);
+  for (var idx = count - 1; idx >= 0; idx--) {
+    var p = party[idx];
+    var holder = document.createElement('div');
+    holder.style.position = 'absolute';
+    holder.style.width = '4.5%';
+    holder.style.height = '8.0357%';
+    holder.style.imageRendering = 'pixelated';
+    holder.innerHTML = renderRacerSpriteSvg(p, p.gender, 'w-full h-full');
+    layer.appendChild(holder);
+    fieldState.partyNodes[idx] = holder;
+  }
+}
+
+function updateFieldPartySpritePositions(camX) {
+  var party = (typeof state !== 'undefined' && state.party) ? state.party : [];
+  if (party.length > 0 && fieldState.partyNodes.length !== Math.min(6, party.length)) {
+    buildFieldPartySprites();
+  }
+
+  var canvas = document.getElementById('fieldCanvas');
+  var cw = canvas ? canvas.width : 800;
+  var ch = canvas ? canvas.height : 448;
+  var ts = fieldState.tileSize;
+  var size = 36;
+
+  for (var idx = 0; idx < fieldState.partyNodes.length; idx++) {
+    var node = fieldState.partyNodes[idx];
+    if (!node) continue;
+
+    var trailIndex = Math.min(fieldState.trail.length - 1, idx * 14);
+    var pos = fieldState.trail[trailIndex] || { x: fieldState.x - idx * 0.75, y: fieldState.y };
+
+    var screenX = pos.x * ts - size * 0.5 - camX;
+    var screenY = pos.y * ts - size * 0.65;
+
+    node.style.left = (screenX / cw * 100).toFixed(3) + '%';
+    node.style.top = (screenY / ch * 100).toFixed(3) + '%';
+  }
 }
 
 function initField() {
@@ -173,16 +204,16 @@ function initField() {
   fieldState.finished = false;
   fieldState.animTick = 0;
 
-  // 左端の出発地点から右へ進み、川橋を渡り、道中戦3回を経て池の橋からお城へ入るルート
+  // 左端の川橋を渡って出発 → 草原を右へ進み道中戦3回 → 池の橋を渡って魔王城へ入るルート
   fieldState.waypoints = [
-    { x: 2.0,  y: 6.5 },
-    { x: 9.0,  y: 6.5, encounterIdx: 0 },
-    { x: 15.5, y: 6.5 },
-    { x: 21.5, y: 6.5, encounterIdx: 1 },
+    { x: 0.6,  y: 5.5 },
+    { x: 2.8,  y: 5.5 },
+    { x: 9.5,  y: 5.8, encounterIdx: 0 },
+    { x: 19.5, y: 6.2, encounterIdx: 1 },
     { x: 29.5, y: 6.5, encounterIdx: 2 },
-    { x: 37.0, y: 6.5 },
-    { x: 37.0, y: 4.5 },
-    { x: 37.0, y: 2.6 }
+    { x: 38.0, y: 7.2 },
+    { x: 38.0, y: 4.8 },
+    { x: 38.0, y: 2.7 }
   ];
 
   fieldState.wpIndex = 1;
@@ -191,17 +222,16 @@ function initField() {
   fieldState.cameraX = 0;
   fieldState.trail = [];
   for (var i = 0; i < 120; i++) {
-    fieldState.trail.push({ x: Math.max(1.2, fieldState.x - i * 0.03), y: fieldState.y });
+    fieldState.trail.push({ x: fieldState.x - i * 0.035, y: fieldState.y });
   }
 
-  buildPartySpriteCache();
+  buildFieldPartySprites();
   renderFieldCanvas();
 
   fieldState.lastTime = performance.now();
   fieldState.rafId = requestAnimationFrame(loopField);
 }
 
-// すべての呼び出し関数名に対応
 window.initField = initField;
 window.initPhaseField = initField;
 window.startField = initField;
@@ -285,13 +315,15 @@ function triggerFieldMobEncounter(idx) {
         fieldState.lastTime = performance.now();
         fieldState.paused = false;
       });
-      if (typeof goToPhase === 'function') {
-        goToPhase(3);
-      } else {
-        var panels = document.querySelectorAll('.phase-panel');
-        for (var i = 0; i < panels.length; i++) panels[i].classList.add('hidden');
-        var p3 = document.getElementById('phase3');
-        if (p3) p3.classList.remove('hidden');
+      var p3 = document.getElementById('phase3');
+      if (p3 && p3.classList.contains('hidden')) {
+        if (typeof goToPhase === 'function') {
+          goToPhase(3);
+        } else {
+          var panels = document.querySelectorAll('.phase-panel');
+          for (var i = 0; i < panels.length; i++) panels[i].classList.add('hidden');
+          p3.classList.remove('hidden');
+        }
       }
     } else {
       fieldState.clearedEncounters++;
@@ -329,7 +361,7 @@ function enterDemonCastle() {
 }
 
 // ============================================================================
-// Canvas 描画（スクロールカメラ・FC風ドット絵・お城の池と橋・6人隊列）
+// Canvas 描画（スクロールカメラ・FC風ドット絵・お城の池と橋）
 // ============================================================================
 function renderFieldCanvas() {
   var canvas = document.getElementById('fieldCanvas');
@@ -350,7 +382,6 @@ function renderFieldCanvas() {
   var grid = fieldState.grid;
   var worldW = cols * ts;
 
-  // カメラ追従（左端から右のお城エリアまで滑らかにスクロール）
   var targetCamX = fieldState.x * ts - canvas.width * 0.42;
   var maxCamX = Math.max(0, worldW - canvas.width);
   targetCamX = Math.max(0, Math.min(maxCamX, targetCamX));
@@ -364,7 +395,6 @@ function renderFieldCanvas() {
   ctx.save();
   ctx.translate(-camX, 0);
 
-  // 1. 地形タイル描画
   for (var r = 0; r < rows; r++) {
     for (var c = startCol; c <= endCol; c++) {
       var t = grid[r][c];
@@ -376,7 +406,7 @@ function renderFieldCanvas() {
       } else if (t === 4) {
         drawHorizontalBridgeTile(ctx, px, py, ts);
       } else if (t === 5) {
-        drawVerticalBridgeTile(ctx, c === 36, px, py, ts);
+        drawVerticalBridgeTile(ctx, c === 37, px, py, ts);
       } else {
         drawGrassTile(ctx, c, r, px, py, ts);
         if (t === 1) drawTwinTrees(ctx, px, py, ts);
@@ -386,40 +416,11 @@ function renderFieldCanvas() {
     }
   }
 
-  // 2. 魔王城（池の中央の石垣島 + 3塔の石造城: c = 36..37, r = 1..2）
-  drawDemonCastle(ctx, 36 * ts, 1 * ts, ts * 2);
-
-  // 3. パーティ6名の行進描画
-  var party = (typeof state !== 'undefined' && state.party) ? state.party : [];
-  if (party.length > 0 && Object.keys(fieldState.spriteFrames).length === 0) {
-    buildPartySpriteCache();
-  }
-
-  var count = Math.min(6, party.length || 6);
-  var walkFrame = Math.floor(fieldState.animTick * 6) % 2;
-
-  for (var idx = count - 1; idx >= 0; idx--) {
-    var trailIndex = Math.min(fieldState.trail.length - 1, idx * 14);
-    var pos = fieldState.trail[trailIndex] || { x: fieldState.x - idx * 0.75, y: fieldState.y };
-    var p = party[idx];
-    var fIdx = (walkFrame + (idx % 2)) % 2;
-    var bob = fIdx === 1 ? -2 : 0;
-
-    var size = ts;
-    var sx = Math.round(pos.x * ts - size * 0.5);
-    var sy = Math.round(pos.y * ts - size * 0.65) + bob;
-
-    var frames = p ? fieldState.spriteFrames[p.teiban] : null;
-    var img = (frames && frames.length > 0) ? frames[fIdx % frames.length] : null;
-
-    if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, sx, sy, size, size);
-    } else {
-      drawFallbackDQHero(ctx, sx, sy, size, idx, p ? p.gender : 'M', fIdx);
-    }
-  }
+  drawDemonCastle(ctx, 37 * ts, 1 * ts, ts * 2);
 
   ctx.restore();
+
+  updateFieldPartySpritePositions(camX);
 }
 
 function drawGrassTile(ctx, c, r, px, py, ts) {
@@ -609,53 +610,6 @@ function drawDemonCastle(ctx, px, py, size) {
   ctx.fillRect(px + size / 2 - 3, py + size - 18, 6, 14);
 }
 
-function drawFallbackDQHero(ctx, x, y, size, idx, gender, frame) {
-  var u = Math.max(2, Math.floor(size / 16));
-  var ox = x + Math.floor((size - u * 16) / 2);
-  var oy = y + Math.floor((size - u * 16) / 2);
-  var px = function(gx, gy, gw, gh, col) {
-    ctx.fillStyle = col;
-    ctx.fillRect(ox + gx * u, oy + gy * u, gw * u, gh * u);
-  };
-
-  px(4, 1, 8, 12, '#000000');
-  px(3, 3, 10, 9, '#000000');
-
-  if (idx === 0) {
-    px(4, 2, 8, 2, '#ef4444');
-    px(5, 4, 6, 4, '#fed7aa');
-    px(6, 5, 1, 2, '#000000'); px(9, 5, 1, 2, '#000000');
-    px(4, 8, 8, 4, '#f97316');
-  } else if (idx === 1) {
-    px(4, 2, 8, 3, '#451a03');
-    px(5, 4, 6, 4, '#fed7aa');
-    px(6, 5, 1, 2, '#000000'); px(9, 5, 1, 2, '#000000');
-    px(4, 8, 8, 4, '#2563eb');
-  } else if (idx === 2) {
-    px(3, 1, 2, 3, '#f8fafc'); px(11, 1, 2, 3, '#f8fafc');
-    px(4, 2, 8, 4, '#94a3b8');
-    px(5, 5, 6, 3, '#fed7aa');
-    px(4, 8, 8, 4, '#64748b');
-  } else if (idx === 3) {
-    px(4, 1, 4, 3, '#ef4444'); px(8, 1, 4, 3, '#3b82f6');
-    px(5, 4, 6, 4, '#ffffff');
-    px(4, 8, 4, 4, '#facc15'); px(8, 8, 4, 4, '#ec4899');
-  } else {
-    px(4, 2, 8, 3, '#16a34a');
-    px(5, 4, 6, 4, '#fed7aa');
-    px(6, 5, 1, 2, '#000000'); px(9, 5, 1, 2, '#000000');
-    px(4, 8, 8, 4, '#92400e');
-  }
-
-  if (frame === 0) {
-    px(4, 12, 3, 2, '#000000');
-    px(9, 12, 3, 3, '#000000');
-  } else {
-    px(4, 12, 3, 3, '#000000');
-    px(9, 12, 3, 2, '#000000');
-  }
-}
-
 function renderMobSvg(template) {
   var id = template && template.id ? template.id : 'bat';
   if (id === 'slime') {
@@ -709,8 +663,10 @@ function renderMobSvg(template) {
     var pf = document.getElementById('phaseField');
     if (pf && typeof MutationObserver !== 'undefined') {
       var obs = new MutationObserver(function() {
-        if (!pf.classList.contains('hidden') && !fieldState.running && !fieldState.finished) {
-          initField();
+        if (!pf.classList.contains('hidden')) {
+          if (!fieldState.running && !fieldState.finished) initField();
+        } else if (!fieldState.paused) {
+          fieldState.finished = false;
         }
       });
       obs.observe(pf, { attributes: true, attributeFilter: ['class'] });
