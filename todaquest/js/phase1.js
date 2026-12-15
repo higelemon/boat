@@ -202,10 +202,10 @@ function loadOfficialData() {
         if (results[1]) applyOriginalXmlString(results[1]);
         if (results[2]) applyCourseStatsXml(results[2]);
 
-        if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+       if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
         if (typeof buildPartyStats === 'function') buildPartyStats();
         renderPhase1Table();
-        if (state.phase === 2 && typeof renderPhase2 === 'function') renderPhase2();
+        goToPhase(2);
       });
     })
     .catch(function() {
