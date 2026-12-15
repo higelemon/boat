@@ -1,5 +1,5 @@
 // ============================================================================
-// Phase Field: ボートレース戸田モデルマップ（斜張橋タワー付き・完全オート）
+// Phase Field: ボートレース戸田モデルマップ（戦闘背景連携・完全オート）
 // ============================================================================
 var fieldState = {
   cols: 46,
@@ -25,10 +25,28 @@ var fieldState = {
 };
 
 var FIELD_MOB_TEMPLATES = [
-  { id: 'bat',   name: 'フライングこうもり', hp: 260, atk: 24, gold: 120 },
-  { id: 'slime', name: '引き波スライム',     hp: 290, atk: 26, gold: 140 },
-  { id: 'golem', name: '荒川リバーゴーレム', hp: 340, atk: 30, gold: 180 }
+  { id: 'bat',   name: 'フライングこうもり', hp: 260, atk: 24, gold: 120, bg: 'pic/bgnormal.png' },
+  { id: 'slime', name: '引き波スライム',     hp: 290, atk: 26, gold: 140, bg: 'pic/bgnormal.png' },
+  { id: 'golem', name: '荒川リバーゴーレム', hp: 340, atk: 30, gold: 180, bg: 'pic/bgbridge.png' }
 ];
+
+// 戦闘ステージの背景画像切り替えヘルパー
+function setBattleStageBackground(bgPath) {
+  var box = document.getElementById('battleStageBox');
+  if (!box) {
+    var mobWrap = document.getElementById('mobStageWrap');
+    if (mobWrap && mobWrap.parentElement) {
+      box = mobWrap.parentElement;
+      box.id = 'battleStageBox';
+    }
+  }
+  if (!box) return;
+  box.style.backgroundImage = bgPath ? "url('" + bgPath + "')" : 'none';
+  box.style.backgroundSize = 'cover';
+  box.style.backgroundPosition = 'center';
+  box.style.backgroundRepeat = 'no-repeat';
+}
+window.setBattleStageBackground = setBattleStageBackground;
 
 // タイル定義:
 // 0:草原, 1:木(2本), 2:山(岩山), 3:川(水面), 4:橋(斜張橋の橋桁), 5:道(砂利道), 6:道標, 9:城
@@ -49,7 +67,7 @@ function createFieldGrid() {
   // 2. 左側：下部の「草原」(c = 0..13, r = 6..13)
   g[7][1] = 1; g[9][3] = 1; g[11][2] = 1; g[8][9] = 1;
   g[12][5] = 1; g[13][1] = 1; g[13][7] = 1; g[13][11] = 1;
-  g[7][6] = 6; // 道標
+  g[7][6] = 6;
 
   // 3. 中央左（川の西側・橋の南側）：「山」(c = 14..20, r = 7..12)
   for (var r = 7; r <= 11; r++) {
@@ -81,10 +99,10 @@ function createFieldGrid() {
   }
 
   // 7. 対岸（東側）の護岸・道と「城」(c = 38..45)
-  g[6][38] = 5; // 橋から城門への接続路
+  g[6][38] = 5;
   for (var r = 4; r <= 6; r++) {
     for (var c = 39; c <= 41; c++) {
-      g[r][c] = 9; // 城（3x3サイズ）
+      g[r][c] = 9;
     }
   }
   g[0][39] = 1; g[1][43] = 2; g[2][44] = 1;
@@ -204,16 +222,15 @@ function initField() {
   fieldState.finished = false;
   fieldState.animTick = 0;
 
-  // 道（草原の間）→ 1段下がって山の北側を通過 → 斜張橋を渡る → 対岸の城へ突入
   fieldState.waypoints = [
     { x: 1.5,  y: 5.5 },
-    { x: 7.5,  y: 5.5, encounterIdx: 0 }, // 1戦目：草原の間の道
-    { x: 13.5, y: 5.5 },                  // 道の折れ曲がり地点
-    { x: 13.5, y: 6.5 },                  // 1段下がる
-    { x: 18.5, y: 6.5, encounterIdx: 1 }, // 2戦目：山の北側・橋の手前
-    { x: 30.0, y: 6.5, encounterIdx: 2 }, // 3戦目：斜張橋の上
-    { x: 38.5, y: 6.5 },                  // 橋を渡り切った対岸
-    { x: 40.3, y: 6.5 }                   // 城の正面入り口へ進入
+    { x: 7.5,  y: 5.5, encounterIdx: 0 }, // 1戦目：草原の間の道 (bgnormal.png)
+    { x: 13.5, y: 5.5 },
+    { x: 13.5, y: 6.5 },
+    { x: 18.5, y: 6.5, encounterIdx: 1 }, // 2戦目：山の北側・橋の手前 (bgnormal.png)
+    { x: 30.0, y: 6.5, encounterIdx: 2 }, // 3戦目：斜張橋の上 (bgbridge.png)
+    { x: 38.5, y: 6.5 },
+    { x: 40.3, y: 6.5 }
   ];
 
   fieldState.wpIndex = 1;
@@ -303,6 +320,9 @@ function triggerFieldMobEncounter(idx) {
   fieldState.paused = true;
   var tpl = FIELD_MOB_TEMPLATES[idx % FIELD_MOB_TEMPLATES.length];
 
+  // 雑魚戦の背景画像を設定（1・2戦目: bgnormal.png / 3戦目(橋の上): bgbridge.png）
+  setBattleStageBackground(tpl.bg || 'pic/bgnormal.png');
+
   if (typeof SoundFX !== 'undefined' && SoundFX.attack) {
     SoundFX.attack();
   }
@@ -343,12 +363,16 @@ function enterDemonCastle() {
     fieldState.rafId = null;
   }
 
+  // 魔王戦の背景画像を設定（pic/bgboss.png）
+  setBattleStageBackground('pic/bgboss.png');
+
   if (typeof SoundFX !== 'undefined' && SoundFX.confirm) {
     SoundFX.confirm();
   }
 
   setTimeout(function() {
     if (typeof initBattle === 'function') initBattle();
+    setBattleStageBackground('pic/bgboss.png');
     if (typeof goToPhase === 'function') {
       goToPhase(3);
     } else {
@@ -416,10 +440,7 @@ function renderFieldCanvas() {
     }
   }
 
-  // 対岸の「城」（3x3タイル: c = 39..41, r = 4..6）
   drawDemonCastle(ctx, 39 * ts, 4 * ts, ts * 3);
-
-  // ボートレース戸田のシンボル「斜張橋の主塔・斜めケーブル・街灯」を描画
   drawCableStayedBridgeTower(ctx, ts);
 
   ctx.restore();
@@ -427,7 +448,6 @@ function renderFieldCanvas() {
   updateFieldPartySpritePositions(camX);
 }
 
-// 1px単位のドット絵斜め線描画（斜張ケーブル用）
 function drawPixelLine(ctx, x0, y0, x1, y1, color) {
   x0 = Math.round(x0);
   y0 = Math.round(y0);
@@ -455,15 +475,13 @@ function drawPixelLine(ctx, x0, y0, x1, y1, color) {
   }
 }
 
-// 斜張橋（戸田公園大橋モデル）の白い二股主塔・扇状ケーブル・街灯
 function drawCableStayedBridgeTower(ctx, ts) {
-  var bridgeTopY = 6 * ts + 4;    // 橋桁の上端 (196)
-  var bridgeBottomY = 6 * ts + 25; // 橋桁の側面下端 (217)
-  var towerCenterX = Math.round(23.5 * ts); // 川の西岸寄り (752)
-  var towerTopY = Math.round(1.05 * ts);    // 主塔の頂上 (34)
-  var crossBeamY = Math.round(3.1 * ts);    // 二股が連結する高さ (99)
+  var bridgeTopY = 6 * ts + 4;
+  var bridgeBottomY = 6 * ts + 25;
+  var towerCenterX = Math.round(23.5 * ts);
+  var towerTopY = Math.round(1.05 * ts);
+  var crossBeamY = Math.round(3.1 * ts);
 
-  // 1. 橋桁の上の街灯ポール（写真と同じく右側スパンに等間隔配置）
   var lampCols = [26.2, 29.5, 32.8, 36.1];
   for (var i = 0; i < lampCols.length; i++) {
     var lx = Math.round(lampCols[i] * ts);
@@ -473,8 +491,6 @@ function drawCableStayedBridgeTower(ctx, ts) {
     ctx.fillRect(lx - 1, bridgeTopY - 13, 4, 2);
   }
 
-  // 2. 斜張ケーブル（主塔上部から左右の橋桁へ扇状に伸びるワイヤー）
-  // 右側（東側の長い橋桁へ7本）
   var rightTargets = [37.4, 35.4, 33.4, 31.4, 29.4, 27.4, 25.4];
   for (var rIdx = 0; rIdx < rightTargets.length; rIdx++) {
     var startY = towerTopY + 18 + rIdx * 8;
@@ -483,7 +499,6 @@ function drawCableStayedBridgeTower(ctx, ts) {
     drawPixelLine(ctx, towerCenterX + 7, startY + 1, endX, bridgeTopY + 1, '#64748b');
   }
 
-  // 左側（西岸の橋桁へ4本）
   var leftTargets = [20.4, 21.2, 22.0, 22.7];
   for (var lIdx = 0; lIdx < leftTargets.length; lIdx++) {
     var lStartY = towerTopY + 22 + lIdx * 10;
@@ -492,7 +507,6 @@ function drawCableStayedBridgeTower(ctx, ts) {
     drawPixelLine(ctx, towerCenterX - 7, lStartY + 1, lEndX, bridgeTopY + 1, '#64748b');
   }
 
-  // 3. 主塔の橋脚台座（橋桁から水面へ伸びる支柱）
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(towerCenterX - 15, bridgeBottomY, 30, 12);
   ctx.fillStyle = '#cbd5e1';
@@ -500,29 +514,23 @@ function drawCableStayedBridgeTower(ctx, ts) {
   ctx.fillStyle = '#94a3b8';
   ctx.fillRect(towerCenterX + 3, bridgeBottomY, 10, 10);
 
-  // 4. 白い二股の主塔（下から上へわずかにすぼまり、上部で連結して2本の尖塔になる形状）
   for (var y = towerTopY; y <= bridgeBottomY; y++) {
-    var progress = (y - towerTopY) / (bridgeBottomY - towerTopY); // 0(頂上) -> 1(根元)
-    var spread = Math.round(progress * 4); // 下に行くほど外へ広がる
+    var progress = (y - towerTopY) / (bridgeBottomY - towerTopY);
+    var spread = Math.round(progress * 4);
     var legW = 5 + Math.round(progress * 2);
 
     var leftOuterX = towerCenterX - 7 - spread;
     var rightOuterX = towerCenterX + 7 + spread;
 
-    // 左塔（頂上は少し低め towerTopY + 10 から開始）
     if (y >= towerTopY + 10) {
-      // 黒アウトライン
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(leftOuterX - 1, y, legW + 2, 1);
-      // クリームホワイト本体
       ctx.fillStyle = '#fefce8';
       ctx.fillRect(leftOuterX, y, legW - 2, 1);
-      // 右側面に淡い陰影
       ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(leftOuterX + legW - 2, y, 2, 1);
     }
 
-    // 右塔（頂上は最も高い towerTopY から鋭く立ち上がる）
     var topTaper = Math.max(0, 6 - (y - towerTopY));
     var rX = rightOuterX - legW + Math.floor(topTaper * 0.5);
     var rW = Math.max(2, legW - Math.floor(topTaper * 0.5));
@@ -536,7 +544,6 @@ function drawCableStayedBridgeTower(ctx, ts) {
     }
   }
 
-  // 5. 二股の塔をつなぐ上部横梁（クロスビーム）
   var beamH = 22;
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(towerCenterX - 6, crossBeamY - 1, 12, beamH + 2);
@@ -546,7 +553,6 @@ function drawCableStayedBridgeTower(ctx, ts) {
   ctx.fillRect(towerCenterX - 5, crossBeamY + beamH - 3, 10, 3);
 }
 
-// 草原タイル
 function drawGrassTile(ctx, c, r, px, py, ts) {
   ctx.fillStyle = '#00b400';
   ctx.fillRect(px, py, ts, ts);
@@ -564,7 +570,6 @@ function drawGrassTile(ctx, c, r, px, py, ts) {
   }
 }
 
-// 道タイル（砂利・黄土色のDQ風街道）
 function drawRoadTile(ctx, grid, c, r, px, py, ts) {
   ctx.fillStyle = '#d97706';
   ctx.fillRect(px, py, ts, ts);
@@ -591,7 +596,6 @@ function drawRoadTile(ctx, grid, c, r, px, py, ts) {
   if (!isRoadLike(c + 1, r)) ctx.fillRect(px + ts - 2, py, 2, ts);
 }
 
-// 川タイル
 function drawWaterTile(ctx, grid, c, r, px, py, ts, waveShift) {
   ctx.fillStyle = '#1d4ed8';
   ctx.fillRect(px, py, ts, ts);
@@ -615,31 +619,25 @@ function drawWaterTile(ctx, grid, c, r, px, py, ts, waveShift) {
   if (!isWaterLike(c + 1, r)) ctx.fillRect(px + ts - 3, py, 3, ts);
 }
 
-// 斜張橋の白い橋桁タイル（写真に合わせたクリームホワイトの橋桁＋欄干）
 function drawHorizontalBridgeTile(ctx, px, py, ts) {
   ctx.fillStyle = '#1d4ed8';
   ctx.fillRect(px, py, ts, ts);
 
-  // 橋桁の黒輪郭
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(px, py + 3, ts, ts - 8);
 
-  // 路面（ライトグレー）
   ctx.fillStyle = '#e2e8f0';
   ctx.fillRect(px, py + 5, ts, ts - 15);
 
-  // 上下の白い欄干
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(px, py + 4, ts, 2);
   ctx.fillRect(px, py + ts - 11, ts, 2);
 
-  // 橋桁側面の厚み（アイボリー＋下端影）
   ctx.fillStyle = '#fefce8';
   ctx.fillRect(px, py + ts - 9, ts, 3);
   ctx.fillStyle = '#94a3b8';
   ctx.fillRect(px, py + ts - 6, ts, 2);
 
-  // 欄干の支柱ドット
   ctx.fillStyle = '#64748b';
   for (var x = 2; x < ts; x += 8) {
     ctx.fillRect(px + x, py + 4, 1, 2);
@@ -647,7 +645,6 @@ function drawHorizontalBridgeTile(ctx, px, py, ts) {
   }
 }
 
-// 2本木タイル
 function drawTwinTrees(ctx, px, py, ts) {
   var offsets = [3, 18];
   for (var i = 0; i < 2; i++) {
@@ -669,7 +666,6 @@ function drawTwinTrees(ctx, px, py, ts) {
   }
 }
 
-// 山タイル（双耳峰の岩山）
 function drawTwinPeakMountain(ctx, px, py, ts) {
   ctx.fillStyle = '#000000';
   ctx.fillRect(px + 5, py + 7, 9, 21);
@@ -695,7 +691,6 @@ function drawTwinPeakMountain(ctx, px, py, ts) {
   ctx.fillRect(px + 11, py + 15, 2, 7);
 }
 
-// 道標タイル
 function drawSignpost(ctx, px, py, ts) {
   ctx.fillStyle = '#000000';
   ctx.fillRect(px + 8, py + 4, 16, 15);
@@ -710,7 +705,6 @@ function drawSignpost(ctx, px, py, ts) {
   ctx.fillRect(px + 12, py + 13, 6, 2);
 }
 
-// 対岸の「城」（3x3タイル・正面門が橋の終点と直結）
 function drawDemonCastle(ctx, px, py, size) {
   ctx.fillStyle = '#000000';
   ctx.fillRect(px + 8, py + 24, size - 16, size - 26);
