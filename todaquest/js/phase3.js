@@ -1,5 +1,5 @@
 // ============================================================================
-// Phase 3: バトルシステム（魔王戦 ＆ 道中雑魚戦 共通）
+// Phase 3: バトルシステム（魔王戦 ＆ 道中雑魚戦・完全オート進行）
 // ============================================================================
 var bossAnimTimer = null;
 var bossAnimStep = 0;
@@ -62,6 +62,7 @@ function nextBattleRng() {
 
 function initBattle() {
   stopAutoBattle();
+  stopBossSpriteAnim();
   if (state.party.length === 0 && typeof buildPartyStats === 'function') {
     buildPartyStats();
   } else {
@@ -98,7 +99,6 @@ function initBattle() {
     queue: [],
     finished: false,
     autoTimer: null,
-    speedMode: (state.battle && state.battle.speedMode) || 2,
     rngState: computeBattleSeed()
   };
 
@@ -109,18 +109,6 @@ function initBattle() {
 
   resetBossVisualForm();
   startBossSpriteAnim();
-
-  if ($('#toPhase4Btn')) {
-    $('#toPhase4Btn').disabled = true;
-    $('#toPhase4Btn').classList.remove('animate-pulse');
-    $('#toPhase4Btn').innerHTML = '<span>★</span> けっか';
-  }
-  if ($('#autoBattleBtn')) {
-    $('#autoBattleBtn').disabled = false;
-    $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">▶</span> オート';
-  }
-  if ($('#stepBattleBtn')) $('#stepBattleBtn').disabled = false;
-  if ($('#turnStepBtn')) $('#turnStepBtn').disabled = false;
 
   $('#battleLog').innerHTML = '';
   addBattleLog('＊ 魔王ウインビーと 魔女王ウインクが 戸田水面にあらわれた！', 'text-red-400 font-bold');
@@ -133,6 +121,7 @@ function initBattle() {
 
   prepareTurnQueue();
   renderBattleUI();
+  setTimeout(startAutoBattle, 450);
 }
 
 function initMobBattleInPhase3(template, onWinCallback) {
@@ -163,7 +152,6 @@ function initMobBattleInPhase3(template, onWinCallback) {
     queue: [],
     finished: false,
     autoTimer: null,
-    speedMode: 2,
     rngState: (Date.now() >>> 0)
   };
 
@@ -184,24 +172,13 @@ function initMobBattleInPhase3(template, onWinCallback) {
       '</div>';
   }
 
-  if ($('#toPhase4Btn')) {
-    $('#toPhase4Btn').disabled = true;
-    $('#toPhase4Btn').classList.remove('animate-pulse');
-    $('#toPhase4Btn').innerHTML = '<span>▶</span> すすむ';
-  }
-  if ($('#autoBattleBtn')) {
-    $('#autoBattleBtn').disabled = false;
-    $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">▶</span> オート';
-  }
-  if ($('#stepBattleBtn')) $('#stepBattleBtn').disabled = false;
-  if ($('#turnStepBtn')) $('#turnStepBtn').disabled = false;
-
   $('#battleLog').innerHTML = '';
   addBattleLog('＊ ' + template.name + ' が あらわれた！', 'text-yellow-300 font-bold');
-  addBattleLog('＊ コマンドをえらんで たおそう！', 'text-slate-200');
+  addBattleLog('＊ パーティは 迎撃態勢に入った！', 'text-slate-200');
 
   prepareTurnQueue();
   renderBattleUI();
+  setTimeout(startAutoBattle, 450);
 }
 
 function resetBossVisualForm() {
@@ -352,27 +329,30 @@ function prepareTurnQueue() {
   state.battle.queue = q;
 }
 
+function startAutoBattle() {
+  if (!state.battle || state.battle.finished) return;
+  stopAutoBattle();
+  state.battle.autoTimer = setInterval(executeNextBattleAction, 480);
+}
+
 function toggleAutoBattle() {
-  if (state.battle.finished) return;
+  if (!state.battle || state.battle.finished) return;
   if (state.battle.autoTimer) {
     stopAutoBattle();
   } else {
-    $('#autoBattleBtn').innerHTML = '<span class="cursor-blink">■</span> ていし';
-    state.battle.autoTimer = setInterval(executeNextBattleAction, 520);
+    startAutoBattle();
   }
 }
 
 function stopAutoBattle() {
-  if (state.battle.autoTimer) {
+  if (state.battle && state.battle.autoTimer) {
     clearInterval(state.battle.autoTimer);
     state.battle.autoTimer = null;
   }
-  var btn = $('#autoBattleBtn');
-  if (btn && !state.battle.finished) btn.innerHTML = '<span class="cursor-blink">▶</span> オート';
 }
 
 function executeOneFullTurn() {
-  if (state.battle.finished) return;
+  if (!state.battle || state.battle.finished) return;
   var currentTurn = state.battle.turn;
   var guard = 0;
   while (!state.battle.finished && state.battle.turn === currentTurn && guard < 20) {
@@ -382,7 +362,7 @@ function executeOneFullTurn() {
 }
 
 function executeNextBattleAction() {
-  if (state.battle.finished) return;
+  if (!state.battle || state.battle.finished) return;
 
   if (!state.battle.queue || state.battle.queue.length === 0) {
     if (state.battle.turn >= state.battle.maxTurns) {
@@ -658,7 +638,15 @@ function finishBattle() {
     var bonus = state.battle.mobTemplate ? Math.round((state.battle.mobTemplate.gold || 90) / 6) : 15;
     state.party.forEach(function(p) { p.goldEarned += bonus; });
     SoundFX.confirm();
-    addBattleLog('★ ' + mName + ' を撃破！ 「▶ すすむ」でフィールドへ戻ります。', 'text-emerald-300 font-bold');
+    addBattleLog('★ ' + mName + ' を撃破！ フィールドへ戻ります…', 'text-emerald-300 font-bold');
+    renderBattleUI();
+
+    setTimeout(function() {
+      stopBossSpriteAnim();
+      if (state.battle && state.battle.mode === 'mob' && typeof state.battle.onMobWin === 'function') {
+        state.battle.onMobWin();
+      }
+    }, 1300);
   } else {
     for (var i = 0; i < state.party.length; i++) {
       var p = state.party[i];
@@ -672,21 +660,19 @@ function finishBattle() {
     var win = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
     if (win) {
       SoundFX.victory();
-      addBattleLog('★ 魔王ウインビーと 魔女王ウインクを すべて討伐しました！！', 'text-yellow-300 font-bold');
+      addBattleLog('★ 魔王ウインビーと 魔女王ウインクを すべて討伐しました！！ 結果画面へ移動します…', 'text-yellow-300 font-bold');
     } else {
       SoundFX.confirm();
-      addBattleLog('★ 全12ターン完走！ 獲得ゴールドを集計します。', 'text-cyan-300 font-bold');
+      addBattleLog('★ 全12ターン完走！ 結果画面へ移動します…', 'text-cyan-300 font-bold');
     }
-  }
+    renderBattleUI();
 
-  if ($('#autoBattleBtn')) $('#autoBattleBtn').disabled = true;
-  if ($('#stepBattleBtn')) $('#stepBattleBtn').disabled = true;
-  if ($('#turnStepBtn')) $('#turnStepBtn').disabled = true;
-  if ($('#toPhase4Btn')) {
-    $('#toPhase4Btn').disabled = false;
-    $('#toPhase4Btn').classList.add('animate-pulse');
+    setTimeout(function() {
+      stopBossSpriteAnim();
+      if (typeof renderPhase4 === 'function') renderPhase4();
+      goToPhase(4);
+    }, 2000);
   }
-  renderBattleUI();
 }
 
 function spawnFloatingPopup(container, text, styleType) {
