@@ -21,7 +21,13 @@ function nextBattleRng() {
 
 function initBattle() {
   stopAutoBattle();
-  if (typeof buildPartyStats === 'function') buildPartyStats();
+  // 雑魚戦で稼いだゴールドを引き継ぐため、初回のみ初期化
+  if (state.party.length === 0 && typeof buildPartyStats === 'function') {
+    buildPartyStats();
+  } else {
+    // 魔王戦突入時にHP/MPを全回復（ゴールドは維持）
+    state.party.forEach(function(p) { p.hp = p.maxHp; p.mp = p.maxMp; p.koPenaltyApplied = false; });
+  }
 
   var sumPower = 0;
   for (var i = 0; i < state.party.length; i++) sumPower += state.party[i].totalPower;
@@ -30,6 +36,8 @@ function initBattle() {
   var queenMaxHp = Math.max(800, totalEnemyHp - bossMaxHp);
 
   state.battle = {
+    mode: 'boss', // ← 追加
+    onMobWin: null, // ← 追加
     turn: 1,
     maxTurns: 12,
     bossMaxHp: bossMaxHp,
@@ -49,6 +57,13 @@ function initBattle() {
     speedMode: (state.battle && state.battle.speedMode) || 2,
     rngState: computeBattleSeed()
   };
+
+  // 魔王表示をON、雑魚表示をOFF
+  if ($('#bossSpriteWrap')) $('#bossSpriteWrap').classList.remove('hidden');
+  if ($('#queenSpriteWrap')) $('#queenSpriteWrap').classList.remove('hidden');
+  if ($('#mobStageWrap')) $('#mobStageWrap').classList.add('hidden');
+  if ($('#raceStageIndicator')) $('#raceStageIndicator').classList.remove('hidden');
+  if ($('#toPhase4Btn')) $('#toPhase4Btn').innerHTML = '<span>★</span> けっか';
 
   resetBossVisualForm();
   $('#toPhase4Btn').disabled = true;
