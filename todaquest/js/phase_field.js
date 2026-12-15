@@ -224,30 +224,6 @@ window.renderField = initField;
 window.openField = initField;
 window.showField = initField;
 
-// 画面表示の監視＆初期描画（真っ黒防止）
-document.addEventListener('DOMContentLoaded', function() {
-  hideLegacyFieldUI();
-  fieldState.grid = createFieldGrid();
-  renderFieldCanvas();
-
-  var pf = document.getElementById('phaseField');
-  if (pf && typeof MutationObserver !== 'undefined') {
-    var obs = new MutationObserver(function() {
-      if (!pf.classList.contains('hidden') && !fieldState.running && !fieldState.finished) {
-        initField();
-      }
-    });
-    obs.observe(pf, { attributes: true, attributeFilter: ['class'] });
-  }
-
-  setInterval(function() {
-    var el = document.getElementById('phaseField');
-    if (el && !el.classList.contains('hidden') && !fieldState.running && !fieldState.finished) {
-      initField();
-    }
-  }, 200);
-});
-
 function loopField(now) {
   if (fieldState.finished) return;
   var dt = Math.min(0.05, (now - fieldState.lastTime) / 1000);
@@ -732,3 +708,38 @@ function renderMobSvg(template) {
     '<rect x="7" y="9" width="2" height="1" fill="#ffffff"/>' +
   '</svg>';
 }
+
+// ============================================================================
+// 即時初期化・画面表示監視（真っ黒防止）
+// ============================================================================
+(function bootstrapField() {
+  hideLegacyFieldUI();
+  fieldState.grid = createFieldGrid();
+  renderFieldCanvas();
+
+  function watchAndStart() {
+    hideLegacyFieldUI();
+    renderFieldCanvas();
+    var pf = document.getElementById('phaseField');
+    if (pf && typeof MutationObserver !== 'undefined') {
+      var obs = new MutationObserver(function() {
+        if (!pf.classList.contains('hidden') && !fieldState.running && !fieldState.finished) {
+          initField();
+        }
+      });
+      obs.observe(pf, { attributes: true, attributeFilter: ['class'] });
+    }
+    setInterval(function() {
+      var el = document.getElementById('phaseField');
+      if (el && !el.classList.contains('hidden') && !fieldState.running && !fieldState.finished) {
+        initField();
+      }
+    }, 150);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watchAndStart);
+  } else {
+    watchAndStart();
+  }
+})();
