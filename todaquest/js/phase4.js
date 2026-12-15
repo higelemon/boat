@@ -60,16 +60,19 @@ function renderPhase4() {
 
   if ($('#goldRankingList')) {
     $('#goldRankingList').innerHTML = ranked.map(function(p, idx) {
-      var pct = clamp(Math.round((p.goldEarned / maxGold) * 100), 10, 100);
       var badge = idx === 0 ? '1着本命軸' : (idx === 1 ? '対抗・筆頭' : '連下・ヒモ穴');
       return '<div class="p-3 rounded-lg border-2 ' + (idx === 0 ? 'border-yellow-400 bg-yellow-950/20' : 'border-slate-700 bg-slate-950/90') + '">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">' +
-          '<div class="flex items-center gap-2.5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-3">' +
             '<span class="font-mono font-bold text-sm ' + (idx === 0 ? 'text-yellow-300' : 'text-slate-400') + '">' + (idx + 1) + '位</span>' +
-            renderRacerSpriteSvg(p, p.gender, 'w-8 h-8') +
-            '<span class="boat-badge boat-' + p.teiban + '">' + p.teiban + '</span>' +
-            '<span class="font-bold text-white">' + esc(p.name) + '</span>' +
-            '<span class="text-xs text-cyan-300 font-bold">[' + esc(p.jobShort) + ']</span>' +
+            '<div class="relative p-1 rounded-lg border border-slate-600 bg-slate-900 shrink-0">' +
+              renderRacerSpriteSvg(p, p.gender, 'w-10 h-10') +
+              '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<div class="font-bold text-white leading-tight">' + esc(p.name) + '</div>' +
+              '<div class="text-xs text-cyan-300 font-bold leading-tight mt-0.5">' + esc(p.jobShort) + '</div>' +
+            '</div>' +
             '<span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">' + badge + '</span>' +
           '</div>' +
           '<div class="flex items-center gap-3 text-xs sm:text-sm font-mono">' +
@@ -77,7 +80,6 @@ function renderPhase4() {
             '<span class="text-yellow-300 font-bold text-base">' + p.goldEarned.toLocaleString() + ' G</span>' +
           '</div>' +
         '</div>' +
-        '<div class="w-full h-2.5 bg-slate-900 rounded overflow-hidden border border-slate-700"><div class="h-full ' + (idx === 0 ? 'bg-yellow-400' : 'bg-emerald-400') + '" style="width:' + pct + '%"></div></div>' +
       '</div>';
     }).join('');
   }
