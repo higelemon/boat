@@ -344,3 +344,46 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   font-weight: bold;
   font-size: 14px;
 }
+/* モンスター名ラベルを非表示（JSのエラーを防ぐためDOMは残して非表示） */
+#bossNameLabel,
+#queenNameLabel,
+#mobNameLabel {
+  display: none !important;
+}
+
+/* 雑魚モンスターを拡大（スマホ） */
+#mobSpriteBox,
+#mobSpriteVisual {
+  width: 185px !important;
+  height: 185px !important;
+}
+
+/* 魔王・魔女王を拡大（スマホ：2体並んでも収まる最大サイズ） */
+#bossSpriteWrap,
+#queenSpriteWrap {
+  width: clamp(135px, 42vw, 170px) !important;
+  height: clamp(135px, 42vw, 170px) !important;
+}
+
+#bossSpriteWrap > svg,
+#bossSpriteWrap > div,
+#queenSpriteWrap > svg,
+#queenSpriteWrap > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* PC版の拡大サイズ */
+@media (min-width: 640px) {
+  #mobSpriteBox,
+  #mobSpriteVisual {
+    width: 290px !important;
+    height: 290px !important;
+  }
+
+  #bossSpriteWrap,
+  #queenSpriteWrap {
+    width: 255px !important;
+    height: 255px !important;
+  }
+}
