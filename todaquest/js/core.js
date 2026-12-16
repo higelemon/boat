@@ -115,9 +115,10 @@ function determineJobByStats(stats, kyu, r) {
 }
 
 function getSpritePath(jobKey, gender, frameNum) {
+  var safeJobKey = (jobKey && JOB_DEFS[jobKey]) ? jobKey : 'senshi';
   var sexSlug = gender === 'F' ? 'female' : 'male';
   var f = frameNum === 2 ? 2 : 1;
-  return 'pic/' + (jobKey || 'senshi') + '_' + sexSlug + '_' + f + '.png';
+  return 'pic/' + safeJobKey + '_' + sexSlug + '_' + f + '.png';
 }
 
 function renderRacerSpriteSvg(teibanOrRacer, genderArg, sizeClass, jobKeyOpt) {
@@ -126,24 +127,27 @@ function renderRacerSpriteSvg(teibanOrRacer, genderArg, sizeClass, jobKeyOpt) {
   var jobKey = jobKeyOpt || 'senshi';
   var teiban = typeof teibanOrRacer === 'number' ? teibanOrRacer : 1;
   var isDead = false;
+  var isAbsent = false;
   if (typeof teibanOrRacer === 'object' && teibanOrRacer !== null) {
     gender = teibanOrRacer.gender === 'F' ? 'F' : 'M';
     jobKey = teibanOrRacer.jobKey || 'senshi';
     teiban = teibanOrRacer.teiban || 1;
-    isDead = teibanOrRacer.hp != null && teibanOrRacer.hp <= 0;
+    isAbsent = Boolean(teibanOrRacer.isAbsent) || jobKey === 'absent';
+    isDead = isAbsent || (teibanOrRacer.hp != null && teibanOrRacer.hp <= 0);
   }
   var src1 = getSpritePath(jobKey, gender, 1);
   var src2 = getSpritePath(jobKey, gender, 2);
   var delaySec = ((teiban % 6) * -0.11).toFixed(2);
   var animCls = isDead ? 'dq-sprite-dead' : 'dq-sprite-anim';
-  return '<span class="inline-block ' + sizeClass + ' ' + animCls + ' shrink-0 select-none overflow-hidden" style="animation-delay:' + delaySec + 's">' +
+  var absentCls = isAbsent ? ' grayscale opacity-50' : '';
+  return '<span class="inline-block ' + sizeClass + ' ' + animCls + absentCls + ' shrink-0 select-none overflow-hidden" style="animation-delay:' + delaySec + 's">' +
     '<img src="' + esc(src1) + '" alt="" class="dq-frame-1 w-full h-full object-contain pointer-events-none" style="animation-delay:' + delaySec + 's">' +
     '<img src="' + esc(src2) + '" alt="" class="dq-frame-2 w-full h-full object-contain pointer-events-none absolute inset-0" style="animation-delay:' + delaySec + 's">' +
   '</span>';
 }
 
 var state = {
-  phase: 1, dataLoaded: false, raceTitle: 'データ未取得',
+  phase: 1, dataLoaded: false, soundEnabled: true, raceTitle: 'データ未取得',
   wind: { label: '北 · 向かい風', speed: 3 }, oddsMap: {}, racers: [], party: [],
   battle: {
     turn: 1, maxTurns: 12, bossMaxHp: 2200, bossHp: 2200, queenMaxHp: 2000, queenHp: 2000,
@@ -184,7 +188,9 @@ function fetchWithTimeout(url, timeoutMs) {
 
 function fetchXmlWithFallback(url) {
   return fetchWithTimeout(url, 2400).catch(function() {
-    return fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 2800);
+    return fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(url), 3200);
+  }).catch(function() {
+    return fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 3200);
   });
 }
 
@@ -217,10 +223,12 @@ window.addEventListener('DOMContentLoaded', function() {
 
   $('#soundToggleBtn').addEventListener('click', function() {
     var on = SoundFX.toggle();
+    state.soundEnabled = on;
     $('#soundToggleBtn').textContent = on ? '🔊 BGM/SE: ON' : '🔇 BGM/SE: OFF';
     if (on) SoundFX.cursor();
   });
- $('#fetchOfficialBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof loadOfficialData === 'function') loadOfficialData(); });
+
+  $('#fetchOfficialBtn').addEventListener('click', function() { SoundFX.confirm(); if (typeof loadOfficialData === 'function') loadOfficialData(); });
   $('#toPhase3Btn').addEventListener('click', function() {
     SoundFX.confirm();
     if (typeof initFieldPhase === 'function') {
@@ -231,7 +239,7 @@ window.addEventListener('DOMContentLoaded', function() {
       goToPhase(3);
     }
   });
-    $('#backToStartBtn').addEventListener('click', function() { SoundFX.cursor(); goToPhase(1); });
+  $('#backToStartBtn').addEventListener('click', function() { SoundFX.cursor(); goToPhase(1); });
 
   state.dataLoaded = false;
   state.racers = [];
