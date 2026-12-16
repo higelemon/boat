@@ -38,10 +38,10 @@
         <div class="dq-window-title">ぼうけんのしょ</div>
         <div class="space-y-4">
             <div class="p-4 rounded-lg border-2 border-slate-600 bg-slate-950/90 space-y-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <input type="date" id="dateInput" class="dq-input">
-              <select id="raceSelect" class="dq-input" aria-label="レース番号"></select>
-              <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary">
+           <div class="flex flex-nowrap items-center gap-1.5 sm:gap-2.5">
+              <input type="date" id="dateInput" class="dq-input min-w-0 flex-1 sm:flex-none !text-xs sm:!text-sm !px-2 !py-1.5 sm:!px-3 sm:!py-2">
+              <select id="raceSelect" class="dq-input shrink-0 !text-xs sm:!text-sm !px-1.5 !py-1.5 sm:!px-3 sm:!py-2" aria-label="レース番号"></select>
+              <button id="fetchOfficialBtn" type="button" class="dq-btn dq-btn-primary shrink-0 whitespace-nowrap !text-xs sm:!text-sm !px-2.5 !py-1.5 sm:!px-4 sm:!py-2 !gap-1">
                 <span class="cursor-blink">▶</span> データ取得
               </button>
             </div>
