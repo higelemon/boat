@@ -305,3 +305,28 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
 .dq-window #battleLog .text-pink-300 { color: #f9a8d4 !important; }
 .dq-window #battleLog .text-red-300,
 .dq-window #battleLog .text-red-400 { color: #fca5a5 !important; }
+
+/* バッジ類（「1着本命軸」「対抗・筆頭」「連下・ヒモ穴」など）の視認性改善 */
+.dq-window .bg-slate-800 {
+  background-color: #e2cca0 !important;
+  color: #2a1d10 !important;
+  border-color: #8c6239 !important;
+}
+
+/* 戦略タグ（「2強折り返し・バランス型」など）の視認性改善 */
+.dq-window .bg-emerald-950 {
+  background-color: #dcfce7 !important;
+  color: #14532d !important;
+  border-color: #16a34a !important;
+}
+/* 倍率などの薄い水色テキストを濃い青にして視認性改善 */
+.dq-window .text-cyan-200 {
+  color: #0c4a6e !important;
+  font-weight: bold;
+}
+
+/* バトルログ内（暗い背景）では明るい水色を維持 */
+.dq-window #battleLog .text-cyan-200 {
+  color: #a5f3fc !important;
+  font-weight: normal;
+}
