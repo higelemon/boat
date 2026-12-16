@@ -23,6 +23,58 @@ function extractOritenFromXmlNode(bn) {
   return out;
 }
 
+function detectAbsentFromRecordXml(n, name) {
+  var cleanName = String(name || '').replace(/[\s ]+/g, '');
+  if (!cleanName || cleanName === '-' || cleanName === '－' || cleanName === '選手未定' || cleanName.indexOf('欠場') !== -1) {
+    return true;
+  }
+  var toubanNode = n.querySelector('touban, toban, regno');
+  if (toubanNode) {
+    var tbVal = toubanNode.textContent.trim();
+    if (!tbVal || tbVal === '0000' || tbVal === '-') return true;
+  }
+  var statusNodes = n.querySelectorAll('ketujo, status, kubun, bikou, remark, note');
+  for (var i = 0; i < statusNodes.length; i++) {
+    var sTxt = statusNodes[i].textContent.trim();
+    if (sTxt === '欠' || sTxt.indexOf('欠場') !== -1 || sTxt.indexOf('返還') !== -1) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasExplicitAbsentTag(node) {
+  if (!node) return false;
+  var checkTags = ['ketujo', 'status', 'kubun', 'bikou', 'remark', 'shinnyu', 'ttime', 'sst'];
+  for (var i = 0; i < checkTags.length; i++) {
+    var el = node.querySelector(checkTags[i]);
+    if (el && el.textContent) {
+      var txt = el.textContent.trim();
+      if (txt === '欠' || txt.indexOf('欠場') !== -1 || txt.indexOf('返還') !== -1) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function syncAbsentFlagsToParty() {
+  if (!state.racers || !state.party) return;
+  for (var i = 0; i < state.racers.length; i++) {
+    var r = state.racers[i];
+    if (!r.isAbsent) continue;
+    var p = state.party.find(function(x) { return x.teiban === r.teiban; });
+    if (p) {
+      p.isAbsent = true;
+      p.hp = 0;
+      p.mp = 0;
+      p.maxHp = 0;
+      p.maxMp = 0;
+      p.totalPower = 0;
+    }
+  }
+}
+
 function applyOriginalXmlString(oRaw) {
   if (!oRaw || !state.racers || state.racers.length === 0) return false;
   var oXml = new DOMParser().parseFromString(oRaw, 'application/xml');
@@ -39,6 +91,10 @@ function applyOriginalXmlString(oRaw) {
 
     var t = state.racers.find(function(r) { return r.teiban === tb; });
     if (!t) continue;
+
+    if (hasExplicitAbsentTag(on)) {
+      t.isAbsent = true;
+    }
 
     var tt = parseCleanFloat(on.querySelector('ttime') ? on.querySelector('ttime').textContent : '');
     var tl = parseCleanFloat(on.querySelector('tiltc') ? on.querySelector('tiltc').textContent : '');
@@ -65,6 +121,8 @@ function applyBeforeXmlString(bRaw) {
 
   var bRecords = bXml.querySelectorAll('record');
   var foundBefore = false;
+  var validBeforeMap = {};
+
   for (var j = 0; j < bRecords.length; j++) {
     var bn = bRecords[j];
     var tbNode = bn.querySelector('teiban, waku');
@@ -75,13 +133,25 @@ function applyBeforeXmlString(bRaw) {
     var t = state.racers.find(function(r) { return r.teiban === tb; });
     if (!t) continue;
 
+    if (hasExplicitAbsentTag(bn)) {
+      t.isAbsent = true;
+    }
+
     var tt = parseCleanFloat(bn.querySelector('ttime') ? bn.querySelector('ttime').textContent : '');
     var st = parseCleanFloat(bn.querySelector('sst') ? bn.querySelector('sst').textContent : '');
     var tl = parseCleanFloat(bn.querySelector('tiltc') ? bn.querySelector('tiltc').textContent : '');
     var ct = parseCleanFloat(bn.querySelector('ctaiju') ? bn.querySelector('ctaiju').textContent : '');
 
-    if (!isNaN(tt) && tt > 0) { t.ttime = tt; foundBefore = true; }
-    if (!isNaN(st)) { t.sst = st; foundBefore = true; }
+    if (!isNaN(tt) && tt > 0) {
+      t.ttime = tt;
+      foundBefore = true;
+      validBeforeMap[tb] = true;
+    }
+    if (!isNaN(st)) {
+      t.sst = st;
+      foundBefore = true;
+      validBeforeMap[tb] = true;
+    }
     if (!isNaN(tl)) t.tiltc = tl;
     if (!isNaN(ct)) t.ctaiju = ct;
 
@@ -98,6 +168,17 @@ function applyBeforeXmlString(bRaw) {
     }
     if (partsArr.length > 0) t.parts = partsArr.join('・');
   }
+
+  // 直前情報が公開済みなのに展示タイムも展示STも無い艇は欠場と判定
+  if (foundBefore) {
+    for (var k = 0; k < state.racers.length; k++) {
+      var r = state.racers[k];
+      if (!validBeforeMap[r.teiban]) {
+        r.isAbsent = true;
+      }
+    }
+  }
+
   return foundBefore;
 }
 
@@ -136,12 +217,34 @@ function loadOfficialOdds(date, race) {
       var table = xml.querySelector('odds_rt3');
       if (!table) return;
       var children = table.children;
+      var totalValid = 0;
+      var boatOddsCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
       for (var i = 0; i < children.length; i++) {
         var node = children[i];
         var m = node.tagName.match(/^rt3_(\d)(\d)(\d)$/);
         var val = parseCleanFloat(node.textContent);
         if (m && !isNaN(val) && val > 0) {
           state.oddsMap[m[1] + m[2] + m[3]] = val.toFixed(1) + '倍';
+          totalValid++;
+          boatOddsCount[Number(m[1])]++;
+          boatOddsCount[Number(m[2])]++;
+          boatOddsCount[Number(m[3])]++;
+        }
+      }
+
+      // 3連単オッズ発売済みなのに該当艇の買い目が0件なら欠場・返還艇と判定
+      if (totalValid >= 20 && state.racers && state.racers.length === 6) {
+        var updatedAbsent = false;
+        for (var j = 0; j < state.racers.length; j++) {
+          var r = state.racers[j];
+          if (boatOddsCount[r.teiban] === 0 && !r.isAbsent) {
+            r.isAbsent = true;
+            updatedAbsent = true;
+          }
+        }
+        if (updatedAbsent) {
+          renderPhase1Table();
         }
       }
     }).catch(function() {});
@@ -168,10 +271,11 @@ function loadOfficialData() {
         var rawSex = n.querySelector('seibetu') ? n.querySelector('seibetu').textContent.trim() : '';
         var tb = parseInt(n.querySelector('teiban') ? n.querySelector('teiban').textContent.trim() : '', 10);
         if (isNaN(tb) && recNodes.length === 6) tb = i + 1;
+        var isAbsent = detectAbsentFromRecordXml(n, name);
 
         records.push({
           teiban: tb || 0,
-          name: name,
+          name: isAbsent && (!name || name === '-' || name === '－') ? '欠場' : name,
           gender: detectRacerGender(name, rawSex),
           kyu: n.querySelector('kyu') ? n.querySelector('kyu').textContent.trim() : 'B1',
           zsyo: parseCleanFloat(n.querySelector('zsyo') ? n.querySelector('zsyo').textContent : 4.5) || 4.5,
@@ -179,7 +283,8 @@ function loadOfficialData() {
           m2ren: parseCleanFloat(n.querySelector('m2ren') ? n.querySelector('m2ren').textContent : 30) || 30.0,
           p_st: parseCleanFloat(n.querySelector('p_st') ? n.querySelector('p_st').textContent : 0.17) || 0.17,
           ttime: null, sst: null, isshu: null, mawari: null, chokusen: null,
-          tiltc: -0.5, parts: '', ctaiju: 0, courseStats: null
+          tiltc: -0.5, parts: '', ctaiju: 0, courseStats: null,
+          isAbsent: isAbsent
         });
       }
 
@@ -202,8 +307,9 @@ function loadOfficialData() {
         if (results[1]) applyOriginalXmlString(results[1]);
         if (results[2]) applyCourseStatsXml(results[2]);
 
-       if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
+        if ($('#raceTitleDisplay')) $('#raceTitleDisplay').textContent = state.raceTitle;
         if (typeof buildPartyStats === 'function') buildPartyStats();
+        syncAbsentFlagsToParty();
         renderPhase1Table();
       });
     })
@@ -215,6 +321,7 @@ function loadOfficialData() {
 function computeRankMap(list, key) {
   var valid = [];
   for (var i = 0; i < list.length; i++) {
+    if (list[i].isAbsent) continue;
     var v = list[i][key];
     if (v != null && !isNaN(v) && v > 0) valid.push(Number(v));
   }
@@ -222,6 +329,10 @@ function computeRankMap(list, key) {
   var map = {};
   for (var j = 0; j < list.length; j++) {
     var r = list[j];
+    if (r.isAbsent) {
+      map[r.teiban] = null;
+      continue;
+    }
     var val = r[key];
     if (val != null && !isNaN(val) && val > 0) {
       var rank = 1;
@@ -261,5 +372,6 @@ function renderPhase1Table() {
   }
 
   if (typeof buildPartyStats === 'function') buildPartyStats();
+  syncAbsentFlagsToParty();
   if (typeof renderPhase2 === 'function') renderPhase2();
 }
