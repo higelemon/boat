@@ -330,3 +330,17 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   color: #a5f3fc !important;
   font-weight: normal;
 }
+/* 性別ボタン（♂・♀）の視認性改善 */
+.dq-window .text-sky-300 {
+  color: #0369a1 !important;
+}
+.dq-window .border-sky-400 {
+  border-color: #0284c7 !important;
+}
+.dq-window .border-pink-400 {
+  border-color: #db2777 !important;
+}
+.dq-window .gender-toggle-btn {
+  font-weight: bold;
+  font-size: 14px;
+}
