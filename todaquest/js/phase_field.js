@@ -3,13 +3,13 @@
 // ============================================================================
 var fieldState = {
   cols: 46,
-  rows: 14,
+  rows: 18,
   tileSize: 32,
   grid: [],
   waypoints: [],
   wpIndex: 0,
   x: 1.5,
-  y: 5.5,
+  y: 7.5,
   cameraX: 0,
   cameraY: 0,
   zoom: 1,
@@ -57,9 +57,9 @@ function setBattleStageBackground(bgPath) {
 }
 window.setBattleStageBackground = setBattleStageBackground;
 
-// スマホ・PCの画面幅に応じたズーム倍率とキャンバス解像度の調整
+// スマホ・PC共通のズーム倍率とキャンバス解像度（縦拡張版）
 function getFieldViewportConfig() {
-  return { width: 520, height: 480, zoom: 1.48 };
+  return { width: 520, height: 680, zoom: 1.48 };
 }
 
 // ============================================================================
@@ -169,7 +169,7 @@ function startDQEncounterTransition(isBoss, onComplete) {
 // 0:草原, 1:木(2本), 2:山(岩山), 3:川(水面), 4:橋(斜張橋の橋桁), 5:道(砂利道), 6:道標, 9:城
 function createFieldGrid() {
   var cols = 46;
-  var rows = 14;
+  var rows = 18;
   var g = [];
   for (var r = 0; r < rows; r++) {
     var row = [];
@@ -177,46 +177,58 @@ function createFieldGrid() {
     g.push(row);
   }
 
-  g[0][1] = 1; g[0][5] = 1; g[0][10] = 1; g[0][15] = 1; g[0][19] = 1;
-  g[2][3] = 1; g[3][8] = 1; g[2][13] = 1; g[3][18] = 1;
+  // 上側エリア（2マス拡張分＋既存）
+  g[0][3] = 1; g[0][8] = 1; g[0][14] = 1; g[0][18] = 1;
+  g[1][6] = 1; g[1][12] = 1; g[1][20] = 1;
+  g[2][1] = 1; g[2][5] = 1; g[2][10] = 1; g[2][15] = 1; g[2][19] = 1;
+  g[4][3] = 1; g[5][8] = 1; g[4][13] = 1; g[5][18] = 1;
 
-  g[7][1] = 1; g[9][3] = 1; g[11][2] = 1; g[8][9] = 1;
-  g[12][5] = 1; g[13][1] = 1; g[13][7] = 1; g[13][11] = 1;
-  g[7][6] = 6;
+  // 下側エリア（既存＋2マス拡張分）
+  g[9][1] = 1; g[11][3] = 1; g[13][2] = 1; g[10][9] = 1;
+  g[14][5] = 1; g[15][1] = 1; g[15][7] = 1; g[15][11] = 1;
+  g[16][3] = 1; g[16][9] = 1; g[17][6] = 1; g[17][12] = 1;
+  g[9][6] = 6;
 
-  for (var r = 7; r <= 11; r++) {
+  // 岩山
+  for (var r = 9; r <= 13; r++) {
     for (var c = 14; c <= 20; c++) {
       g[r][c] = 2;
     }
   }
-  g[12][15] = 2; g[12][16] = 2; g[12][17] = 2; g[12][18] = 2; g[12][19] = 2;
-  g[13][13] = 1; g[13][20] = 1;
+  g[14][15] = 2; g[14][16] = 2; g[14][17] = 2; g[14][18] = 2; g[14][19] = 2;
+  g[15][13] = 1; g[15][20] = 1;
+  g[16][15] = 1; g[16][18] = 1; g[17][14] = 1; g[17][20] = 1;
 
+  // 道
   for (var c = 0; c <= 13; c++) {
-    g[5][c] = 5;
+    g[7][c] = 5;
   }
   for (var c = 13; c <= 21; c++) {
-    g[6][c] = 5;
+    g[8][c] = 5;
   }
 
+  // 川（荒川）
   for (var r = 0; r < rows; r++) {
     for (var c = 22; c <= 37; c++) {
       g[r][c] = 3;
     }
   }
 
+  // 橋（斜張橋）
   for (var c = 22; c <= 37; c++) {
-    g[6][c] = 4;
+    g[8][c] = 4;
   }
 
-  g[6][38] = 5;
-  for (var r = 4; r <= 6; r++) {
+  // 魔王城エリア
+  g[8][38] = 5;
+  for (var r = 6; r <= 8; r++) {
     for (var c = 39; c <= 41; c++) {
       g[r][c] = 9;
     }
   }
-  g[0][39] = 1; g[1][43] = 2; g[2][44] = 1;
-  g[9][40] = 1; g[10][43] = 2; g[12][39] = 1; g[12][44] = 1;
+  g[1][41] = 1; g[2][39] = 1; g[3][43] = 2; g[4][44] = 1;
+  g[11][40] = 1; g[12][43] = 2; g[14][39] = 1; g[14][44] = 1;
+  g[16][41] = 1; g[17][43] = 2;
 
   return g;
 }
@@ -291,8 +303,8 @@ function updateFieldPartySpritePositions(camX, camY, zoom) {
   }
 
   var canvas = document.getElementById('fieldCanvas');
-  var cw = canvas ? canvas.width : 800;
-  var ch = canvas ? canvas.height : 448;
+  var cw = canvas ? canvas.width : 520;
+  var ch = canvas ? canvas.height : 680;
   var ts = fieldState.tileSize;
   var spriteWorldSize = 36;
   var spriteScreenSize = spriteWorldSize * zoom;
@@ -344,14 +356,14 @@ function initField() {
   fieldState.encounterEffect.progress = 0;
 
   fieldState.waypoints = [
-    { x: 1.5,  y: 5.5 },
-    { x: 7.5,  y: 5.5, encounterIdx: 0 },
-    { x: 13.5, y: 5.5 },
-    { x: 13.5, y: 6.5 },
-    { x: 18.5, y: 6.5, encounterIdx: 1 },
-    { x: 30.0, y: 6.5, encounterIdx: 2 },
-    { x: 38.5, y: 6.5 },
-    { x: 40.3, y: 6.5 }
+    { x: 1.5,  y: 7.5 },
+    { x: 7.5,  y: 7.5, encounterIdx: 0 },
+    { x: 13.5, y: 7.5 },
+    { x: 13.5, y: 8.5 },
+    { x: 18.5, y: 8.5, encounterIdx: 1 },
+    { x: 30.0, y: 8.5, encounterIdx: 2 },
+    { x: 38.5, y: 8.5 },
+    { x: 40.3, y: 8.5 }
   ];
 
   fieldState.wpIndex = 1;
@@ -564,7 +576,7 @@ function renderFieldCanvas() {
     }
   }
 
-  drawDemonCastle(ctx, 39 * ts, 4 * ts, ts * 3);
+  drawDemonCastle(ctx, 39 * ts, 6 * ts, ts * 3);
   drawCableStayedBridgeTower(ctx, ts);
 
   ctx.restore();
@@ -635,11 +647,11 @@ function drawPixelLine(ctx, x0, y0, x1, y1, color) {
 }
 
 function drawCableStayedBridgeTower(ctx, ts) {
-  var bridgeTopY = 6 * ts + 4;
-  var bridgeBottomY = 6 * ts + 25;
+  var bridgeTopY = 8 * ts + 4;
+  var bridgeBottomY = 8 * ts + 25;
   var towerCenterX = Math.round(23.5 * ts);
-  var towerTopY = Math.round(1.05 * ts);
-  var crossBeamY = Math.round(3.1 * ts);
+  var towerTopY = Math.round(3.05 * ts);
+  var crossBeamY = Math.round(5.1 * ts);
 
   var lampCols = [26.2, 29.5, 32.8, 36.1];
   for (var i = 0; i < lampCols.length; i++) {
