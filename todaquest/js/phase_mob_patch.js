@@ -90,6 +90,65 @@
            document.querySelector('#phase3 .relative');
   }
 
+  function getPartyList() {
+    if (typeof state !== 'undefined' && Array.isArray(state.party) && state.party.length > 0) {
+      return state.party;
+    }
+    return [
+      { name: '1号艇', atk: 75, hp: 450, maxHp: 450, mp: 80, maxMp: 80, goldEarned: 0, damageDealt: 0, critCount: 0, teiban: 1, jobShort: 'ゆうしゃ', gender: 'M' }
+    ];
+  }
+
+  // 左側「#battlePartyBar」のステータス描画
+  function renderBattlePartyStatus() {
+    var bar = document.getElementById('battlePartyBar');
+    if (!bar) return;
+
+    var party = getPartyList();
+    bar.innerHTML = party.map(function (p) {
+      var hp = (typeof p.hp === 'number') ? p.hp : (p.maxHp || 350);
+      var maxHp = Math.max(1, p.maxHp || hp || 350);
+      var mp = (typeof p.mp === 'number') ? p.mp : (p.maxMp || 80);
+      var maxMp = Math.max(1, p.maxMp || mp || 80);
+      var hpPct = Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100)));
+      var mpPct = Math.max(0, Math.min(100, Math.round((mp / maxMp) * 100)));
+      var teiban = p.teiban || 1;
+      var safeName = (typeof esc === 'function') ? esc(p.name) : String(p.name || '');
+      var safeJob = (typeof esc === 'function') ? esc(p.jobShort || p.job || '') : String(p.jobShort || p.job || '');
+
+      var spriteHtml = (typeof renderRacerSpriteSvg === 'function')
+        ? renderRacerSpriteSvg(p, p.gender, 'w-8 h-8 sm:w-9 sm:h-9')
+        : '<span class="text-xs font-bold text-white">' + teiban + '</span>';
+
+      return '<div class="p-1.5 sm:p-2 rounded-lg border border-slate-600 bg-slate-950/95 flex items-center gap-2">' +
+        '<div class="relative shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded bg-slate-900 border border-slate-700 flex items-center justify-center">' +
+          spriteHtml +
+          '<span class="boat-badge boat-' + teiban + ' !w-4 !h-4 !text-[10px] absolute -top-1.5 -left-1.5">' + teiban + '</span>' +
+        '</div>' +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="flex items-center justify-between gap-1">' +
+            '<span class="text-xs font-bold text-white truncate">' + safeName + '</span>' +
+            '<span class="text-[10px] text-cyan-300 shrink-0">' + safeJob + '</span>' +
+          '</div>' +
+          '<div class="mt-1 space-y-0.5 text-[10px] font-mono">' +
+            '<div class="flex items-center justify-between text-emerald-300">' +
+              '<span>HP</span><span>' + Math.max(0, hp) + '/' + maxHp + '</span>' +
+            '</div>' +
+            '<div class="w-full h-1.5 bg-slate-800 rounded overflow-hidden">' +
+              '<div class="h-full bg-emerald-400 transition-all duration-150" style="width:' + hpPct + '%"></div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between text-cyan-300">' +
+              '<span>MP</span><span>' + Math.max(0, mp) + '/' + maxMp + '</span>' +
+            '</div>' +
+            '<div class="w-full h-1 bg-slate-800 rounded overflow-hidden">' +
+              '<div class="h-full bg-cyan-400 transition-all duration-150" style="width:' + mpPct + '%"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
   function updateMobVisual() {
     if (!mobBattle.active) return;
     var stage = getStageBox();
@@ -129,15 +188,6 @@
     }
   }
 
-  function getPartyList() {
-    if (typeof state !== 'undefined' && Array.isArray(state.party) && state.party.length > 0) {
-      return state.party;
-    }
-    return [
-      { name: '1号艇', atk: 75, hp: 450, maxHp: 450, goldEarned: 0, damageDealt: 0, critCount: 0, teiban: 1, jobShort: 'ゆうしゃ', gender: 'M' }
-    ];
-  }
-
   // 雑魚・中ボス戦オートターン
   function runMobAutoTurn() {
     if (!mobBattle.active) return;
@@ -146,6 +196,8 @@
     if (titleEl) {
       titleEl.textContent = '第' + mobBattle.turn + 'ターン（' + mobBattle.mobName + '戦）';
     }
+
+    renderBattlePartyStatus();
 
     var party = getPartyList();
     var alive = party.filter(function (p) { return (p.hp == null ? 1 : p.hp) > 0; });
@@ -193,6 +245,8 @@
       if (typeof target.hp === 'number') {
         target.hp = Math.max(1, target.hp - enemyDmg);
       }
+      renderBattlePartyStatus();
+
       if (typeof SoundFX !== 'undefined' && SoundFX.damageTaken) {
         try { SoundFX.damageTaken(); } catch (e) {}
       }
@@ -211,6 +265,8 @@
     if (titleEl) {
       titleEl.textContent = '第' + bossBattle.turn + 'ターン（魔王城決戦）';
     }
+
+    renderBattlePartyStatus();
 
     var party = getPartyList();
     var attacker = party[(bossBattle.turn - 1) % party.length];
@@ -290,6 +346,7 @@
     mobBattle.onCleared = onCleared;
 
     setBossWrapsHidden(true);
+    renderBattlePartyStatus();
 
     var logEl = document.getElementById('battleLog');
     if (logEl) {
@@ -307,6 +364,7 @@
     mobBattle.active = false;
     removeMobVisual();
     setBossWrapsHidden(false);
+    renderBattlePartyStatus();
 
     var party = getPartyList();
     var totalPower = party.reduce(function (sum, p) {
