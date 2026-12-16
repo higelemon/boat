@@ -391,12 +391,12 @@ function prepareTurnQueue() {
   var t = state.battle.turn;
   var turnTitleEl = $('#battleTurnTitle');
 
-  if (state.battle.mode === 'mob') {
+ if (state.battle.mode === 'mob') {
     var mName = state.battle.mobTemplate ? state.battle.mobTemplate.name : '魔物';
-    if (turnTitleEl) turnTitleEl.textContent = '道中エンカウント戦（' + mName + '・第' + t + 'ターン）';
+    if (turnTitleEl) turnTitleEl.textContent = mName;
   } else {
     var stageInfo = getRaceStageInfo(t);
-    if (turnTitleEl) turnTitleEl.textContent = '第' + t + 'ターン（' + stageInfo.title + '）';
+    if (turnTitleEl) turnTitleEl.textContent = '魔王ウインビー＆魔女王ウインク';
     var pills = $$('.stage-pill');
     for (var i = 0; i < pills.length; i++) {
       var s = Number(pills[i].getAttribute('data-stage'));
