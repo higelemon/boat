@@ -612,7 +612,7 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
     font-size: 13px !important;
   }
 
-  /* 推奨買い目タブ側 */
+ /* 推奨買い目タブ側 */
   #phase4 .p-4.rounded-xl {
     padding: 10px !important;
   }
@@ -624,6 +624,7 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   #formationMatrix > div {
     padding: 5px 6px !important;
     flex-direction: column !important;
+    justify-content: center !important;
     align-items: flex-start !important;
     gap: 4px !important;
   }
@@ -638,15 +639,18 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   }
   #ticketsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
+    gap: 5px !important;
   }
   #ticketsGrid > div {
-    padding: 6px 8px !important;
+    padding: 5px 6px !important;
+    gap: 4px !important;
   }
-  #backToStartBtn {
-    width: 100% !important;
-    padding: 8px 10px !important;
-    font-size: 13px !important;
-    justify-content: center !important;
+  #ticketsGrid .boat-badge {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 11px !important;
+  }
+  #ticketsGrid > div > div:last-child {
+    white-space: nowrap !important;
   }
 }
