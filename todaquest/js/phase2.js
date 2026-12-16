@@ -13,33 +13,33 @@ function resolveRacerEquipment(r, exStats) {
 
   var item = null;
   if (isBestIsshu && isBestMawari && isBestChokusen) {
-    item = { name: 'オリ展三冠・ルトの聖剣', reason: 'オリジナル展示 一周・まわり足・直線すべて1番時計', mod: { atk: 16, dex: 16, spd: 14, mp: 15 } };
+    item = { name: 'ルトの聖剣', reason: 'オリジナル展示 一周・まわり足・直線すべて1番時計', mod: { atk: 16, dex: 16, spd: 14, mp: 15 } };
   } else if (isBestIsshu && isBestMawari) {
-    item = { name: 'オリ展二冠・覇王の竜神剣', reason: 'オリジナル展示 一周＆まわり足トップ時計', mod: { atk: 14, dex: 14, spd: 8, mp: 12 } };
+    item = { name: '覇王の竜神剣', reason: 'オリジナル展示 一周＆まわり足トップ時計', mod: { atk: 14, dex: 14, spd: 8, mp: 12 } };
   } else if (isBestIsshu && isBestChokusen) {
-    item = { name: 'オリ展二冠・疾風迅雷の槍', reason: 'オリジナル展示 一周＆直線トップ時計', mod: { atk: 14, spd: 14, int: 6, mp: 10 } };
+    item = { name: '疾風迅雷の槍', reason: 'オリジナル展示 一周＆直線トップ時計', mod: { atk: 14, spd: 14, int: 6, mp: 10 } };
   } else if (isBestMawari && isBestChokusen) {
-    item = { name: 'オリ展二冠・幻影の双剣', reason: 'オリジナル展示 まわり足＆直線トップ時計', mod: { dex: 14, spd: 14, atk: 6 } };
+    item = { name: '幻影の双剣', reason: 'オリジナル展示 まわり足＆直線トップ時計', mod: { dex: 14, spd: 14, atk: 6 } };
   } else if (tilt >= 0.5) {
-    item = { name: '戸田限界チルト+0.5の魔槍', reason: 'チルト+0.5°（戸田最大角度・まくり一撃仕様）', mod: { atk: 14, spd: 10, luk: 14, mp: 10 } };
+    item = { name: 'チルト+0.5の魔槍', reason: 'チルト+0.5°（戸田最大角度・まくり一撃仕様）', mod: { atk: 14, spd: 10, luk: 14, mp: 10 } };
   } else if (/リング|ピストン|シリンダ|クランク/.test(parts)) {
-    item = { name: '機力覚醒・交換リングの鎧', reason: '部品交換（' + parts + '）でパワー底上げ', mod: { atk: 14, hp: 25, luk: 8 } };
+    item = { name: 'リング交換の鎧', reason: '部品交換（' + parts + '）でパワー底上げ', mod: { atk: 14, hp: 25, luk: 8 } };
   } else if (/ギヤ|キャリア|シャフト|電気|キャブ/.test(parts)) {
-    item = { name: '整備巧者のミスリルメイル', reason: '部品交換（' + parts + '）で回転・回り足調整', mod: { dex: 12, int: 10, mp: 15 } };
+    item = { name: '整備巧者の鎧', reason: '部品交換（' + parts + '）で回転・回り足調整', mod: { dex: 12, int: 10, mp: 15 } };
   } else if (parts && parts !== '-' && parts !== 'なし') {
-    item = { name: '直前整備のバトルギア', reason: '部品交換（' + parts + '）', mod: { atk: 10, dex: 10, hp: 15 } };
+    item = { name: '直前バトルギア', reason: '部品交換（' + parts + '）', mod: { atk: 10, dex: 10, hp: 15 } };
   } else if (isBestIsshu) {
-    item = { name: '一周一番時計・疾風の聖剣', reason: 'オリジナル展示 一周タイム1位', mod: { atk: 12, dex: 8, int: 8, mp: 10 } };
+    item = { name: '疾風の聖剣', reason: 'オリジナル展示 一周タイム1位', mod: { atk: 12, dex: 8, int: 8, mp: 10 } };
   } else if (isBestMawari) {
-    item = { name: '超抜まわり足・旋風の短剣', reason: 'オリジナル展示 まわり足タイム1位', mod: { dex: 15, atk: 6, int: 6 } };
+    item = { name: '旋風の短剣', reason: 'オリジナル展示 まわり足タイム1位', mod: { dex: 15, atk: 6, int: 6 } };
   } else if (isBestChokusen) {
-    item = { name: '直線一番時計・韋駄天のブーツ', reason: 'オリジナル展示 直線タイム1位', mod: { spd: 15, atk: 8 } };
+    item = { name: '韋駄天ブーツ', reason: 'オリジナル展示 直線タイム1位', mod: { spd: 15, atk: 8 } };
   } else if (m2ren >= 42) {
-    item = { name: '超抜モーターの黄金鎧', reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '%', mod: { hp: 25, mp: 15, atk: 12 } };
+    item = { name: '超抜モーターの鎧', reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '%', mod: { hp: 25, mp: 15, atk: 12 } };
   } else if (isBestTtime) {
-    item = { name: '一番時計のほしふるバングル', reason: '展示好時計', mod: { spd: 14, int: 6 } };
+    item = { name: '一番時計バングル', reason: '展示好時計', mod: { spd: 14, int: 6 } };
   } else if (ctaiju > 0) {
-    item = { name: '重量調整のパワーベルト', reason: '調整重量 +' + ctaiju.toFixed(1) + 'kg', mod: { hp: 20, atk: 6 } };
+    item = { name: '重量調整ベルト', reason: '調整重量 +' + ctaiju.toFixed(1) + 'kg', mod: { hp: 20, atk: 6 } };
   }
 
   var totalMod = { hp: 0, mp: 0, atk: 0, spd: 0, dex: 0, int: 0, luk: 0 };
