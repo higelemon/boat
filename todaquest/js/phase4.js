@@ -135,6 +135,7 @@ function renderPhase4() {
     }).join('');
   }
 }
+
 // ============================================================================
 // Phase 4 拡張: ボートレース公式確定結果・配当・的中表示（戸田スタリオン準拠）
 // ============================================================================
@@ -262,86 +263,48 @@ function renderPhase4() {
     var existing = document.getElementById('dqOfficialResultBanner');
     if (existing) return existing;
 
-    var phase4 = document.getElementById('phase4');
-    if (!phase4) return null;
-
     var banner = document.createElement('div');
     banner.id = 'dqOfficialResultBanner';
     banner.className = 'my-3 rounded-xl border-2 p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm';
 
-    // 「FINAL PREDICTION / 推奨買い目」を含む最も深い要素を探す
-    var deepest = null;
-    var nodes = phase4.querySelectorAll('div, section, p, span, h2, h3');
-    for (var i = 0; i < nodes.length; i++) {
-      var txt = nodes[i].textContent || '';
-      if (txt.indexOf('FINAL PREDICTION') !== -1 || txt.indexOf('推奨買い目') !== -1) {
-        deepest = nodes[i];
-      }
+    // #goldRankingList の直後に挿入（ランキングとフォーメーションの間）
+    var rankingList = document.getElementById('goldRankingList');
+    if (rankingList && rankingList.parentNode) {
+      rankingList.parentNode.insertBefore(banner, rankingList.nextSibling);
+      return banner;
     }
 
-    // そこから親へ辿り、「ランキング」を含まない一番外側のフォーメーション枠を特定する
-    var targetAnchor = deepest;
-    while (targetAnchor && targetAnchor.parentNode && targetAnchor.parentNode !== phase4) {
-      var parentTxt = targetAnchor.parentNode.textContent || '';
-      if (parentTxt.indexOf('ランキング') !== -1) {
-        break;
-      }
-      targetAnchor = targetAnchor.parentNode;
-    }
-
-    if (targetAnchor && targetAnchor.parentNode) {
-      targetAnchor.parentNode.insertBefore(banner, targetAnchor);
-    } else {
-      var win = phase4.querySelector('.dq-window') || phase4;
-      win.appendChild(banner);
-    }
-    return banner;
-  }
-    }
-
-    if (targetAnchor && targetAnchor.parentNode) {
-      targetAnchor.parentNode.insertBefore(banner, targetAnchor);
-    } else {
-      var win = phase4.querySelector('.dq-window') || phase4;
-      win.appendChild(banner);
-    }
+    var phase4 = document.getElementById('phase4');
+    if (!phase4) return null;
+    var win = phase4.querySelector('.dq-window') || phase4;
+    win.appendChild(banner);
     return banner;
   }
 
   function highlightHitBetCards(combo) {
-    var phase4 = document.getElementById('phase4');
-    if (!phase4) return false;
+    var grid = document.getElementById('ticketsGrid');
+    if (!grid) return false;
 
-    // 既存の的中バッジをクリア
-    var oldBadges = phase4.querySelectorAll('.dq-hit-mark-badge');
+    var oldBadges = grid.querySelectorAll('.dq-hit-mark-badge');
     for (var i = 0; i < oldBadges.length; i++) oldBadges[i].remove();
 
     var hitFound = false;
-    var nodes = phase4.querySelectorAll('div, li');
-    for (var j = 0; j < nodes.length; j++) {
-      var el = nodes[j];
-      if (el.id === 'dqOfficialResultBanner' || el.closest('#dqOfficialResultBanner')) continue;
-
-      // 買い目カードらしい末端に近い要素のみ対象
-      var compact = (el.textContent || '').replace(/\s+/g, '');
-      if (compact.length > 40) continue;
-
+    var cards = grid.children;
+    for (var j = 0; j < cards.length; j++) {
+      var card = cards[j];
+      var compact = (card.textContent || '').replace(/\s+/g, '');
       var m = compact.match(/[1-6]-[1-6]-[1-6]/);
       if (m && m[0] === combo) {
-        // 親カードに既に付いていなければ装飾
-        var card = el.closest('[class*="rounded"]') || el;
-        if (!card.querySelector('.dq-hit-mark-badge')) {
-          card.style.borderColor = '#dc2626';
-          card.style.backgroundColor = 'rgba(254, 226, 226, 0.92)';
-          card.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.25)';
+        card.style.borderColor = '#dc2626';
+        card.style.backgroundColor = 'rgba(254, 226, 226, 0.92)';
+        card.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.25)';
 
-          var badge = document.createElement('span');
-          badge.className = 'dq-hit-mark-badge inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold';
-          badge.style.backgroundColor = '#dc2626';
-          badge.style.color = '#ffffff';
-          badge.textContent = '㊗ 的中';
-          card.appendChild(badge);
-        }
+        var badge = document.createElement('span');
+        badge.className = 'dq-hit-mark-badge inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0';
+        badge.style.backgroundColor = '#dc2626';
+        badge.style.color = '#ffffff';
+        badge.textContent = '㊗ 的中';
+        card.appendChild(badge);
         hitFound = true;
       }
     }
