@@ -67,14 +67,6 @@ function detectRacerGender(name, rawSex) {
   rawSex = String(rawSex || '').trim();
   if (rawSex === '2' || rawSex === '女' || rawSex === '女性' || /^F/i.test(rawSex)) return 'F';
   if (rawSex === '1' || rawSex === '男' || rawSex === '男性' || /^M/i.test(rawSex)) return 'M';
-  var clean = String(name || '').replace(/[\s ]+/g, '');
-  var parts = String(name || '').trim().split(/[\s ]+/);
-  var given = parts[1] || clean.slice(-2);
-  var femaleExact = ['守屋美穂', '遠藤エミ', '平高奈菜', '大山千広', '浜田亜理沙', '田口節子', '長嶋万記', '細川裕子', '寺田千恵', '日高逸子', '三浦永理', '渡邉優美', '高田ひかる', '西橋奈未', '清埜翔子', '中田夕貴', '平山智加', '香川素子', '鎌倉涼', '宇野弥生', '落合直子', '實森美祐', '川井萌', '土屋南', '大瀧明日香'];
-  if (femaleExact.indexOf(clean) !== -1) return 'F';
-  if (/子$|美$|香$|奈$|菜$|花$|華$|恵$|絵$|江$|枝$|乃$|音$|愛$|舞$|衣$|里$|梨$|理$|彩$|沙$|紗$|織$|希$|姫$|凛$|桜$|楓$|葵$|茜$|杏$|実$|帆$|穂$|ミホ|リカ|ユカ|マキ|サヤ|カナ|ナナ|モモ|アイ|レイ|メイ/.test(given)) {
-    if (!/(樹|輔|介|太|郎|男|夫|雄|彦|宏|広|博|勝|正|光|幸|明|司|史|志|士|人|斗|翔|大|貴|也|浩|竜|翼|哲|之)/.test(given)) return 'F';
-  }
   return 'M';
 }
 
