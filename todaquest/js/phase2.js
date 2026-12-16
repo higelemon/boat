@@ -1,4 +1,13 @@
 function resolveRacerEquipment(r, exStats) {
+  if (r && r.isAbsent) {
+    return {
+      hasItem: false,
+      name: '欠場・出走なし',
+      reason: '欠場（返還）',
+      mod: { hp: 0, mp: 0, atk: 0, spd: 0, dex: 0, int: 0, luk: 0 }
+    };
+  }
+
   exStats = exStats || {};
   var tilt = Number(r.tiltc);
   if (isNaN(tilt)) tilt = -0.5;
@@ -61,6 +70,7 @@ function buildPartyStats() {
   var calcMetricStats = function(key) {
     var vals = [];
     for (var idx = 0; idx < state.racers.length; idx++) {
+      if (state.racers[idx].isAbsent) continue;
       var v = state.racers[idx][key];
       if (v != null && !isNaN(v) && v > 0) vals.push(Number(v));
     }
@@ -90,8 +100,36 @@ function buildPartyStats() {
   var courseLuk = [0, 2, 3, 5, 7, 9, 11];
 
   state.party = state.racers.map(function(r) {
+    var isAbsent = Boolean(r.isAbsent);
     var gender = r.gender || detectRacerGender(r.name);
     r.gender = gender;
+
+    var baseObj = {};
+    for (var key in r) {
+      if (Object.prototype.hasOwnProperty.call(r, key)) baseObj[key] = r[key];
+    }
+
+    if (isAbsent) {
+      var emptyGear = resolveRacerEquipment(r, exStats);
+      baseObj.isAbsent = true;
+      baseObj.gender = gender;
+      baseObj.gear = emptyGear;
+      baseObj.oriMod = { hp: 0, mp: 0, atk: 0, spd: 0, dex: 0, int: 0, luk: 0, total: 0 };
+      baseObj.jobKey = 'absent';
+      baseObj.job = '欠場';
+      baseObj.jobShort = '欠場（返還）';
+      baseObj.role = '欠場';
+      baseObj.normalAttack = '-';
+      baseObj.spellName = '-';
+      baseObj.ultName = '-';
+      baseObj.mpCost = 0;
+      baseObj.maxHp = 0; baseObj.hp = 0;
+      baseObj.maxMp = 0; baseObj.mp = 0;
+      baseObj.atk = 0; baseObj.spd = 0; baseObj.dex = 0; baseObj.int = 0; baseObj.luk = 0;
+      baseObj.totalPower = 0;
+      baseObj.damageDealt = 0; baseObj.goldEarned = 0; baseObj.critCount = 0; baseObj.spellCount = 0; baseObj.koPenaltyApplied = false;
+      return baseObj;
+    }
 
     var kyuBonus = r.kyu === 'A1' ? 9 : (r.kyu === 'A2' ? 5 : (r.kyu === 'B1' ? 2 : 0));
     var zsyo = clamp(Number(r.zsyo) || 4.8, 3.2, 8.2);
@@ -141,11 +179,7 @@ function buildPartyStats() {
 
     var jobInfo = determineJobByStats({ hp: maxHp, atk: atk, spd: spd, dex: dex, int: intStat, luk: luk }, r.kyu, r);
 
-    var baseObj = {};
-    for (var key in r) {
-      if (Object.prototype.hasOwnProperty.call(r, key)) baseObj[key] = r[key];
-    }
-
+    baseObj.isAbsent = false;
     baseObj.gender = gender;
     baseObj.gear = gear;
     baseObj.oriMod = oriMod;
@@ -171,9 +205,14 @@ function renderPhase2() {
   if (!grid) return;
 
   grid.innerHTML = state.party.map(function(p) {
+    var isAbsent = Boolean(p.isAbsent);
     var isF = p.gender === 'F';
     var g = p.gear;
-    return '<div class="p-4 rounded-xl border-2 border-slate-500 bg-slate-950/95 flex flex-col justify-between space-y-3">' +
+    var cardBorderCls = isAbsent ? 'border-slate-600 bg-slate-900/60 opacity-65' : 'border-slate-500 bg-slate-950/95';
+    var absentBadge = isAbsent ? ' <span class="text-xs px-1.5 py-0.5 rounded bg-rose-900/80 border border-rose-500 text-rose-200 font-bold">[欠場]</span>' : '';
+    var jobTextCls = isAbsent ? 'text-rose-400' : 'text-cyan-300';
+
+    return '<div class="p-4 rounded-xl border-2 ' + cardBorderCls + ' flex flex-col justify-between space-y-3">' +
       '<div>' +
         '<div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700">' +
           '<div class="flex items-center gap-2.5 min-w-0">' +
@@ -182,20 +221,22 @@ function renderPhase2() {
               '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
             '</div>' +
             '<div class="min-w-0">' +
-              '<div class="font-bold text-base text-white truncate">' + esc(p.name) + ' <span class="text-xs text-yellow-300">[' + esc(p.kyu) + ']</span></div>' +
-              '<div class="flex flex-wrap items-center gap-1 mt-0.5"><span class="text-xs text-cyan-300 font-bold truncate">' + esc(p.jobShort) + '</span></div>' +
+              '<div class="font-bold text-base text-white truncate">' + esc(p.name) + ' <span class="text-xs text-yellow-300">[' + esc(p.kyu) + ']</span>' + absentBadge + '</div>' +
+              '<div class="flex flex-wrap items-center gap-1 mt-0.5"><span class="text-xs ' + jobTextCls + ' font-bold truncate">' + esc(p.jobShort) + '</span></div>' +
             '</div>' +
           '</div>' +
-          '<button type="button" data-teiban="' + p.teiban + '" class="gender-toggle-btn dq-btn text-xs py-1 px-2 shrink-0 ' + (isF ? 'border-pink-400 text-pink-300' : 'border-sky-400 text-sky-300') + '">' + (isF ? '♀' : '♂') + '</button>' +
+          (isAbsent
+            ? '<span class="text-xs py-1 px-2 rounded border border-slate-600 text-slate-400 font-bold shrink-0">欠場</span>'
+            : '<button type="button" data-teiban="' + p.teiban + '" class="gender-toggle-btn dq-btn text-xs py-1 px-2 shrink-0 ' + (isF ? 'border-pink-400 text-pink-300' : 'border-sky-400 text-sky-300') + '">' + (isF ? '♀' : '♂') + '</button>') +
         '</div>' +
         '<div class="grid grid-cols-2 gap-1.5 my-2.5 text-xs">' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold text-emerald-400"><span>HP</span><span class="font-mono text-sm">' + p.maxHp + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold text-cyan-400"><span>MP</span><span class="font-mono text-sm">' + p.maxMp + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobKey === 'senshi' || p.jobKey === 'yuusha' ? '★ちから' : 'ちから') + '</span><span class="font-mono text-rose-300 font-bold text-sm">' + p.atk + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobKey === 'butouka' ? '★すばやさ' : 'すばやさ') + '</span><span class="font-mono text-yellow-300 font-bold text-sm">' + p.spd + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobKey === 'touzoku' ? '★きようさ' : 'きようさ') + '</span><span class="font-mono text-orange-300 font-bold text-sm">' + p.dex + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobKey === 'kenja' || p.jobKey === 'mahoutsukai' || p.jobKey === 'souryo' ? '★かしこさ' : 'かしこさ') + '</span><span class="font-mono text-purple-300 font-bold text-sm">' + p.int + '</span></div>' +
-         '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobType === 'luk' ? '★うんのよさ' : 'うんのよさ') + '</span><span class="font-mono text-pink-300 font-bold text-sm">' + p.luk + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold ' + (isAbsent ? 'text-slate-400' : 'text-emerald-400') + '"><span>HP</span><span class="font-mono text-sm">' + (isAbsent ? '-' : p.maxHp) + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold ' + (isAbsent ? 'text-slate-400' : 'text-cyan-400') + '"><span>MP</span><span class="font-mono text-sm">' + (isAbsent ? '-' : p.maxMp) + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && (p.jobKey === 'senshi' || p.jobKey === 'yuusha') ? '★ちから' : 'ちから') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-rose-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.atk) + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && p.jobKey === 'butouka' ? '★すばやさ' : 'すばやさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-yellow-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.spd) + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && p.jobKey === 'touzoku' ? '★きようさ' : 'きようさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-orange-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.dex) + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && (p.jobKey === 'kenja' || p.jobKey === 'mahoutsukai' || p.jobKey === 'souryo') ? '★かしこさ' : 'かしこさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-purple-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.int) + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && p.jobType === 'luk' ? '★うんのよさ' : 'うんのよさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-pink-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.luk) + '</span></div>' +
           '<div class="px-2.5 py-1.5 rounded bg-slate-900/90 border ' + (g.hasItem ? 'border-yellow-500/80' : 'border-slate-800') + ' flex items-center justify-between gap-1.5 min-w-0" title="' + esc(g.reason) + '">' +
             '<span class="' + (g.hasItem ? 'text-yellow-300' : 'text-slate-500') + ' font-bold shrink-0">E</span>' +
             '<span class="' + (g.hasItem ? 'text-white font-bold' : 'text-slate-500') + ' truncate">' + esc(g.name) + '</span>' +
@@ -211,7 +252,8 @@ function renderPhase2() {
       SoundFX.cursor();
       var tb = Number(e.currentTarget.getAttribute('data-teiban'));
       var r = state.racers.find(function(x) { return x.teiban === tb; });
-      if (r) r.gender = r.gender === 'F' ? 'M' : 'F';
+      if (!r || r.isAbsent) return;
+      r.gender = r.gender === 'F' ? 'M' : 'F';
       buildPartyStats();
       renderPhase2();
       if (typeof renderPhase1Table === 'function') renderPhase1Table();
