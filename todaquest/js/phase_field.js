@@ -34,9 +34,9 @@ var fieldState = {
 };
 
 var FIELD_MOB_TEMPLATES = [
-  { id: 'bat',   name: 'フライングこうもり', hp: 260, atk: 24, gold: 120, bg: 'pic/bgnormal.png' },
-  { id: 'slime', name: '引き波スライム',     hp: 290, atk: 26, gold: 140, bg: 'pic/bgnormal.png' },
-  { id: 'golem', name: '荒川リバーゴーレム', hp: 340, atk: 30, gold: 180, bg: 'pic/bgbridge.png' }
+  { id: 'bat',   name: 'フライングこうもり', hp: 460, atk: 24, gold: 120, bg: 'pic/bgnormal.png' },
+  { id: 'slime', name: '引き波スライム',     hp: 490, atk: 26, gold: 140, bg: 'pic/bgnormal.png' },
+  { id: 'golem', name: '荒川リバーゴーレム', hp: 840, atk: 30, gold: 180, bg: 'pic/bgbridge.png' }
 ];
 
 // 戦闘ステージの背景画像切り替えヘルパー
