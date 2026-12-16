@@ -147,13 +147,9 @@ function initBattle() {
   if ($('#turnStepBtn')) $('#turnStepBtn').disabled = false;
 
   if ($('#battleLog')) $('#battleLog').innerHTML = '';
-  addBattleLog('＊ 魔王ウインビーと 魔女王ウインクが 戸田水面にあらわれた！', 'text-red-400 font-bold');
+  addBattleLog('魔王ウインビーと魔女王ウインクがあらわれた！', 'text-red-400 font-bold');
 
   var bestIsshuRacer = state.party.slice().filter(function(p) { return p.isshu != null; }).sort(function(a, b) { return a.isshu - b.isshu; })[0];
-  if (bestIsshuRacer) {
-    addBattleLog('＊ オリ展一番時計：' + bestIsshuRacer.name + 'が水面気配でリード！', 'text-cyan-300');
-  }
-  addBattleLog('＊ 「全12ターンの死闘を生き延び、われらの荒川水面を制してみよ！」', 'text-yellow-300');
 
   prepareTurnQueue();
   renderBattleUI();
@@ -230,7 +226,7 @@ function initMobBattleInPhase3(template, onWinCallback) {
   if ($('#turnStepBtn')) $('#turnStepBtn').disabled = false;
 
   if ($('#battleLog')) $('#battleLog').innerHTML = '';
-  addBattleLog('＊ ' + template.name + ' が あらわれた！', 'text-yellow-300 font-bold');
+  addBattleLog('' + template.name + 'があらわれた！', 'text-yellow-300 font-bold');
 
   prepareTurnQueue();
   renderBattleUI();
@@ -279,7 +275,7 @@ function awakenBossForm() {
   if ($('#bossAwakenedWings')) $('#bossAwakenedWings').classList.remove('hidden');
   if ($('#bossCloakOuter')) $('#bossCloakOuter').setAttribute('fill', '#991b1b');
   if ($('#bossCloakInner')) $('#bossCloakInner').setAttribute('fill', '#1e1b4b');
-  addBattleLog('━━ 魔王ウインビーが 第二形態「しん・ウインビー」へ覚醒！ ━━', 'text-yellow-300 font-bold');
+  addBattleLog('魔王ウインビーが しん・ウインビーへ覚醒！', 'text-yellow-300 font-bold');
 }
 
 function awakenBossFinalForm() {
@@ -306,7 +302,7 @@ function awakenBossFinalForm() {
   if ($('#bossFaceSide')) $('#bossFaceSide').setAttribute('fill', '#1e3a8a');
   if ($('#bossFaceInner')) $('#bossFaceInner').setAttribute('fill', '#0284c7');
   SoundFX.crit();
-  addBattleLog('━━ ウインビーが最終第三形態「覇王・究極ウインビー」へ超覚醒！！ ━━', 'text-cyan-300 font-bold');
+  addBattleLog('ウインビーが覇王・究極ウインビーへ超覚醒！！', 'text-cyan-300 font-bold');
 }
 
 function awakenQueenForm() {
@@ -320,7 +316,7 @@ function awakenQueenForm() {
   if ($('#queenAwakenedWings')) $('#queenAwakenedWings').classList.remove('hidden');
   if ($('#queenCloakOuter')) $('#queenCloakOuter').setAttribute('fill', '#701a75');
   if ($('#queenCloakInner')) $('#queenCloakInner').setAttribute('fill', '#3b0764');
-  addBattleLog('━━ 魔女王ウインクが 妖艶な魔力を解き放ち「しん・ウインク」へ覚醒！ ━━', 'text-pink-300 font-bold');
+  addBattleLog('魔女王ウインクがしん・ウインクへ覚醒！', 'text-pink-300 font-bold');
 }
 
 function markEnemyDefeated(which) {
@@ -335,7 +331,7 @@ function markEnemyDefeated(which) {
       $('#mobNameLabel').textContent = mName + ' [撃破]';
       $('#mobNameLabel').className = 'text-xs sm:text-sm font-bold text-slate-500 mt-0.5 line-through';
     }
-    addBattleLog('★ ' + mName + ' を たおした！', 'text-yellow-300 font-bold');
+    addBattleLog('' + mName + ' を たおした！', 'text-yellow-300 font-bold');
     return;
   }
 
@@ -349,7 +345,7 @@ function markEnemyDefeated(which) {
       $('#bossNameLabel').textContent = '魔王ウインビー [撃破]';
       $('#bossNameLabel').className = 'text-xs sm:text-sm font-bold text-slate-500 mt-0.5 line-through';
     }
-    addBattleLog('★ 魔王ウインビーを たおした！', 'text-yellow-300 font-bold');
+    addBattleLog('魔王ウインビーをたおした！', 'text-yellow-300 font-bold');
   } else {
     var qWrap = $('#queenSpriteWrap');
     if (qWrap) {
@@ -360,7 +356,7 @@ function markEnemyDefeated(which) {
       $('#queenNameLabel').textContent = '魔女王ウインク [撃破]';
       $('#queenNameLabel').className = 'text-xs sm:text-sm font-bold text-slate-500 mt-0.5 line-through';
     }
-    addBattleLog('★ 魔女王ウインクを たおした！', 'text-pink-300 font-bold');
+    addBattleLog('魔女王ウインクをたおした！', 'text-pink-300 font-bold');
   }
 }
 
@@ -501,7 +497,7 @@ function performRacerAction(p) {
     var fallen = state.party.find(function(x) { return x.hp <= 0; });
     var injured = state.party.filter(function(x) { return x.hp > 0 && x.hp < x.maxHp * 0.5; });
     var reviveSpell = p.kyu === 'A1' ? 'ゼオリク' : 'ゼオラル';
-    var healSpell = (p.kyu === 'B1' || p.kyu === 'B2') ? 'ベホイマ陣' : 'ベホマロー';
+    var healSpell = (p.kyu === 'B1' || p.kyu === 'B2') ? 'ベホマズー' : 'ベホマロー';
     if (fallen && nextBattleRng() < 0.55) {
       p.mp = Math.max(0, p.mp - healCost);
       p.spellCount++;
@@ -632,7 +628,7 @@ function performBossAction() {
     mobTarget.hp = Math.max(0, mobTarget.hp - mobDmg);
     state.battle.popups.push({ targetType: 'racer', teiban: mobTarget.teiban, value: String(mobDmg), style: 'damage' });
     SoundFX.damageTaken();
-    addBattleLog('◆ ' + mob.name + ' のこうげき！ ' + mobTarget.name + ' に ' + mobDmg + ' のダメージ！', 'text-red-300');
+    addBattleLog('' + mob.name + ' のこうげき！ ' + mobTarget.name + ' に ' + mobDmg + ' のダメージ！', 'text-red-300');
     if (mobTarget.hp <= 0) applyKnockoutGoldPenalty(mobTarget);
     return;
   }
@@ -640,10 +636,10 @@ function performBossAction() {
   var bossNeedsHeal = state.battle.bossHp > 0 && state.battle.bossHp < state.battle.bossMaxHp * 0.82;
   var queenNeedsHeal = state.battle.queenHp > 0 && state.battle.queenHp < state.battle.queenMaxHp * 0.82;
   if (state.battle.queenHp > 0 && (bossNeedsHeal || queenNeedsHeal) && nextBattleRng() < 0.36) {
-    var healSpellName = state.battle.queenAwakened ? 'しん・愛のベホマズー' : '荒川湧水のベホマロー';
+    var healSpellName = state.battle.queenAwakened ? '愛のベホマズー' : '荒川湧水のベホマロー';
     var baseHeal = state.battle.queenAwakened ? 210 : 140;
     SoundFX.spell();
-    addBattleLog('◆ 魔女王ウインクは「' + healSpellName + '」をとなえた！', 'text-emerald-300 font-bold');
+    addBattleLog('魔女王ウインクは「' + healSpellName + '」をとなえた！', 'text-emerald-300 font-bold');
 
     if (state.battle.bossHp > 0 && state.battle.bossHp < state.battle.bossMaxHp) {
       var bHeal = Math.min(state.battle.bossMaxHp - state.battle.bossHp, Math.round(baseHeal * (0.9 + nextBattleRng() * 0.25)));
@@ -665,23 +661,23 @@ function performBossAction() {
   var moves = [];
   if (state.battle.bossHp > 0) {
     if (state.battle.bossFinalForm) {
-      moves.push({ actor: '覇王・究極ウインビー', name: '荒川氾濫・覇王メイルストロム', type: 'all', base: 64 });
-      moves.push({ actor: '覇王・究極ウインビー', name: '戸田神拳・アルティメットまくり', type: 'single', base: 138 });
+      moves.push({ actor: '覇王・究極ウインビー', name: '荒川メイルストロム', type: 'all', base: 64 });
+      moves.push({ actor: '覇王・究極ウインビー', name: '戸田神拳アルティメットまくり', type: 'single', base: 138 });
     } else if (state.battle.bossAwakened) {
-      moves.push({ actor: 'しん・ウインビー', name: 'しん・荒川大激流', type: 'all', base: 48 });
-      moves.push({ actor: 'しん・ウインビー', name: '破壊神つうこんのいちげき', type: 'single', base: 110 });
+      moves.push({ actor: 'しん・ウインビー', name: 'しん荒川大激流', type: 'all', base: 48 });
+      moves.push({ actor: 'しん・ウインビー', name: '破壊神のいちげき', type: 'single', base: 110 });
     } else {
-      moves.push({ actor: '魔王ウインビー', name: '戸田のせまい水面・荒川濁流', type: 'all', base: 32 });
+      moves.push({ actor: '魔王ウインビー', name: '荒川濁流', type: 'all', base: 32 });
       moves.push({ actor: '魔王ウインビー', name: '引き波スマッシュ', type: 'single', base: 65 });
     }
   }
   if (state.battle.queenHp > 0) {
     var qActor = state.battle.queenAwakened ? 'しん・ウインク' : '魔女王ウインク';
     if (state.battle.queenAwakened) {
-      moves.push({ actor: qActor, name: '魅惑の荒川ピンク鉄砲水', type: 'all', base: 48 });
-      moves.push({ actor: qActor, name: '冷酷ウインク・ハートブレイク', type: 'single', base: 110 });
+      moves.push({ actor: qActor, name: '荒川ピンク鉄砲水', type: 'all', base: 48 });
+      moves.push({ actor: qActor, name: 'ウインク・ハートブレイク', type: 'single', base: 110 });
     } else {
-      moves.push({ actor: qActor, name: '小悪魔の川風・引き波トラップ', type: 'all', base: 32 });
+      moves.push({ actor: qActor, name: '引き波トラップ', type: 'all', base: 32 });
       moves.push({ actor: qActor, name: 'ラブリー・キャビテーション', type: 'single', base: 65 });
     }
   }
@@ -690,7 +686,7 @@ function performBossAction() {
   SoundFX.damageTaken();
 
   if (m.type === 'all') {
-    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」！ 荒川の激流がパーティを襲う！', 'text-red-400 font-bold');
+    addBattleLog('' + m.actor + 'の「' + m.name + '」！ 荒川の激流がパーティを襲う！', 'text-red-400 font-bold');
     for (var i = 0; i < alive.length; i++) {
       var taken = Math.max(8, Math.round(m.base * (0.8 + nextBattleRng() * 0.4)));
       alive[i].hp = Math.max(0, alive[i].hp - taken);
@@ -702,7 +698,7 @@ function performBossAction() {
     var taken2 = Math.max(14, Math.round(m.base * (0.85 + nextBattleRng() * 0.4)));
     target.hp = Math.max(0, target.hp - taken2);
     state.battle.popups.push({ targetType: 'racer', teiban: target.teiban, value: String(taken2), style: 'damage' });
-    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」が ' + target.name + 'をおそう！', 'text-red-300');
+    addBattleLog('' + m.actor + 'の「' + m.name + '」が ' + target.name + 'をおそう！', 'text-red-300');
     if (target.hp <= 0) applyKnockoutGoldPenalty(target);
   }
 }
@@ -718,7 +714,6 @@ function finishBattle() {
     var bonus = state.battle.mobTemplate ? Math.round((state.battle.mobTemplate.gold || 90) / 6) : 15;
     state.party.forEach(function(p) { p.goldEarned += bonus; });
     SoundFX.confirm();
-    addBattleLog('★ ' + mName + ' を撃破！ フィールドへもどります…', 'text-emerald-300 font-bold');
   } else {
     for (var i = 0; i < state.party.length; i++) {
       var p = state.party[i];
@@ -732,10 +727,10 @@ function finishBattle() {
     var win = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
     if (win) {
       SoundFX.victory();
-      addBattleLog('★ 魔王ウインビーと 魔女王ウインクを すべて討伐しました！！', 'text-yellow-300 font-bold');
+      addBattleLog('魔王ウインビーと魔女王ウインクを討伐した！！', 'text-yellow-300 font-bold');
     } else {
       SoundFX.confirm();
-      addBattleLog('★ 全12ターン完走！ 獲得ゴールドを集計します。', 'text-cyan-300 font-bold');
+      addBattleLog('獲得ゴールドを集計します。', 'text-cyan-300 font-bold');
     }
   }
 
