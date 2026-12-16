@@ -388,7 +388,7 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   }
 }
 /* ============================================================================
-   スマホ（639px以下）1画面完結用コンパクトレイアウト（v2）
+   スマホ（639px以下）1画面完結用コンパクトレイアウト（完成版）
    ============================================================================ */
 @media (max-width: 639px) {
   body {
@@ -484,7 +484,7 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   }
 
   /* --------------------------------------------------
-     Phase 3: バトル画面（敵グラフィック＆ログさらに拡大＋見切れ防止）
+     Phase 3: バトル画面（敵グラフィック＆ログ拡大＋見切れ防止）
      -------------------------------------------------- */
   #phase3 .grid {
     gap: 8px !important;
@@ -535,7 +535,25 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
     justify-content: flex-end !important;
   }
 
-/* ランキング見出しと討伐バッジを1行に収める */
+  /* --------------------------------------------------
+     Phase 4: 結果画面（タブ切り替え・1画面収まり調整）
+     -------------------------------------------------- */
+  .p4-mobile-hidden {
+    display: none !important;
+  }
+  #phase4 .mb-6 {
+    margin-bottom: 8px !important;
+  }
+  #dqOfficialResultBanner {
+    margin: 0 0 8px 0 !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+  #dqOfficialResultBanner .text-sm {
+    font-size: 11px !important;
+  }
+
+  /* ランキング見出しと討伐バッジを1行に収める */
   #phase4 .mb-3 {
     margin-bottom: 5px !important;
     flex-wrap: nowrap !important;
@@ -565,7 +583,6 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
     flex-wrap: nowrap !important;
     gap: 4px !important;
   }
-  /* 左側：順位・アイコン・名前（バッジはスマホでは非表示にして1行化） */
   #goldRankingList > div > div > div:first-child {
     gap: 6px !important;
     min-width: 0 !important;
@@ -581,7 +598,6 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   #goldRankingList .font-bold.text-white {
     font-size: 12px !important;
   }
-  /* 右側：ゴールドと与ダメをコンパクトに縦2段配置 */
   #goldRankingList > div > div > div:last-child {
     flex-direction: column-reverse !important;
     align-items: flex-end !important;
@@ -595,3 +611,42 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   #goldRankingList > div > div > div:last-child > span:last-child {
     font-size: 13px !important;
   }
+
+  /* 推奨買い目タブ側 */
+  #phase4 .p-4.rounded-xl {
+    padding: 10px !important;
+  }
+  #formationMatrix {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    margin-bottom: 8px !important;
+  }
+  #formationMatrix > div {
+    padding: 5px 6px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+  #formationMatrix > div > div {
+    flex-wrap: wrap !important;
+    gap: 3px !important;
+  }
+  #formationMatrix .boat-badge {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 11px !important;
+  }
+  #ticketsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  #ticketsGrid > div {
+    padding: 6px 8px !important;
+  }
+  #backToStartBtn {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+    justify-content: center !important;
+  }
+}
