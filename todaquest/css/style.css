@@ -193,3 +193,92 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   border: 2px solid #86efac;
   border-radius: 0.5rem;
 }
+/* ============================================================================
+   ドラクエ風ロイヤルブルー・明るさ調整（末尾に追記）
+   ============================================================================ */
+:root {
+  --dq-bg: #11234a;
+  --dq-win-bg: linear-gradient(180deg, #1a4496 0%, #0e275c 100%);
+  --dq-border: #ffffff;
+  --dq-gold: #ffe066;
+}
+
+/* 全体の背景を真っ黒から深い夜空ブルーへ */
+body {
+  background-color: var(--dq-bg);
+  background-image:
+    radial-gradient(circle at 50% 0%, #2659b8 0%, transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+/* メインウィンドウの青みを強調し、内側の枠線を明るく */
+.dq-window {
+  background: var(--dq-win-bg);
+  box-shadow:
+    0 0 0 3px #050d21,
+    inset 0 0 0 2px #3b82f6,
+    0 10px 25px rgba(0, 0, 0, 0.55);
+}
+
+.dq-window-title {
+  background: #102b66;
+  color: var(--dq-gold);
+}
+
+/* ボタン・入力欄もウィンドウに馴染む青に */
+.dq-btn {
+  background: #14367d;
+  box-shadow: 0 3px 0 #050d21, inset 0 0 0 1px #60a5fa;
+}
+.dq-btn:hover:not(:disabled) {
+  background: #1f4dad;
+}
+.dq-btn-primary {
+  background: linear-gradient(180deg, #2563eb 0%, #163b8a 100%);
+}
+.dq-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+}
+.dq-input {
+  background: #0c214d;
+  border-color: #93c5fd;
+}
+
+/* ウィンドウ内の暗いカード背景（Tailwindクラス）をクリアな紺色に上書き */
+.dq-window .bg-slate-950,
+.dq-window .bg-slate-950\/95,
+.dq-window .bg-slate-950\/90,
+.dq-window .bg-slate-950\/70 {
+  background-color: rgba(13, 35, 84, 0.92) !important;
+}
+
+.dq-window .bg-slate-900,
+.dq-window .bg-slate-900\/95,
+.dq-window .bg-slate-900\/90,
+.dq-window .bg-slate-900\/80 {
+  background-color: rgba(23, 55, 122, 0.9) !important;
+}
+
+.dq-window .bg-black\/95 {
+  background-color: rgba(9, 25, 64, 0.94) !important;
+}
+
+/* 1位カードなどのゴールド強調を少し華やかに */
+.dq-window .bg-yellow-950\/20,
+.dq-window .bg-yellow-950\/25,
+.dq-window .bg-yellow-950\/35 {
+  background-color: rgba(113, 82, 16, 0.42) !important;
+}
+
+/* 暗い枠線や補助テキストの視認性をアップ */
+.dq-window .border-slate-700,
+.dq-window .border-slate-800 {
+  border-color: rgba(96, 165, 250, 0.45) !important;
+}
+.dq-window .border-slate-600 {
+  border-color: rgba(147, 197, 253, 0.65) !important;
+}
+.dq-window .text-slate-400 {
+  color: #cbd5e1 !important;
+}
