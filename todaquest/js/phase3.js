@@ -18,8 +18,13 @@ function resetPartyForNewGame() {
     buildPartyStats();
   } else {
     state.party.forEach(function(p) {
-      p.hp = p.maxHp;
-      p.mp = p.maxMp;
+      if (p.isAbsent) {
+        p.hp = 0;
+        p.mp = 0;
+      } else {
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+      }
       p.damageDealt = 0;
       p.goldEarned = 0;
       p.critCount = 0;
@@ -78,7 +83,7 @@ function computeBattleSeed() {
   var str = String(state.raceTitle || '');
   for (var i = 0; i < state.party.length; i++) {
     var p = state.party[i];
-    str += '|' + p.teiban + ':' + p.name + ':' + p.maxHp + ':' + p.maxMp + ':' + p.atk + ':' + p.spd + ':' + p.dex + ':' + p.int + ':' + p.luk;
+    str += '|' + p.teiban + ':' + p.name + ':' + (p.isAbsent ? 'ABS' : 'OK') + ':' + p.maxHp + ':' + p.maxMp + ':' + p.atk + ':' + p.spd + ':' + p.dex + ':' + p.int + ':' + p.luk;
   }
   var h = 2166136261 >>> 0;
   for (var j = 0; j < str.length; j++) {
@@ -114,8 +119,10 @@ function initBattle() {
   }
 
   var sumPower = 0;
-  for (var i = 0; i < state.party.length; i++) sumPower += state.party[i].totalPower;
-  var totalEnemyHp = Math.round(sumPower * 2.15);
+  for (var i = 0; i < state.party.length; i++) {
+    if (!state.party[i].isAbsent) sumPower += state.party[i].totalPower;
+  }
+  var totalEnemyHp = Math.max(1200, Math.round(sumPower * 2.15));
   var bossMaxHp = Math.round(totalEnemyHp * 0.53);
   var queenMaxHp = Math.max(800, totalEnemyHp - bossMaxHp);
 
@@ -164,7 +171,11 @@ function initBattle() {
   if ($('#battleLog')) $('#battleLog').innerHTML = '';
   addBattleLog('魔王ウインビーと魔女王ウインクがあらわれた！', 'text-red-400 font-bold');
 
-  var bestIsshuRacer = state.party.slice().filter(function(p) { return p.isshu != null; }).sort(function(a, b) { return a.isshu - b.isshu; })[0];
+  var absentRacers = state.party.filter(function(p) { return p.isAbsent; });
+  if (absentRacers.length > 0) {
+    var absentLabels = absentRacers.map(function(p) { return p.teiban + '号艇 ' + p.name; }).join('、');
+    addBattleLog('※ ' + absentLabels + ' は欠場のため不参加', 'text-slate-400');
+  }
 
   prepareTurnQueue();
   renderBattleUI();
@@ -391,7 +402,7 @@ function prepareTurnQueue() {
   var t = state.battle.turn;
   var turnTitleEl = $('#battleTurnTitle');
 
- if (state.battle.mode === 'mob') {
+  if (state.battle.mode === 'mob') {
     var mName = state.battle.mobTemplate ? state.battle.mobTemplate.name : '魔物';
     if (turnTitleEl) turnTitleEl.textContent = mName;
   } else {
@@ -406,7 +417,7 @@ function prepareTurnQueue() {
     }
   }
 
-  var aliveRacers = state.party.filter(function(p) { return p.hp > 0; });
+  var aliveRacers = state.party.filter(function(p) { return p.hp > 0 && !p.isAbsent; });
   aliveRacers.sort(function(a, b) {
     return (b.spd + nextBattleRng() * 14) - (a.spd + nextBattleRng() * 14);
   });
@@ -476,7 +487,7 @@ function executeNextBattleAction() {
 
   if (act.type === 'racer') {
     var p = state.party.find(function(x) { return x.teiban === act.teiban; });
-    if (p && p.hp > 0) {
+    if (p && p.hp > 0 && !p.isAbsent) {
       state.battle.lastActorTeiban = p.teiban;
       performRacerAction(p);
     }
@@ -498,7 +509,7 @@ function executeNextBattleAction() {
 
   renderBattleUI();
 
-  var anyAlive = state.party.some(function(p) { return p.hp > 0; });
+  var anyAlive = state.party.some(function(p) { return p.hp > 0 && !p.isAbsent; });
   var allBossesDead = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
   if (allBossesDead || !anyAlive || (state.battle.turn >= state.battle.maxTurns && state.battle.queue.length === 0)) {
     finishBattle();
@@ -506,6 +517,8 @@ function executeNextBattleAction() {
 }
 
 function performRacerAction(p) {
+  if (!p || p.isAbsent || p.hp <= 0) return;
+
   var stageInfo = getRaceStageInfo(state.battle.turn);
   var tierScale = p.kyu === 'A1' ? 1.08 : (p.kyu === 'A2' ? 1.04 : 1.00);
   var underdogBoost = (p.kyu === 'B1' || p.kyu === 'B2') ? 1.06 : 1.00;
@@ -513,8 +526,8 @@ function performRacerAction(p) {
   var healCost = 28;
 
   if (p.role === 'magic_heal' && p.mp >= healCost) {
-    var fallen = state.party.find(function(x) { return x.hp <= 0; });
-    var injured = state.party.filter(function(x) { return x.hp > 0 && x.hp < x.maxHp * 0.5; });
+    var fallen = state.party.find(function(x) { return x.hp <= 0 && !x.isAbsent; });
+    var injured = state.party.filter(function(x) { return !x.isAbsent && x.hp > 0 && x.hp < x.maxHp * 0.5; });
     var reviveSpell = p.kyu === 'A1' ? 'ゼオリク' : 'ゼオラル';
     var healSpell = (p.kyu === 'B1' || p.kyu === 'B2') ? 'ベホマズー' : 'ベホマロー';
     if (fallen && nextBattleRng() < 0.55) {
@@ -532,7 +545,7 @@ function performRacerAction(p) {
       SoundFX.spell();
       addBattleLog('▶ ' + p.name + 'の「' + healSpell + '」！ パーティの体力が回復した！', 'text-emerald-300');
       for (var i = 0; i < state.party.length; i++) {
-        if (state.party[i].hp > 0) {
+        if (!state.party[i].isAbsent && state.party[i].hp > 0) {
           var prevHp = state.party[i].hp;
           state.party[i].hp = Math.min(state.party[i].maxHp, state.party[i].hp + 68);
           var healed = state.party[i].hp - prevHp;
@@ -625,7 +638,7 @@ function performRacerAction(p) {
 }
 
 function applyKnockoutGoldPenalty(target) {
-  if (!target || target.hp > 0) return;
+  if (!target || target.isAbsent || target.hp > 0) return;
   if (state.battle.mode !== 'mob') {
     target.goldEarned = Math.floor(target.goldEarned * 0.5);
     target.koPenaltyApplied = true;
@@ -637,7 +650,7 @@ function applyKnockoutGoldPenalty(target) {
 
 function performBossAction() {
   if (state.battle.bossHp <= 0 && state.battle.queenHp <= 0) return;
-  var alive = state.party.filter(function(p) { return p.hp > 0; });
+  var alive = state.party.filter(function(p) { return p.hp > 0 && !p.isAbsent; });
   if (alive.length === 0) return;
 
   if (state.battle.mode === 'mob' && state.battle.mobTemplate) {
@@ -729,14 +742,14 @@ function finishBattle() {
   state.battle.finished = true;
 
   if (state.battle.mode === 'mob') {
-    var mName = state.battle.mobTemplate ? state.battle.mobTemplate.name : '魔物';
     var bonus = state.battle.mobTemplate ? Math.round((state.battle.mobTemplate.gold || 90) / 6) : 15;
-    state.party.forEach(function(p) { p.goldEarned += bonus; });
+    state.party.forEach(function(p) { if (!p.isAbsent) p.goldEarned += bonus; });
     SoundFX.confirm();
   } else {
     needsNewGameReset = true;
     for (var i = 0; i < state.party.length; i++) {
       var p = state.party[i];
+      if (p.isAbsent) continue;
       if (p.hp > 0) {
         p.goldEarned += Math.round(150 + (p.hp / p.maxHp) * 200);
       } else if (!p.koPenaltyApplied) {
@@ -810,21 +823,29 @@ function renderBattleUI() {
   }
 
   bar.innerHTML = state.party.map(function(p) {
-    var r = p.hp / p.maxHp;
-    var dead = p.hp <= 0;
-    var mpOut = p.mp < p.mpCost;
-    var isActing = !dead && state.battle.lastActorTeiban === p.teiban;
-    var borderCls = dead ? 'border-red-500 bg-red-950/50 text-red-400' : (r < 0.35 ? 'border-yellow-400 bg-yellow-950/35 text-yellow-300' : 'border-white bg-slate-950 text-white');
-    var hpColor = dead ? 'text-red-400' : (r < 0.35 ? 'text-yellow-300' : 'text-emerald-400');
-    var mpColor = mpOut ? 'text-rose-400' : 'text-cyan-300';
+    var isAbsent = Boolean(p.isAbsent);
+    var r = (!isAbsent && p.maxHp > 0) ? (p.hp / p.maxHp) : 0;
+    var dead = !isAbsent && p.hp <= 0;
+    var mpOut = !isAbsent && p.mp < p.mpCost;
+    var isActing = !isAbsent && !dead && state.battle.lastActorTeiban === p.teiban;
+    var borderCls = isAbsent
+      ? 'border-slate-600 bg-slate-900/60 text-slate-400 opacity-65'
+      : (dead ? 'border-red-500 bg-red-950/50 text-red-400' : (r < 0.35 ? 'border-yellow-400 bg-yellow-950/35 text-yellow-300' : 'border-white bg-slate-950 text-white'));
+    var hpColor = isAbsent ? 'text-slate-400' : (dead ? 'text-red-400' : (r < 0.35 ? 'text-yellow-300' : 'text-emerald-400'));
+    var mpColor = isAbsent ? 'text-slate-400' : (mpOut ? 'text-rose-400' : 'text-cyan-300');
+    var statusTag = isAbsent
+      ? ' <span class="text-[9px] text-slate-400 font-bold">[欠場]</span>'
+      : (dead ? ' <span class="text-[9px] text-red-400 font-bold">[不能]</span>' : '');
+    var spriteWrapCls = isAbsent ? 'relative shrink-0 grayscale opacity-60' : 'relative shrink-0';
+
     return '<div id="racerCard-' + p.teiban + '" class="relative p-1.5 sm:p-2.5 rounded-lg border-2 ' + borderCls + (isActing ? ' dq-acting-card' : '') + ' text-xs flex items-center justify-between gap-1.5 sm:gap-2.5">' +
       '<div class="flex items-center gap-1.5 sm:gap-2 font-bold min-w-0">' +
-        '<div class="relative shrink-0">' + renderRacerSpriteSvg(p, p.gender, 'w-7 h-7 sm:w-10 sm:h-10') + '<span class="boat-badge boat-' + p.teiban + ' !w-3.5 !h-3.5 !text-[9px] sm:!w-4 sm:!h-4 sm:!text-[10px] absolute -top-1 -left-1">' + p.teiban + '</span></div>' +
-        '<div class="min-w-0"><div class="truncate text-xs sm:text-base leading-tight">' + esc(p.name) + (dead ? ' <span class="text-[9px] text-red-400 font-bold">[不能]</span>' : '') + '</div><div class="text-[10px] sm:text-[11px] text-cyan-300 truncate leading-tight">' + (p.gender === 'F' ? '♀' : '♂') + ' ' + esc(p.jobShort) + (mpOut && !dead ? ' <span class="text-rose-400">[MP切]</span>' : '') + '</div></div>' +
+        '<div class="' + spriteWrapCls + '">' + renderRacerSpriteSvg(p, p.gender, 'w-7 h-7 sm:w-10 sm:h-10') + '<span class="boat-badge boat-' + p.teiban + ' !w-3.5 !h-3.5 !text-[9px] sm:!w-4 sm:!h-4 sm:!text-[10px] absolute -top-1 -left-1">' + p.teiban + '</span></div>' +
+        '<div class="min-w-0"><div class="truncate text-xs sm:text-base leading-tight">' + esc(p.name) + statusTag + '</div><div class="text-[10px] sm:text-[11px] text-cyan-300 truncate leading-tight">' + (p.gender === 'F' ? '♀' : '♂') + ' ' + esc(p.jobShort) + (mpOut && !dead ? ' <span class="text-rose-400">[MP切]</span>' : '') + '</div></div>' +
       '</div>' +
       '<div class="shrink-0 text-right font-mono leading-tight space-y-0.5">' +
-        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">H</span><span class="text-xs sm:text-base font-bold ' + hpColor + '">' + p.hp + '</span><span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxHp + '</span></div>' +
-        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">M</span><span class="text-xs sm:text-base font-bold ' + mpColor + '">' + p.mp + '</span><span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxMp + '</span></div>' +
+        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">H</span><span class="text-xs sm:text-base font-bold ' + hpColor + '">' + (isAbsent ? '-' : p.hp) + '</span>' + (isAbsent ? '' : '<span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxHp + '</span>') + '</div>' +
+        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">M</span><span class="text-xs sm:text-base font-bold ' + mpColor + '">' + (isAbsent ? '-' : p.mp) + '</span>' + (isAbsent ? '' : '<span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxMp + '</span>') + '</div>' +
       '</div>' +
     '</div>';
   }).join('');
