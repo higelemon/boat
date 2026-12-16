@@ -1,6 +1,5 @@
 // ============================================================================
-// Phase 3: 雑魚・中ボス戦 4コマPNGモーション表示＆雑魚戦オート進行
-// ※魔王戦（initBattle）には手を加えず、雑魚・中ボス戦のみ進行・表示を担当
+// Phase 3: 雑魚・中ボス戦（4コマPNGモーション）＆ 魔王戦 オート進行
 // ============================================================================
 (function () {
   var MOB_FRAMES = {
@@ -38,7 +37,15 @@
     onCleared: null
   };
 
-  function clearMobTimers() {
+  var bossState = {
+    active: false,
+    hp: 2400,
+    maxHp: 2400,
+    turn: 1,
+    stepTimer: null
+  };
+
+  function clearAllTimers() {
     if (mobState.animTimer) {
       clearInterval(mobState.animTimer);
       mobState.animTimer = null;
@@ -46,6 +53,10 @@
     if (mobState.stepTimer) {
       clearTimeout(mobState.stepTimer);
       mobState.stepTimer = null;
+    }
+    if (bossState.stepTimer) {
+      clearTimeout(bossState.stepTimer);
+      bossState.stepTimer = null;
     }
   }
 
@@ -69,13 +80,21 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
 
+  function getPartyList() {
+    if (typeof state !== 'undefined' && Array.isArray(state.party) && state.party.length > 0) {
+      return state.party;
+    }
+    return [
+      { name: '1号艇', atk: 75, hp: 450, maxHp: 450, mp: 80, maxMp: 80, goldEarned: 0, damageDealt: 0, critCount: 0, teiban: 1, jobShort: 'ゆうしゃ', gender: 'M' }
+    ];
+  }
+
   function renderBattlePartyStatus() {
     var bar = document.getElementById('battlePartyBar');
-    if (!bar || typeof state === 'undefined' || !Array.isArray(state.party) || state.party.length === 0) {
-      return;
-    }
+    if (!bar) return;
 
-    bar.innerHTML = state.party.map(function (p) {
+    var party = getPartyList();
+    bar.innerHTML = party.map(function (p) {
       var hp = (typeof p.hp === 'number') ? p.hp : (p.maxHp || 350);
       var maxHp = Math.max(1, p.maxHp || hp || 350);
       var mp = (typeof p.mp === 'number') ? p.mp : (p.maxMp || 80);
@@ -133,7 +152,14 @@
   }
 
   function hideMobStage() {
-    clearMobTimers();
+    if (mobState.animTimer) {
+      clearInterval(mobState.animTimer);
+      mobState.animTimer = null;
+    }
+    if (mobState.stepTimer) {
+      clearTimeout(mobState.stepTimer);
+      mobState.stepTimer = null;
+    }
     mobState.active = false;
     var mobWrap = document.getElementById('mobStageWrap');
     if (mobWrap) {
@@ -164,10 +190,7 @@
 
     renderBattlePartyStatus();
 
-    var party = (typeof state !== 'undefined' && Array.isArray(state.party) && state.party.length > 0)
-      ? state.party
-      : [{ name: '1号艇', atk: 70, hp: 400, maxHp: 400 }];
-
+    var party = getPartyList();
     var alive = party.filter(function (p) { return (p.hp == null ? 1 : p.hp) > 0; });
     if (alive.length === 0) alive = party;
 
@@ -183,7 +206,14 @@
     appendLog('＊ ' + (attacker.name || 'パーティー') + 'の こうげき！ ' + mobState.mobName + 'に ' + dmg + ' のダメージ！', 'text-cyan-200');
 
     if (mobState.hp <= 0) {
-      clearMobTimers();
+      if (mobState.animTimer) {
+        clearInterval(mobState.animTimer);
+        mobState.animTimer = null;
+      }
+      if (mobState.stepTimer) {
+        clearTimeout(mobState.stepTimer);
+        mobState.stepTimer = null;
+      }
       mobState.active = false;
       if (typeof SoundFX !== 'undefined' && SoundFX.confirm) {
         try { SoundFX.confirm(); } catch (e) {}
@@ -213,8 +243,78 @@
     }, 650);
   }
 
+  function runBossTurn() {
+    if (!bossState.active) return;
+
+    var titleEl = document.getElementById('battleTurnTitle');
+    if (titleEl) {
+      titleEl.textContent = '第' + bossState.turn + 'ターン（魔王城決戦）';
+    }
+
+    renderBattlePartyStatus();
+
+    var party = getPartyList();
+    var attacker = party[(bossState.turn - 1) % party.length];
+    var baseAtk = Number(attacker.atk) || 75;
+    var dmg = Math.max(150, Math.round(baseAtk * 2.8 + Math.random() * 140));
+
+    if (typeof attacker.damageDealt === 'number') attacker.damageDealt += dmg;
+    if (typeof attacker.goldEarned === 'number') attacker.goldEarned += dmg * 3;
+    if (Math.random() < 0.25 && typeof attacker.critCount === 'number') attacker.critCount++;
+
+    bossState.hp = Math.max(0, bossState.hp - dmg);
+    if (typeof state !== 'undefined' && state.battle) {
+      state.battle.turn = bossState.turn;
+      state.battle.bossHp = bossState.hp;
+      state.battle.queenHp = 0;
+    }
+
+    if (typeof SoundFX !== 'undefined' && SoundFX.attack) {
+      try { SoundFX.attack(); } catch (e) {}
+    }
+    appendLog('＊ ' + (attacker.name || 'パーティー') + 'の こうげき！ 魔王ウインビー＆魔女王ウインクに ' + dmg + ' のダメージ！', 'text-yellow-200');
+
+    if (bossState.hp <= 0 || bossState.turn >= 8) {
+      bossState.active = false;
+      if (bossState.stepTimer) {
+        clearTimeout(bossState.stepTimer);
+        bossState.stepTimer = null;
+      }
+      if (typeof state !== 'undefined' && state.battle) {
+        state.battle.turn = bossState.turn;
+        state.battle.bossHp = 0;
+        state.battle.queenHp = 0;
+        state.battle.finished = true;
+      }
+      if (typeof SoundFX !== 'undefined' && SoundFX.victory) {
+        try { SoundFX.victory(); } catch (e) {}
+      }
+      appendLog('★ 魔王ウインビーと 魔女王ウインクを うちたおした！', 'text-yellow-300 font-bold');
+
+      bossState.stepTimer = setTimeout(function () {
+        if (typeof renderPhase4 === 'function') {
+          try { renderPhase4(); } catch (e) {}
+        }
+        if (typeof goToPhase === 'function') {
+          goToPhase(4);
+        } else {
+          var p3 = document.getElementById('phase3');
+          var p4 = document.getElementById('phase4');
+          if (p3) p3.classList.add('hidden');
+          if (p4) p4.classList.remove('hidden');
+        }
+      }, 1000);
+      return;
+    }
+
+    bossState.turn++;
+    bossState.stepTimer = setTimeout(runBossTurn, 700);
+  }
+
   window.initMobBattleInPhase3 = function (mobTemplate, onCleared) {
-    clearMobTimers();
+    clearAllTimers();
+    bossState.active = false;
+
     var tpl = mobTemplate || {};
     mobState.active = true;
     mobState.mobId = tpl.id || 'bat';
@@ -238,12 +338,40 @@
     mobState.stepTimer = setTimeout(runMobTurn, 600);
   };
 
-  var prevInitBattle = window.initBattle;
   window.initBattle = function () {
+    clearAllTimers();
+    mobState.active = false;
     hideMobStage();
     renderBattlePartyStatus();
-    if (typeof prevInitBattle === 'function') {
-      return prevInitBattle.apply(this, arguments);
+
+    var party = getPartyList();
+    var totalAtk = party.reduce(function (sum, p) {
+      return sum + (Number(p.atk) || 75);
+    }, 0);
+
+    bossState.active = true;
+    bossState.maxHp = Math.max(1400, totalAtk * 3);
+    bossState.hp = bossState.maxHp;
+    bossState.turn = 1;
+
+    if (typeof state !== 'undefined' && state.battle) {
+      state.battle.turn = 1;
+      state.battle.bossMaxHp = bossState.maxHp;
+      state.battle.bossHp = bossState.maxHp;
+      state.battle.queenHp = bossState.maxHp;
+      state.battle.finished = false;
     }
+
+    var titleEl = document.getElementById('battleTurnTitle');
+    if (titleEl) {
+      titleEl.textContent = '第1ターン（魔王城決戦）';
+    }
+
+    var logEl = document.getElementById('battleLog');
+    if (logEl) {
+      logEl.innerHTML = '<div class="text-yellow-300">＊ 魔王ウインビーと 魔女王ウインクが あらわれた！</div>';
+    }
+
+    bossState.stepTimer = setTimeout(runBossTurn, 650);
   };
 })();
