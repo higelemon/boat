@@ -489,7 +489,7 @@ header.dq-window img {
    Phase Field: フィールド画面
    -------------------------------------------------- */
 #fieldCanvas {
-  max-height: 70dvh !important;
+  max-height: 84dvh !important;
   object-fit: contain;
 }
 
