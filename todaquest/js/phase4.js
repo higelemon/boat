@@ -417,3 +417,73 @@ function renderPhase4() {
     };
   }
 })();
+// ============================================================================
+// Phase 4 スマホ専用タブ切り替え（推奨買い目 ⇔ ランキング）
+// ============================================================================
+(function () {
+  var activeTab = 'ranking'; // 初期表示: 'bets'（推奨買い目） / 'ranking'（ランキング）
+
+  function applyPhase4MobileTab(tabName) {
+    activeTab = tabName;
+    var rankingList = document.getElementById('goldRankingList');
+    var ticketsGrid = document.getElementById('ticketsGrid');
+    var rankingSec = rankingList ? rankingList.parentElement : null;
+    var betsSec = ticketsGrid ? ticketsGrid.parentElement : null;
+
+    if (rankingSec) rankingSec.classList.toggle('p4-mobile-hidden', tabName !== 'ranking');
+    if (betsSec) betsSec.classList.toggle('p4-mobile-hidden', tabName !== 'bets');
+
+    var btnBets = document.getElementById('p4TabBetsBtn');
+    var btnRank = document.getElementById('p4TabRankBtn');
+    if (btnBets && btnRank) {
+      var activeStyle = 'background:#7c4a1d;color:#fffbeb;border-color:#4a2b0f;box-shadow:inset 0 -2px 0 rgba(0,0,0,0.2);';
+      var idleStyle = 'background:#f5e6c8;color:#5c3d1e;border-color:#b08d57;box-shadow:none;';
+      btnBets.setAttribute('style', tabName === 'bets' ? activeStyle : idleStyle);
+      btnRank.setAttribute('style', tabName === 'ranking' ? activeStyle : idleStyle);
+    }
+  }
+
+  function setupPhase4MobileTabs() {
+    var rankingList = document.getElementById('goldRankingList');
+    var rankingSec = rankingList ? rankingList.parentElement : null;
+    if (!rankingSec || !rankingSec.parentNode) return;
+
+    var tabBar = document.getElementById('p4MobileTabs');
+    if (!tabBar) {
+      tabBar = document.createElement('div');
+      tabBar.id = 'p4MobileTabs';
+      tabBar.className = 'sm:hidden grid grid-cols-2 gap-1.5 mb-2.5';
+      tabBar.innerHTML =
+        '<button type="button" id="p4TabBetsBtn" class="py-2 px-2 rounded-lg border-2 font-bold text-xs transition">🎯 推奨買い目</button>' +
+        '<button type="button" id="p4TabRankBtn" class="py-2 px-2 rounded-lg border-2 font-bold text-xs transition">👑 ランキング</button>';
+
+      rankingSec.parentNode.insertBefore(tabBar, rankingSec);
+
+      document.getElementById('p4TabBetsBtn').addEventListener('click', function () {
+        if (typeof SoundFX !== 'undefined' && SoundFX.cursor) SoundFX.cursor();
+        applyPhase4MobileTab('bets');
+      });
+      document.getElementById('p4TabRankBtn').addEventListener('click', function () {
+        if (typeof SoundFX !== 'undefined' && SoundFX.cursor) SoundFX.cursor();
+        applyPhase4MobileTab('ranking');
+      });
+    }
+
+    // 公式確定バナーをタブのすぐ上に配置（どちらのタブでも常時表示）
+    var banner = document.getElementById('dqOfficialResultBanner');
+    if (banner && tabBar.parentNode) {
+      tabBar.parentNode.insertBefore(banner, tabBar);
+    }
+
+    applyPhase4MobileTab(activeTab);
+  }
+
+  if (typeof window.renderPhase4 === 'function') {
+    var prevRenderPhase4 = window.renderPhase4;
+    window.renderPhase4 = function () {
+      var ret = prevRenderPhase4.apply(this, arguments);
+      setTimeout(setupPhase4MobileTabs, 90);
+      return ret;
+    };
+  }
+})();
