@@ -207,7 +207,7 @@ function initMobBattleInPhase3(template, onWinCallback) {
     finished: false,
     autoTimer: null,
     speedMode: 2,
-    rngState: (Date.now() >>> 0)
+    rngState: (computeBattleSeed() ^ Math.imul((cleared + 1), 2654435761)) >>> 0
   };
 
   if ($('#bossSpriteWrap')) $('#bossSpriteWrap').classList.add('hidden');
