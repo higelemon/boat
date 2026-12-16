@@ -484,7 +484,7 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   }
 
   /* --------------------------------------------------
-     Phase 3: バトル画面（敵グラフィック＆ログ拡大）
+     Phase 3: バトル画面（敵グラフィック＆ログさらに拡大＋見切れ防止）
      -------------------------------------------------- */
   #phase3 .grid {
     gap: 8px !important;
@@ -493,21 +493,29 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
     margin-bottom: 4px !important;
   }
   #battleStageBox {
-    min-height: 192px !important;
-    max-height: 215px !important;
+    min-height: 225px !important;
+    max-height: 250px !important;
     padding: 6px 4px !important;
   }
+  /* 魔王＆魔女王（2体並び） */
   #bossSpriteWrap,
-  #queenSpriteWrap,
-  #mobSpriteBox {
-    width: 152px !important;
-    height: 168px !important;
+  #queenSpriteWrap {
+    width: 166px !important;
+    height: 182px !important;
   }
   #maouWinbySvg,
-  #majooWinkSvg,
+  #majooWinkSvg {
+    width: 158px !important;
+    height: 158px !important;
+  }
+  /* 雑魚モンスター（1体なので大きく表示） */
+  #mobSpriteBox {
+    width: 200px !important;
+    height: 212px !important;
+  }
   #mobSpriteVisual {
-    width: 144px !important;
-    height: 144px !important;
+    width: 186px !important;
+    height: 186px !important;
   }
   #battlePartyBar {
     gap: 5px !important;
@@ -519,10 +527,12 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
     font-size: 10.5px !important;
   }
   #battleLog {
-    height: 168px !important;
+    height: 210px !important;
     padding: 8px 10px !important;
-    font-size: 12px !important;
+    font-size: 12.5px !important;
     line-height: 1.38 !important;
+    overflow-y: auto !important;
+    justify-content: flex-end !important;
   }
 
 /* ランキング見出しと討伐バッジを1行に収める */
