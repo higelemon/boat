@@ -875,6 +875,7 @@ function addBattleLog(msg, cls) {
   d.textContent = msg;
   log.appendChild(d);
   while (log.children.length > 7) log.removeChild(log.firstElementChild);
+  log.scrollTop = log.scrollHeight;
 }
 
 // ニューゲーム（フィールド開始）時にパーティを全回復・戦績リセットするフック
