@@ -374,7 +374,15 @@ function getRaceStageInfo(t) {
 
 function prepareTurnQueue() {
   var t = state.battle.turn;
-  var turnTitleEl = $('#battleTurnTitle');    if (state.battle.mode === 'mob') { var mName = state.battle.mobTemplate ? state.battle.mobTemplate.name : '魔物'; if (turnTitleEl) turnTitleEl.textContent = '道中エンカウント戦（' + mName + '・第' + t + 'ターン）'; } else { var stageInfo = getRaceStageInfo(t); if (turnTitleEl) turnTitleEl.textContent = '第' + t + 'ターン（' + stageInfo.title + '）'; var pills = $$('.stage-pill');
+  var turnTitleEl = $('#battleTurnTitle');
+
+  if (state.battle.mode === 'mob') {
+    var mName = state.battle.mobTemplate ? state.battle.mobTemplate.name : '魔物';
+    if (turnTitleEl) turnTitleEl.textContent = '道中エンカウント戦（' + mName + '・第' + t + 'ターン）';
+  } else {
+    var stageInfo = getRaceStageInfo(t);
+    if (turnTitleEl) turnTitleEl.textContent = '第' + t + 'ターン（' + stageInfo.title + '）';
+    var pills = $$('.stage-pill');
     for (var i = 0; i < pills.length; i++) {
       var s = Number(pills[i].getAttribute('data-stage'));
       pills[i].className = (s === stageInfo.stage)
@@ -498,4 +506,340 @@ function performRacerAction(p) {
       p.mp = Math.max(0, p.mp - healCost);
       p.spellCount++;
       fallen.hp = Math.round(fallen.maxHp * (p.kyu === 'A1' ? 0.85 : 0.55));
-      state.battle.popups.push({ targetType: 'racer', teiban
+      state.battle.popups.push({ targetType: 'racer', teiban: fallen.teiban, value: String(fallen.hp), style: 'heal' });
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'は「' + reviveSpell + '」をとなえた！ ' + fallen.name + 'が復活！', 'text-emerald-300 font-bold');
+      p.goldEarned += 175;
+      return;
+    } else if (injured.length >= 2 && nextBattleRng() < 0.45) {
+      p.mp = Math.max(0, p.mp - healCost);
+      p.spellCount++;
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'の「' + healSpell + '」！ パーティの体力が回復した！', 'text-emerald-300');
+      for (var i = 0; i < state.party.length; i++) {
+        if (state.party[i].hp > 0) {
+          var prevHp = state.party[i].hp;
+          state.party[i].hp = Math.min(state.party[i].maxHp, state.party[i].hp + 68);
+          var healed = state.party[i].hp - prevHp;
+          if (healed > 0) state.battle.popups.push({ targetType: 'racer', teiban: state.party[i].teiban, value: String(healed), style: 'heal' });
+        }
+      }
+      p.goldEarned += 145;
+      return;
+    }
+  }
+
+  var enemyTargets = [];
+  if (state.battle.bossHp > 0) {
+    var bName = state.battle.mode === 'mob' && state.battle.mobTemplate ? state.battle.mobTemplate.name : 'ウインビー';
+    enemyTargets.push({ id: 'boss', name: bName });
+  }
+  if (state.battle.queenHp > 0) enemyTargets.push({ id: 'queen', name: 'ウインク' });
+  if (enemyTargets.length === 0) return;
+  var targetEnemy = enemyTargets[Math.floor(nextBattleRng() * enemyTargets.length)];
+
+  var canUseSpell = p.mp >= p.mpCost;
+  var canUseUlt = p.mp >= ultCost;
+  var isUlt = state.battle.mode !== 'mob' && canUseUlt && (stageInfo.stage === 5 || state.battle.bossAwakened || state.battle.queenAwakened) && nextBattleRng() < 0.48;
+  var useSpell = !isUlt && canUseSpell && (nextBattleRng() < (state.battle.mode === 'mob' ? 0.35 : 0.72));
+
+  var baseStatPower = p.atk;
+  var critChance = clamp(0.04 + p.luk / 750 + ((p.kyu === 'B1' || p.kyu === 'B2') ? 0.02 : 0), 0.04, 0.22);
+
+  if (p.role === 'phys_heavy') baseStatPower = p.atk * 1.15 + p.dex * 0.35;
+  else if (p.role === 'speed_crit') { baseStatPower = p.spd * 1.12 + p.atk * 0.4; critChance = clamp(critChance + 0.07, 0.09, 0.28); }
+  else if (p.role === 'tech_combo') baseStatPower = p.dex * 1.14 + p.spd * 0.42;
+  else if (p.role === 'magic_heal') baseStatPower = p.int * 1.18 + p.dex * 0.35;
+  else if (p.role === 'gamble_wild') { baseStatPower = (p.luk * 1.05 + p.spd * 0.45) * (0.75 + nextBattleRng() * 0.65); critChance = clamp(critChance + 0.06, 0.08, 0.26); }
+
+  var isCrit = nextBattleRng() < critChance;
+  var dmg = 0, goldGain = 0;
+
+  if (isUlt) {
+    p.mp = Math.max(0, p.mp - ultCost);
+    p.spellCount++;
+    dmg = Math.round(baseStatPower * 1.52 * tierScale * underdogBoost * (0.92 + nextBattleRng() * 0.24));
+    if (isCrit) { p.critCount++; dmg = Math.round(dmg * 1.35); }
+    SoundFX.crit();
+    addBattleLog('▶ ' + p.name + 'の奥義「' + p.ultName + '」が' + targetEnemy.name + 'に炸裂！！', 'text-yellow-300 font-bold');
+    goldGain = Math.round(dmg * 1.35);
+  } else if (useSpell) {
+    p.mp = Math.max(0, p.mp - p.mpCost);
+    p.spellCount++;
+    dmg = Math.round(baseStatPower * 1.24 * tierScale * underdogBoost * (0.90 + nextBattleRng() * 0.24));
+    if (isCrit) {
+      p.critCount++; dmg = Math.round(dmg * 1.42); SoundFX.crit();
+      addBattleLog('▶ ' + p.name + 'の「' + p.spellName + '」！ ' + targetEnemy.name + 'に会心の一撃！', 'text-yellow-300 font-bold');
+    } else {
+      SoundFX.spell();
+      addBattleLog('▶ ' + p.name + 'は' + targetEnemy.name + 'へ「' + p.spellName + '」をくりだした！', 'text-cyan-300');
+    }
+    goldGain = Math.round(dmg * 1.18);
+  } else {
+    dmg = Math.round(baseStatPower * 0.92 * tierScale * underdogBoost * (0.88 + nextBattleRng() * 0.26));
+    if (isCrit) {
+      p.critCount++; dmg = Math.round(dmg * 1.55); SoundFX.crit();
+      addBattleLog('▶ ' + p.name + 'の会心の一撃！「' + p.normalAttack + '」が' + targetEnemy.name + 'に炸裂！', 'text-yellow-300 font-bold');
+      goldGain = Math.round(dmg * 1.25);
+    } else {
+      SoundFX.attack();
+      addBattleLog('▶ ' + p.name + 'の「' + p.normalAttack + '」が' + targetEnemy.name + 'をおそう！', 'text-white');
+      goldGain = Math.round(dmg * 1.0);
+    }
+  }
+
+  state.battle.lastHitEnemy = targetEnemy.id;
+  state.battle.popups.push({ targetType: 'enemy', enemyId: targetEnemy.id, value: String(dmg), style: (isCrit || isUlt) ? 'crit' : 'damage' });
+
+  if (targetEnemy.id === 'boss') {
+    var prevBossHp = state.battle.bossHp;
+    state.battle.bossHp = Math.max(0, state.battle.bossHp - dmg);
+    if (prevBossHp > 0 && state.battle.bossHp <= 0) markEnemyDefeated('boss');
+  } else {
+    var prevQueenHp = state.battle.queenHp;
+    state.battle.queenHp = Math.max(0, state.battle.queenHp - dmg);
+    if (prevQueenHp > 0 && state.battle.queenHp <= 0) markEnemyDefeated('queen');
+  }
+
+  if (state.battle.mode === 'mob') {
+    p.goldEarned += Math.round(goldGain * 0.25);
+  } else {
+    p.damageDealt += dmg;
+    p.goldEarned += goldGain;
+  }
+}
+
+function applyKnockoutGoldPenalty(target) {
+  if (!target || target.hp > 0) return;
+  if (state.battle.mode !== 'mob') {
+    target.goldEarned = Math.floor(target.goldEarned * 0.5);
+    target.koPenaltyApplied = true;
+    addBattleLog('💀 ' + target.name + 'は チカラつきた！ 獲得ゴールドが 半分になった！', 'text-red-400 font-bold');
+  } else {
+    addBattleLog('💀 ' + target.name + 'は チカラつきた！', 'text-red-400 font-bold');
+  }
+}
+
+function performBossAction() {
+  if (state.battle.bossHp <= 0 && state.battle.queenHp <= 0) return;
+  var alive = state.party.filter(function(p) { return p.hp > 0; });
+  if (alive.length === 0) return;
+
+  if (state.battle.mode === 'mob' && state.battle.mobTemplate) {
+    var mob = state.battle.mobTemplate;
+    var mobTarget = alive[Math.floor(nextBattleRng() * alive.length)];
+    var mobDmg = Math.max(8, Math.round((mob.atk || 25) * (0.85 + nextBattleRng() * 0.35)));
+    mobTarget.hp = Math.max(0, mobTarget.hp - mobDmg);
+    state.battle.popups.push({ targetType: 'racer', teiban: mobTarget.teiban, value: String(mobDmg), style: 'damage' });
+    SoundFX.damageTaken();
+    addBattleLog('◆ ' + mob.name + ' のこうげき！ ' + mobTarget.name + ' に ' + mobDmg + ' のダメージ！', 'text-red-300');
+    if (mobTarget.hp <= 0) applyKnockoutGoldPenalty(mobTarget);
+    return;
+  }
+
+  var bossNeedsHeal = state.battle.bossHp > 0 && state.battle.bossHp < state.battle.bossMaxHp * 0.82;
+  var queenNeedsHeal = state.battle.queenHp > 0 && state.battle.queenHp < state.battle.queenMaxHp * 0.82;
+  if (state.battle.queenHp > 0 && (bossNeedsHeal || queenNeedsHeal) && nextBattleRng() < 0.36) {
+    var healSpellName = state.battle.queenAwakened ? 'しん・愛のベホマズー' : '荒川湧水のベホマロー';
+    var baseHeal = state.battle.queenAwakened ? 210 : 140;
+    SoundFX.spell();
+    addBattleLog('◆ 魔女王ウインクは「' + healSpellName + '」をとなえた！', 'text-emerald-300 font-bold');
+
+    if (state.battle.bossHp > 0 && state.battle.bossHp < state.battle.bossMaxHp) {
+      var bHeal = Math.min(state.battle.bossMaxHp - state.battle.bossHp, Math.round(baseHeal * (0.9 + nextBattleRng() * 0.25)));
+      if (bHeal > 0) {
+        state.battle.bossHp += bHeal;
+        state.battle.popups.push({ targetType: 'enemy', enemyId: 'boss', value: String(bHeal), style: 'heal' });
+      }
+    }
+    if (state.battle.queenHp > 0 && state.battle.queenHp < state.battle.queenMaxHp) {
+      var qHeal = Math.min(state.battle.queenMaxHp - state.battle.queenHp, Math.round(baseHeal * (0.85 + nextBattleRng() * 0.25)));
+      if (qHeal > 0) {
+        state.battle.queenHp += qHeal;
+        state.battle.popups.push({ targetType: 'enemy', enemyId: 'queen', value: String(qHeal), style: 'heal' });
+      }
+    }
+    return;
+  }
+
+  var moves = [];
+  if (state.battle.bossHp > 0) {
+    if (state.battle.bossFinalForm) {
+      moves.push({ actor: '覇王・究極ウインビー', name: '荒川氾濫・覇王メイルストロム', type: 'all', base: 64 });
+      moves.push({ actor: '覇王・究極ウインビー', name: '戸田神拳・アルティメットまくり', type: 'single', base: 138 });
+    } else if (state.battle.bossAwakened) {
+      moves.push({ actor: 'しん・ウインビー', name: 'しん・荒川大激流', type: 'all', base: 48 });
+      moves.push({ actor: 'しん・ウインビー', name: '破壊神つうこんのいちげき', type: 'single', base: 110 });
+    } else {
+      moves.push({ actor: '魔王ウインビー', name: '戸田のせまい水面・荒川濁流', type: 'all', base: 32 });
+      moves.push({ actor: '魔王ウインビー', name: '引き波スマッシュ', type: 'single', base: 65 });
+    }
+  }
+  if (state.battle.queenHp > 0) {
+    var qActor = state.battle.queenAwakened ? 'しん・ウインク' : '魔女王ウインク';
+    if (state.battle.queenAwakened) {
+      moves.push({ actor: qActor, name: '魅惑の荒川ピンク鉄砲水', type: 'all', base: 48 });
+      moves.push({ actor: qActor, name: '冷酷ウインク・ハートブレイク', type: 'single', base: 110 });
+    } else {
+      moves.push({ actor: qActor, name: '小悪魔の川風・引き波トラップ', type: 'all', base: 32 });
+      moves.push({ actor: qActor, name: 'ラブリー・キャビテーション', type: 'single', base: 65 });
+    }
+  }
+
+  var m = moves[Math.floor(nextBattleRng() * moves.length)];
+  SoundFX.damageTaken();
+
+  if (m.type === 'all') {
+    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」！ 荒川の激流がパーティを襲う！', 'text-red-400 font-bold');
+    for (var i = 0; i < alive.length; i++) {
+      var taken = Math.max(8, Math.round(m.base * (0.8 + nextBattleRng() * 0.4)));
+      alive[i].hp = Math.max(0, alive[i].hp - taken);
+      state.battle.popups.push({ targetType: 'racer', teiban: alive[i].teiban, value: String(taken), style: 'damage' });
+      if (alive[i].hp <= 0) applyKnockoutGoldPenalty(alive[i]);
+    }
+  } else {
+    var target = alive[Math.floor(nextBattleRng() * alive.length)];
+    var taken2 = Math.max(14, Math.round(m.base * (0.85 + nextBattleRng() * 0.4)));
+    target.hp = Math.max(0, target.hp - taken2);
+    state.battle.popups.push({ targetType: 'racer', teiban: target.teiban, value: String(taken2), style: 'damage' });
+    addBattleLog('◆ ' + m.actor + 'の「' + m.name + '」が ' + target.name + 'をおそう！', 'text-red-300');
+    if (target.hp <= 0) applyKnockoutGoldPenalty(target);
+  }
+}
+
+function finishBattle() {
+  if (state.battle.finished) return;
+  stopAutoBattle();
+  stopBattleSpriteAnim();
+  state.battle.finished = true;
+
+  if (state.battle.mode === 'mob') {
+    var mName = state.battle.mobTemplate ? state.battle.mobTemplate.name : '魔物';
+    var bonus = state.battle.mobTemplate ? Math.round((state.battle.mobTemplate.gold || 90) / 6) : 15;
+    state.party.forEach(function(p) { p.goldEarned += bonus; });
+    SoundFX.confirm();
+    addBattleLog('★ ' + mName + ' を撃破！ フィールドへもどります…', 'text-emerald-300 font-bold');
+  } else {
+    for (var i = 0; i < state.party.length; i++) {
+      var p = state.party[i];
+      if (p.hp > 0) {
+        p.goldEarned += Math.round(150 + (p.hp / p.maxHp) * 200);
+      } else if (!p.koPenaltyApplied) {
+        p.goldEarned = Math.floor(p.goldEarned * 0.5);
+        p.koPenaltyApplied = true;
+      }
+    }
+    var win = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
+    if (win) {
+      SoundFX.victory();
+      addBattleLog('★ 魔王ウインビーと 魔女王ウインクを すべて討伐しました！！', 'text-yellow-300 font-bold');
+    } else {
+      SoundFX.confirm();
+      addBattleLog('★ 全12ターン完走！ 獲得ゴールドを集計します。', 'text-cyan-300 font-bold');
+    }
+  }
+
+  if ($('#autoBattleBtn')) $('#autoBattleBtn').disabled = true;
+  if ($('#stepBattleBtn')) $('#stepBattleBtn').disabled = true;
+  if ($('#turnStepBtn')) $('#turnStepBtn').disabled = true;
+  if ($('#toPhase4Btn')) {
+    $('#toPhase4Btn').disabled = false;
+    $('#toPhase4Btn').classList.add('animate-pulse');
+  }
+  renderBattleUI();
+
+  clearBattleFinishTimer();
+  if (state.battle.mode === 'mob') {
+    var cb = state.battle.onMobWin;
+    state.battle.onMobWin = null;
+    battleFinishTimer = setTimeout(function() {
+      if (typeof cb === 'function') {
+        cb();
+      } else if (typeof goToPhase === 'function') {
+        goToPhase('field');
+      }
+    }, 1000);
+  } else {
+    battleFinishTimer = setTimeout(function() {
+      if (typeof renderPhase4 === 'function') renderPhase4();
+      if (typeof goToPhase === 'function') goToPhase(4);
+    }, 1400);
+  }
+}
+
+function spawnFloatingPopup(container, text, styleType) {
+  if (!container) return;
+  var old = container.querySelectorAll('.ff-dmg-popup');
+  for (var i = 0; i < old.length; i++) old[i].remove();
+  var pop = document.createElement('div');
+  var cls = styleType === 'crit' ? 'ff-dmg-crit' : (styleType === 'heal' ? 'ff-dmg-heal' : 'ff-dmg-damage');
+  pop.className = 'ff-dmg-popup ' + cls;
+  pop.textContent = text;
+  container.appendChild(pop);
+  setTimeout(function() { if (pop && pop.parentNode) pop.parentNode.removeChild(pop); }, 900);
+}
+
+function renderBattleUI() {
+  var bar = $('#battlePartyBar');
+  if (!bar) return;
+
+  if (state.battle.lastHitEnemy) {
+    var hitEl = state.battle.mode === 'mob'
+      ? $('#mobSpriteVisual')
+      : (state.battle.lastHitEnemy === 'boss' ? $('#maouWinbySvg') : $('#majooWinkSvg'));
+    if (hitEl) {
+      hitEl.classList.remove('dq-hit-shake');
+      void hitEl.offsetWidth;
+      hitEl.classList.add('dq-hit-shake');
+    }
+  }
+
+  bar.innerHTML = state.party.map(function(p) {
+    var r = p.hp / p.maxHp;
+    var dead = p.hp <= 0;
+    var mpOut = p.mp < p.mpCost;
+    var isActing = !dead && state.battle.lastActorTeiban === p.teiban;
+    var borderCls = dead ? 'border-red-500 bg-red-950/50 text-red-400' : (r < 0.35 ? 'border-yellow-400 bg-yellow-950/35 text-yellow-300' : 'border-white bg-slate-950 text-white');
+    var hpColor = dead ? 'text-red-400' : (r < 0.35 ? 'text-yellow-300' : 'text-emerald-400');
+    var mpColor = mpOut ? 'text-rose-400' : 'text-cyan-300';
+    return '<div id="racerCard-' + p.teiban + '" class="relative p-1.5 sm:p-2.5 rounded-lg border-2 ' + borderCls + (isActing ? ' dq-acting-card' : '') + ' text-xs flex items-center justify-between gap-1.5 sm:gap-2.5">' +
+      '<div class="flex items-center gap-1.5 sm:gap-2 font-bold min-w-0">' +
+        '<div class="relative shrink-0">' + renderRacerSpriteSvg(p, p.gender, 'w-7 h-7 sm:w-10 sm:h-10') + '<span class="boat-badge boat-' + p.teiban + ' !w-3.5 !h-3.5 !text-[9px] sm:!w-4 sm:!h-4 sm:!text-[10px] absolute -top-1 -left-1">' + p.teiban + '</span></div>' +
+        '<div class="min-w-0"><div class="truncate text-xs sm:text-base leading-tight">' + esc(p.name) + (dead ? ' <span class="text-[9px] text-red-400 font-bold">[不能]</span>' : '') + '</div><div class="text-[10px] sm:text-[11px] text-cyan-300 truncate leading-tight">' + (p.gender === 'F' ? '♀' : '♂') + ' ' + esc(p.jobShort) + (mpOut && !dead ? ' <span class="text-rose-400">[MP切]</span>' : '') + '</div></div>' +
+      '</div>' +
+      '<div class="shrink-0 text-right font-mono leading-tight space-y-0.5">' +
+        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">H</span><span class="text-xs sm:text-base font-bold ' + hpColor + '">' + p.hp + '</span><span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxHp + '</span></div>' +
+        '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">M</span><span class="text-xs sm:text-base font-bold ' + mpColor + '">' + p.mp + '</span><span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxMp + '</span></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  if (state.battle.popups && state.battle.popups.length > 0) {
+    for (var i = 0; i < state.battle.popups.length; i++) {
+      var popInfo = state.battle.popups[i];
+      if (popInfo.targetType === 'enemy') {
+        var enemyWrap = state.battle.mode === 'mob'
+          ? $('#mobSpriteBox')
+          : (popInfo.enemyId === 'boss' ? $('#bossSpriteWrap') : $('#queenSpriteWrap'));
+        spawnFloatingPopup(enemyWrap, popInfo.value, popInfo.style);
+      } else if (popInfo.targetType === 'racer') {
+        spawnFloatingPopup($('#racerCard-' + popInfo.teiban), popInfo.value, popInfo.style);
+      }
+    }
+    state.battle.popups = [];
+  }
+}
+
+function addBattleLog(msg, cls) {
+  cls = cls || 'text-slate-100';
+  var log = $('#battleLog');
+  if (!log) return;
+  var d = document.createElement('div');
+  d.className = cls + ' break-words whitespace-normal';
+  d.textContent = msg;
+  log.appendChild(d);
+  while (log.children.length > 7) log.removeChild(log.firstElementChild);
+}
+
+window.initBattle = initBattle;
+window.initMobBattleInPhase3 = initMobBattleInPhase3;
