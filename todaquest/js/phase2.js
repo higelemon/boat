@@ -195,13 +195,11 @@ function renderPhase2() {
           '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobKey === 'butouka' ? '★すばやさ' : 'すばやさ') + '</span><span class="font-mono text-yellow-300 font-bold text-sm">' + p.spd + '</span></div>' +
           '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobKey === 'touzoku' ? '★きようさ' : 'きようさ') + '</span><span class="font-mono text-orange-300 font-bold text-sm">' + p.dex + '</span></div>' +
           '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobKey === 'kenja' || p.jobKey === 'mahoutsukai' || p.jobKey === 'souryo' ? '★かしこさ' : 'かしこさ') + '</span><span class="font-mono text-purple-300 font-bold text-sm">' + p.int + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center col-span-2"><span class="text-slate-200">' + (p.jobKey === 'asobinin' || p.jobKey === 'shounin' ? '★うんのよさ' : 'うんのよさ') + '</span><span class="font-mono text-pink-300 font-bold text-sm">' + p.luk + '</span></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="pt-2 border-t border-slate-800 text-xs">' +
-        '<div class="px-2.5 py-1.5 rounded bg-slate-900/90 border ' + (g.hasItem ? 'border-yellow-500/80' : 'border-slate-800') + ' flex items-center justify-between gap-2" title="' + esc(g.reason) + '">' +
-          '<span class="' + (g.hasItem ? 'text-yellow-300' : 'text-slate-500') + ' font-bold shrink-0">E</span>' +
-          '<span class="' + (g.hasItem ? 'text-white font-bold' : 'text-slate-500') + ' truncate">' + esc(g.name) + '</span>' +
+         '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (p.jobType === 'luk' ? '★うんのよさ' : 'うんのよさ') + '</span><span class="font-mono text-pink-300 font-bold text-sm">' + p.luk + '</span></div>' +
+          '<div class="px-2.5 py-1.5 rounded bg-slate-900/90 border ' + (g.hasItem ? 'border-yellow-500/80' : 'border-slate-800') + ' flex items-center justify-between gap-1.5 min-w-0" title="' + esc(g.reason) + '">' +
+            '<span class="' + (g.hasItem ? 'text-yellow-300' : 'text-slate-500') + ' font-bold shrink-0">E</span>' +
+            '<span class="' + (g.hasItem ? 'text-white font-bold' : 'text-slate-500') + ' truncate">' + esc(g.name) + '</span>' +
+          '</div>' +
         '</div>' +
       '</div>' +
     '</div>';
