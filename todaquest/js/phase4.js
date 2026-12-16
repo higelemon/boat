@@ -135,3 +135,269 @@ function renderPhase4() {
     }).join('');
   }
 }
+// ============================================================================
+// Phase 4 拡張: ボートレース公式確定結果・配当・的中表示（戸田スタリオン準拠）
+// ============================================================================
+(function () {
+  var VERCEL_RACE_API_URL = 'https://boat-iota-eight.vercel.app/api/race';
+  var TODA_DATA_BASE_URL = 'https://higelemon.github.io/boat/data';
+  var officialResultCache = {};
+
+  function getTodayJstHd() {
+    var now = new Date();
+    var jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    return (
+      String(jst.getFullYear()) +
+      String(jst.getMonth() + 1).padStart(2, '0') +
+      String(jst.getDate()).padStart(2, '0')
+    );
+  }
+
+  function extractResultFromPayload(raw) {
+    if (!raw || !raw.result || !raw.result.combo) return null;
+    var combo = String(raw.result.combo).trim();
+    if (!/^[1-6]-[1-6]-[1-6]$/.test(combo)) return null;
+    var payout = Number(raw.result.payout3t != null ? raw.result.payout3t : (raw.result.payout || 0));
+    var odds = payout > 0
+      ? Math.round((payout / 100) * 10) / 10
+      : (raw.odds3t && Number(raw.odds3t[combo]) > 0 ? Number(raw.odds3t[combo]) : 0);
+    return {
+      combo: combo,
+      payout: payout,
+      odds: odds,
+      kimarite: raw.result.kimarite || ''
+    };
+  }
+
+  function fetchJsonTimeout(url, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) {
+          done = true;
+          reject(new Error('timeout'));
+        }
+      }, timeoutMs || 6000);
+
+      fetch(url, { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (json) {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            resolve(json);
+          }
+        })
+        .catch(function (err) {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            reject(err);
+          }
+        });
+    });
+  }
+
+  async function fetchOfficialResultForQuest(hd, rno) {
+    var cacheKey = hd + '-R' + rno;
+    if (officialResultCache[cacheKey]) {
+      return officialResultCache[cacheKey];
+    }
+
+    // 1. Vercel リアルタイムAPI (/api/race)
+    try {
+      var apiUrl = VERCEL_RACE_API_URL + '?date=' + hd + '&rno=' + rno + '&_t=' + Date.now();
+      var apiJson = await fetchJsonTimeout(apiUrl, 9000);
+      var res1 = extractResultFromPayload(apiJson);
+      if (res1) {
+        officialResultCache[cacheKey] = res1;
+        return res1;
+      }
+    } catch (e) {}
+
+    // 2. 管理JSON (toda_{hd}.json)
+    try {
+      var managedUrl = TODA_DATA_BASE_URL + '/toda_' + hd + '.json?t=' + Date.now();
+      var managedJson = await fetchJsonTimeout(managedUrl, 4500);
+      var res2 = managedJson && managedJson.races
+        ? extractResultFromPayload(managedJson.races[String(rno)])
+        : null;
+      if (res2) {
+        officialResultCache[cacheKey] = res2;
+        return res2;
+      }
+    } catch (e) {}
+
+    // 3. 当日のみ toda_latest.json
+    if (hd === getTodayJstHd()) {
+      try {
+        var latestUrl = TODA_DATA_BASE_URL + '/toda_latest.json?t=' + Date.now();
+        var latestJson = await fetchJsonTimeout(latestUrl, 4500);
+        if (latestJson && String(latestJson.date || '').replace(/\D/g, '') === hd && latestJson.races) {
+          var res3 = extractResultFromPayload(latestJson.races[String(rno)]);
+          if (res3) {
+            officialResultCache[cacheKey] = res3;
+            return res3;
+          }
+        }
+      } catch (e) {}
+    }
+
+    return null;
+  }
+
+  function getCurrentRaceDateAndNo() {
+    var dateEl = document.getElementById('dateInput');
+    var raceEl = document.getElementById('raceSelect');
+    var dateStr = dateEl && dateEl.value ? dateEl.value : '';
+    var hd = dateStr.replace(/\D/g, '');
+    var rno = raceEl && raceEl.value ? Number(raceEl.value) : 1;
+    return { dateStr: dateStr, hd: hd, rno: rno };
+  }
+
+  function ensureOfficialBannerContainer() {
+    var existing = document.getElementById('dqOfficialResultBanner');
+    if (existing) return existing;
+
+    var phase4 = document.getElementById('phase4');
+    if (!phase4) return null;
+
+    var banner = document.createElement('div');
+    banner.id = 'dqOfficialResultBanner';
+    banner.className = 'mb-3 rounded-xl border-2 p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm';
+
+    // 推奨買い目セクションの直前、見つからなければ #phase4 内の末尾付近に挿入
+    var targetAnchor = null;
+    var candidates = phase4.querySelectorAll('div, section');
+    for (var i = 0; i < candidates.length; i++) {
+      var txt = candidates[i].textContent || '';
+      if (txt.indexOf('FINAL PREDICTION') !== -1 || txt.indexOf('推奨買い目') !== -1) {
+        if (candidates[i].parentNode && candidates[i].parentNode.closest('#phase4')) {
+          targetAnchor = candidates[i];
+          break;
+        }
+      }
+    }
+
+    if (targetAnchor && targetAnchor.parentNode) {
+      targetAnchor.parentNode.insertBefore(banner, targetAnchor);
+    } else {
+      var win = phase4.querySelector('.dq-window') || phase4;
+      win.appendChild(banner);
+    }
+    return banner;
+  }
+
+  function highlightHitBetCards(combo) {
+    var phase4 = document.getElementById('phase4');
+    if (!phase4) return false;
+
+    // 既存の的中バッジをクリア
+    var oldBadges = phase4.querySelectorAll('.dq-hit-mark-badge');
+    for (var i = 0; i < oldBadges.length; i++) oldBadges[i].remove();
+
+    var hitFound = false;
+    var nodes = phase4.querySelectorAll('div, li');
+    for (var j = 0; j < nodes.length; j++) {
+      var el = nodes[j];
+      if (el.id === 'dqOfficialResultBanner' || el.closest('#dqOfficialResultBanner')) continue;
+
+      // 買い目カードらしい末端に近い要素のみ対象
+      var compact = (el.textContent || '').replace(/\s+/g, '');
+      if (compact.length > 40) continue;
+
+      var m = compact.match(/[1-6]-[1-6]-[1-6]/);
+      if (m && m[0] === combo) {
+        // 親カードに既に付いていなければ装飾
+        var card = el.closest('[class*="rounded"]') || el;
+        if (!card.querySelector('.dq-hit-mark-badge')) {
+          card.style.borderColor = '#dc2626';
+          card.style.backgroundColor = 'rgba(254, 226, 226, 0.92)';
+          card.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.25)';
+
+          var badge = document.createElement('span');
+          badge.className = 'dq-hit-mark-badge inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold';
+          badge.style.backgroundColor = '#dc2626';
+          badge.style.color = '#ffffff';
+          badge.textContent = '㊗ 的中';
+          card.appendChild(badge);
+        }
+        hitFound = true;
+      }
+    }
+    return hitFound;
+  }
+
+  function renderOfficialBanner(banner, rnoLabel, result, isHit) {
+    if (!banner) return;
+
+    if (!result) {
+      banner.style.backgroundColor = 'rgba(235, 220, 186, 0.95)';
+      banner.style.borderColor = '#8c6239';
+      banner.innerHTML =
+        '<div class="flex flex-wrap items-center gap-2">' +
+          '<span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:#5c462e;color:#fff;">公式結果・配当</span>' +
+          '<span class="font-mono font-bold text-xs sm:text-sm" style="color:#2a1d10;">' + rnoLabel + ' レース未確定（または公式結果未取得）</span>' +
+          '<span class="font-mono font-bold text-xs px-2 py-0.5 rounded border" style="background:#fdf6e7;border-color:#8c6239;color:#5c462e;">配当 －</span>' +
+        '</div>' +
+        '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:#e2cca0;color:#5c462e;">確定待ち</span>';
+      return;
+    }
+
+    var kimariteText = result.kimarite ? '（' + result.kimarite + '）' : '';
+    var payoutText = result.payout > 0
+      ? '配当 ' + result.payout.toLocaleString() + '円（' + result.odds.toFixed(1) + '倍）'
+      : '配当 －';
+
+    banner.style.background = isHit
+      ? 'linear-gradient(90deg, #fef2f2 0%, #fef3c7 100%)'
+      : 'linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%)';
+    banner.style.borderColor = isHit ? '#dc2626' : '#b45309';
+
+    var hitBadgeHtml = isHit
+      ? '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full shadow" style="background:#dc2626;color:#ffffff;">㊗ 推奨買い目的中！</span>'
+      : '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background:#5c3d1e;color:#fffbeb;">確定済レース</span>';
+
+    banner.innerHTML =
+      '<div class="flex flex-wrap items-center gap-2">' +
+        '<span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:#b45309;color:#ffffff;">ボートレース公式確定</span>' +
+        '<span class="font-mono font-bold text-sm sm:text-base" style="color:#2a1d10;">' + rnoLabel + ' 3連単【 ' + result.combo + ' 】' + kimariteText + '</span>' +
+        '<span class="font-mono font-bold text-xs sm:text-sm px-2 py-0.5 rounded border" style="background:#ffffff;border-color:#d97706;color:#78350f;">' + payoutText + '</span>' +
+      '</div>' +
+      hitBadgeHtml;
+  }
+
+  async function updatePhase4OfficialResult() {
+    var info = getCurrentRaceDateAndNo();
+    if (!info.hd) return;
+
+    var rnoLabel = '戸田 ' + info.rno + 'R';
+    var banner = ensureOfficialBannerContainer();
+    if (!banner) return;
+
+    banner.style.backgroundColor = 'rgba(247, 237, 214, 0.94)';
+    banner.style.borderColor = '#8c6239';
+    banner.innerHTML =
+      '<div class="flex items-center gap-2">' +
+        '<span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:#8c6239;color:#fff;">公式結果確認</span>' +
+        '<span class="font-mono font-bold text-xs sm:text-sm" style="color:#2a1d10;">' + rnoLabel + ' 公式確定結果・配当を取得中...</span>' +
+      '</div>';
+
+    var result = await fetchOfficialResultForQuest(info.hd, info.rno);
+    var isHit = result ? highlightHitBetCards(result.combo) : false;
+    renderOfficialBanner(banner, rnoLabel, result, isHit);
+  }
+
+  // renderPhase4 実行後に自動で確定結果・的中判定を反映
+  if (typeof window.renderPhase4 === 'function') {
+    var origRenderPhase4 = window.renderPhase4;
+    window.renderPhase4 = function () {
+      var ret = origRenderPhase4.apply(this, arguments);
+      setTimeout(updatePhase4OfficialResult, 60);
+      return ret;
+    };
+  }
+})();
