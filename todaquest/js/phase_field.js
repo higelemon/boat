@@ -59,11 +59,7 @@ window.setBattleStageBackground = setBattleStageBackground;
 
 // スマホ・PCの画面幅に応じたズーム倍率とキャンバス解像度の調整
 function getFieldViewportConfig() {
-  var isMobile = (typeof window !== 'undefined') && window.innerWidth < 640;
-  if (isMobile) {
-    return { width: 520, height: 480, zoom: 1.48 };
-  }
-  return { width: 800, height: 448, zoom: 1.0 };
+  return { width: 520, height: 480, zoom: 1.48 };
 }
 
 // ============================================================================
