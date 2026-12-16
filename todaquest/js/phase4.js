@@ -267,19 +267,36 @@ function renderPhase4() {
 
     var banner = document.createElement('div');
     banner.id = 'dqOfficialResultBanner';
-    banner.className = 'mb-3 rounded-xl border-2 p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm';
+    banner.className = 'my-3 rounded-xl border-2 p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm';
 
-    // 推奨買い目セクションの直前、見つからなければ #phase4 内の末尾付近に挿入
-    var targetAnchor = null;
-    var candidates = phase4.querySelectorAll('div, section');
-    for (var i = 0; i < candidates.length; i++) {
-      var txt = candidates[i].textContent || '';
+    // 「FINAL PREDICTION / 推奨買い目」を含む最も深い要素を探す
+    var deepest = null;
+    var nodes = phase4.querySelectorAll('div, section, p, span, h2, h3');
+    for (var i = 0; i < nodes.length; i++) {
+      var txt = nodes[i].textContent || '';
       if (txt.indexOf('FINAL PREDICTION') !== -1 || txt.indexOf('推奨買い目') !== -1) {
-        if (candidates[i].parentNode && candidates[i].parentNode.closest('#phase4')) {
-          targetAnchor = candidates[i];
-          break;
-        }
+        deepest = nodes[i];
       }
+    }
+
+    // そこから親へ辿り、「ランキング」を含まない一番外側のフォーメーション枠を特定する
+    var targetAnchor = deepest;
+    while (targetAnchor && targetAnchor.parentNode && targetAnchor.parentNode !== phase4) {
+      var parentTxt = targetAnchor.parentNode.textContent || '';
+      if (parentTxt.indexOf('ランキング') !== -1) {
+        break;
+      }
+      targetAnchor = targetAnchor.parentNode;
+    }
+
+    if (targetAnchor && targetAnchor.parentNode) {
+      targetAnchor.parentNode.insertBefore(banner, targetAnchor);
+    } else {
+      var win = phase4.querySelector('.dq-window') || phase4;
+      win.appendChild(banner);
+    }
+    return banner;
+  }
     }
 
     if (targetAnchor && targetAnchor.parentNode) {
