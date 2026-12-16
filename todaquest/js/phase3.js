@@ -10,6 +10,25 @@ var MOB_PNG_MAP = {
 var battleSpriteAnimTimer = null;
 var battleSpriteFrame = 0;
 var battleFinishTimer = null;
+var needsNewGameReset = false;
+
+function resetPartyForNewGame() {
+  if (typeof state === 'undefined') return;
+  if (state.party.length === 0 && typeof buildPartyStats === 'function') {
+    buildPartyStats();
+  } else {
+    state.party.forEach(function(p) {
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+      p.damageDealt = 0;
+      p.goldEarned = 0;
+      p.critCount = 0;
+      p.spellCount = 0;
+      p.koPenaltyApplied = false;
+    });
+  }
+  needsNewGameReset = false;
+}
 
 function startBattleSpriteAnim() {
   stopBattleSpriteAnim();
@@ -90,12 +109,8 @@ function initBattle() {
 
   if (state.party.length === 0 && typeof buildPartyStats === 'function') {
     buildPartyStats();
-  } else {
-    state.party.forEach(function(p) {
-      p.hp = p.maxHp;
-      p.mp = p.maxMp;
-      p.koPenaltyApplied = false;
-    });
+  } else if (needsNewGameReset) {
+    resetPartyForNewGame();
   }
 
   var sumPower = 0;
@@ -162,7 +177,11 @@ function initMobBattleInPhase3(template, onWinCallback) {
   clearBattleFinishTimer();
   stopBattleSpriteAnim();
 
-  if (state.party.length === 0 && typeof buildPartyStats === 'function') buildPartyStats();
+  if (state.party.length === 0 && typeof buildPartyStats === 'function') {
+    buildPartyStats();
+  } else if (needsNewGameReset) {
+    resetPartyForNewGame();
+  }
 
   var cleared = (typeof fieldState !== 'undefined' && fieldState.clearedEncounters) ? fieldState.clearedEncounters : 0;
   var mobMaxHp = template.hp + cleared * 60;
@@ -715,6 +734,7 @@ function finishBattle() {
     state.party.forEach(function(p) { p.goldEarned += bonus; });
     SoundFX.confirm();
   } else {
+    needsNewGameReset = true;
     for (var i = 0; i < state.party.length; i++) {
       var p = state.party[i];
       if (p.hp > 0) {
@@ -835,6 +855,26 @@ function addBattleLog(msg, cls) {
   log.appendChild(d);
   while (log.children.length > 7) log.removeChild(log.firstElementChild);
 }
+
+// ニューゲーム（フィールド開始）時にパーティを全回復・戦績リセットするフック
+(function hookFieldReset() {
+  if (typeof window.initField === 'function') {
+    var origInitField = window.initField;
+    var wrappedInitField = function() {
+      resetPartyForNewGame();
+      return origInitField.apply(this, arguments);
+    };
+    window.initField = wrappedInitField;
+    window.initPhaseField = wrappedInitField;
+    window.startField = wrappedInitField;
+    window.startFieldPhase = wrappedInitField;
+    window.initFieldPhase = wrappedInitField;
+    window.enterPhaseField = wrappedInitField;
+    window.renderField = wrappedInitField;
+    window.openField = wrappedInitField;
+    window.showField = wrappedInitField;
+  }
+})();
 
 window.initBattle = initBattle;
 window.initMobBattleInPhase3 = initMobBattleInPhase3;
