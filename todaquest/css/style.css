@@ -388,269 +388,301 @@ div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
   }
 }
 /* ============================================================================
-   スマホ（639px以下）1画面完結用コンパクトレイアウト（完成版）
+   PC・スマホ共通：スマホ表示（幅430px・中央寄せ）固定レイアウト
    ============================================================================ */
-@media (max-width: 639px) {
-  body {
-    padding: 6px !important;
-  }
+body {
+  padding: 6px !important;
+}
 
-  #appShell {
-    gap: 6px !important;
-  }
-  #appShell > * + * {
-    margin-top: 6px !important;
-  }
+#appShell {
+  max-width: 430px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  gap: 6px !important;
+}
+#appShell > * + * {
+  margin-top: 6px !important;
+}
 
-  /* ヘッダー圧縮 */
-  header.dq-window {
-    padding: 4px 8px !important;
-  }
-  header.dq-window img {
-    max-width: 148px !important;
-  }
-  #soundToggleBtn {
-    font-size: 10px !important;
-    padding: 3px 6px !important;
-  }
+/* ヘッダー（ロゴ左・音量ボタン右で固定） */
+header.dq-window {
+  padding: 4px 8px !important;
+  justify-content: space-between !important;
+}
+header.dq-window > div:first-child {
+  justify-content: flex-start !important;
+}
+header.dq-window > div:last-child {
+  position: static !important;
+  transform: none !important;
+}
+header.dq-window img {
+  max-width: 148px !important;
+}
+#soundToggleBtn {
+  font-size: 10px !important;
+  padding: 3px 6px !important;
+}
 
-  /* ウィンドウ共通の余白圧縮 */
-  .phase-panel .dq-window {
-    padding: 16px 8px 8px 8px !important;
-  }
-  .dq-window-title {
-    font-size: 11px !important;
-    padding: 1px 8px !important;
-  }
+/* ウィンドウ共通の余白圧縮 */
+.phase-panel .dq-window {
+  padding: 16px 8px 8px 8px !important;
+}
+.dq-window-title {
+  font-size: 11px !important;
+  padding: 1px 8px !important;
+}
 
-  /* --------------------------------------------------
-     Phase 1: データ取得・出走メンバー（2列×3段）
-     -------------------------------------------------- */
-  #phase1 .p-4.rounded-lg {
-    padding: 6px !important;
-  }
-  #rosterPreviewSection {
-    margin-top: 8px !important;
-  }
-  #rosterPreviewSection > * + * {
-    margin-top: 6px !important;
-  }
-  #partySetupGrid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 5px !important;
-  }
-  #partySetupGrid > div {
-    padding: 6px !important;
-  }
-  #partySetupGrid > div > div > div:first-child {
-    padding-bottom: 4px !important;
-    gap: 4px !important;
-  }
-  #partySetupGrid .w-12.h-12 {
-    width: 30px !important;
-    height: 30px !important;
-  }
-  #partySetupGrid .text-base {
-    font-size: 11px !important;
-  }
-  #partySetupGrid .grid.grid-cols-2 {
-    gap: 2px !important;
-    margin: 4px 0 0 0 !important;
-    font-size: 9px !important;
-  }
-  #partySetupGrid .grid.grid-cols-2 > div {
-    padding: 1px 4px !important;
-  }
-  #partySetupGrid .grid.grid-cols-2 .text-sm {
-    font-size: 10px !important;
-  }
-  #phase1 .mt-6 {
-    margin-top: 8px !important;
-  }
-  #toPhase3Btn {
-    width: 100% !important;
-    padding: 8px 12px !important;
-    font-size: 13px !important;
-    justify-content: center !important;
-  }
+/* --------------------------------------------------
+   Phase 1: データ取得・出走メンバー（2列×3段）
+   -------------------------------------------------- */
+#phase1 .p-4.rounded-lg {
+  padding: 6px !important;
+}
+#rosterPreviewSection {
+  margin-top: 8px !important;
+}
+#rosterPreviewSection > * + * {
+  margin-top: 6px !important;
+}
+#partySetupGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+#partySetupGrid > div {
+  padding: 6px !important;
+}
+#partySetupGrid > div > div > div:first-child {
+  padding-bottom: 4px !important;
+  gap: 4px !important;
+}
+#partySetupGrid .w-12.h-12 {
+  width: 30px !important;
+  height: 30px !important;
+}
+#partySetupGrid .text-base {
+  font-size: 11px !important;
+}
+#partySetupGrid .grid.grid-cols-2 {
+  gap: 2px !important;
+  margin: 4px 0 0 0 !important;
+  font-size: 9px !important;
+}
+#partySetupGrid .grid.grid-cols-2 > div {
+  padding: 1px 4px !important;
+}
+#partySetupGrid .grid.grid-cols-2 .text-sm {
+  font-size: 10px !important;
+}
+#phase1 .mt-6 {
+  margin-top: 8px !important;
+}
+#toPhase3Btn {
+  width: 100% !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  justify-content: center !important;
+}
 
-  /* --------------------------------------------------
-     Phase Field: フィールド画面
-     -------------------------------------------------- */
-  #fieldCanvas {
-    max-height: 70dvh !important;
-    object-fit: contain;
-  }
+/* --------------------------------------------------
+   Phase Field: フィールド画面
+   -------------------------------------------------- */
+#fieldCanvas {
+  max-height: 70dvh !important;
+  object-fit: contain;
+}
 
-  /* --------------------------------------------------
-     Phase 3: バトル画面（敵グラフィック＆ログ拡大＋見切れ防止）
-     -------------------------------------------------- */
-  #phase3 .grid {
-    gap: 8px !important;
-  }
-  #raceStageIndicator {
-    margin-bottom: 4px !important;
-  }
-  #battleStageBox {
-    min-height: 225px !important;
-    max-height: 250px !important;
-    padding: 6px 4px !important;
-  }
-  /* 魔王＆魔女王（2体並び） */
-  #bossSpriteWrap,
-  #queenSpriteWrap {
-    width: 166px !important;
-    height: 182px !important;
-  }
-  #maouWinbySvg,
-  #majooWinkSvg {
-    width: 158px !important;
-    height: 158px !important;
-  }
-  /* 雑魚モンスター（1体なので大きく表示） */
-  #mobSpriteBox {
-    width: 200px !important;
-    height: 212px !important;
-  }
-  #mobSpriteVisual {
-    width: 186px !important;
-    height: 186px !important;
-  }
-  #battlePartyBar {
-    gap: 5px !important;
-  }
-  #battlePartyBar > div {
-    padding: 5px 7px !important;
-  }
-  #battlePartyBar .text-xs {
-    font-size: 10.5px !important;
-  }
-  #battleLog {
-    height: 210px !important;
-    padding: 8px 10px !important;
-    font-size: 12.5px !important;
-    line-height: 1.38 !important;
-    overflow-y: auto !important;
-    justify-content: flex-end !important;
-  }
+/* --------------------------------------------------
+   Phase 3: バトル画面（PCでも縦1列＋2列パーティに固定）
+   -------------------------------------------------- */
+#phase3 .dq-window > .grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+#phase3 .dq-window > .grid > div:nth-child(1) {
+  order: 2 !important;
+}
+#phase3 .dq-window > .grid > div:nth-child(2) {
+  order: 1 !important;
+}
+#phase3 .dq-window > .grid > div:nth-child(3) {
+  order: 3 !important;
+}
+#phase3 .dq-window > .grid > div:nth-child(1) > .text-\[11px\] {
+  display: none !important;
+}
+#raceStageIndicator {
+  margin-bottom: 4px !important;
+}
+#battleStageBox {
+  min-height: 225px !important;
+  max-height: 250px !important;
+  padding: 6px 4px !important;
+}
+#bossSpriteWrap,
+#queenSpriteWrap {
+  width: 166px !important;
+  height: 182px !important;
+}
+#maouWinbySvg,
+#majooWinkSvg {
+  width: 158px !important;
+  height: 158px !important;
+}
+#mobSpriteBox {
+  width: 200px !important;
+  height: 212px !important;
+}
+#mobSpriteVisual {
+  width: 186px !important;
+  height: 186px !important;
+}
+#battlePartyBar {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+#battlePartyBar > div {
+  padding: 5px 7px !important;
+}
+#battlePartyBar .text-xs {
+  font-size: 10.5px !important;
+}
+#battleLog {
+  height: 210px !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+  line-height: 1.38 !important;
+  overflow-y: auto !important;
+  justify-content: flex-end !important;
+}
 
-  /* --------------------------------------------------
-     Phase 4: 結果画面（タブ切り替え・1画面収まり調整）
-     -------------------------------------------------- */
-  .p4-mobile-hidden {
-    display: none !important;
-  }
-  #phase4 .mb-6 {
-    margin-bottom: 8px !important;
-  }
-  #dqOfficialResultBanner {
-    margin: 0 0 8px 0 !important;
-    padding: 6px 8px !important;
-    gap: 4px !important;
-  }
-  #dqOfficialResultBanner .text-sm {
-    font-size: 11px !important;
-  }
+/* --------------------------------------------------
+   Phase 4: 結果画面（PCでもタブ切り替えを有効化）
+   -------------------------------------------------- */
+#p4MobileTabs {
+  display: grid !important;
+}
+.p4-mobile-hidden {
+  display: none !important;
+}
+#phase4 .mb-6 {
+  margin-bottom: 8px !important;
+}
+#dqOfficialResultBanner {
+  margin: 0 0 8px 0 !important;
+  padding: 6px 8px !important;
+  gap: 4px !important;
+}
+#dqOfficialResultBanner .text-sm {
+  font-size: 11px !important;
+}
 
-  /* ランキング見出しと討伐バッジを1行に収める */
-  #phase4 .mb-3 {
-    margin-bottom: 5px !important;
-    flex-wrap: nowrap !important;
-    gap: 4px !important;
-  }
-  #phase4 .mb-3 h3 {
-    font-size: 11px !important;
-    white-space: nowrap !important;
-  }
-  #battleOutcomeBadge {
-    font-size: 9px !important;
-    padding: 2px 5px !important;
-    white-space: nowrap !important;
-  }
+/* ランキング見出しと討伐バッジを1行に収める */
+#phase4 .mb-3 {
+  margin-bottom: 5px !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+}
+#phase4 .mb-3 h3 {
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+#battleOutcomeBadge {
+  font-size: 9px !important;
+  padding: 2px 5px !important;
+  white-space: nowrap !important;
+}
 
-  /* ランキングカードを1行化＆隙間圧縮（6位まで1画面に収める） */
-  #goldRankingList {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
-  }
-  #goldRankingList > div {
-    margin-top: 0 !important;
-    padding: 4px 7px !important;
-  }
-  #goldRankingList > div > div {
-    flex-wrap: nowrap !important;
-    gap: 4px !important;
-  }
-  #goldRankingList > div > div > div:first-child {
-    gap: 6px !important;
-    min-width: 0 !important;
-    flex: 1 !important;
-  }
-  #goldRankingList > div > div > div:first-child > span:last-child {
-    display: none !important;
-  }
-  #goldRankingList .w-10.h-10 {
-    width: 28px !important;
-    height: 28px !important;
-  }
-  #goldRankingList .font-bold.text-white {
-    font-size: 12px !important;
-  }
-  #goldRankingList > div > div > div:last-child {
-    flex-direction: column-reverse !important;
-    align-items: flex-end !important;
-    gap: 0 !important;
-    flex-shrink: 0 !important;
-    line-height: 1.15 !important;
-  }
-  #goldRankingList > div > div > div:last-child > span:first-child {
-    font-size: 9px !important;
-  }
-  #goldRankingList > div > div > div:last-child > span:last-child {
-    font-size: 13px !important;
-  }
+/* ランキングカードを1行化＆隙間圧縮 */
+#goldRankingList {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+#goldRankingList > div {
+  margin-top: 0 !important;
+  padding: 4px 7px !important;
+}
+#goldRankingList > div > div {
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+}
+#goldRankingList > div > div > div:first-child {
+  gap: 6px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+#goldRankingList > div > div > div:first-child > span:last-child {
+  display: none !important;
+}
+#goldRankingList .w-10.h-10 {
+  width: 28px !important;
+  height: 28px !important;
+}
+#goldRankingList .font-bold.text-white {
+  font-size: 12px !important;
+}
+#goldRankingList > div > div > div:last-child {
+  flex-direction: column-reverse !important;
+  align-items: flex-end !important;
+  gap: 0 !important;
+  flex-shrink: 0 !important;
+  line-height: 1.15 !important;
+}
+#goldRankingList > div > div > div:last-child > span:first-child {
+  font-size: 9px !important;
+}
+#goldRankingList > div > div > div:last-child > span:last-child {
+  font-size: 13px !important;
+}
 
- /* 推奨買い目タブ側 */
-  #phase4 .p-4.rounded-xl {
-    padding: 10px !important;
-  }
-  #formationMatrix {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 5px !important;
-    margin-bottom: 8px !important;
-  }
-  #formationMatrix > div {
-    padding: 5px 6px !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: flex-start !important;
-    gap: 4px !important;
-  }
-  #formationMatrix > div > div {
-    flex-wrap: wrap !important;
-    gap: 3px !important;
-  }
-  #formationMatrix .boat-badge {
-    width: 20px !important;
-    height: 20px !important;
-    font-size: 11px !important;
-  }
-  #ticketsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 5px !important;
-  }
-  #ticketsGrid > div {
-    padding: 5px 6px !important;
-    gap: 4px !important;
-  }
-  #ticketsGrid .boat-badge {
-    width: 20px !important;
-    height: 20px !important;
-    font-size: 11px !important;
-  }
-  #ticketsGrid > div > div:last-child {
-    white-space: nowrap !important;
-  }
+/* 推奨買い目タブ側 */
+#phase4 .p-4.rounded-xl {
+  padding: 10px !important;
+}
+#formationMatrix {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  margin-bottom: 8px !important;
+}
+#formationMatrix > div {
+  padding: 5px 6px !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+}
+#formationMatrix > div > div {
+  flex-wrap: wrap !important;
+  gap: 3px !important;
+}
+#formationMatrix .boat-badge {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 11px !important;
+}
+#ticketsGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+#ticketsGrid > div {
+  padding: 5px 6px !important;
+  gap: 4px !important;
+}
+#ticketsGrid .boat-badge {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 11px !important;
+}
+#ticketsGrid > div > div:last-child {
+  white-space: nowrap !important;
+}
+#backToStartBtn {
+  width: 100% !important;
+  padding: 8px 10px !important;
+  font-size: 13px !important;
+  justify-content: center !important;
 }
