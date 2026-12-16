@@ -1,25 +1,40 @@
 :root {
-  --dq-bg: #04060c;
-  --dq-win-bg: linear-gradient(180deg, #07132c 0%, #020611 100%);
-  --dq-border: #f8fafc;
-  --dq-gold: #ffd447;
-  --dq-green: #4ade80;
-  --dq-red: #ff5c5c;
-  --dq-cyan: #38bdf8;
-  --dq-muted: #94a3b8;
+  --parchment-bg: #2b2116;
+  --parchment-win: linear-gradient(180deg, #ead8b1 0%, #d8c090 100%);
+  --parchment-card: rgba(247, 237, 214, 0.94);
+  --parchment-card-alt: rgba(235, 220, 186, 0.95);
+  --parchment-ink: #2a1d10;
+  --parchment-ink-sub: #5c462e;
+  --parchment-border: #5c3d1e;
+  --dq-border: #5c3d1e;
+  --dq-gold: #8a4b08;
+  --dq-green: #166534;
+  --dq-red: #b91c1c;
+  --dq-cyan: #0f5c7a;
+  --dq-muted: #5c462e;
 }
 
-* { box-sizing: border-box; image-rendering: pixelated; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  image-rendering: pixelated;
+}
 
 body {
   margin: 0;
-  background-color: var(--dq-bg);
+  background-color: var(--parchment-bg);
   background-image:
-    radial-gradient(circle at 50% 0%, #0f2347 0%, transparent 55%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 16px 16px, 16px 16px;
-  color: #ffffff;
+    radial-gradient(circle at 50% 0%, rgba(166, 124, 68, 0.28) 0%, transparent 65%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 248, 230, 0.025) 0px,
+      rgba(255, 248, 230, 0.025) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    linear-gradient(rgba(255, 244, 214, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 244, 214, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 8px, 16px 16px, 16px 16px;
+  color: var(--parchment-ink);
   font-family: 'DotGothic16', monospace;
   letter-spacing: 0.04em;
   min-height: 100vh;
@@ -27,10 +42,15 @@ body {
 }
 
 .dq-window {
-  background: var(--dq-win-bg);
-  border: 3px solid var(--dq-border);
+  background: var(--parchment-win);
+  color: var(--parchment-ink);
+  border: 3px solid var(--parchment-border);
   border-radius: 10px;
-  box-shadow: 0 0 0 3px #000000, inset 0 0 0 2px #1e3a8a, 0 10px 25px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    0 0 0 3px #1c140c,
+    inset 0 0 0 2px #f6ebd2,
+    inset 0 0 28px rgba(139, 94, 43, 0.26),
+    0 10px 25px rgba(0, 0, 0, 0.65);
   position: relative;
 }
 
@@ -38,41 +58,54 @@ body {
   position: absolute;
   top: -14px;
   left: 16px;
-  background: #04060c;
-  border: 2px solid var(--dq-border);
+  background: #f5ebd6;
+  border: 2px solid var(--parchment-border);
   border-radius: 6px;
   padding: 1px 12px;
   font-size: 13px;
   font-weight: bold;
   color: var(--dq-gold);
   letter-spacing: 0.08em;
-  box-shadow: 0 2px 0 #000;
+  box-shadow: 0 2px 0 #1c140c;
   z-index: 20;
   white-space: nowrap;
 }
 
 .dq-btn {
-  background: #061126;
-  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #f7ecd4 0%, #e2cba0 100%);
+  border: 2px solid var(--parchment-border);
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--parchment-ink);
   padding: 10px 16px;
   font-family: 'DotGothic16', monospace;
   font-size: 15px;
   cursor: pointer;
   position: relative;
   transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
-  box-shadow: 0 3px 0 #000, inset 0 0 0 1px #1e3a8a;
+  box-shadow: 0 3px 0 #1c140c, inset 0 0 0 1px #fffaf0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
-.dq-btn:hover:not(:disabled) { background: #122854; border-color: var(--dq-gold); color: var(--dq-gold); }
+.dq-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff6e0 0%, #ebd5ab 100%);
+  border-color: #8a4b08;
+  color: #5c2d00;
+}
 .dq-btn:active:not(:disabled) { transform: translateY(2px); }
 .dq-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-.dq-btn-primary { background: linear-gradient(180deg, #163b7a 0%, #091a3a 100%); border-color: var(--dq-gold); color: var(--dq-gold); font-weight: bold; }
-.dq-btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #2152a3 0%, #0f2959 100%); color: #ffffff; }
+
+.dq-btn-primary {
+  background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+  border-color: #451a03;
+  color: #fffbeb;
+  font-weight: bold;
+}
+.dq-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+  color: #ffffff;
+}
 
 @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 .cursor-blink { display: inline-block; animation: blinkCursor 0.85s infinite; }
@@ -106,7 +139,11 @@ body {
   70% { transform: translateX(-2px) scale(1.03); }
   100% { transform: translateX(0) scale(1); }
 }
-.dq-acting-card { animation: dqActLunge 0.36s ease-out; border-color: #ffd447 !important; box-shadow: 0 0 14px rgba(255, 212, 71, 0.65); }
+.dq-acting-card {
+  animation: dqActLunge 0.36s ease-out;
+  border-color: #b45309 !important;
+  box-shadow: 0 0 14px rgba(180, 83, 9, 0.55);
+}
 
 @keyframes dqBossHitShake {
   0%, 100% { transform: translate(0, 0); }
@@ -144,6 +181,7 @@ body {
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; border-radius: 6px; font-weight: bold; font-size: 15px;
   border: 2px solid #ffffff; box-shadow: 0 2px 0 #000; flex-shrink: 0;
+  z-index: 5;
 }
 .boat-1 { background: #f8fafc; color: #0f172a; }
 .boat-2 { background: #1e293b; color: #ffffff; }
@@ -153,132 +191,117 @@ body {
 .boat-6 { background: #16a34a; color: #ffffff; }
 
 .dq-input {
-  background: #030917; border: 2px solid #94a3b8; border-radius: 6px;
-  color: #ffffff; padding: 8px 12px; font-family: 'DotGothic16', monospace; font-size: 14px;
+  background: #fdf6e7;
+  border: 2px solid var(--parchment-border);
+  border-radius: 6px;
+  color: var(--parchment-ink);
+  padding: 8px 12px;
+  font-family: 'DotGothic16', monospace;
+  font-size: 14px;
 }
 .dq-input:focus { outline: none; border-color: var(--dq-gold); }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #04060c; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; border: 1px solid #94a3b8; }
+::-webkit-scrollbar-track { background: #24190f; }
+::-webkit-scrollbar-thumb { background: #8c6239; border-radius: 4px; border: 1px solid #5c3d1e; }
 
 /* キャラクター背景の枠番カラー（全画面共通） */
 div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-1) {
-  background-color: #f8fafc;
-  border: 2px solid #cbd5e1;
+  background-color: #f8fafc !important;
+  border: 2px solid #94a3b8 !important;
   border-radius: 0.5rem;
 }
 div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-2) {
-  background-color: #1e293b;
-  border: 2px solid #94a3b8;
+  background-color: #1e293b !important;
+  border: 2px solid #94a3b8 !important;
   border-radius: 0.5rem;
 }
 div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-3) {
-  background-color: #ef4444;
-  border: 2px solid #fca5a5;
+  background-color: #ef4444 !important;
+  border: 2px solid #fca5a5 !important;
   border-radius: 0.5rem;
 }
 div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-4) {
-  background-color: #2563eb;
-  border: 2px solid #93c5fd;
+  background-color: #2563eb !important;
+  border: 2px solid #93c5fd !important;
   border-radius: 0.5rem;
 }
 div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-5) {
-  background-color: #facc15;
-  border: 2px solid #fef08a;
+  background-color: #facc15 !important;
+  border: 2px solid #fef08a !important;
   border-radius: 0.5rem;
 }
 div.relative:has(> .dq-sprite-anim, > svg):has(> .boat-badge.boat-6) {
-  background-color: #16a34a;
-  border: 2px solid #86efac;
+  background-color: #16a34a !important;
+  border: 2px solid #86efac !important;
   border-radius: 0.5rem;
 }
-/* ============================================================================
-   ドラクエ風ロイヤルブルー・明るさ調整（末尾に追記）
-   ============================================================================ */
-:root {
-  --dq-bg: #11234a;
-  --dq-win-bg: linear-gradient(180deg, #1a4496 0%, #0e275c 100%);
-  --dq-border: #ffffff;
-  --dq-gold: #ffe066;
-}
 
-/* 全体の背景を真っ黒から深い夜空ブルーへ */
-body {
-  background-color: var(--dq-bg);
-  background-image:
-    radial-gradient(circle at 50% 0%, #2659b8 0%, transparent 62%),
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-}
-
-/* メインウィンドウの青みを強調し、内側の枠線を明るく */
-.dq-window {
-  background: var(--dq-win-bg);
-  box-shadow:
-    0 0 0 3px #050d21,
-    inset 0 0 0 2px #3b82f6,
-    0 10px 25px rgba(0, 0, 0, 0.55);
-}
-
-.dq-window-title {
-  background: #102b66;
-  color: var(--dq-gold);
-}
-
-/* ボタン・入力欄もウィンドウに馴染む青に */
-.dq-btn {
-  background: #14367d;
-  box-shadow: 0 3px 0 #050d21, inset 0 0 0 1px #60a5fa;
-}
-.dq-btn:hover:not(:disabled) {
-  background: #1f4dad;
-}
-.dq-btn-primary {
-  background: linear-gradient(180deg, #2563eb 0%, #163b8a 100%);
-}
-.dq-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
-}
-.dq-input {
-  background: #0c214d;
-  border-color: #93c5fd;
-}
-
-/* ウィンドウ内の暗いカード背景（Tailwindクラス）をクリアな紺色に上書き */
+/* 古文書トーンに合わせたウィンドウ内カード・文字色の調整 */
 .dq-window .bg-slate-950,
 .dq-window .bg-slate-950\/95,
 .dq-window .bg-slate-950\/90,
+.dq-window .bg-slate-950\/80,
 .dq-window .bg-slate-950\/70 {
-  background-color: rgba(13, 35, 84, 0.92) !important;
+  background-color: var(--parchment-card) !important;
+  color: var(--parchment-ink) !important;
 }
 
 .dq-window .bg-slate-900,
 .dq-window .bg-slate-900\/95,
 .dq-window .bg-slate-900\/90,
 .dq-window .bg-slate-900\/80 {
-  background-color: rgba(23, 55, 122, 0.9) !important;
+  background-color: var(--parchment-card-alt) !important;
+  color: var(--parchment-ink) !important;
 }
 
+.dq-window #battleLog,
 .dq-window .bg-black\/95 {
-  background-color: rgba(9, 25, 64, 0.94) !important;
+  background-color: #24190f !important;
+  color: #f7eedc !important;
+  border-color: #6e4a27 !important;
 }
 
-/* 1位カードなどのゴールド強調を少し華やかに */
 .dq-window .bg-yellow-950\/20,
 .dq-window .bg-yellow-950\/25,
-.dq-window .bg-yellow-950\/35 {
-  background-color: rgba(113, 82, 16, 0.42) !important;
+.dq-window .bg-yellow-950\/35,
+.dq-window .bg-yellow-950\/60 {
+  background-color: rgba(217, 155, 42, 0.28) !important;
 }
 
-/* 暗い枠線や補助テキストの視認性をアップ */
 .dq-window .border-slate-700,
 .dq-window .border-slate-800 {
-  border-color: rgba(96, 165, 250, 0.45) !important;
+  border-color: rgba(120, 83, 42, 0.35) !important;
 }
-.dq-window .border-slate-600 {
-  border-color: rgba(147, 197, 253, 0.65) !important;
+.dq-window .border-slate-600,
+.dq-window .border-slate-500 {
+  border-color: rgba(110, 74, 39, 0.55) !important;
 }
-.dq-window .text-slate-400 {
-  color: #cbd5e1 !important;
-}
+
+.dq-window .text-white { color: var(--parchment-ink) !important; }
+.dq-window .text-slate-200,
+.dq-window .text-slate-300,
+.dq-window .text-slate-400 { color: var(--parchment-ink-sub) !important; }
+
+.dq-window .text-yellow-300 { color: #8a4600 !important; }
+.dq-window .text-cyan-300,
+.dq-window .text-cyan-400 { color: #0f5c7a !important; }
+.dq-window .text-emerald-300,
+.dq-window .text-emerald-400 { color: #166534 !important; }
+.dq-window .text-pink-300,
+.dq-window .text-pink-400 { color: #9d174d !important; }
+.dq-window .text-rose-300,
+.dq-window .text-rose-400 { color: #9f1239 !important; }
+.dq-window .text-purple-300,
+.dq-window .text-purple-400 { color: #6b21a8 !important; }
+.dq-window .text-orange-300,
+.dq-window .text-orange-400 { color: #9a3412 !important; }
+
+/* 暗いバトルログ内では文字色を明るくして可読性を確保 */
+.dq-window #battleLog .text-white { color: #faf3e3 !important; }
+.dq-window #battleLog .text-yellow-300 { color: #fcd34d !important; }
+.dq-window #battleLog .text-cyan-300 { color: #67e8f9 !important; }
+.dq-window #battleLog .text-emerald-300 { color: #86efac !important; }
+.dq-window #battleLog .text-pink-300 { color: #f9a8d4 !important; }
+.dq-window #battleLog .text-red-300,
+.dq-window #battleLog .text-red-400 { color: #fca5a5 !important; }
