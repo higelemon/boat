@@ -1,32 +1,47 @@
 function buildFormationTickets(ranked) {
-  var g1 = ranked[0].goldEarned;
-  var g2 = ranked[1].goldEarned;
-  var g3 = ranked[2].goldEarned;
+  var activeRanked = ranked.filter(function(p) { return !p.isAbsent; });
+  if (activeRanked.length < 3) {
+    return { firstBoats: [], secondBoats: [], thirdBoats: [], combos: [], strategyName: '出走艇不足' };
+  }
+
+  var pickTeibans = function(indices) {
+    var out = [];
+    for (var idx = 0; idx < indices.length; idx++) {
+      if (activeRanked[indices[idx]]) {
+        out.push(activeRanked[indices[idx]].teiban);
+      }
+    }
+    return out;
+  };
+
+  var g1 = activeRanked[0].goldEarned;
+  var g2 = activeRanked[1].goldEarned;
+  var g3 = activeRanked[2].goldEarned;
   var gap12 = g1 - g2;
   var gap23 = g2 - g3;
 
-  var first = [], second = [], third = [], strat = '';
+  var first = [], second = [], third = [], baseStrat = '';
   if (gap12 >= 300) {
-    first = [ranked[0].teiban];
+    first = pickTeibans([0]);
     if (gap23 >= 200) {
-      second = [ranked[1].teiban, ranked[2].teiban];
-      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
-      strat = '1着鉄板・本線絞り型（8点）';
+      second = pickTeibans([1, 2]);
+      third = pickTeibans([1, 2, 3, 4, 5]);
+      baseStrat = '1着鉄板・本線絞り型';
     } else {
-      second = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban];
-      third = [ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
-      strat = '1着軸・ヒモ手広型（12点）';
+      second = pickTeibans([1, 2, 3]);
+      third = pickTeibans([1, 2, 3, 4, 5]);
+      baseStrat = '1着軸・ヒモ手広型';
     }
   } else if (gap23 >= 180) {
-    first = [ranked[0].teiban, ranked[1].teiban];
-    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
-    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban];
-    strat = '2強折り返し・バランス型（12点）';
+    first = pickTeibans([0, 1]);
+    second = pickTeibans([0, 1, 2]);
+    third = pickTeibans([0, 1, 2, 3, 4]);
+    baseStrat = '2強折り返し・バランス型';
   } else {
-    first = [ranked[0].teiban, ranked[1].teiban];
-    second = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban];
-    third = [ranked[0].teiban, ranked[1].teiban, ranked[2].teiban, ranked[3].teiban, ranked[4].teiban, ranked[5].teiban];
-    strat = '混戦対応・高配当カバー型（16点）';
+    first = pickTeibans([0, 1]);
+    second = pickTeibans([0, 1, 2]);
+    third = pickTeibans([0, 1, 2, 3, 4, 5]);
+    baseStrat = '混戦対応・高配当カバー型';
   }
 
   var combos = [];
@@ -42,14 +57,22 @@ function buildFormationTickets(ranked) {
       }
     }
   }
-  return { firstBoats: first, secondBoats: second, thirdBoats: third, combos: combos.slice(0, 16), strategyName: strat };
+
+  var finalCombos = combos.slice(0, 16);
+  var strat = baseStrat + '（' + finalCombos.length + '点' + (activeRanked.length < 6 ? '・' + activeRanked.length + '艇立て' : '') + '）';
+  return { firstBoats: first, secondBoats: second, thirdBoats: third, combos: finalCombos, strategyName: strat };
 }
 
 function renderPhase4() {
   var ranked = state.party.slice().sort(function(a, b) {
+    if (Boolean(a.isAbsent) !== Boolean(b.isAbsent)) {
+      return a.isAbsent ? 1 : -1;
+    }
+    if (a.isAbsent && b.isAbsent) {
+      return a.teiban - b.teiban;
+    }
     return (b.goldEarned - a.goldEarned) || (b.damageDealt - a.damageDealt);
   });
-  var maxGold = Math.max(1, ranked[0].goldEarned);
 
   if ($('#battleOutcomeBadge')) {
     var bothDead = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
@@ -69,13 +92,25 @@ function renderPhase4() {
     };
 
     $('#goldRankingList').innerHTML = ranked.map(function(p, idx) {
-      var badge = idx === 0 ? '1着本命軸' : (idx === 1 ? '対抗・筆頭' : '連下・ヒモ穴');
+      var isAbsent = Boolean(p.isAbsent);
+      var rankLabel = isAbsent ? '欠場' : ((idx + 1) + '位');
+      var badge = isAbsent ? '返還・欠場' : (idx === 0 ? '1着本命軸' : (idx === 1 ? '対抗・筆頭' : '連下・ヒモ穴'));
       var bgStyle = boatBgStyles[p.teiban] || 'background-color:#0f172a; border-color:#475569;';
-      return '<div class="p-3 rounded-lg border-2 ' + (idx === 0 ? 'border-yellow-400 bg-yellow-950/20' : 'border-slate-700 bg-slate-950/90') + '">' +
+      var cardCls = isAbsent
+        ? 'border-slate-600 bg-slate-900/60 opacity-60'
+        : (idx === 0 ? 'border-yellow-400 bg-yellow-950/20' : 'border-slate-700 bg-slate-950/90');
+      var spriteWrapCls = isAbsent
+        ? 'relative p-1 rounded-lg border-2 shrink-0 grayscale opacity-70'
+        : 'relative p-1 rounded-lg border-2 shrink-0';
+      var rightStats = isAbsent
+        ? '<span class="text-slate-400">戦闘不参加</span><span class="text-slate-400 font-bold text-base">0 G</span>'
+        : '<span class="text-slate-400">与ダメ:' + p.damageDealt + ' / 会心:' + p.critCount + '</span><span class="text-yellow-300 font-bold text-base">' + p.goldEarned.toLocaleString() + ' G</span>';
+
+      return '<div class="p-3 rounded-lg border-2 ' + cardCls + '">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<div class="flex items-center gap-3">' +
-            '<span class="font-mono font-bold text-sm ' + (idx === 0 ? 'text-yellow-300' : 'text-slate-400') + '">' + (idx + 1) + '位</span>' +
-            '<div class="relative p-1 rounded-lg border-2 shrink-0" style="' + bgStyle + '">' +
+            '<span class="font-mono font-bold text-sm ' + (!isAbsent && idx === 0 ? 'text-yellow-300' : 'text-slate-400') + '">' + rankLabel + '</span>' +
+            '<div class="' + spriteWrapCls + '" style="' + bgStyle + '">' +
               renderRacerSpriteSvg(p, p.gender, 'w-10 h-10') +
               '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
             '</div>' +
@@ -86,8 +121,7 @@ function renderPhase4() {
             '<span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">' + badge + '</span>' +
           '</div>' +
           '<div class="flex items-center gap-3 text-xs sm:text-sm font-mono">' +
-            '<span class="text-slate-400">与ダメ:' + p.damageDealt + ' / 会心:' + p.critCount + '</span>' +
-            '<span class="text-yellow-300 font-bold text-base">' + p.goldEarned.toLocaleString() + ' G</span>' +
+            rightStats +
           '</div>' +
         '</div>' +
       '</div>';
@@ -95,7 +129,9 @@ function renderPhase4() {
   }
 
   var form = buildFormationTickets(ranked);
-  var notation = form.firstBoats.join('') + ' - ' + form.secondBoats.join('') + ' - ' + form.thirdBoats.join('');
+  var notation = form.combos.length > 0
+    ? form.firstBoats.join('') + ' - ' + form.secondBoats.join('') + ' - ' + form.thirdBoats.join('')
+    : '-';
 
   if ($('#formationNotation')) $('#formationNotation').textContent = notation;
   if ($('#formationStrategyTag')) $('#formationStrategyTag').textContent = form.strategyName;
