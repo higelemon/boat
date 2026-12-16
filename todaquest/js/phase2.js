@@ -44,7 +44,7 @@ function resolveRacerEquipment(r, exStats) {
   } else if (isBestChokusen) {
     item = { name: '韋駄天ブーツ', reason: 'オリジナル展示 直線タイム1位', mod: { spd: 15, atk: 8 } };
   } else if (m2ren >= 42) {
-    item = { name: '超抜モーターの鎧', reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '%', mod: { hp: 25, mp: 15, atk: 12 } };
+    item = { name: '超抜モーター鎧', reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '%', mod: { hp: 25, mp: 15, atk: 12 } };
   } else if (isBestTtime) {
     item = { name: '一番時計バングル', reason: '展示好時計', mod: { spd: 14, int: 6 } };
   } else if (ctaiju > 0) {
