@@ -103,9 +103,9 @@ function renderPhase4() {
 
   if ($('#formationMatrix')) {
     $('#formationMatrix').innerHTML = [
-      { label: '1着（アタマ）', boats: form.firstBoats },
-      { label: '2着（相手）', boats: form.secondBoats },
-      { label: '3着（ヒモ）', boats: form.thirdBoats }
+      { label: '1着', boats: form.firstBoats },
+      { label: '2着', boats: form.secondBoats },
+      { label: '3着', boats: form.thirdBoats }
     ].map(function(s) {
       return '<div class="p-3 rounded-lg border border-slate-600 bg-slate-900/90 flex items-center justify-between gap-2">' +
         '<span class="text-xs font-bold text-slate-300">' + s.label + '</span>' +
