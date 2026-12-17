@@ -897,6 +897,86 @@ function addBattleLog(msg, cls) {
     window.showField = wrappedInitField;
   }
 })();
+// ドラクエ風 8bit 戦闘勝利ジングル（ﾀﾗﾗﾗﾗ〜♪）
+function playDQVictoryJingle(isBoss) {
+  try {
+    if (typeof state !== 'undefined' && state.soundEnabled === false) return;
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
 
+    var ctx = (typeof SoundFX !== 'undefined' && SoundFX.ctx) ? SoundFX.ctx : new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+
+    // BGMが鳴っていれば一旦止める
+    if (window.BgmManager && typeof window.BgmManager.stop === 'function') {
+      window.BgmManager.stop();
+    }
+
+    var now = ctx.currentTime + 0.03;
+
+    // 主旋律（周波数Hz, 開始秒, 長さ秒）
+    // 軽快に駆け上がって最後に明るく伸びるフレーズ
+    var melody = isBoss
+      ? [
+          [523.25, 0.00, 0.09], // ド
+          [587.33, 0.09, 0.09], // レ
+          [659.25, 0.18, 0.09], // ミ
+          [783.99, 0.27, 0.18], // ソ
+          [659.25, 0.46, 0.11], // ミ
+          [783.99, 0.58, 0.11], // ソ
+          [1046.50, 0.70, 0.65] // ド〜♪
+        ]
+      : [
+          [523.25, 0.00, 0.08], // ド
+          [659.25, 0.08, 0.08], // ミ
+          [783.99, 0.16, 0.08], // ソ
+          [659.25, 0.25, 0.09], // ミ
+          [783.99, 0.35, 0.09], // ソ
+          [1046.50, 0.45, 0.50] // ド〜♪
+        ];
+
+    // ベース（三角波で厚みをつける）
+    var bass = isBoss
+      ? [
+          [261.63, 0.00, 0.26], // ド
+          [196.00, 0.27, 0.18], // ソ
+          [220.00, 0.46, 0.22], // ラ
+          [261.63, 0.70, 0.65]  // ド〜
+        ]
+      : [
+          [261.63, 0.00, 0.23], // ド
+          [196.00, 0.25, 0.18], // ソ
+          [261.63, 0.45, 0.50]  // ド〜
+        ];
+
+    // 主旋律を再生（矩形波）
+    melody.forEach(function (n) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(n[0], now + n[1]);
+      gain.gain.setValueAtTime(0.11, now + n[1]);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n[1] + n[2]);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n[1]);
+      osc.stop(now + n[1] + n[2] + 0.02);
+    });
+
+    // ベースを再生（三角波）
+    bass.forEach(function (n) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n[0], now + n[1]);
+      gain.gain.setValueAtTime(0.16, now + n[1]);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n[1] + n[2]);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n[1]);
+      osc.stop(now + n[1] + n[2] + 0.02);
+    });
+  } catch (e) {}
+}
 window.initBattle = initBattle;
 window.initMobBattleInPhase3 = initMobBattleInPhase3;
