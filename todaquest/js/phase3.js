@@ -842,7 +842,7 @@ function renderBattleUI() {
     return '<div id="racerCard-' + p.teiban + '" class="relative p-1.5 sm:p-2.5 rounded-lg border-2 ' + borderCls + (isActing ? ' dq-acting-card' : '') + ' text-xs flex items-center justify-between gap-1.5 sm:gap-2.5">' +
       '<div class="flex items-center gap-1.5 sm:gap-2 font-bold min-w-0">' +
         '<div class="' + spriteWrapCls + '">' + renderRacerSpriteSvg(p, p.gender, 'w-7 h-7 sm:w-10 sm:h-10') + '<span class="boat-badge boat-' + p.teiban + ' !w-3.5 !h-3.5 !text-[9px] sm:!w-4 sm:!h-4 sm:!text-[10px] absolute -top-1 -left-1">' + p.teiban + '</span></div>' +
-        '<div class="min-w-0"><div class="truncate text-xs sm:text-base leading-tight">' + esc(p.name) + statusTag + '</div><div class="text-[10px] sm:text-[11px] text-cyan-300 truncate leading-tight">' + (p.gender === 'F' ? '♀' : '♂') + ' ' + esc(p.jobShort) + (mpOut && !dead ? ' <span class="text-rose-400">[MP切]</span>' : '') + '</div></div>' +
+        '<div class="min-w-0"><div class="truncate text-xs sm:text-base leading-tight">' + esc(p.name) + statusTag + '</div><div class="text-[10px] sm:text-[11px] text-cyan-300 truncate leading-tight">' + (p.gender === 'F' ? '♀' : '♂') + ' ' + esc(p.jobShort) + (mpOut && !dead ? ' <span class="text-rose-400"></span>' : '') + '</div></div>' +
       '</div>' +
       '<div class="shrink-0 text-right font-mono leading-tight space-y-0.5">' +
         '<div class="flex items-baseline justify-end gap-1"><span class="text-[10px] text-slate-400 font-bold">H</span><span class="text-xs sm:text-base font-bold ' + hpColor + '">' + (isAbsent ? '-' : p.hp) + '</span>' + (isAbsent ? '' : '<span class="hidden sm:inline text-[11px] text-slate-500">/' + p.maxHp + '</span>') + '</div>' +
