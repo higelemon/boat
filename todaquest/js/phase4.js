@@ -375,7 +375,7 @@ function renderPhase4() {
 
     var hitBadgeHtml = isHit
       ? '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full shadow" style="background:#dc2626;color:#ffffff;">㊗ 推奨買い目的中！</span>'
-      : '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background:#5c3d1e;color:#fffbeb;">確定済レース</span>';
+      : '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background:#5c3d1e;color:#fffbeb;"></span>';
 
     banner.innerHTML =
       '<div class="flex flex-wrap items-center gap-2">' +
