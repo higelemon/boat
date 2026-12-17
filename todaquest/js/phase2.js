@@ -209,40 +209,40 @@ function renderPhase2() {
     var isF = p.gender === 'F';
     var g = p.gear;
     var cardBorderCls = isAbsent ? 'border-slate-600 bg-slate-900/60 opacity-65' : 'border-slate-500 bg-slate-950/95';
-    var absentBadge = isAbsent ? ' <span class="text-[11px] px-1.5 py-0.5 rounded bg-rose-900/80 border border-rose-500 text-rose-200 font-bold">[欠場]</span>' : '';
+    var absentBadge = isAbsent ? ' <span class="text-[10px] px-1 py-0.5 rounded bg-rose-900/80 border border-rose-500 text-rose-200 font-bold">[欠場]</span>' : '';
     var jobTextCls = isAbsent ? 'text-rose-400' : 'text-cyan-300';
 
-    return '<div class="p-3 sm:p-4 rounded-xl border-2 ' + cardBorderCls + ' flex flex-col justify-between space-y-3">' +
+    return '<div class="p-2 sm:p-4 rounded-xl border-2 ' + cardBorderCls + ' flex flex-col justify-between space-y-2.5 sm:space-y-3">' +
       '<div>' +
-        '<div class="flex items-center justify-between gap-1.5 pb-2.5 border-b border-slate-700">' +
-          '<div class="flex items-center gap-2 min-w-0">' +
-            '<div class="relative p-1 rounded-lg border border-slate-600 bg-slate-900 shrink-0">' +
-              renderRacerSpriteSvg(p, p.gender, 'w-11 h-11 sm:w-12 sm:h-12') +
-              '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
+        '<div class="flex items-center justify-between gap-1 sm:gap-2 pb-2 border-b border-slate-700">' +
+          '<div class="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0">' +
+            '<div class="relative p-0.5 sm:p-1 rounded-lg border border-slate-600 bg-slate-900 shrink-0">' +
+              renderRacerSpriteSvg(p, p.gender, 'w-10 h-10 sm:w-12 sm:h-12') +
+              '<span class="boat-badge boat-' + p.teiban + ' !w-4 !h-4 !text-[10px] sm:!w-5 sm:!h-5 sm:!text-xs absolute -top-1.5 -left-1.5 sm:-top-2 sm:-left-2">' + p.teiban + '</span>' +
             '</div>' +
-            '<div class="min-w-0">' +
-              '<div class="font-bold text-sm sm:text-base text-white truncate">' + esc(p.name) + absentBadge + '</div>' +
-              '<div class="flex items-center gap-1.5 mt-0.5 min-w-0">' +
-                '<span class="text-xs ' + jobTextCls + ' font-bold truncate">' + esc(p.jobShort) + '</span>' +
-                '<span class="text-[11px] px-1 py-0.2 rounded bg-yellow-950/80 border border-yellow-500/50 text-yellow-300 font-mono font-bold shrink-0">[' + esc(p.kyu) + ']</span>' +
+            '<div class="flex-1 min-w-0">' +
+              '<div class="font-bold text-[13px] sm:text-base text-white leading-snug break-all sm:break-normal">' + esc(p.name) + absentBadge + '</div>' +
+              '<div class="flex items-center gap-1 mt-0.5">' +
+                '<span class="text-[11px] sm:text-xs ' + jobTextCls + ' font-bold leading-tight">' + esc(p.jobShort) + '</span>' +
+                '<span class="text-[10px] sm:text-xs px-1 rounded bg-yellow-950/90 border border-yellow-500/60 text-yellow-300 font-mono font-bold shrink-0 leading-tight">[' + esc(p.kyu) + ']</span>' +
               '</div>' +
             '</div>' +
           '</div>' +
           (isAbsent
-            ? '<span class="text-xs py-1 px-2 rounded border border-slate-600 text-slate-400 font-bold shrink-0">欠場</span>'
-            : '<button type="button" data-teiban="' + p.teiban + '" class="gender-toggle-btn dq-btn text-xs py-1 px-2 shrink-0 ' + (isF ? 'border-pink-400 text-pink-300' : 'border-sky-400 text-sky-300') + '">' + (isF ? '♀' : '♂') + '</button>') +
+            ? '<span class="text-[11px] py-1 px-1.5 rounded border border-slate-600 text-slate-400 font-bold shrink-0">欠場</span>'
+            : '<button type="button" data-teiban="' + p.teiban + '" class="gender-toggle-btn dq-btn text-xs py-1 px-1.5 sm:px-2 shrink-0 ' + (isF ? 'border-pink-400 text-pink-300' : 'border-sky-400 text-sky-300') + '">' + (isF ? '♀' : '♂') + '</button>') +
         '</div>' +
         '<div class="grid grid-cols-2 gap-1.5 my-2.5 text-xs">' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold ' + (isAbsent ? 'text-slate-400' : 'text-emerald-400') + '"><span>HP</span><span class="font-mono text-sm">' + (isAbsent ? '-' : p.maxHp) + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold ' + (isAbsent ? 'text-slate-400' : 'text-cyan-400') + '"><span>MP</span><span class="font-mono text-sm">' + (isAbsent ? '-' : p.maxMp) + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && (p.jobKey === 'senshi' || p.jobKey === 'yuusha') ? '★ちから' : 'ちから') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-rose-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.atk) + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && p.jobKey === 'butouka' ? '★すばやさ' : 'すばやさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-yellow-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.spd) + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && p.jobKey === 'touzoku' ? '★きようさ' : 'きようさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-orange-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.dex) + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && (p.jobKey === 'kenja' || p.jobKey === 'mahoutsukai' || p.jobKey === 'souryo') ? '★かしこさ' : 'かしこさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-purple-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.int) + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200">' + (!isAbsent && p.jobType === 'luk' ? '★うんのよさ' : 'うんのよさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-pink-300') + ' font-bold text-sm">' + (isAbsent ? '-' : p.luk) + '</span></div>' +
-          '<div class="px-2.5 py-1.5 rounded bg-slate-900/90 border ' + (g.hasItem ? 'border-yellow-500/80' : 'border-slate-800') + ' flex items-center justify-between gap-1.5 min-w-0" title="' + esc(g.reason) + '">' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold ' + (isAbsent ? 'text-slate-400' : 'text-emerald-400') + '"><span>HP</span><span class="font-mono text-xs sm:text-sm">' + (isAbsent ? '-' : p.maxHp) + '</span></div>' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 flex justify-between items-center font-bold ' + (isAbsent ? 'text-slate-400' : 'text-cyan-400') + '"><span>MP</span><span class="font-mono text-xs sm:text-sm">' + (isAbsent ? '-' : p.maxMp) + '</span></div>' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200 text-[11px] sm:text-xs">' + (!isAbsent && (p.jobKey === 'senshi' || p.jobKey === 'yuusha') ? '★ちから' : 'ちから') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-rose-300') + ' font-bold text-xs sm:text-sm">' + (isAbsent ? '-' : p.atk) + '</span></div>' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200 text-[11px] sm:text-xs">' + (!isAbsent && p.jobKey === 'butouka' ? '★すばやさ' : 'すばやさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-yellow-300') + ' font-bold text-xs sm:text-sm">' + (isAbsent ? '-' : p.spd) + '</span></div>' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200 text-[11px] sm:text-xs">' + (!isAbsent && p.jobKey === 'touzoku' ? '★きようさ' : 'きようさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-orange-300') + ' font-bold text-xs sm:text-sm">' + (isAbsent ? '-' : p.dex) + '</span></div>' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200 text-[11px] sm:text-xs">' + (!isAbsent && (p.jobKey === 'kenja' || p.jobKey === 'mahoutsukai' || p.jobKey === 'souryo') ? '★かしこさ' : 'かしこさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-purple-300') + ' font-bold text-xs sm:text-sm">' + (isAbsent ? '-' : p.int) + '</span></div>' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800 flex justify-between items-center"><span class="text-slate-200 text-[11px] sm:text-xs">' + (!isAbsent && p.jobType === 'luk' ? '★うんのよさ' : 'うんのよさ') + '</span><span class="font-mono ' + (isAbsent ? 'text-slate-400' : 'text-pink-300') + ' font-bold text-xs sm:text-sm">' + (isAbsent ? '-' : p.luk) + '</span></div>' +
+          '<div class="px-2 sm:px-2.5 py-1.5 rounded bg-slate-900/90 border ' + (g.hasItem ? 'border-yellow-500/80' : 'border-slate-800') + ' flex items-center justify-between gap-1 min-w-0" title="' + esc(g.reason) + '">' +
             '<span class="' + (g.hasItem ? 'text-yellow-300' : 'text-slate-500') + ' font-bold shrink-0">E</span>' +
-            '<span class="' + (g.hasItem ? 'text-white font-bold' : 'text-slate-500') + ' truncate">' + esc(g.name) + '</span>' +
+            '<span class="' + (g.hasItem ? 'text-white font-bold text-[11px] sm:text-xs' : 'text-slate-500 text-[11px] sm:text-xs') + ' truncate">' + esc(g.name) + '</span>' +
           '</div>' +
         '</div>' +
       '</div>' +
