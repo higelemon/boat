@@ -433,7 +433,7 @@ function startAutoBattle() {
   stopAutoBattle();
   var btn = $('#autoBattleBtn');
   if (btn) btn.innerHTML = '<span class="cursor-blink">■</span> ていし';
-  state.battle.autoTimer = setInterval(executeNextBattleAction, 520);
+  state.battle.autoTimer = setInterval(executeNextBattleAction, 1000);
 }
 
 function toggleAutoBattle() {
@@ -786,12 +786,12 @@ function finishBattle() {
       } else if (typeof goToPhase === 'function') {
         goToPhase('field');
       }
-    }, 1000);
+    }, 3000);
   } else {
     battleFinishTimer = setTimeout(function() {
       if (typeof renderPhase4 === 'function') renderPhase4();
       if (typeof goToPhase === 'function') goToPhase(4);
-    }, 1400);
+    }, 5000);
   }
 }
 
