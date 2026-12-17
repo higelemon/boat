@@ -60,15 +60,15 @@ function detectRacerGender(name, rawSex) {
 }
 
 var JOB_DEFS = {
-  yuusha: { key: 'yuusha', label: 'ゆうしゃ', a1Only: true, role: 'phys_heavy', normal: 'こんしん斬り', spell: 'ギガスラッシュ', ult: '全身全霊まくり斬り', mpCost: 26 },
-  kenja: { key: 'kenja', label: 'けんじゃ', a1Only: true, role: 'magic_heal', normal: '叡智のルーン杖', spell: 'イオナズー', ult: '神聖マダンナ・改', mpCost: 28 },
-  senshi: { key: 'senshi', label: 'せんし', a1Only: false, role: 'phys_heavy', normal: 'こんしん斬り', spell: 'やいばくだき', ult: '剛拳イン粉砕斬り', mpCost: 24 },
-  souryo: { key: 'souryo', label: 'そうりょ', a1Only: false, role: 'magic_heal', normal: '聖なるホーリー杖', spell: 'ベホマロー', ult: '天地浄化・ゴッドブレス', mpCost: 24 },
-  mahoutsukai: { key: 'mahoutsukai', label: 'まほうつかい', a1Only: false, role: 'magic_heal', normal: '魔力のプロペラ杖', spell: 'モラミ', ult: '覚醒モラゾーマ', mpCost: 26 },
-  butouka: { key: 'butouka', label: 'ぶとうか', a1Only: false, role: 'speed_crit', normal: 'スリット正拳突き', spell: 'せいけんづき', ult: '電光石火・連撃蹴り', mpCost: 22 },
-  shounin: { key: 'shounin', label: 'しょうにん', a1Only: false, role: 'gamble_wild', normal: '重量調整・大盤振る舞い', spell: 'ゴールドシャワー', ult: '一攫千金・大商戦', mpCost: 22 },
-  asobinin: { key: 'asobinin', label: 'あそびにん', a1Only: false, role: 'gamble_wild', normal: '気まぐれダイス投げ', spell: 'ぽふぽふ・かくらん', ult: '奇跡のポルプンテ', mpCost: 22 },
-  touzoku: { key: 'touzoku', label: 'とうぞく', a1Only: false, role: 'tech_combo', normal: '鋭角サシの短剣', spell: 'デュアルカッター', ult: '引き波すり抜け斬り', mpCost: 24 }
+  yuusha: { key: 'yuusha', label: 'ゆうしゃ', a1Only: true, role: 'phys_heavy', normal: '0秒斬り', spell: 'ボートスラッシュ', ult: '全身全霊まくり斬り', mpCost: 26 },
+  kenja: { key: 'kenja', label: 'けんじゃ', a1Only: true, role: 'magic_heal', normal: '戸田の叡智', spell: 'イオナズー', ult: 'マダンナ', mpCost: 28 },
+  senshi: { key: 'senshi', label: 'せんし', a1Only: false, role: 'phys_heavy', normal: 'こんしん斬り', spell: 'ペラ砕き', ult: 'イン粉砕斬り', mpCost: 24 },
+  souryo: { key: 'souryo', label: 'そうりょ', a1Only: false, role: 'magic_heal', normal: '聖なる歓声', spell: 'ベホマロー', ult: 'バゴクロス', mpCost: 24 },
+  mahoutsukai: { key: 'mahoutsukai', label: 'まほうつかい', a1Only: false, role: 'magic_heal', normal: '魔力のペラ杖', spell: 'モラミ', ult: 'モラゾーマ', mpCost: 26 },
+  butouka: { key: 'butouka', label: 'ぶとうか', a1Only: false, role: 'speed_crit', normal: 'スリット正拳突き', spell: 'せいけんづき', ult: '電光石火差しハンドル', mpCost: 22 },
+  shounin: { key: 'shounin', label: 'しょうにん', a1Only: false, role: 'gamble_wild', normal: '重量調整大盤振る舞い', spell: 'ゴールドシャワー', ult: '一攫千金一番時計', mpCost: 22 },
+  asobinin: { key: 'asobinin', label: 'あそびにん', a1Only: false, role: 'gamble_wild', normal: '気まぐれ前付け', spell: 'ファンサービス', ult: 'ポルプンテ', mpCost: 22 },
+  touzoku: { key: 'touzoku', label: 'とうぞく', a1Only: false, role: 'tech_combo', normal: '鋭角サシの短剣', spell: 'ツケマイカッター', ult: '引き波斬り', mpCost: 24 }
 };
 
 function determineJobByStats(stats, kyu, r) {
