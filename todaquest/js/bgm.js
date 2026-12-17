@@ -3,7 +3,7 @@
 // ============================================================================
 (function () {
   var BGM_CONFIG = {
-    volume: 0.20, // 音量（0.0 〜 1.0：SEが聞こえやすいよう控えめに設定）
+    volume: 0.25, // 音量（0.0 〜 1.0：SEが聞こえやすいよう控えめに設定）
     tracks: {
       intermezzo: 'bgm/intermezzo.mp3',
       field:      'bgm/field.mp3',
