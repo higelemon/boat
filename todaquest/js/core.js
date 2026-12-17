@@ -48,18 +48,7 @@ var SoundFX = (function() {
     },
     crit: function() { playTone(987.77, 0.07, 'square', 0, 0.07); playTone(1318.51, 0.07, 'square', 0.06, 0.07); playTone(1567.98, 0.18, 'square', 0.12, 0.07); },
     damageTaken: function() { playTone(150, 0.09, 'sawtooth', 0, 0.07); playTone(95, 0.16, 'sawtooth', 0.08, 0.07); },
-    victory: function() {
-      var lead = [
-        [392.00, 0.09, 0.00], [523.25, 0.09, 0.10], [659.25, 0.09, 0.20], [783.99, 0.20, 0.30],
-        [659.25, 0.10, 0.52], [880.00, 0.22, 0.64], [783.99, 0.12, 0.88], [698.46, 0.10, 1.02],
-        [783.99, 0.10, 1.14], [880.00, 0.10, 1.26], [987.77, 0.14, 1.38], [1046.50, 0.55, 1.54]
-      ];
-      var harmony = [
-        [261.63, 0.18, 0.30], [349.23, 0.20, 0.64], [392.00, 0.35, 1.02], [523.25, 0.55, 1.54]
-      ];
-      for (var i = 0; i < lead.length; i++) playTone(lead[i][0], lead[i][1], 'square', lead[i][2], 0.06);
-      for (var j = 0; j < harmony.length; j++) playTone(harmony[j][0], harmony[j][1], 'triangle', harmony[j][2], 0.05);
-    }
+    
   };
 })();
 
