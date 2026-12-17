@@ -100,12 +100,25 @@ function nextBattleRng() {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-function clearBattleFinishTimer() {
-  if (battleFinishTimer) {
-    clearTimeout(battleFinishTimer);
-    battleFinishTimer = null;
+clearBattleFinishTimer();
+  if (state.battle.mode === 'mob') {
+    playDQVictoryJingle(false); // ← 雑魚戦の勝利ジングル
+    var cb = state.battle.onMobWin;
+    state.battle.onMobWin = null;
+    battleFinishTimer = setTimeout(function() {
+      if (typeof cb === 'function') {
+        cb();
+      } else if (typeof goToPhase === 'function') {
+        goToPhase('field');
+      }
+    }, 1200); // ジングルが綺麗に鳴り終わるよう少し調整
+  } else {
+    playDQVictoryJingle(true);  // ← 魔王戦の勝利ジングル
+    battleFinishTimer = setTimeout(function() {
+      if (typeof renderPhase4 === 'function') renderPhase4();
+      if (typeof goToPhase === 'function') goToPhase(4);
+    }, 1600);
   }
-}
 
 function initBattle() {
   stopAutoBattle();
