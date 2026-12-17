@@ -24,21 +24,21 @@ function resolveRacerEquipment(r, exStats) {
   if (isBestIsshu && isBestMawari && isBestChokusen) {
     item = { name: 'ルトの聖剣', reason: 'オリジナル展示 一周・まわり足・直線すべて1番時計', mod: { atk: 16, dex: 16, spd: 14, mp: 15 } };
   } else if (isBestIsshu && isBestMawari) {
-    item = { name: '覇王の竜神剣', reason: 'オリジナル展示 一周＆まわり足トップ時計', mod: { atk: 14, dex: 14, spd: 8, mp: 12 } };
+    item = { name: 'ルトの盾', reason: 'オリジナル展示 一周＆まわり足トップ時計', mod: { atk: 14, dex: 14, spd: 8, mp: 12 } };
   } else if (isBestIsshu && isBestChokusen) {
-    item = { name: '疾風迅雷の槍', reason: 'オリジナル展示 一周＆直線トップ時計', mod: { atk: 14, spd: 14, int: 6, mp: 10 } };
+    item = { name: 'ルトの鎧', reason: 'オリジナル展示 一周＆直線トップ時計', mod: { atk: 14, spd: 14, int: 6, mp: 10 } };
   } else if (isBestMawari && isBestChokusen) {
-    item = { name: '幻影の双剣', reason: 'オリジナル展示 まわり足＆直線トップ時計', mod: { dex: 14, spd: 14, atk: 6 } };
+    item = { name: 'ルトの兜', reason: 'オリジナル展示 まわり足＆直線トップ時計', mod: { dex: 14, spd: 14, atk: 6 } };
   } else if (tilt >= 0.5) {
-    item = { name: 'チルト+0.5の魔槍', reason: 'チルト+0.5°（戸田最大角度・まくり一撃仕様）', mod: { atk: 14, spd: 10, luk: 14, mp: 10 } };
+    item = { name: 'チルトの魔槍', reason: 'チルト+0.5°（戸田最大角度・まくり一撃仕様）', mod: { atk: 14, spd: 10, luk: 14, mp: 10 } };
   } else if (/リング|ピストン|シリンダ|クランク/.test(parts)) {
-    item = { name: 'リング交換の鎧', reason: '部品交換（' + parts + '）でパワー底上げ', mod: { atk: 14, hp: 25, luk: 8 } };
+    item = { name: 'チェンジアーマー', reason: '部品交換（' + parts + '）でパワー底上げ', mod: { atk: 14, hp: 25, luk: 8 } };
   } else if (/ギヤ|キャリア|シャフト|電気|キャブ/.test(parts)) {
     item = { name: '整備巧者の鎧', reason: '部品交換（' + parts + '）で回転・回り足調整', mod: { dex: 12, int: 10, mp: 15 } };
   } else if (parts && parts !== '-' && parts !== 'なし') {
     item = { name: '直前バトルギア', reason: '部品交換（' + parts + '）', mod: { atk: 10, dex: 10, hp: 15 } };
   } else if (isBestIsshu) {
-    item = { name: '疾風の聖剣', reason: 'オリジナル展示 一周タイム1位', mod: { atk: 12, dex: 8, int: 8, mp: 10 } };
+    item = { name: '戸田の水神剣', reason: 'オリジナル展示 一周タイム1位', mod: { atk: 12, dex: 8, int: 8, mp: 10 } };
   } else if (isBestMawari) {
     item = { name: '旋風の短剣', reason: 'オリジナル展示 まわり足タイム1位', mod: { dex: 15, atk: 6, int: 6 } };
   } else if (isBestChokusen) {
