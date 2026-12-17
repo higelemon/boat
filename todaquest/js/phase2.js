@@ -209,20 +209,23 @@ function renderPhase2() {
     var isF = p.gender === 'F';
     var g = p.gear;
     var cardBorderCls = isAbsent ? 'border-slate-600 bg-slate-900/60 opacity-65' : 'border-slate-500 bg-slate-950/95';
-    var absentBadge = isAbsent ? ' <span class="text-xs px-1.5 py-0.5 rounded bg-rose-900/80 border border-rose-500 text-rose-200 font-bold">[欠場]</span>' : '';
+    var absentBadge = isAbsent ? ' <span class="text-[11px] px-1.5 py-0.5 rounded bg-rose-900/80 border border-rose-500 text-rose-200 font-bold">[欠場]</span>' : '';
     var jobTextCls = isAbsent ? 'text-rose-400' : 'text-cyan-300';
 
-    return '<div class="p-4 rounded-xl border-2 ' + cardBorderCls + ' flex flex-col justify-between space-y-3">' +
+    return '<div class="p-3 sm:p-4 rounded-xl border-2 ' + cardBorderCls + ' flex flex-col justify-between space-y-3">' +
       '<div>' +
-        '<div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700">' +
-          '<div class="flex items-center gap-2.5 min-w-0">' +
+        '<div class="flex items-center justify-between gap-1.5 pb-2.5 border-b border-slate-700">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
             '<div class="relative p-1 rounded-lg border border-slate-600 bg-slate-900 shrink-0">' +
-              renderRacerSpriteSvg(p, p.gender, 'w-12 h-12') +
+              renderRacerSpriteSvg(p, p.gender, 'w-11 h-11 sm:w-12 sm:h-12') +
               '<span class="boat-badge boat-' + p.teiban + ' !w-5 !h-5 !text-xs absolute -top-2 -left-2">' + p.teiban + '</span>' +
             '</div>' +
             '<div class="min-w-0">' +
-              '<div class="font-bold text-base text-white truncate">' + esc(p.name) + ' <span class="text-xs text-yellow-300">[' + esc(p.kyu) + ']</span>' + absentBadge + '</div>' +
-              '<div class="flex flex-wrap items-center gap-1 mt-0.5"><span class="text-xs ' + jobTextCls + ' font-bold truncate">' + esc(p.jobShort) + '</span></div>' +
+              '<div class="font-bold text-sm sm:text-base text-white truncate">' + esc(p.name) + absentBadge + '</div>' +
+              '<div class="flex items-center gap-1.5 mt-0.5 min-w-0">' +
+                '<span class="text-xs ' + jobTextCls + ' font-bold truncate">' + esc(p.jobShort) + '</span>' +
+                '<span class="text-[11px] px-1 py-0.2 rounded bg-yellow-950/80 border border-yellow-500/50 text-yellow-300 font-mono font-bold shrink-0">[' + esc(p.kyu) + ']</span>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           (isAbsent
