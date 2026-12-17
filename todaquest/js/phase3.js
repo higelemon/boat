@@ -759,7 +759,6 @@ function finishBattle() {
     }
     var win = state.battle.bossHp <= 0 && state.battle.queenHp <= 0;
     if (win) {
-      SoundFX.victory();
       addBattleLog('魔王ウインビーと魔女王ウインクを討伐した！！', 'text-yellow-300 font-bold');
     } else {
       SoundFX.confirm();
