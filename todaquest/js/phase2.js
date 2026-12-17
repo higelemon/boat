@@ -263,3 +263,17 @@ function renderPhase2() {
     });
   }
 }
+function getKyuBadgeHtml(kyu) {
+  var k = String(kyu || '').trim();
+  var cls = 'bg-slate-800 border-slate-500 text-slate-200';
+  if (k === 'A1') {
+    cls = 'bg-yellow-400 border-yellow-200 text-slate-950';
+  } else if (k === 'A2') {
+    cls = 'bg-amber-900/90 border-amber-400 text-amber-200';
+  } else if (k === 'B1') {
+    cls = 'bg-sky-950/90 border-sky-500/70 text-sky-200';
+  } else if (k === 'B2') {
+    cls = 'bg-slate-800/90 border-slate-500/70 text-slate-300';
+  }
+  return '<span class="text-[11px] sm:text-xs px-1.5 py-0.5 rounded border font-mono font-bold shrink-0 leading-none ' + cls + '">[' + esc(k) + ']</span>';
+}
