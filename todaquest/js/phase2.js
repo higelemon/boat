@@ -32,11 +32,11 @@ function resolveRacerEquipment(r, exStats) {
   } else if (tilt >= 0.5) {
     item = { name: 'チルトの魔槍', reason: 'チルト+0.5°（戸田最大角度・まくり一撃仕様）', mod: { atk: 14, spd: 10, luk: 14, mp: 10 } };
   } else if (/リング|ピストン|シリンダ|クランク/.test(parts)) {
-    item = { name: 'チェンジアーマー', reason: '部品交換（' + parts + '）でパワー底上げ', mod: { atk: 14, hp: 25, luk: 8 } };
+    item = { name: '整備巧者の鎧', reason: '部品交換（' + parts + '）でパワー底上げ', mod: { atk: 14, hp: 25, luk: 8 } };
   } else if (/ギヤ|キャリア|シャフト|電気|キャブ/.test(parts)) {
-    item = { name: '整備巧者の鎧', reason: '部品交換（' + parts + '）で回転・回り足調整', mod: { dex: 12, int: 10, mp: 15 } };
+    item = { name: '整備巧者の盾', reason: '部品交換（' + parts + '）で回転・回り足調整', mod: { dex: 12, int: 10, mp: 15 } };
   } else if (parts && parts !== '-' && parts !== 'なし') {
-    item = { name: '直前バトルギア', reason: '部品交換（' + parts + '）', mod: { atk: 10, dex: 10, hp: 15 } };
+    item = { name: '整備巧者の兜', reason: '部品交換（' + parts + '）', mod: { atk: 10, dex: 10, hp: 15 } };
   } else if (isBestIsshu) {
     item = { name: '戸田の水神剣', reason: 'オリジナル展示 一周タイム1位', mod: { atk: 12, dex: 8, int: 8, mp: 10 } };
   } else if (isBestMawari) {
@@ -44,11 +44,11 @@ function resolveRacerEquipment(r, exStats) {
   } else if (isBestChokusen) {
     item = { name: '韋駄天ブーツ', reason: 'オリジナル展示 直線タイム1位', mod: { spd: 15, atk: 8 } };
   } else if (m2ren >= 42) {
-    item = { name: '超抜モーター鎧', reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '%', mod: { hp: 25, mp: 15, atk: 12 } };
+    item = { name: '超抜の斧', reason: 'モーター2連対率 ' + m2ren.toFixed(1) + '%', mod: { hp: 25, mp: 15, atk: 12 } };
   } else if (isBestTtime) {
-    item = { name: '一番時計バングル', reason: '展示好時計', mod: { spd: 14, int: 6 } };
+    item = { name: '一番時計の杖', reason: '展示好時計', mod: { spd: 14, int: 6 } };
   } else if (ctaiju > 0) {
-    item = { name: '重量調整ベルト', reason: '調整重量 +' + ctaiju.toFixed(1) + 'kg', mod: { hp: 20, atk: 6 } };
+    item = { name: '重量調整の槍', reason: '調整重量 +' + ctaiju.toFixed(1) + 'kg', mod: { hp: 20, atk: 6 } };
   }
 
   var totalMod = { hp: 0, mp: 0, atk: 0, spd: 0, dex: 0, int: 0, luk: 0 };
@@ -200,6 +200,21 @@ function buildPartyStats() {
   });
 }
 
+function getKyuBadgeHtml(kyu) {
+  var k = String(kyu || '').trim();
+  var cls = 'bg-slate-800 border-slate-500 text-slate-200';
+  if (k === 'A1') {
+    cls = 'bg-yellow-400 border-yellow-200 text-slate-950';
+  } else if (k === 'A2') {
+    cls = 'bg-amber-900/90 border-amber-400 text-amber-200';
+  } else if (k === 'B1') {
+    cls = 'bg-sky-950/90 border-sky-500/70 text-sky-200';
+  } else if (k === 'B2') {
+    cls = 'bg-slate-800/90 border-slate-500/70 text-slate-300';
+  }
+  return '<span class="text-[11px] sm:text-xs px-1.5 py-0.5 rounded border font-mono font-bold shrink-0 leading-none ' + cls + '">[' + esc(k) + ']</span>';
+}
+
 function renderPhase2() {
   var grid = $('#partySetupGrid');
   if (!grid) return;
@@ -222,9 +237,9 @@ function renderPhase2() {
             '</div>' +
             '<div class="flex-1 min-w-0">' +
               '<div class="font-bold text-[13px] sm:text-base text-white leading-snug break-all sm:break-normal">' + esc(p.name) + absentBadge + '</div>' +
-              '<div class="flex items-center gap-1 mt-0.5">' +
+              '<div class="flex items-center gap-1.5 mt-0.5">' +
                 '<span class="text-[11px] sm:text-xs ' + jobTextCls + ' font-bold leading-tight">' + esc(p.jobShort) + '</span>' +
-                '<span class="text-[10px] sm:text-xs px-1 rounded bg-yellow-950/90 border border-yellow-500/60 text-yellow-300 font-mono font-bold shrink-0 leading-tight">[' + esc(p.kyu) + ']</span>' +
+                getKyuBadgeHtml(p.kyu) +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -248,32 +263,4 @@ function renderPhase2() {
       '</div>' +
     '</div>';
   }).join('');
-
-  var genderBtns = $$('.gender-toggle-btn');
-  for (var i = 0; i < genderBtns.length; i++) {
-    genderBtns[i].addEventListener('click', function(e) {
-      SoundFX.cursor();
-      var tb = Number(e.currentTarget.getAttribute('data-teiban'));
-      var r = state.racers.find(function(x) { return x.teiban === tb; });
-      if (!r || r.isAbsent) return;
-      r.gender = r.gender === 'F' ? 'M' : 'F';
-      buildPartyStats();
-      renderPhase2();
-      if (typeof renderPhase1Table === 'function') renderPhase1Table();
-    });
-  }
-}
-function getKyuBadgeHtml(kyu) {
-  var k = String(kyu || '').trim();
-  var cls = 'bg-slate-800 border-slate-500 text-slate-200';
-  if (k === 'A1') {
-    cls = 'bg-yellow-400 border-yellow-200 text-slate-950';
-  } else if (k === 'A2') {
-    cls = 'bg-amber-900/90 border-amber-400 text-amber-200';
-  } else if (k === 'B1') {
-    cls = 'bg-sky-950/90 border-sky-500/70 text-sky-200';
-  } else if (k === 'B2') {
-    cls = 'bg-slate-800/90 border-slate-500/70 text-slate-300';
-  }
-  return '<span class="text-[11px] sm:text-xs px-1.5 py-0.5 rounded border font-mono font-bold shrink-0 leading-none ' + cls + '">[' + esc(k) + ']</span>';
 }
